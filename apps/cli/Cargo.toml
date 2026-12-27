@@ -9,5 +9,6 @@ publish.workspace = true
 anyhow.workspace = true
 serde_json.workspace = true
 clap = { version = "4", features = ["derive"] }
+eval = { path = "../../crates/eval" }
 engine = { path = "../../crates/engine" }
 ureq = "3"

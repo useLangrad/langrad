@@ -4,7 +4,6 @@ AI workers you own, that learn and prove it. (Product working name: Nightshift.)
 
 Early Phase 1. Today a Mac can run Qwen3 0.6B locally with our own Rust engine.
 Correcting, overnight training, evaluation and rollback are **not built yet**.
-See [docs/BUILD_STATE.md](docs/BUILD_STATE.md) for exactly what works.
 
 ```sh
 cargo run --release -p nightshift -- doctor
