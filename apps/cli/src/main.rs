@@ -1,15 +1,15 @@
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use engine::{
-    KvCache, Model, Sampler, SamplerConfig, Tokenizer,
+    Chat, SamplerConfig,
     store::{Manifest, Store},
 };
 use serde_json::json;
 use std::{
     io::{Read, Write},
-    path::PathBuf,
+    ops::ControlFlow,
+    path::{Path, PathBuf},
     process::{Command, ExitCode},
-    time::Instant,
 };
 
 #[derive(Parser)]
@@ -46,6 +46,16 @@ enum Cmd {
         temperature: f32,
         #[arg(long, default_value_t = 0)]
         seed: u64,
+    },
+    /// Score a model on a folder of bug-fixing tasks with hidden tests
+    Eval {
+        #[arg(long)]
+        suite: PathBuf,
+        #[arg(long, default_value = "qwen3-0.6b")]
+        model: String,
+        /// Save the full report, answers included
+        #[arg(long)]
+        out: Option<PathBuf>,
     },
 }
 
@@ -168,6 +178,9 @@ fn run(cli: Cli) -> Result<()> {
                 &store, &prompt, &model, max_tokens, context, sampling, cli.json,
             )
         }
+        Cmd::Eval { suite, model, out } => {
+            evaluate(&store, &suite, &model, out.as_deref(), cli.json)
+        }
     }
 }
 
@@ -180,77 +193,74 @@ fn ask(
     sampling: SamplerConfig,
     json: bool,
 ) -> Result<()> {
-    let dir = store.path(name)?;
-    let t0 = Instant::now();
-    let tok = Tokenizer::load(&dir.join("tokenizer.json"))?;
-    let model = Model::load(&dir)?;
-    let load = t0.elapsed();
-
-    let mut ids = tok.encode_template("<|im_start|>user\n")?;
-    ids.extend(tok.encode(prompt)?);
-    ids.extend(tok.encode_template("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")?);
-    ensure!(
-        ids.len() < context,
-        "the question is {} tokens and the context holds {context}; raise --context",
-        ids.len()
-    );
-    let stops: Vec<u32> = ["<|im_end|>", "<|endoftext|>"]
-        .iter()
-        .filter_map(|s| tok.special_id(s))
-        .collect();
-
-    let mut cache = KvCache::new(&model.config, context)?;
-    let mut sampler = Sampler::new(sampling);
-    let limit = max_tokens.min(context - ids.len());
-    let t1 = Instant::now();
-    let mut logits = model.forward(&ids, &mut cache)?;
-    let first = t1.elapsed();
-
-    let mut out = Vec::new();
-    let mut pending = Vec::new();
-    let mut finish = "length";
-    let t2 = Instant::now();
-    for i in 0..limit {
-        let id = sampler.pick(&logits);
-        if stops.contains(&id) {
-            finish = "stop";
-            break;
+    let chat = Chat::load(&store.path(name)?)?;
+    let a = chat.ask(prompt, max_tokens, context, sampling, |text| {
+        let mut out = std::io::stdout();
+        if !json && (write!(out, "{text}").is_err() || out.flush().is_err()) {
+            return ControlFlow::Break(());
         }
-        out.push(id);
-        if !json {
-            pending.extend_from_slice(tok.token_bytes(id));
-            // Print whole characters only; keep a split one for the next token.
-            let ready = match std::str::from_utf8(&pending) {
-                Err(e) if e.error_len().is_none() => e.valid_up_to(),
-                _ => pending.len(),
-            };
-            print!("{}", String::from_utf8_lossy(&pending[..ready]));
-            std::io::stdout().flush()?;
-            pending.drain(..ready);
-        }
-        if i + 1 < limit {
-            logits = model.forward(&[id], &mut cache)?;
-        }
-    }
-    let decode = t2.elapsed().as_secs_f64();
-    let rate = out.len() as f64 / decode.max(1e-9);
+        ControlFlow::Continue(())
+    })?;
     if json {
-        println!(
-            "{}",
-            json!({
-                "model": name, "text": tok.decode(&out), "finish": finish,
-                "prompt_tokens": ids.len(), "output_tokens": out.len(),
-                "load_ms": load.as_millis() as u64, "first_token_ms": first.as_millis() as u64,
-                "tokens_per_second": rate,
-            })
-        );
+        println!("{}", serde_json::to_string(&a)?);
     } else {
-        println!("{}", String::from_utf8_lossy(&pending));
+        println!();
         eprintln!(
-            "[{} tokens, first after {:.1}s, then {rate:.1}/s, on this computer]",
-            out.len(),
-            first.as_secs_f64()
+            "[{} tokens, first after {:.1}s, then {:.1}/s, on this computer]",
+            a.output_tokens,
+            a.first_token_ms as f64 / 1000.0,
+            a.tokens_per_second
         );
+    }
+    Ok(())
+}
+
+fn evaluate(store: &Store, suite: &Path, name: &str, out: Option<&Path>, json: bool) -> Result<()> {
+    let tasks = eval::load_suite(suite)?;
+    let runner = eval::Runner::new()?;
+    let chat = Chat::load(&store.path(name)?)?;
+    let greedy = SamplerConfig {
+        temperature: 0.0,
+        top_p: 1.0,
+        top_k: 1,
+        seed: 0,
+    };
+    let mut results = Vec::new();
+    let mut passed = 0;
+    for t in &tasks {
+        let a = chat.ask(
+            &t.prompt(),
+            400,
+            2048,
+            greedy,
+            |_| ControlFlow::Continue(()),
+        )?;
+        let code = eval::extract_code(&a.text);
+        let outcome = match code {
+            None => eval::Outcome::NoCode,
+            Some(c) => runner.score(c, &t.tests)?,
+        };
+        // Tells "tried and got it wrong" apart from "changed nothing".
+        let squash = |s: &str| s.split_whitespace().collect::<String>();
+        let unchanged = code.is_some_and(|c| squash(c) == squash(&t.buggy));
+        passed += usize::from(outcome == eval::Outcome::Passed);
+        eprintln!(
+            "{:<16} {outcome:?}{}",
+            t.name,
+            if unchanged { " (unchanged)" } else { "" }
+        );
+        results
+            .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
+    }
+    let report = json!({"model": name, "suite": suite, "passed": passed, "total": tasks.len(),
+                        "decoding": "greedy", "results": results});
+    if let Some(p) = out {
+        std::fs::write(p, serde_json::to_vec_pretty(&report)?)?;
+    }
+    if json {
+        println!("{report}");
+    } else {
+        println!("{name}: {passed}/{} fixed", tasks.len());
     }
     Ok(())
 }

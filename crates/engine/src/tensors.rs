@@ -120,23 +120,46 @@ impl Matrix {
         widen(self.row_bytes(i)).collect()
     }
 
-    /// Dot product of row `i` with `x`, in 16 independent lanes so the compiler
-    /// can vectorise it. Lane order is fixed, so results are reproducible.
     pub fn dot_row(&self, i: usize, x: &[f32]) -> f32 {
         assert_eq!(x.len(), self.cols);
-        const LANES: usize = 16;
-        let (rows, row_tail) = self.row_bytes(i).as_chunks::<{ 2 * LANES }>();
-        let (xs, x_tail) = x.as_chunks::<LANES>();
-        let mut acc = [0f32; LANES];
+        dot_bf16(self.row_bytes(i), x)
+    }
+}
+
+/// Dot product in 16 independent lanes with a fixed summation order, so results
+/// are reproducible. This loop is nearly all of the engine's running time.
+#[cfg(target_arch = "aarch64")]
+fn dot_bf16(row: &[u8], x: &[f32]) -> f32 {
+    use std::arch::aarch64::*;
+    let (rows, row_tail) = row.as_chunks::<32>();
+    let (xs, x_tail) = x.as_chunks::<16>();
+    // SAFETY: NEON is part of the aarch64 baseline, and every load stays inside
+    // the fixed-size chunk it reads from. vld1q_u8 has no alignment needs.
+    let body = unsafe {
+        let mut acc = [vdupq_n_f32(0.0); 4];
         for (r, v) in rows.iter().zip(xs) {
-            for l in 0..LANES {
-                let bits = u16::from_le_bytes([r[2 * l], r[2 * l + 1]]);
-                acc[l] += f32::from_bits(u32::from(bits) << 16) * v[l];
+            for half in 0..2 {
+                let w = vreinterpretq_u16_u8(vld1q_u8(r.as_ptr().add(16 * half)));
+                let lo = vreinterpretq_f32_u32(vshll_n_u16::<16>(vget_low_u16(w)));
+                let hi = vreinterpretq_f32_u32(vshll_high_n_u16::<16>(w));
+                let p = v.as_ptr().add(8 * half);
+                acc[2 * half] = vfmaq_f32(acc[2 * half], lo, vld1q_f32(p));
+                acc[2 * half + 1] = vfmaq_f32(acc[2 * half + 1], hi, vld1q_f32(p.add(4)));
             }
         }
-        let tail: f32 = widen(row_tail).zip(x_tail).map(|(a, b)| a * b).sum();
-        acc.iter().sum::<f32>() + tail
-    }
+        vaddvq_f32(vaddq_f32(
+            vaddq_f32(acc[0], acc[1]),
+            vaddq_f32(acc[2], acc[3]),
+        ))
+    };
+    body + dot_bf16_scalar(row_tail, x_tail)
+}
+
+#[cfg(not(target_arch = "aarch64"))]
+use dot_bf16_scalar as dot_bf16;
+
+fn dot_bf16_scalar(row: &[u8], x: &[f32]) -> f32 {
+    widen(row).zip(x).map(|(a, b)| a * b).sum()
 }
 
 #[cfg(test)]
@@ -170,6 +193,18 @@ mod tests {
         let x: Vec<f32> = (1..=19).map(|v| v as f32).collect();
         assert_eq!(m.dot_row(0, &x), 190.0);
         std::fs::remove_file(p).unwrap();
+    }
+
+    #[test]
+    fn fast_dot_agrees_with_plain_dot() {
+        for n in [0, 1, 15, 16, 17, 31, 64, 100] {
+            let v = |i: usize, k: usize| ((i * k + 7) % 23) as f32 - 11.0;
+            let row: Vec<u8> = (0..n)
+                .flat_map(|i| ((v(i, 5).to_bits() >> 16) as u16).to_le_bytes())
+                .collect();
+            let x: Vec<f32> = (0..n).map(|i| v(i, 3)).collect();
+            assert_eq!(dot_bf16(&row, &x), dot_bf16_scalar(&row, &x), "length {n}");
+        }
     }
 
     #[test]

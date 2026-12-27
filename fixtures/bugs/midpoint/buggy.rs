@@ -1,0 +1,4 @@
+/// Midpoint of two values, rounded down, without overflow.
+pub fn midpoint(a: u32, b: u32) -> u32 {
+    (a + b) / 2
+}

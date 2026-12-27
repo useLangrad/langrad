@@ -1,0 +1,95 @@
+//! Scores bug fixes by running hidden tests. The model never sees the hidden
+//! tests, and its code runs in a macOS sandbox.
+
+mod sandbox;
+
+use anyhow::{Context, Result, ensure};
+use serde::Serialize;
+use std::{fs, path::Path};
+
+pub use sandbox::Runner;
+
+pub struct Task {
+    pub name: String,
+    pub buggy: String,
+    pub fixed: String,
+    pub tests: String,
+}
+
+#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[serde(rename_all = "snake_case")]
+pub enum Outcome {
+    Passed,
+    FailedTests,
+    DoesNotCompile,
+    TimedOut,
+    NoCode,
+}
+
+pub fn load_suite(dir: &Path) -> Result<Vec<Task>> {
+    let mut tasks = Vec::new();
+    for e in fs::read_dir(dir).with_context(|| format!("reading suite {}", dir.display()))? {
+        let e = e?;
+        if !e.file_type()?.is_dir() {
+            continue;
+        }
+        let read = |f: &str| {
+            let p = e.path().join(f);
+            fs::read_to_string(&p).with_context(|| format!("reading {}", p.display()))
+        };
+        tasks.push(Task {
+            name: e.file_name().to_string_lossy().into_owned(),
+            buggy: read("buggy.rs")?,
+            fixed: read("fixed.rs")?,
+            tests: read("tests.rs")?,
+        });
+    }
+    ensure!(!tasks.is_empty(), "suite {} has no tasks", dir.display());
+    tasks.sort_by(|a, b| a.name.cmp(&b.name));
+    Ok(tasks)
+}
+
+impl Task {
+    /// The question put to the model: code and one failing test, nothing hidden.
+    pub fn prompt(&self) -> String {
+        let visible = self.tests.split("#[test]").nth(1).unwrap_or_default();
+        format!(
+            "This Rust code has a bug.\n\n```rust\n{}```\n\nThis test fails:\n\n```rust\n#[test]{}\n```\n\n\
+             Fix the bug. Reply with the complete corrected code in one ```rust block, without tests.",
+            self.buggy,
+            visible.trim_end()
+        )
+    }
+}
+
+/// The first complete fenced code block in a reply.
+pub fn extract_code(reply: &str) -> Option<&str> {
+    let body = &reply[reply.find("```")? + 3..];
+    let body = &body[body.find('\n')? + 1..];
+    Some(&body[..body.find("```")?])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn code_blocks_are_extracted() {
+        assert_eq!(extract_code("hi\n```rust\na\nb\n```\nbye"), Some("a\nb\n"));
+        assert_eq!(extract_code("```rust\ncut off"), None);
+        assert_eq!(extract_code("no code"), None);
+    }
+
+    #[test]
+    fn hidden_tests_never_reach_the_prompt() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/bugs");
+        for t in load_suite(&root).unwrap() {
+            let p = t.prompt();
+            let hidden = t.tests.split("fn hidden()").nth(1).unwrap();
+            assert!(!p.contains("fn hidden") && p.contains("fn visible"));
+            for line in hidden.lines().filter(|l| l.contains("assert")) {
+                assert!(!p.contains(line.trim()), "{}: {line}", t.name);
+            }
+        }
+    }
+}
