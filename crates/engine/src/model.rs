@@ -23,6 +23,26 @@ pub struct Config {
     pub tie_word_embeddings: bool,
 }
 
+impl Config {
+    pub fn load(dir: &Path) -> Result<Self> {
+        let raw = std::fs::read(dir.join("config.json")).context("reading config.json")?;
+        let c: Config = serde_json::from_slice(&raw).context("config.json")?;
+        ensure!(
+            c.model_type == "qwen3",
+            "unsupported model type {:?}; this engine runs qwen3",
+            c.model_type
+        );
+        ensure!(
+            c.head_dim > 0
+                && c.head_dim.is_multiple_of(2)
+                && c.num_key_value_heads > 0
+                && c.num_attention_heads.is_multiple_of(c.num_key_value_heads),
+            "config.json has inconsistent attention sizes"
+        );
+        Ok(c)
+    }
+}
+
 struct Layer {
     input_norm: Vec<f32>,
     q: Matrix,
@@ -76,6 +96,15 @@ impl KvCache {
             len: 0,
             capacity,
         })
+    }
+
+    /// Forget everything but keep the memory.
+    pub fn clear(&mut self) {
+        for (k, v) in &mut self.layers {
+            k.clear();
+            v.clear();
+        }
+        self.len = 0;
     }
 
     pub fn len(&self) -> usize {
@@ -157,21 +186,8 @@ fn softmax(x: &mut [f32]) {
 
 impl Model {
     pub fn load(dir: &Path) -> Result<Self> {
-        let raw = std::fs::read(dir.join("config.json")).context("reading config.json")?;
-        let c: Config = serde_json::from_slice(&raw).context("config.json")?;
-        ensure!(
-            c.model_type == "qwen3",
-            "unsupported model type {:?}; this engine runs qwen3",
-            c.model_type
-        );
-        ensure!(
-            c.head_dim > 0
-                && c.head_dim.is_multiple_of(2)
-                && c.num_key_value_heads > 0
-                && c.num_attention_heads.is_multiple_of(c.num_key_value_heads),
-            "config.json has inconsistent attention sizes"
-        );
-        let w = Checkpoint::open(&dir.join("model.safetensors"))?;
+        let c = Config::load(dir)?;
+        let w = Checkpoint::open_dir(dir)?;
         let (h, d) = (c.hidden_size, c.head_dim);
         let (q, kv) = (c.num_attention_heads * d, c.num_key_value_heads * d);
         let layers = (0..c.num_hidden_layers)

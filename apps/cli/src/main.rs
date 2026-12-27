@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use engine::{
-    Chat, SamplerConfig,
+    Chat, Device, SamplerConfig,
     store::{Manifest, Store},
 };
 use serde_json::json;
@@ -46,6 +46,9 @@ enum Cmd {
         temperature: f32,
         #[arg(long, default_value_t = 0)]
         seed: u64,
+        /// auto, cpu or gpu
+        #[arg(long, default_value = "auto")]
+        device: Device,
     },
     /// Score a model on a folder of bug-fixing tasks with hidden tests
     Eval {
@@ -53,6 +56,9 @@ enum Cmd {
         suite: PathBuf,
         #[arg(long, default_value = "qwen3-0.6b")]
         model: String,
+        /// auto, cpu or gpu
+        #[arg(long, default_value = "auto")]
+        device: Device,
         /// Save the full report, answers included
         #[arg(long)]
         out: Option<PathBuf>,
@@ -167,6 +173,7 @@ fn run(cli: Cli) -> Result<()> {
             context,
             temperature,
             seed,
+            device,
         } => {
             let sampling = SamplerConfig {
                 temperature,
@@ -175,15 +182,27 @@ fn run(cli: Cli) -> Result<()> {
                 seed,
             };
             ask(
-                &store, &prompt, &model, max_tokens, context, sampling, cli.json,
+                &store, &prompt, &model, max_tokens, context, sampling, device, cli.json,
             )
         }
-        Cmd::Eval { suite, model, out } => {
-            evaluate(&store, &suite, &model, out.as_deref(), cli.json)
-        }
+        Cmd::Eval {
+            suite,
+            model,
+            device,
+            out,
+        } => evaluate(&store, &suite, &model, device, out.as_deref(), cli.json),
     }
 }
 
+fn open_chat(store: &Store, name: &str, device: Device, context: usize) -> Result<Chat> {
+    let chat = Chat::load(&store.path(name)?, device, context)?;
+    if let Some(note) = &chat.note {
+        eprintln!("{note}");
+    }
+    Ok(chat)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn ask(
     store: &Store,
     prompt: &str,
@@ -191,10 +210,11 @@ fn ask(
     max_tokens: usize,
     context: usize,
     sampling: SamplerConfig,
+    device: Device,
     json: bool,
 ) -> Result<()> {
-    let chat = Chat::load(&store.path(name)?)?;
-    let a = chat.ask(prompt, max_tokens, context, sampling, |text| {
+    let mut chat = open_chat(store, name, device, context)?;
+    let a = chat.ask(prompt, max_tokens, sampling, |text| {
         let mut out = std::io::stdout();
         if !json && (write!(out, "{text}").is_err() || out.flush().is_err()) {
             return ControlFlow::Break(());
@@ -206,19 +226,27 @@ fn ask(
     } else {
         println!();
         eprintln!(
-            "[{} tokens, first after {:.1}s, then {:.1}/s, on this computer]",
+            "[{} tokens, first after {:.1}s, then {:.1}/s, on {}]",
             a.output_tokens,
             a.first_token_ms as f64 / 1000.0,
-            a.tokens_per_second
+            a.tokens_per_second,
+            chat.device()
         );
     }
     Ok(())
 }
 
-fn evaluate(store: &Store, suite: &Path, name: &str, out: Option<&Path>, json: bool) -> Result<()> {
+fn evaluate(
+    store: &Store,
+    suite: &Path,
+    name: &str,
+    device: Device,
+    out: Option<&Path>,
+    json: bool,
+) -> Result<()> {
     let tasks = eval::load_suite(suite)?;
     let runner = eval::Runner::new()?;
-    let chat = Chat::load(&store.path(name)?)?;
+    let mut chat = open_chat(store, name, device, 2048)?;
     let greedy = SamplerConfig {
         temperature: 0.0,
         top_p: 1.0,
@@ -228,13 +256,7 @@ fn evaluate(store: &Store, suite: &Path, name: &str, out: Option<&Path>, json: b
     let mut results = Vec::new();
     let mut passed = 0;
     for t in &tasks {
-        let a = chat.ask(
-            &t.prompt(),
-            400,
-            2048,
-            greedy,
-            |_| ControlFlow::Continue(()),
-        )?;
+        let a = chat.ask(&t.prompt(), 400, greedy, |_| ControlFlow::Continue(()))?;
         let code = eval::extract_code(&a.text);
         let outcome = match code {
             None => eval::Outcome::NoCode,
@@ -252,7 +274,7 @@ fn evaluate(store: &Store, suite: &Path, name: &str, out: Option<&Path>, json: b
         results
             .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
     }
-    let report = json!({"model": name, "suite": suite, "passed": passed, "total": tasks.len(),
+    let report = json!({"model": name, "device": chat.device(), "suite": suite, "passed": passed, "total": tasks.len(),
                         "decoding": "greedy", "results": results});
     if let Some(p) = out {
         std::fs::write(p, serde_json::to_vec_pretty(&report)?)?;

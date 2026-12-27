@@ -1,16 +1,17 @@
-//! Nightshift's own inference engine. CPU reference implementation.
+//! Nightshift's own inference engine.
 //!
-//! GPU kernels will be checked against this code, so it favours clarity and
-//! exact agreement with the published architecture over peak speed.
+//! `model` is the CPU reference: it favours clarity and exact agreement with the
+//! published architecture. `gpu` is the fast path and is checked against it.
 
 pub mod chat;
+pub mod gpu;
 pub mod model;
 pub mod sample;
 pub mod store;
 pub mod tensors;
 pub mod tokenizer;
 
-pub use chat::{Answer, Chat};
+pub use chat::{Answer, Chat, Device};
 pub use model::{Config, KvCache, Model};
 pub use sample::{Sampler, SamplerConfig};
 pub use tokenizer::Tokenizer;

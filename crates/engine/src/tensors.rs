@@ -4,7 +4,12 @@
 use anyhow::{Context, Result, bail, ensure};
 use memmap2::Mmap;
 use serde::Deserialize;
-use std::{collections::HashMap, fs::File, path::Path, sync::Arc};
+use std::{
+    collections::{BTreeSet, HashMap},
+    fs::File,
+    path::Path,
+    sync::Arc,
+};
 
 #[derive(Deserialize)]
 struct Entry {
@@ -13,10 +18,11 @@ struct Entry {
     data_offsets: [usize; 2],
 }
 
+/// One or more safetensors files read as a single set of tensors.
+#[derive(Default)]
 pub struct Checkpoint {
-    map: Arc<Mmap>,
-    data_start: usize,
-    entries: HashMap<String, Entry>,
+    /// Tensor name to its file, shape and byte offset in that file.
+    entries: HashMap<String, (Arc<Mmap>, Vec<usize>, usize)>,
 }
 
 /// A bfloat16 matrix that stays memory-mapped, so the OS can reclaim it.
@@ -29,11 +35,38 @@ pub struct Matrix {
 }
 
 impl Checkpoint {
+    /// Open `model.safetensors`, or the parts named by its index file.
+    pub fn open_dir(dir: &Path) -> Result<Self> {
+        #[derive(Deserialize)]
+        struct Index {
+            weight_map: HashMap<String, String>,
+        }
+        let index = dir.join("model.safetensors.index.json");
+        if !index.exists() {
+            return Self::open(&dir.join("model.safetensors"));
+        }
+        let index: Index = serde_json::from_slice(&std::fs::read(index)?).context("model index")?;
+        let mut all = Self::default();
+        for part in index.weight_map.into_values().collect::<BTreeSet<_>>() {
+            ensure!(
+                Path::new(&part).file_name() == Some(part.as_ref()),
+                "model index names a file outside its folder: {part:?}"
+            );
+            for (name, entry) in Self::open(&dir.join(part))?.entries {
+                ensure!(
+                    all.entries.insert(name.clone(), entry).is_none(),
+                    "tensor {name} appears in two files"
+                );
+            }
+        }
+        Ok(all)
+    }
+
     pub fn open(path: &Path) -> Result<Self> {
         let file = File::open(path).with_context(|| format!("opening {}", path.display()))?;
         // SAFETY: model files live in the content-addressed store and are never
         // modified in place after import.
-        let map = unsafe { Mmap::map(&file)? };
+        let map = Arc::new(unsafe { Mmap::map(&file)? });
         ensure!(map.len() >= 8, "checkpoint is truncated");
         let header_len = usize::try_from(u64::from_le_bytes(map[..8].try_into()?))?;
         ensure!(
@@ -61,44 +94,36 @@ impl Checkpoint {
                 .iter()
                 .try_fold(width, |n: usize, d| n.checked_mul(*d));
             ensure!(bytes == Some(b - a), "tensor {name} has the wrong size");
-            entries.insert(name, e);
+            entries.insert(name, (map.clone(), e.shape, data_start + a));
         }
-        Ok(Self {
-            map: Arc::new(map),
-            data_start,
-            entries,
-        })
+        Ok(Self { entries })
     }
 
-    pub fn has(&self, name: &str) -> bool {
-        self.entries.contains_key(name)
-    }
-
-    fn entry(&self, name: &str, shape: &[usize]) -> Result<usize> {
-        let e = self
+    fn entry(&self, name: &str, shape: &[usize]) -> Result<(&Arc<Mmap>, usize)> {
+        let (map, actual, offset) = self
             .entries
             .get(name)
             .with_context(|| format!("checkpoint has no tensor {name}"))?;
         ensure!(
-            e.shape == shape,
-            "tensor {name} has shape {:?}, expected {shape:?}",
-            e.shape
+            actual == shape,
+            "tensor {name} has shape {actual:?}, expected {shape:?}"
         );
-        Ok(self.data_start + e.data_offsets[0])
+        Ok((map, *offset))
     }
 
     pub fn matrix(&self, name: &str, rows: usize, cols: usize) -> Result<Matrix> {
+        let (map, offset) = self.entry(name, &[rows, cols])?;
         Ok(Matrix {
-            offset: self.entry(name, &[rows, cols])?,
-            map: self.map.clone(),
+            map: map.clone(),
+            offset,
             rows,
             cols,
         })
     }
 
     pub fn vector(&self, name: &str, len: usize) -> Result<Vec<f32>> {
-        let at = self.entry(name, &[len])?;
-        Ok(widen(&self.map[at..at + 2 * len]).collect())
+        let (map, at) = self.entry(name, &[len])?;
+        Ok(widen(&map[at..at + 2 * len]).collect())
     }
 }
 
@@ -111,6 +136,11 @@ fn widen(bytes: &[u8]) -> impl Iterator<Item = f32> + '_ {
 }
 
 impl Matrix {
+    /// Every row, as little-endian bfloat16.
+    pub(crate) fn bytes(&self) -> &[u8] {
+        &self.map[self.offset..self.offset + 2 * self.rows * self.cols]
+    }
+
     fn row_bytes(&self, i: usize) -> &[u8] {
         let start = self.offset + 2 * self.cols * i;
         &self.map[start..start + 2 * self.cols]
@@ -205,6 +235,28 @@ mod tests {
             let x: Vec<f32> = (0..n).map(|i| v(i, 3)).collect();
             assert_eq!(dot_bf16(&row, &x), dot_bf16_scalar(&row, &x), "length {n}");
         }
+    }
+
+    #[test]
+    fn split_models_load_and_cannot_point_elsewhere() {
+        let dir = std::env::temp_dir().join(format!("ns-split-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (file, name) in [("a.safetensors", "x"), ("b.safetensors", "y")] {
+            let header =
+                format!(r#"{{"{name}":{{"dtype":"BF16","shape":[1],"data_offsets":[0,2]}}}}"#);
+            std::fs::rename(write(&header, &[0x80, 0x3f]), dir.join(file)).unwrap();
+        }
+        let index = |b: &str| {
+            let text = format!(r#"{{"weight_map":{{"x":"a.safetensors","y":"{b}"}}}}"#);
+            std::fs::write(dir.join("model.safetensors.index.json"), text).unwrap();
+            Checkpoint::open_dir(&dir)
+        };
+        let both = index("b.safetensors").unwrap();
+        assert_eq!(both.vector("x", 1).unwrap(), [1.0]);
+        assert_eq!(both.vector("y", 1).unwrap(), [1.0]);
+        assert!(index("../b.safetensors").is_err());
+        assert!(index("missing.safetensors").is_err());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
