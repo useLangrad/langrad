@@ -1,13 +1,71 @@
 //! One question, one streamed answer.
 
-use crate::{KvCache, Model, Sampler, SamplerConfig, Tokenizer};
+use crate::{KvCache, Model, Sampler, SamplerConfig, Tokenizer, gpu::GpuModel};
 use anyhow::{Result, ensure};
 use serde::Serialize;
-use std::{ops::ControlFlow, path::Path, time::Instant};
+use std::{ops::ControlFlow, path::Path, str::FromStr, time::Instant};
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Device {
+    /// The graphics card if it works, otherwise the CPU.
+    Auto,
+    Cpu,
+    Gpu,
+}
+
+impl FromStr for Device {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, String> {
+        match s {
+            "auto" => Ok(Self::Auto),
+            "cpu" => Ok(Self::Cpu),
+            "gpu" => Ok(Self::Gpu),
+            _ => Err("choose auto, cpu or gpu".into()),
+        }
+    }
+}
+
+enum Backend {
+    Cpu(Box<Model>, KvCache),
+    Gpu(Box<GpuModel>),
+}
+
+impl Backend {
+    fn load(dir: &Path, device: Device, context: usize) -> Result<(Self, Option<String>)> {
+        let mut note = None;
+        if device != Device::Cpu {
+            match GpuModel::load(dir, context) {
+                Ok(m) => return Ok((Self::Gpu(Box::new(m)), None)),
+                Err(e) if device == Device::Gpu => return Err(e),
+                Err(e) => note = Some(format!("using the CPU: {e:#}")),
+            }
+        }
+        let model = Model::load(dir)?;
+        let cache = KvCache::new(&model.config, context)?;
+        Ok((Self::Cpu(Box::new(model), cache), note))
+    }
+
+    fn reset(&mut self) {
+        match self {
+            Self::Cpu(_, cache) => cache.clear(),
+            Self::Gpu(m) => m.reset(),
+        }
+    }
+
+    fn forward(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
+        match self {
+            Self::Cpu(m, cache) => m.forward(tokens, cache),
+            Self::Gpu(m) => m.forward(tokens),
+        }
+    }
+}
 
 pub struct Chat {
     tokenizer: Tokenizer,
-    model: Model,
+    backend: Backend,
+    context: usize,
+    /// Why the CPU was used when a graphics card was preferred.
+    pub note: Option<String>,
     stops: Vec<u32>,
 }
 
@@ -23,28 +81,38 @@ pub struct Answer {
 }
 
 impl Chat {
-    pub fn load(dir: &Path) -> Result<Self> {
+    pub fn load(dir: &Path, device: Device, context: usize) -> Result<Self> {
         let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
         let stops = ["<|im_end|>", "<|endoftext|>"]
             .iter()
             .filter_map(|s| tokenizer.special_id(s))
             .collect();
+        let (backend, note) = Backend::load(dir, device, context)?;
         Ok(Self {
-            model: Model::load(dir)?,
             tokenizer,
+            backend,
+            context,
+            note,
             stops,
         })
     }
 
+    pub fn device(&self) -> String {
+        match &self.backend {
+            Backend::Cpu(..) => "CPU".into(),
+            Backend::Gpu(m) => m.adapter.clone(),
+        }
+    }
+
     /// `on_text` receives whole characters as they arrive and may stop early.
     pub fn ask(
-        &self,
+        &mut self,
         question: &str,
         max_tokens: usize,
-        context: usize,
         sampling: SamplerConfig,
         mut on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<Answer> {
+        let context = self.context;
         let t = &self.tokenizer;
         let mut ids = t.encode_template("<|im_start|>user\n")?;
         ids.extend(t.encode(question)?);
@@ -57,10 +125,10 @@ impl Chat {
             ids.len()
         );
         let limit = max_tokens.min(context - ids.len());
-        let mut cache = KvCache::new(&self.model.config, context)?;
+        self.backend.reset();
         let mut sampler = Sampler::new(sampling);
         let start = Instant::now();
-        let mut logits = self.model.forward(&ids, &mut cache)?;
+        let mut logits = self.backend.forward(&ids)?;
         let first = start.elapsed();
 
         let start = Instant::now();
@@ -87,7 +155,7 @@ impl Chat {
                 break;
             }
             if i + 1 < limit {
-                logits = self.model.forward(&[id], &mut cache)?;
+                logits = self.backend.forward(&[id])?;
             }
         }
         if !pending.is_empty() {

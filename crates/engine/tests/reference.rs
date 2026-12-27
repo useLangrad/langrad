@@ -1,7 +1,7 @@
 //! Compares our engine with recorded outputs of the reference implementation.
 //! Needs the real model: `cargo test -p engine -- --ignored`
 
-use engine::{KvCache, Model, Tokenizer, store::Store};
+use engine::{KvCache, Model, Tokenizer, gpu::GpuModel, store::Store};
 use serde::Deserialize;
 use std::path::PathBuf;
 
@@ -97,4 +97,50 @@ fn limits_are_errors_not_crashes() {
     assert!(m.forward(&[u32::MAX], &mut c).is_err());
     assert!(c.is_empty());
     m.forward(&[1, 2], &mut c).unwrap();
+}
+
+#[test]
+#[ignore = "needs the installed qwen3-0.6b model and a graphics card"]
+fn gpu_matches_reference_and_cpu() {
+    let (r, dir) = setup();
+    let cpu = Model::load(&dir).unwrap();
+    let mut gpu = GpuModel::load(&dir, 256).unwrap();
+    println!("running on {}", gpu.adapter);
+    for run in r.runs {
+        gpu.reset();
+        let mut logits = gpu.forward(&run.ids).unwrap();
+        for (i, want) in run.top_ids.iter().zip(&run.top_logits) {
+            assert!((logits[*i as usize] - want).abs() < 1e-2);
+        }
+        let mut cache = KvCache::new(&cpu.config, 256).unwrap();
+        let mut exact = cpu.forward(&run.ids, &mut cache).unwrap();
+        let mut worst = 0f32;
+        for want in &run.greedy {
+            worst = logits
+                .iter()
+                .zip(&exact)
+                .map(|(a, b)| (a - b).abs())
+                .fold(worst, f32::max);
+            assert_eq!(argmax(&logits), *want);
+            logits = gpu.forward(&[*want]).unwrap();
+            exact = cpu.forward(&[*want], &mut cache).unwrap();
+        }
+        println!("largest difference from the CPU over every score: {worst}");
+        assert!(worst < 1e-2);
+    }
+    // A prompt longer than one batch must agree too.
+    let long: Vec<u32> = (0..150).map(|i| 1000 + 37 * i).collect();
+    gpu.reset();
+    let a = gpu.forward(&long).unwrap();
+    let b = cpu
+        .forward(&long, &mut KvCache::new(&cpu.config, 256).unwrap())
+        .unwrap();
+    let worst = a
+        .iter()
+        .zip(&b)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0, f32::max);
+    println!("150-token prompt, largest difference: {worst}");
+    assert!(worst < 1e-2);
+    assert!(gpu.forward(&[1; 107]).is_err());
 }
