@@ -1,0 +1,201 @@
+//! Verified model storage. A model becomes visible only once every file matches
+//! the SHA-256 pinned in its manifest.
+
+use anyhow::{Context, Result, bail, ensure};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::{
+    fs,
+    io::{Read, Write},
+    path::{Path, PathBuf},
+};
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Manifest {
+    pub name: String,
+    pub license: String,
+    pub source: String,
+    pub revision: String,
+    pub files: Vec<ManifestFile>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct ManifestFile {
+    pub path: String,
+    pub size: u64,
+    pub sha256: String,
+}
+
+/// Names become path components, so only plain ones are allowed.
+fn plain(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('.')
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+}
+
+impl Manifest {
+    pub fn read(path: &Path) -> Result<Self> {
+        let raw = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+        let m: Self = serde_json::from_slice(&raw).context("model manifest")?;
+        ensure!(plain(&m.name), "manifest name {:?} is not allowed", m.name);
+        for f in &m.files {
+            ensure!(plain(&f.path), "file name {:?} is not allowed", f.path);
+        }
+        Ok(m)
+    }
+}
+
+pub struct Store {
+    root: PathBuf,
+}
+
+impl Store {
+    pub fn new(home: &Path) -> Self {
+        Self {
+            root: home.join("models"),
+        }
+    }
+
+    pub fn list(&self) -> Result<Vec<Manifest>> {
+        let mut out = Vec::new();
+        let Ok(dir) = fs::read_dir(&self.root) else {
+            return Ok(out);
+        };
+        for e in dir {
+            let p = e?.path().join("manifest.json");
+            if p.is_file() {
+                out.push(Manifest::read(&p)?);
+            }
+        }
+        out.sort_by(|a, b| a.name.cmp(&b.name));
+        Ok(out)
+    }
+
+    pub fn path(&self, name: &str) -> Result<PathBuf> {
+        ensure!(plain(name), "model name {name:?} is not allowed");
+        let p = self.root.join(name);
+        ensure!(
+            p.join("manifest.json").is_file(),
+            "model {name} is not installed; run `nightshift models import`"
+        );
+        Ok(p)
+    }
+
+    /// Re-hash an installed model.
+    pub fn verify(&self, name: &str) -> Result<()> {
+        let dir = self.path(name)?;
+        for f in Manifest::read(&dir.join("manifest.json"))?.files {
+            let mut file = fs::File::open(dir.join(&f.path))
+                .with_context(|| format!("{} is missing", f.path))?;
+            check(&f, copy_hashed(&mut file, &mut std::io::sink())?)?;
+        }
+        Ok(())
+    }
+
+    /// Install a model. `open` supplies each file's bytes.
+    pub fn import(
+        &self,
+        m: &Manifest,
+        mut open: impl FnMut(&ManifestFile) -> Result<Box<dyn Read>>,
+    ) -> Result<PathBuf> {
+        let dest = self.root.join(&m.name);
+        if dest.exists() {
+            bail!("model {} is already installed", m.name);
+        }
+        let staging = self
+            .root
+            .join(format!(".incoming-{}-{}", m.name, std::process::id()));
+        fs::create_dir_all(&staging)?;
+        let result = (|| {
+            for f in &m.files {
+                // Never read past the declared size, whatever the source sends.
+                let mut src = open(f)?.take(f.size + 1);
+                let mut dst = fs::File::create(staging.join(&f.path))?;
+                check(f, copy_hashed(&mut src, &mut dst)?)?;
+                dst.sync_all()?;
+            }
+            fs::write(staging.join("manifest.json"), serde_json::to_vec_pretty(m)?)?;
+            fs::rename(&staging, &dest)?;
+            Ok(dest)
+        })();
+        if result.is_err() {
+            let _ = fs::remove_dir_all(&staging);
+        }
+        result
+    }
+}
+
+fn copy_hashed(src: &mut dyn Read, dst: &mut dyn Write) -> Result<(u64, String)> {
+    let mut hash = Sha256::new();
+    let mut buf = vec![0; 1 << 20];
+    let mut total = 0;
+    loop {
+        let n = src.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        hash.update(&buf[..n]);
+        dst.write_all(&buf[..n])?;
+        total += n as u64;
+    }
+    Ok((total, format!("{:x}", hash.finalize())))
+}
+
+fn check(f: &ManifestFile, (size, digest): (u64, String)) -> Result<()> {
+    ensure!(
+        size == f.size && digest == f.sha256,
+        "{} does not match its pinned digest; the model was not accepted",
+        f.path
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest() -> Manifest {
+        Manifest {
+            name: "tiny".into(),
+            license: "test".into(),
+            source: String::new(),
+            revision: String::new(),
+            files: vec![ManifestFile {
+                path: "w.bin".into(),
+                size: 5,
+                sha256: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824".into(),
+            }],
+        }
+    }
+
+    #[test]
+    fn corrupt_files_are_rejected_and_leave_nothing_behind() {
+        let home = std::env::temp_dir().join(format!("ns-store-{}", std::process::id()));
+        let store = Store::new(&home);
+        for bad in ["hellO", "hell", "hello world"] {
+            assert!(
+                store
+                    .import(&manifest(), |_| Ok(Box::new(bad.as_bytes())))
+                    .is_err()
+            );
+            assert!(store.path("tiny").is_err());
+            assert_eq!(fs::read_dir(home.join("models")).unwrap().count(), 0);
+        }
+        let dir = store
+            .import(&manifest(), |_| Ok(Box::new(&b"hello"[..])))
+            .unwrap();
+        store.verify("tiny").unwrap();
+        fs::write(dir.join("w.bin"), "jello").unwrap();
+        assert!(store.verify("tiny").is_err());
+        fs::remove_dir_all(home).unwrap();
+    }
+
+    #[test]
+    fn path_tricks_are_rejected() {
+        for bad in ["../x", "/etc", "a/b", "..", ""] {
+            assert!(!plain(bad), "{bad}");
+        }
+    }
+}
