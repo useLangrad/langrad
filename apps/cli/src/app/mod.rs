@@ -1,14 +1,17 @@
 //! `app` shows the chat in the user's browser. The server answers only this
 //! computer, and only pages that know the key made at each start.
 
-use crate::{chatting, coding, workers};
+use crate::{chatting, coding, download, night, workers};
 use anyhow::{Context, Result, ensure};
 use clap::Args;
 use code::{
     Limits, Outcome,
     change::{Change, Changes},
 };
-use engine::{Chat, Device, SamplerConfig, Turn, store::Store};
+use engine::{
+    Chat, Device, SamplerConfig, Turn,
+    store::{Manifest, ManifestFile, Store},
+};
 use learn::{
     Corrections, New,
     chats::{Chats, Exchange},
@@ -18,7 +21,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     io::{Read, Write},
     ops::ControlFlow,
     path::{Path, PathBuf},
@@ -49,7 +52,16 @@ pub struct AppArgs {
 
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
+/// Models a new user can choose from, the most capable one first.
+const OFFERED: [&str; 2] = [
+    include_str!("../../../../fixtures/qwen3-1.7b.json"),
+    include_str!("../../../../fixtures/qwen3-0.6b.json"),
+];
+
+type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
+
 struct App {
+    fetch: Fetch,
     home: PathBuf,
     device: Device,
     address: String,
@@ -105,6 +117,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
     })?;
     let port = server.server_addr().to_ip().context("no address")?.port();
     let app = Arc::new(App {
+        fetch: download,
         home: home.to_path_buf(),
         device: a.device,
         address: format!("127.0.0.1:{port}"),
@@ -173,6 +186,13 @@ impl Lines {
     }
 }
 
+fn offered() -> Result<Vec<Manifest>> {
+    OFFERED
+        .iter()
+        .map(|m| Ok(serde_json::from_str(m)?))
+        .collect()
+}
+
 /// What the page shows of a change, with the code that approves exactly it.
 fn view(c: &Change) -> Value {
     json!({"id": c.id, "state": c.state, "file": c.file_names(), "function": c.function_names(),
@@ -228,6 +248,9 @@ impl App {
                             }
                             Err(e) => Err((400, e.into())),
                         },
+                        (_, "install") => {
+                            return self.stream(request, |_, lines| self.install(&body, lines));
+                        }
                         (_, "repair") => match serde_json::from_str(&body) {
                             Ok(job) => {
                                 return self.stream(request, |loaded, lines| {
@@ -308,6 +331,70 @@ impl App {
                 }
                 json!({"id": id})
             }
+            "models" => {
+                let store = Store::new(&self.home);
+                let mut all = offered()?;
+                let names: Vec<String> = all.iter().map(|m| m.name.clone()).collect();
+                all.extend(
+                    store
+                        .list()?
+                        .into_iter()
+                        .filter(|m| !names.contains(&m.name)),
+                );
+                let all: Vec<Value> = all
+                    .iter()
+                    .map(|m| {
+                        json!({"name": m.name, "license": m.license, "installed": store.path(&m.name).is_ok(),
+                               "bytes": m.files.iter().map(|f| f.size).sum::<u64>()})
+                    })
+                    .collect();
+                json!(all)
+            }
+            "workers" => {
+                let db = Workers::open(&self.home)?;
+                let mut all = Vec::new();
+                for w in db.names()? {
+                    all.push(
+                        json!({"name": w, "model": db.model(&w)?, "using": db.active(&w)?.number,
+                               "versions": db.versions(&w)?, "report": night::latest(&self.home, &w)?}),
+                    );
+                }
+                json!(all)
+            }
+            "worker-new" => {
+                Store::new(&self.home).path(&text("model"))?;
+                Workers::open(&self.home)?.create(&text("name"), &text("model"))?;
+                json!({})
+            }
+            "keep" => {
+                Workers::open(&self.home)?.keep(&text("worker"), number("version")?)?;
+                json!({})
+            }
+            "version-reject" => {
+                Workers::open(&self.home)?.reject(&text("worker"), number("version")?)?;
+                json!({})
+            }
+            "version-undo" => {
+                Workers::open(&self.home)?.undo(&text("worker"))?;
+                json!({})
+            }
+            "corrections" => {
+                let mut all = Corrections::open(&self.home)?.list()?;
+                all.reverse();
+                json!(all)
+            }
+            "correction-approve" => {
+                let may = v["may_train"] == json!(true);
+                Corrections::open(&self.home)?.approve(number("id")?, may)?;
+                json!({})
+            }
+            "correction-reject" => {
+                Corrections::open(&self.home)?.reject(number("id")?)?;
+                json!({})
+            }
+            "correction-forget" => {
+                json!({"runs": Corrections::open(&self.home)?.forget(number("id")?)?})
+            }
             "changes" => {
                 let all = Changes::open(&self.home)?.list()?;
                 json!(all.iter().rev().map(view).collect::<Vec<_>>())
@@ -364,6 +451,31 @@ impl App {
             Err(e) => json!({ "error": format!("{e:#}") }),
         };
         let _ = lines.send(&last).and_then(|()| lines.end());
+    }
+
+    /// Download a model the user chose and check it against its digests.
+    fn install(&self, body: &str, lines: &mut Lines) -> Result<Value> {
+        let v: Value = serde_json::from_str(body)?;
+        let m = offered()?
+            .into_iter()
+            .find(|m| v["model"] == json!(m.name))
+            .context("this model is not offered")?;
+        let total: u64 = m.files.iter().map(|f| f.size).sum();
+        let (done, shown) = (Cell::new(0), Cell::new(0));
+        let lines = &RefCell::new(lines);
+        let progress = |n: u64| -> std::io::Result<()> {
+            done.set(done.get() + n);
+            let percent = done.get() * 100 / total.max(1);
+            if percent > shown.replace(percent) {
+                lines.borrow_mut().send(&json!({ "percent": percent }))?;
+            }
+            if self.stop.load(Ordering::Relaxed) {
+                return Err(std::io::Error::other("stopped"));
+            }
+            Ok(())
+        };
+        Store::new(&self.home).import_watched(&m, |f| (self.fetch)(&m, f), progress)?;
+        Ok(json!({"done": true}))
     }
 
     fn load<'a>(
@@ -526,6 +638,7 @@ mod tests {
         let home = std::env::temp_dir().join(format!("langrad-app-{}", std::process::id()));
         let server = Server::http("127.0.0.1:0").unwrap();
         let app = Arc::new(App {
+            fetch: |_, _| Ok(Box::new(&b"not the model"[..])),
             home: home.clone(),
             device: Device::Cpu,
             address: server.server_addr().to_string(),
@@ -584,6 +697,37 @@ mod tests {
             std::fs::read_to_string(&file).unwrap(),
             change.files[0].before
         );
+        // A download that is not the promised model is refused.
+        assert!(ask(&app, host, key, "/api/models", "{}").contains("qwen3-1.7b"));
+        let install = |m: &str| {
+            ask(
+                &app,
+                host,
+                key,
+                "/api/install",
+                &format!("{{\"model\":\"{m}\"}}"),
+            )
+        };
+        assert!(install("qwen3-0.6b").contains("does not match"));
+        assert!(install("other").contains("not offered"));
+        assert!(Store::new(&home).list().unwrap().is_empty());
+        let new = r#"{"name":"w","model":"qwen3-0.6b"}"#;
+        assert!(ask(&app, host, key, "/api/worker-new", new).contains("not installed"));
+        // Permission to train can be taken back, and a correction erased.
+        let trained = || {
+            Corrections::open(&home)
+                .unwrap()
+                .for_training()
+                .unwrap()
+                .len()
+        };
+        let id = Corrections::open(&home).unwrap().last().unwrap().id;
+        assert_eq!(trained(), 1);
+        let no = json!({"id": id, "may_train": false}).to_string();
+        assert!(ask(&app, host, key, "/api/correction-approve", &no).contains(" 200 "));
+        assert_eq!(trained(), 0);
+        assert!(ask(&app, host, key, "/api/correction-forget", &no).contains(" 200 "));
+        assert!(Corrections::open(&home).unwrap().get(id).is_err());
         // Errors reach the page, and nothing is saved.
         let send = json!({"chat": null, "temporary": false, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, host, key, "/api/send", &send.to_string()).contains("not installed"));

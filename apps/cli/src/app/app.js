@@ -387,6 +387,151 @@ async function showProjects() {
   await list();
 }
 
+// ---- workers, versions and corrections
+
+// Buttons that act on the server, then draw the page again.
+function action(name, path, body, after, { quiet = true, sure = "" } = {}) {
+  const b = el("button", { type: "button", textContent: name, className: quiet ? "quiet" : "" });
+  b.onclick = async () => {
+    if (sure && b.textContent !== sure) {
+      b.textContent = sure;
+      setTimeout(() => (b.textContent = name), 3000);
+      return;
+    }
+    b.disabled = true;
+    try {
+      await get(path, typeof body === "function" ? body() : body);
+      await after();
+    } catch (err) {
+      b.disabled = false;
+      b.parentNode.append(el("p", { className: "told wrong", role: "alert", textContent: err.message }));
+    }
+  };
+  return b;
+}
+
+const said = (text, look) => el("p", { className: "told" + (look ? " look" : ""), textContent: text });
+
+function modelCard(m, after) {
+  const told = said(`${(m.bytes / 1e9).toFixed(1)} GB, licence ${m.license}` + (m.installed ? ". Installed" : ""));
+  const card = el("article", { className: "change" }, el("h3", { textContent: m.name }), told);
+  if (m.installed) return card;
+  const go = el("button", { type: "button", textContent: "Download" });
+  go.onclick = async () => {
+    if (go.textContent === "Stop") return void call("stop");
+    if (busy) return;
+    working(true);
+    go.textContent = "Stop";
+    const bar = el("progress", { max: 100, value: 0, ariaLabel: "Download" });
+    told.after(bar);
+    let last = null;
+    try {
+      await stream("install", { model: m.name }, (messages) => {
+        for (const x of messages) {
+          if (x.percent) { bar.value = x.percent; told.textContent = `${x.percent}% of ${(m.bytes / 1e9).toFixed(1)} GB`; }
+          if (x.done || x.error) last = x;
+        }
+      });
+    } catch (err) { last = { error: err.message }; }
+    working(false);
+    if (last?.done) return after();
+    bar.remove();
+    go.textContent = "Download";
+    told.textContent = last?.error === "stopped" ? "Stopped. Nothing was installed." : last?.error || "The download was interrupted.";
+  };
+  card.append(el("div", { className: "acts" }, go));
+  return card;
+}
+
+function workerCard(w, after) {
+  const name = (n) => (n ? `version ${n}` : "the untrained model");
+  const card = el("article", { className: "change" }, el("h3", { textContent: w.name }),
+    said(`Uses ${name(w.using)}. Starts from ${w.model}`));
+  const r = w.report;
+  if (r) {
+    card.append(said(`Last night: learned from ${r.learned_from} corrections. Test tasks solved: ${r.old_passed} of ${r.total} before, ${r.new_passed} with version ${r.new_version}. ` +
+      ({ better: "That is unlikely to be luck.", worse: "That is worse, so it was refused." }[r.verdict] || "The difference could be luck.")));
+    if (r.general) card.append(said(`General questions: ${r.general.old_right} of ${r.general.total} right before, ${r.general.new_right} now.` + (r.general.damaged ? " This training made other answers worse." : ""), r.general.damaged));
+  }
+  for (const v of [...w.versions].reverse()) {
+    const bar = el("div", { className: "line version" }, el("span", { textContent: `Version ${v.number}` + (v.active ? ", in use" : v.rejected ? ", refused" : "") }), el("small", { textContent: v.note }));
+    if (!v.active && !v.rejected) {
+      bar.append(action("Use", "keep", { worker: w.name, version: v.number }, after),
+        action("Refuse", "version-reject", { worker: w.name, version: v.number }, after, { sure: "Erase this version?" }));
+    }
+    card.append(bar);
+  }
+  if (w.using) card.append(el("div", { className: "acts" }, action("Undo the last choice", "version-undo", { worker: w.name }, after)));
+  if (!w.versions.length) card.append(said("Not trained yet. Correct its answers and allow it to learn from them."));
+  return card;
+}
+
+function correctionCard(c, after) {
+  const state = c.status === "waiting" ? "Waiting for your review" : c.status === "rejected" ? "Refused" : c.may_train ? "May be used for training" : "Approved, but not for training";
+  const may = el("input", { type: "checkbox", checked: c.may_train });
+  const bar = el("div", { className: "acts" });
+  bar.append(action("Save", "correction-approve", () => ({ id: c.id, may_train: may.checked }), after, { quiet: false }));
+  if (c.status !== "rejected") bar.append(action("Refuse", "correction-reject", { id: c.id }, after));
+  bar.append(action("Erase", "correction-forget", { id: c.id }, after, { sure: "Erase for good?" }));
+  const part = (title, text) => { const body = el("div"); render(body, text); return [el("h4", { textContent: title }), body]; };
+  return el("details", { className: "change reply" },
+    el("summary", {}, el("span", { textContent: c.prompt.split("\n")[0].slice(0, 90) }), el("small", { textContent: state })),
+    ...part("Question", c.prompt), ...part("Wrong answer", c.wrong), ...part("Right answer", c.right),
+    el("label", { className: "check" }, may, "My worker may learn from this on this computer"), bar);
+}
+
+async function showWorkers() {
+  if (busy) return;
+  [chat, temporary, turns, projects] = [null, false, [], true];
+  $("side").classList.remove("show");
+  $("title").textContent = "Workers";
+  $("ask").hidden = true;
+  $("export").hidden = true;
+  working(false);
+  const [models, workers, corrections] = await Promise.all([get("models"), get("workers"), get("corrections")]);
+  const here = $("talk");
+  const at = here.scrollTop;
+  const again = async () => { await fillWho(); await showWorkers(); here.scrollTop = at; };
+  const ready = models.filter((m) => m.installed);
+  const parts = [];
+  if (!ready.length) {
+    parts.push(el("div", { className: "intro" }, el("h2", { textContent: "First, get a model" }),
+      el("p", { textContent: "It is downloaded once and then runs on this computer, also without internet. The larger one gives better answers and needs a computer with 16 GB of memory." })));
+  } else {
+    parts.push(el("div", { className: "intro" }, el("h2", { textContent: "Your workers" }),
+      el("p", { textContent: "A worker learns only from corrections you allow. You choose which version it uses, and can always go back." })));
+    parts.push(...workers.map((w) => workerCard(w, again)));
+    const name = el("input", { id: "worker-name", placeholder: "developer", required: true, maxLength: 40 });
+    const from = el("select", { id: "worker-model", ariaLabel: "Starts from" }, ...ready.map((m) => el("option", { value: m.name, textContent: m.name })));
+    const told = el("p", { className: "told wrong", role: "alert" });
+    const form = el("form", { className: "job" }, el("label", { htmlFor: "worker-name", textContent: "New worker" }),
+      el("div", { className: "line" }, name, from, el("button", { textContent: "Create" })), told);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await get("worker-new", { name: name.value.trim(), model: from.value });
+        await again();
+      } catch (err) { told.textContent = err.message; }
+    };
+    parts.push(form);
+    parts.push(el("h2", { textContent: "Corrections" }));
+    parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, again)) : [said("None yet. Use Correct under an answer, or change a repair in your editor.")]));
+    parts.push(el("h2", { textContent: "Models" }));
+  }
+  parts.push(...models.map((m) => modelCard(m, again)));
+  here.replaceChildren(...parts);
+  here.scrollTop = 0;
+  chats();
+}
+
+async function fillWho() {
+  const all = await get("who");
+  const old = $("who").value;
+  $("who").replaceChildren(...all.map((w) => el("option", { value: w.id, textContent: w.name })));
+  if (all.some((w) => w.id === old)) $("who").value = old;
+  return all.length;
+}
+
 function save(name, text) {
   const link = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/markdown" })), download: name });
   link.click();
@@ -459,6 +604,7 @@ $("text").oninput = () => {
 };
 $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
+$("workers").onclick = () => showWorkers().catch((err) => $("talk").append(el("p", { className: "told wrong", textContent: err.message })));
 $("projects").onclick = () => showProjects().catch((err) => $("talk").append(el("p", { className: "told wrong", textContent: err.message })));
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
   turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
@@ -477,10 +623,9 @@ $("note-form").onsubmit = async (e) => {
 
 (async () => {
   try {
-    const all = await get("who");
-    $("who").append(...all.map((w) => el("option", { value: w.id, textContent: w.name })));
+    const count = await fillWho();
     start(false);
-    if (!all.length) $("foot").textContent = "No model is installed yet. Run: langrad models import";
+    if (!count) await showWorkers();
   } catch (err) {
     $("talk").replaceChildren(el("p", { className: "wrong", textContent: err.message }));
   }

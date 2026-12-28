@@ -14,7 +14,7 @@ use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use engine::{
     Answer, Chat, Device, SamplerConfig,
-    store::{Manifest, Store},
+    store::{Manifest, ManifestFile, Store},
 };
 use serde_json::json;
 use std::{
@@ -225,17 +225,8 @@ fn run(cli: Cli) -> Result<()> {
                             .with_context(|| format!("opening {}", p.display()))?;
                         return Ok(Box::new(file));
                     }
-                    ensure!(
-                        m.source.starts_with("https://"),
-                        "model source must use https"
-                    );
                     eprintln!("downloading {} ({} MB)", f.path, f.size / 1_000_000);
-                    let url = format!("{}/{}/{}", m.source, m.revision, f.path);
-                    let body = ureq::get(&url)
-                        .call()
-                        .with_context(|| url.clone())?
-                        .into_body();
-                    Ok(Box::new(body.into_reader()))
+                    download(&m, f)
                 })?;
                 if cli.json {
                     println!(
@@ -331,6 +322,20 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Resume => halt::resume(&home, cli.json),
         Cmd::Report { worker } => night::show(&home, &worker, cli.json),
     }
+}
+
+/// The only place that uses the network, and only when asked to install.
+fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
+    ensure!(
+        m.source.starts_with("https://"),
+        "model source must use https"
+    );
+    let url = format!("{}/{}/{}", m.source, m.revision, f.path);
+    let body = ureq::get(&url)
+        .call()
+        .with_context(|| url.clone())?
+        .into_body();
+    Ok(Box::new(body.into_reader()))
 }
 
 fn open_chat(
