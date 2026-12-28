@@ -7,6 +7,7 @@ use serde::Deserialize;
 use std::{
     collections::{BTreeSet, HashMap},
     fs::File,
+    io::{BufWriter, Write},
     path::Path,
     sync::Arc,
 };
@@ -127,6 +128,68 @@ impl Checkpoint {
     }
 }
 
+/// Write f32 vectors and one metadata string, replacing `path` in one step.
+pub fn save_f32(path: &Path, note: &str, tensors: &[(String, &[f32])]) -> Result<()> {
+    let mut header = serde_json::Map::new();
+    header.insert("__metadata__".into(), serde_json::json!({ "note": note }));
+    let mut at = 0;
+    for (name, data) in tensors {
+        let end = at + 4 * data.len();
+        header.insert(
+            name.clone(),
+            serde_json::json!({"dtype": "F32", "shape": [data.len()], "data_offsets": [at, end]}),
+        );
+        at = end;
+    }
+    let mut header = serde_json::to_vec(&header)?;
+    header.resize(header.len().next_multiple_of(8), b' ');
+    let temporary = path.with_extension("partial");
+    let mut f = BufWriter::new(File::create(&temporary)?);
+    f.write_all(&(header.len() as u64).to_le_bytes())?;
+    f.write_all(&header)?;
+    for v in tensors.iter().flat_map(|(_, data)| *data) {
+        f.write_all(&v.to_le_bytes())?;
+    }
+    f.into_inner()?.sync_all()?;
+    std::fs::rename(&temporary, path)?;
+    Ok(())
+}
+
+/// Read a file written by `save_f32`.
+pub fn load_f32(path: &Path) -> Result<(String, HashMap<String, Vec<f32>>)> {
+    let raw = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    let (len, rest) = raw.split_first_chunk::<8>().context("file is truncated")?;
+    let len = usize::try_from(u64::from_le_bytes(*len))?;
+    ensure!(len <= rest.len(), "file is truncated");
+    let (header, data) = rest.split_at(len);
+    let mut header: HashMap<String, serde_json::Value> = serde_json::from_slice(header)?;
+    let note = header
+        .remove("__metadata__")
+        .and_then(|m| Some(m.get("note")?.as_str()?.to_string()))
+        .context("file has no description")?;
+    let mut out = HashMap::new();
+    for (name, value) in header {
+        let e: Entry = serde_json::from_value(value)?;
+        let [a, b] = e.data_offsets;
+        ensure!(
+            e.dtype == "F32"
+                && a <= b
+                && b <= data.len()
+                && e.shape == [(b - a) / 4]
+                && (b - a) % 4 == 0,
+            "tensor {name} is damaged"
+        );
+        let values = data[a..b]
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|v| f32::from_le_bytes(*v))
+            .collect();
+        out.insert(name, values);
+    }
+    Ok((note, out))
+}
+
 fn widen(bytes: &[u8]) -> impl Iterator<Item = f32> + '_ {
     bytes
         .as_chunks::<2>()
@@ -148,6 +211,13 @@ impl Matrix {
 
     pub fn row(&self, i: usize) -> Vec<f32> {
         widen(self.row_bytes(i)).collect()
+    }
+
+    /// `out += scale * row(i)`
+    pub(crate) fn add_row(&self, i: usize, scale: f32, out: &mut [f32]) {
+        for (o, w) in out.iter_mut().zip(widen(self.row_bytes(i))) {
+            *o += scale * w;
+        }
     }
 
     pub fn dot_row(&self, i: usize, x: &[f32]) -> f32 {

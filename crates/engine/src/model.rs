@@ -1,6 +1,9 @@
 //! Qwen3 decoder, written from the published architecture.
 
-use crate::tensors::{Checkpoint, Matrix};
+use crate::{
+    adapter::{Adapter, Slot},
+    tensors::{Checkpoint, Matrix},
+};
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use serde::Deserialize;
@@ -43,26 +46,28 @@ impl Config {
     }
 }
 
-struct Layer {
-    input_norm: Vec<f32>,
-    q: Matrix,
-    k: Matrix,
-    v: Matrix,
-    o: Matrix,
-    q_norm: Vec<f32>,
-    k_norm: Vec<f32>,
-    post_norm: Vec<f32>,
-    gate: Matrix,
-    up: Matrix,
-    down: Matrix,
+pub(crate) struct Layer {
+    pub(crate) input_norm: Vec<f32>,
+    pub(crate) q: Matrix,
+    pub(crate) k: Matrix,
+    pub(crate) v: Matrix,
+    pub(crate) o: Matrix,
+    pub(crate) q_norm: Vec<f32>,
+    pub(crate) k_norm: Vec<f32>,
+    pub(crate) post_norm: Vec<f32>,
+    pub(crate) gate: Matrix,
+    pub(crate) up: Matrix,
+    pub(crate) down: Matrix,
 }
 
 pub struct Model {
     pub config: Config,
-    embed: Matrix,
-    head: Matrix,
-    norm: Vec<f32>,
-    layers: Vec<Layer>,
+    pub(crate) embed: Matrix,
+    pub(crate) head: Matrix,
+    pub(crate) norm: Vec<f32>,
+    pub(crate) layers: Vec<Layer>,
+    /// Trained add-on applied on top of the frozen weights.
+    pub adapter: Option<Adapter>,
 }
 
 /// Keys and values of every token seen so far, per layer.
@@ -120,7 +125,7 @@ impl KvCache {
     }
 }
 
-fn rms_norm(x: &mut [f32], weight: &[f32], eps: f32) {
+pub(crate) fn rms_norm(x: &mut [f32], weight: &[f32], eps: f32) {
     for row in x.chunks_exact_mut(weight.len()) {
         let mean = row.iter().map(|v| v * v).sum::<f32>() / row.len() as f32;
         let scale = 1.0 / (mean + eps).sqrt();
@@ -131,7 +136,7 @@ fn rms_norm(x: &mut [f32], weight: &[f32], eps: f32) {
 }
 
 /// `x` holds one token per row; returns `x * m^T`.
-fn matmul(x: &[f32], m: &Matrix) -> Vec<f32> {
+pub(crate) fn matmul(x: &[f32], m: &Matrix) -> Vec<f32> {
     let n = x.len() / m.cols;
     // One task per block of output rows. Output is gathered as [out][token],
     // which streams each weight row through the cache once, then transposed.
@@ -160,7 +165,7 @@ fn matmul(x: &[f32], m: &Matrix) -> Vec<f32> {
     out
 }
 
-fn dot(a: &[f32], b: &[f32]) -> f32 {
+pub(crate) fn dot(a: &[f32], b: &[f32]) -> f32 {
     let (ac, at) = a.as_chunks::<16>();
     let (bc, bt) = b.as_chunks::<16>();
     let mut acc = [0f32; 16];
@@ -172,7 +177,7 @@ fn dot(a: &[f32], b: &[f32]) -> f32 {
     acc.iter().sum::<f32>() + at.iter().zip(bt).map(|(x, y)| x * y).sum::<f32>()
 }
 
-fn softmax(x: &mut [f32]) {
+pub(crate) fn softmax(x: &mut [f32]) {
     let max = x.iter().copied().fold(f32::NEG_INFINITY, f32::max);
     let mut sum = 0.0;
     for v in x.iter_mut() {
@@ -219,6 +224,7 @@ impl Model {
             head,
             norm: w.vector("model.norm.weight", h)?,
             layers,
+            adapter: None,
             config: c,
         })
     }
@@ -251,20 +257,20 @@ impl Model {
                 })
             })
             .collect();
-        for (layer, kv) in self.layers.iter().zip(&mut cache.layers) {
+        for (i, (layer, kv)) in self.layers.iter().zip(&mut cache.layers).enumerate() {
             let mut h = x.clone();
             rms_norm(&mut h, &layer.input_norm, c.rms_norm_eps);
-            let h = self.attention(layer, &h, &angles, kv, start);
+            let h = self.attention(i, layer, &h, &angles, kv, start);
             add(&mut x, &h);
 
             let mut h = x.clone();
             rms_norm(&mut h, &layer.post_norm, c.rms_norm_eps);
-            let mut gate = matmul(&h, &layer.gate);
-            let up = matmul(&h, &layer.up);
+            let mut gate = self.linear(i, Slot::Gate, &h, &layer.gate);
+            let up = self.linear(i, Slot::Up, &h, &layer.up);
             for (g, u) in gate.iter_mut().zip(&up) {
                 *g = *g / (1.0 + (-*g).exp()) * u;
             }
-            add(&mut x, &matmul(&gate, &layer.down));
+            add(&mut x, &self.linear(i, Slot::Down, &gate, &layer.down));
         }
         cache.len += tokens.len();
         let mut last = x.split_off(x.len() - c.hidden_size);
@@ -272,8 +278,17 @@ impl Model {
         Ok(matmul(&last, &self.head))
     }
 
+    fn linear(&self, layer: usize, slot: Slot, x: &[f32], w: &Matrix) -> Vec<f32> {
+        let mut y = matmul(x, w);
+        if let Some(a) = &self.adapter {
+            a.layers[layer][slot as usize].add_to(&mut y, x, a.scale());
+        }
+        y
+    }
+
     fn attention(
         &self,
+        i: usize,
         l: &Layer,
         x: &[f32],
         angles: &[(f32, f32)],
@@ -283,8 +298,8 @@ impl Model {
         let c = &self.config;
         let (d, half) = (c.head_dim, c.head_dim / 2);
         let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
-        let mut q = matmul(x, &l.q);
-        let mut k = matmul(x, &l.k);
+        let mut q = self.linear(i, Slot::Q, x, &l.q);
+        let mut k = self.linear(i, Slot::K, x, &l.k);
         rms_norm(&mut q, &l.q_norm, c.rms_norm_eps);
         rms_norm(&mut k, &l.k_norm, c.rms_norm_eps);
         for (m, n) in [(&mut q, heads), (&mut k, kv_heads)] {
@@ -298,15 +313,15 @@ impl Model {
             }
         }
         keys.extend(k);
-        values.extend(matmul(x, &l.v));
+        values.extend(self.linear(i, Slot::V, x, &l.v));
 
         let scale = 1.0 / (d as f32).sqrt();
         let mut out = vec![0f32; q.len()];
         out.par_chunks_exact_mut(d)
             .zip(q.par_chunks_exact(d))
             .enumerate()
-            .for_each(|(i, (out, q))| {
-                let (token, head) = (i / heads, i % heads);
+            .for_each(|(at_, (out, q))| {
+                let (token, head) = (at_ / heads, at_ % heads);
                 let kv = head / (heads / kv_heads);
                 let at = |p: usize| (p * kv_heads + kv) * d;
                 // Only positions up to this token: causal by construction.
@@ -320,11 +335,11 @@ impl Model {
                     }
                 }
             });
-        matmul(&out, &l.o)
+        self.linear(i, Slot::O, &out, &l.o)
     }
 }
 
-fn add(x: &mut [f32], y: &[f32]) {
+pub(crate) fn add(x: &mut [f32], y: &[f32]) {
     for (a, b) in x.iter_mut().zip(y) {
         *a += b;
     }

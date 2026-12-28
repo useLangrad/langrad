@@ -1,0 +1,765 @@
+//! LoRA training on the CPU. The base weights never change.
+//!
+//! This is the reference the graphics card trainer is checked against, and its
+//! own gradients are checked against finite differences.
+
+use crate::{
+    Model,
+    adapter::{Adapter, Lora, SLOTS, Shape, Slot},
+    model::{add, dot, matmul, rms_norm, softmax},
+    tensors::{Matrix, load_f32, save_f32},
+};
+use anyhow::{Context, Result, ensure};
+use rayon::prelude::*;
+use serde::{Deserialize, Serialize};
+use std::path::Path;
+
+/// Tokens to read, and where the answer to learn begins.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Example {
+    pub tokens: Vec<u32>,
+    /// Only tokens from this index on are learned; the rest is the question.
+    pub answer_from: usize,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Settings {
+    pub shape: Shape,
+    pub seed: u64,
+    pub learning_rate: f32,
+    pub weight_decay: f32,
+    pub max_grad_norm: f32,
+    /// Digest of the base model and training data, so a resumed run cannot
+    /// silently mix inputs.
+    pub inputs: String,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Step {
+    pub number: u64,
+    pub loss: f32,
+    pub grad_norm: f32,
+}
+
+pub struct Trainer {
+    pub model: Model,
+    settings: Settings,
+    first: Adapter,
+    second: Adapter,
+    step: u64,
+}
+
+const BETA1: f32 = 0.9;
+const BETA2: f32 = 0.999;
+
+impl Trainer {
+    pub fn new(mut model: Model, settings: Settings) -> Result<Self> {
+        ensure!(
+            settings.learning_rate > 0.0 && settings.learning_rate.is_finite(),
+            "learning rate must be positive"
+        );
+        let adapter = Adapter::new(&model.config, settings.shape, settings.seed)?;
+        let zeros = adapter.zeros_like();
+        model.adapter = Some(adapter);
+        Ok(Self {
+            model,
+            settings,
+            first: zeros.clone(),
+            second: zeros,
+            step: 0,
+        })
+    }
+
+    fn adapter(&self) -> &Adapter {
+        self.model.adapter.as_ref().expect("set in new")
+    }
+
+    /// One AdamW update from a batch of examples.
+    pub fn step(&mut self, batch: &[Example]) -> Result<Step> {
+        let (loss, mut grads) = gradients(&self.model, self.adapter(), batch)?;
+        let norm = grads
+            .parts()
+            .iter()
+            .flat_map(|p| p.iter())
+            .map(|v| f64::from(*v) * f64::from(*v))
+            .sum::<f64>()
+            .sqrt() as f32;
+        // Stop before damaged numbers reach the weights.
+        ensure!(
+            loss.is_finite() && norm.is_finite(),
+            "training became unstable at step {}; nothing was changed",
+            self.step + 1
+        );
+        let clip = (self.settings.max_grad_norm / norm.max(1e-12)).min(1.0);
+        self.step += 1;
+        let t = self.step as i32;
+        let (fix1, fix2) = (1.0 - BETA1.powi(t), 1.0 - BETA2.powi(t));
+        let (rate, decay) = (self.settings.learning_rate, self.settings.weight_decay);
+        let weights = self.model.adapter.as_mut().expect("set in new").parts_mut();
+        let moments = self
+            .first
+            .parts_mut()
+            .into_iter()
+            .zip(self.second.parts_mut());
+        for ((w, (m, v)), g) in weights.into_iter().zip(moments).zip(grads.parts_mut()) {
+            for (((w, m), v), g) in w.iter_mut().zip(m).zip(v).zip(g) {
+                let g = *g * clip;
+                *m = BETA1 * *m + (1.0 - BETA1) * g;
+                *v = BETA2 * *v + (1.0 - BETA2) * g * g;
+                *w -= rate * (*m / fix1 / ((*v / fix2).sqrt() + 1e-8) + decay * *w);
+            }
+        }
+        Ok(Step {
+            number: self.step,
+            loss,
+            grad_norm: norm,
+        })
+    }
+
+    pub fn save(&self, path: &Path) -> Result<()> {
+        let mut all = self.adapter().named("lora");
+        all.extend(self.first.named("first"));
+        all.extend(self.second.named("second"));
+        let note = serde_json::to_string(&(&self.settings, self.step))?;
+        save_f32(path, &note, &all)
+    }
+
+    /// Continue a saved run. Every setting and input must be the same.
+    pub fn resume(model: Model, settings: Settings, path: &Path) -> Result<Self> {
+        let (note, mut data) = load_f32(path)?;
+        let (saved, step): (Settings, u64) =
+            serde_json::from_str(&note).context("not a training checkpoint")?;
+        ensure!(
+            saved == settings,
+            "this checkpoint came from different settings, data or model"
+        );
+        let mut t = Self::new(model, settings)?;
+        t.model
+            .adapter
+            .as_mut()
+            .expect("set in new")
+            .fill("lora", &mut data)?;
+        t.first.fill("first", &mut data)?;
+        t.second.fill("second", &mut data)?;
+        t.step = step;
+        Ok(t)
+    }
+}
+
+/// Mean loss per learned token.
+pub fn loss(model: &Model, adapter: &Adapter, batch: &[Example]) -> Result<f32> {
+    let count = learned(model, batch)?;
+    let total: f64 = batch
+        .iter()
+        .map(|e| Pass::forward(model, adapter, e).loss)
+        .sum();
+    Ok((total / count as f64) as f32)
+}
+
+pub fn gradients(model: &Model, adapter: &Adapter, batch: &[Example]) -> Result<(f32, Adapter)> {
+    let count = learned(model, batch)?;
+    let mut grads = adapter.zeros_like();
+    let mut total = 0.0;
+    for e in batch {
+        let pass = Pass::forward(model, adapter, e);
+        total += pass.loss;
+        pass.backward(model, adapter, 1.0 / count as f32, &mut grads);
+    }
+    Ok(((total / count as f64) as f32, grads))
+}
+
+/// Check a batch and count the tokens to learn.
+fn learned(model: &Model, batch: &[Example]) -> Result<usize> {
+    let c = &model.config;
+    let mut n = 0;
+    for e in batch {
+        ensure!(
+            e.answer_from > 0 && e.answer_from < e.tokens.len(),
+            "a training example needs both a question and an answer"
+        );
+        ensure!(
+            e.tokens.len() <= c.max_position_embeddings
+                && e.tokens.iter().all(|t| (*t as usize) < c.vocab_size),
+            "a training example does not fit this model"
+        );
+        n += e.tokens.len() - e.answer_from;
+    }
+    ensure!(n > 0, "the batch is empty");
+    Ok(n)
+}
+
+/// Input and `x A^T` of one adapted matrix.
+struct Line {
+    x: Vec<f32>,
+    z: Vec<f32>,
+}
+
+struct LayerTape {
+    x: Vec<f32>,
+    lines: [Line; SLOTS],
+    q_raw: Vec<f32>,
+    k_raw: Vec<f32>,
+    q: Vec<f32>,
+    k: Vec<f32>,
+    v: Vec<f32>,
+    middle: Vec<f32>,
+    gate: Vec<f32>,
+    up: Vec<f32>,
+}
+
+struct Pass {
+    loss: f64,
+    tape: Vec<LayerTape>,
+    last: Vec<f32>,
+    /// d loss / d logits for each learned position, before averaging
+    logit_grads: Vec<f32>,
+    angles: Vec<(f32, f32)>,
+    answer_from: usize,
+}
+
+fn rotate(m: &mut [f32], heads: usize, d: usize, angles: &[(f32, f32)], direction: f32) {
+    let half = d / 2;
+    for (row, angles) in m.chunks_exact_mut(heads * d).zip(angles.chunks_exact(half)) {
+        for head in row.chunks_exact_mut(d) {
+            let (a, b) = head.split_at_mut(half);
+            for ((a, b), (cos, sin)) in a.iter_mut().zip(b).zip(angles) {
+                let sin = sin * direction;
+                (*a, *b) = (*a * cos - *b * sin, *b * cos + *a * sin);
+            }
+        }
+    }
+}
+
+/// `g W`: the backward pass of multiplying by a frozen matrix.
+fn matmul_back(g: &[f32], w: &Matrix) -> Vec<f32> {
+    let mut out = vec![0.0; g.len() / w.rows * w.cols];
+    out.par_chunks_exact_mut(w.cols)
+        .zip(g.par_chunks_exact(w.rows))
+        .for_each(|(out, g)| {
+            for (r, g) in g.iter().enumerate() {
+                if *g != 0.0 {
+                    w.add_row(r, *g, out);
+                }
+            }
+        });
+    out
+}
+
+fn norm_back(g: &mut [f32], x: &[f32], weight: &[f32], eps: f32) {
+    let d = weight.len();
+    for (g, x) in g.chunks_exact_mut(d).zip(x.chunks_exact(d)) {
+        let s = 1.0 / (x.iter().map(|v| v * v).sum::<f32>() / d as f32 + eps).sqrt();
+        let pull: f32 = g
+            .iter()
+            .zip(weight)
+            .zip(x)
+            .map(|((g, w), x)| g * w * x)
+            .sum();
+        let pull = pull * s * s * s / d as f32;
+        for ((g, w), x) in g.iter_mut().zip(weight).zip(x) {
+            *g = *g * w * s - x * pull;
+        }
+    }
+}
+
+/// Gradient through one adapted matrix; accumulates the add-on's gradients.
+fn line_back(
+    g: &[f32],
+    w: &Matrix,
+    l: &Lora,
+    line: &Line,
+    scale: f32,
+    into: &mut Lora,
+) -> Vec<f32> {
+    let rank = l.rank;
+    let mut dz = vec![0.0; g.len() / w.rows * rank];
+    for ((dz, g), z) in dz
+        .chunks_exact_mut(rank)
+        .zip(g.chunks_exact(w.rows))
+        .zip(line.z.chunks_exact(rank))
+    {
+        for ((g, b), gb) in g
+            .iter()
+            .zip(l.b.chunks_exact(rank))
+            .zip(into.b.chunks_exact_mut(rank))
+        {
+            let g = g * scale;
+            for (((dz, b), gb), z) in dz.iter_mut().zip(b).zip(gb).zip(z) {
+                *dz += g * b;
+                *gb += g * z;
+            }
+        }
+    }
+    let mut dx = matmul_back(g, w);
+    for ((dz, x), dx) in dz
+        .chunks_exact(rank)
+        .zip(line.x.chunks_exact(w.cols))
+        .zip(dx.chunks_exact_mut(w.cols))
+    {
+        for ((dz, a), ga) in dz
+            .iter()
+            .zip(l.a.chunks_exact(w.cols))
+            .zip(into.a.chunks_exact_mut(w.cols))
+        {
+            for (((dx, a), ga), x) in dx.iter_mut().zip(a).zip(ga).zip(x) {
+                *dx += dz * a;
+                *ga += dz * x;
+            }
+        }
+    }
+    dx
+}
+
+impl Pass {
+    fn forward(m: &Model, adapter: &Adapter, e: &Example) -> Self {
+        let c = &m.config;
+        let (h, d, eps) = (c.hidden_size, c.head_dim, c.rms_norm_eps);
+        let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
+        // The final token is only ever a target, never an input.
+        let inputs = &e.tokens[..e.tokens.len() - 1];
+        let half = d / 2;
+        let angles: Vec<(f32, f32)> = (0..inputs.len())
+            .flat_map(|p| {
+                (0..half).map(move |i| {
+                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
+                    (a.cos() as f32, a.sin() as f32)
+                })
+            })
+            .collect();
+        let scale = adapter.scale();
+        let mut x: Vec<f32> = inputs
+            .iter()
+            .flat_map(|t| m.embed.row(*t as usize))
+            .collect();
+        let mut tape = Vec::with_capacity(m.layers.len());
+        for (l, lora) in m.layers.iter().zip(&adapter.layers) {
+            let line = |slot: Slot, w: &Matrix, x: &[f32]| {
+                let mut y = matmul(x, w);
+                let z = lora[slot as usize].add_to(&mut y, x, scale);
+                (y, Line { x: x.to_vec(), z })
+            };
+            let start = x.clone();
+            let mut n = x.clone();
+            rms_norm(&mut n, &l.input_norm, eps);
+            let (q_raw, lq) = line(Slot::Q, &l.q, &n);
+            let (k_raw, lk) = line(Slot::K, &l.k, &n);
+            let (v, lv) = line(Slot::V, &l.v, &n);
+            let (mut q, mut k) = (q_raw.clone(), k_raw.clone());
+            rms_norm(&mut q, &l.q_norm, eps);
+            rms_norm(&mut k, &l.k_norm, eps);
+            rotate(&mut q, heads, d, &angles, 1.0);
+            rotate(&mut k, kv_heads, d, &angles, 1.0);
+            let mut mixed = vec![0f32; q.len()];
+            mixed
+                .par_chunks_exact_mut(d)
+                .enumerate()
+                .for_each(|(i, out)| {
+                    let (w, at) = attention_weights(i, &q, &k, d, heads, kv_heads);
+                    for (p, w) in w.iter().enumerate() {
+                        for (o, v) in out.iter_mut().zip(&v[at(p)..at(p) + d]) {
+                            *o += w * v;
+                        }
+                    }
+                });
+            let (o, lo) = line(Slot::O, &l.o, &mixed);
+            add(&mut x, &o);
+
+            let middle = x.clone();
+            let mut n = x.clone();
+            rms_norm(&mut n, &l.post_norm, eps);
+            let (gate, lg) = line(Slot::Gate, &l.gate, &n);
+            let (up, lu) = line(Slot::Up, &l.up, &n);
+            let joined: Vec<f32> = gate
+                .iter()
+                .zip(&up)
+                .map(|(g, u)| g / (1.0 + (-g).exp()) * u)
+                .collect();
+            let (down, ld) = line(Slot::Down, &l.down, &joined);
+            add(&mut x, &down);
+            tape.push(LayerTape {
+                x: start,
+                lines: [lq, lk, lv, lo, lg, lu, ld],
+                q_raw,
+                k_raw,
+                q,
+                k,
+                v,
+                middle,
+                gate,
+                up,
+            });
+        }
+        // Position i predicts token i + 1.
+        let last = x.split_off((e.answer_from - 1) * h);
+        let mut n = last.clone();
+        rms_norm(&mut n, &m.norm, eps);
+        let mut logits = matmul(&n, &m.head);
+        let mut loss = 0.0;
+        for (row, want) in logits
+            .chunks_exact_mut(c.vocab_size)
+            .zip(&e.tokens[e.answer_from..])
+        {
+            let want = *want as usize;
+            // Computed from raw scores: the probability itself can round to 0.
+            let top = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            let total: f64 = row.iter().map(|v| f64::from(v - top).exp()).sum();
+            loss += total.ln() - f64::from(row[want] - top);
+            softmax(row);
+            row[want] -= 1.0;
+        }
+        Self {
+            loss,
+            tape,
+            last,
+            logit_grads: logits,
+            angles,
+            answer_from: e.answer_from,
+        }
+    }
+
+    fn backward(mut self, m: &Model, adapter: &Adapter, weight: f32, grads: &mut Adapter) {
+        let c = &m.config;
+        let (h, d, eps) = (c.hidden_size, c.head_dim, c.rms_norm_eps);
+        let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
+        let scale = adapter.scale();
+        for g in &mut self.logit_grads {
+            *g *= weight;
+        }
+        let mut tail = matmul_back(&self.logit_grads, &m.head);
+        norm_back(&mut tail, &self.last, &m.norm, eps);
+        let mut g = vec![0.0; (self.answer_from - 1) * h];
+        g.extend(tail);
+
+        for (i, t) in self.tape.iter().enumerate().rev() {
+            let (l, lora) = (&m.layers[i], &adapter.layers[i]);
+            let into = &mut grads.layers[i];
+            let mut back = |slot: Slot, w: &Matrix, g: &[f32]| {
+                let s = slot as usize;
+                line_back(g, w, &lora[s], &t.lines[s], scale, &mut into[s])
+            };
+            let mut g_gate = back(Slot::Down, &l.down, &g);
+            let mut g_up = g_gate.clone();
+            for (((dg, du), gate), up) in g_gate.iter_mut().zip(&mut g_up).zip(&t.gate).zip(&t.up) {
+                let s = 1.0 / (1.0 + (-gate).exp());
+                *dg *= up * (s + gate * s * (1.0 - s));
+                *du *= gate * s;
+            }
+            let mut n = back(Slot::Gate, &l.gate, &g_gate);
+            add(&mut n, &back(Slot::Up, &l.up, &g_up));
+            norm_back(&mut n, &t.middle, &l.post_norm, eps);
+            add(&mut g, &n);
+
+            let g_mixed = back(Slot::O, &l.o, &g);
+            let mut g_q = vec![0.0; t.q.len()];
+            let mut g_k = vec![0.0; t.k.len()];
+            let mut g_v = vec![0.0; t.v.len()];
+            let root = 1.0 / (d as f32).sqrt();
+            for (i, gm) in g_mixed.chunks_exact(d).enumerate() {
+                let (w, at) = attention_weights(i, &t.q, &t.k, d, heads, kv_heads);
+                let pull: Vec<f32> = (0..w.len())
+                    .map(|p| dot(gm, &t.v[at(p)..at(p) + d]))
+                    .collect();
+                let mean: f32 = w.iter().zip(&pull).map(|(w, p)| w * p).sum();
+                let q = &t.q[i * d..(i + 1) * d];
+                let gq = &mut g_q[i * d..(i + 1) * d];
+                for (p, (w, pull)) in w.iter().zip(&pull).enumerate() {
+                    let ds = w * (pull - mean) * root;
+                    let span = at(p)..at(p) + d;
+                    for (gq, k) in gq.iter_mut().zip(&t.k[span.clone()]) {
+                        *gq += ds * k;
+                    }
+                    for (gk, q) in g_k[span.clone()].iter_mut().zip(q) {
+                        *gk += ds * q;
+                    }
+                    for (gv, gm) in g_v[span].iter_mut().zip(gm) {
+                        *gv += w * gm;
+                    }
+                }
+            }
+            rotate(&mut g_q, heads, d, &self.angles, -1.0);
+            rotate(&mut g_k, kv_heads, d, &self.angles, -1.0);
+            norm_back(&mut g_q, &t.q_raw, &l.q_norm, eps);
+            norm_back(&mut g_k, &t.k_raw, &l.k_norm, eps);
+            let mut n = back(Slot::Q, &l.q, &g_q);
+            add(&mut n, &back(Slot::K, &l.k, &g_k));
+            add(&mut n, &back(Slot::V, &l.v, &g_v));
+            norm_back(&mut n, &t.x, &l.input_norm, eps);
+            add(&mut g, &n);
+        }
+    }
+}
+
+/// Weights of query `i` (token and head) over all earlier positions, and where
+/// each position's key and value start.
+fn attention_weights(
+    i: usize,
+    q: &[f32],
+    k: &[f32],
+    d: usize,
+    heads: usize,
+    kv_heads: usize,
+) -> (Vec<f32>, impl Fn(usize) -> usize) {
+    let (token, head) = (i / heads, i % heads);
+    let kv = head / (heads / kv_heads);
+    let at = move |p: usize| (p * kv_heads + kv) * d;
+    let scale = 1.0 / (d as f32).sqrt();
+    let q = &q[i * d..(i + 1) * d];
+    let mut w: Vec<f32> = (0..=token)
+        .map(|p| dot(q, &k[at(p)..at(p) + d]) * scale)
+        .collect();
+    softmax(&mut w);
+    (w, at)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::KvCache;
+    use std::path::PathBuf;
+
+    struct Dir(PathBuf);
+    impl Drop for Dir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    /// A very small random model in the real file format.
+    fn tiny(name: &str) -> (Dir, Model) {
+        let dir = Dir(std::env::temp_dir().join(format!("ns-train-{name}-{}", std::process::id())));
+        std::fs::create_dir_all(&dir.0).unwrap();
+        let config = r#"{"model_type":"qwen3","hidden_size":24,"intermediate_size":40,
+            "num_hidden_layers":2,"num_attention_heads":4,"num_key_value_heads":2,"head_dim":8,
+            "vocab_size":50,"max_position_embeddings":64,"rms_norm_eps":1e-6,
+            "rope_theta":10000.0,"tie_word_embeddings":true}"#;
+        std::fs::write(dir.0.join("config.json"), config).unwrap();
+        let mut shapes = vec![
+            ("model.embed_tokens.weight".to_string(), vec![50, 24]),
+            ("model.norm.weight".to_string(), vec![24]),
+        ];
+        for i in 0..2 {
+            for (n, s) in [
+                ("input_layernorm", vec![24]),
+                ("post_attention_layernorm", vec![24]),
+                ("self_attn.q_norm", vec![8]),
+                ("self_attn.k_norm", vec![8]),
+                ("self_attn.q_proj", vec![32, 24]),
+                ("self_attn.k_proj", vec![16, 24]),
+                ("self_attn.v_proj", vec![16, 24]),
+                ("self_attn.o_proj", vec![24, 32]),
+                ("mlp.gate_proj", vec![40, 24]),
+                ("mlp.up_proj", vec![40, 24]),
+                ("mlp.down_proj", vec![24, 40]),
+            ] {
+                shapes.push((format!("model.layers.{i}.{n}.weight"), s));
+            }
+        }
+        let mut header = serde_json::Map::new();
+        let mut data = Vec::new();
+        let mut state = 12345u32;
+        for (name, shape) in shapes {
+            let at = data.len();
+            for _ in 0..shape.iter().product::<usize>() {
+                state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let r = (state >> 8) as f32 / (1 << 23) as f32 - 1.0;
+                let v = if shape.len() == 1 {
+                    1.0 + 0.3 * r
+                } else {
+                    0.4 * r
+                };
+                data.extend(((v.to_bits() >> 16) as u16).to_le_bytes());
+            }
+            header.insert(name, serde_json::json!({"dtype": "BF16", "shape": shape, "data_offsets": [at, data.len()]}));
+        }
+        let header = serde_json::to_vec(&header).unwrap();
+        let mut file = (header.len() as u64).to_le_bytes().to_vec();
+        file.extend(header);
+        file.extend(data);
+        std::fs::write(dir.0.join("model.safetensors"), file).unwrap();
+        let model = Model::load(&dir.0).unwrap();
+        (dir, model)
+    }
+
+    fn batch() -> Vec<Example> {
+        vec![
+            Example {
+                tokens: vec![3, 17, 42, 8, 25, 11, 30],
+                answer_from: 3,
+            },
+            Example {
+                tokens: vec![5, 6, 7, 49],
+                answer_from: 2,
+            },
+        ]
+    }
+
+    /// The final normalisation fixes the length of the output vector, which
+    /// limits how certain so small a model can be. Finds the best vector for
+    /// each target directly, without using the trainer.
+    fn lowest_possible(m: &Model, targets: &[usize]) -> f32 {
+        let (h, vocab) = (m.config.hidden_size, m.config.vocab_size);
+        let words: Vec<Vec<f32>> = (0..vocab)
+            .map(|i| {
+                m.head
+                    .row(i)
+                    .iter()
+                    .zip(&m.norm)
+                    .map(|(e, w)| e * w)
+                    .collect()
+            })
+            .collect();
+        let one = |target: usize| {
+            let mut u = words[target].clone();
+            let mut loss = 0.0;
+            for _ in 0..3000 {
+                let length = dot(&u, &u).sqrt() / (h as f32).sqrt();
+                u.iter_mut().for_each(|v| *v /= length);
+                let mut p: Vec<f32> = words.iter().map(|w| dot(w, &u)).collect();
+                softmax(&mut p);
+                loss = -p[target].ln();
+                p[target] -= 1.0;
+                for (p, w) in p.iter().zip(&words) {
+                    u.iter_mut().zip(w).for_each(|(u, w)| *u -= 0.5 * p * w);
+                }
+            }
+            loss
+        };
+        targets.iter().map(|t| one(*t)).sum::<f32>() / targets.len() as f32
+    }
+
+    fn settings() -> Settings {
+        Settings {
+            shape: Shape {
+                rank: 3,
+                alpha: 6.0,
+            },
+            seed: 1,
+            learning_rate: 0.01,
+            weight_decay: 0.0,
+            max_grad_norm: 1.0,
+            inputs: "test".into(),
+        }
+    }
+
+    /// Every one of the 28 trained matrices, against a directly measured slope.
+    #[test]
+    fn gradients_match_measured_slopes() {
+        let (_dir, m) = tiny("slopes");
+        let mut a = Adapter::new(&m.config, settings().shape, 9).unwrap();
+        // B starts at zero, which would hide mistakes in A's gradient.
+        let mut k = 0;
+        for l in a.layers.iter_mut().flatten() {
+            for v in &mut l.b {
+                k += 1;
+                *v = 0.1 * ((k * 37 % 19) as f32 / 9.0 - 1.0);
+            }
+        }
+        let (_, grads) = gradients(&m, &a, &batch()).unwrap();
+        let exact = grads.parts();
+        for part in 0..exact.len() {
+            // Step along the gradient itself: the largest, least noisy signal.
+            let size = exact[part].iter().map(|v| v * v).sum::<f32>().sqrt();
+            assert!(size > 1e-5, "matrix {part} gets no gradient");
+            let at = |h: f32| {
+                let mut moved = a.clone();
+                for (w, g) in moved.parts_mut()[part].iter_mut().zip(exact[part]) {
+                    *w += h * g / size;
+                }
+                f64::from(loss(&m, &moved, &batch()).unwrap())
+            };
+            let h = 0.01;
+            let slope = ((at(h) - at(-h)) / f64::from(2.0 * h)) as f32;
+            assert!(
+                (slope - size).abs() < 0.02 * size + 2e-4,
+                "matrix {part}: measured {slope}, computed {size}"
+            );
+        }
+    }
+
+    #[test]
+    fn learns_saves_and_changes_real_answers() {
+        let (dir, m) = tiny("learns");
+        let base = m.embed.bytes().to_vec();
+        let mut t = Trainer::new(m, settings()).unwrap();
+        let first = t.step(&batch()).unwrap().loss;
+        for _ in 0..150 {
+            t.step(&batch()).unwrap();
+        }
+        let last = loss(&t.model, t.adapter(), &batch()).unwrap();
+        let best = lowest_possible(&t.model, &[8, 25, 11, 30, 7, 49]);
+        assert!(first > 4.0 && best < 0.5);
+        assert!((last - best).abs() < 1e-3, "{first} -> {last}, best {best}");
+        assert_eq!(base, t.model.embed.bytes(), "base weights changed");
+
+        let file = dir.0.join("adapter.safetensors");
+        t.adapter().save(&file).unwrap();
+        let mut fresh = Model::load(&dir.0).unwrap();
+        let next = |m: &Model| {
+            let mut cache = KvCache::new(&m.config, 16).unwrap();
+            let v = m.forward(&[3, 17, 42], &mut cache).unwrap();
+            (0..v.len()).max_by(|a, b| v[*a].total_cmp(&v[*b])).unwrap()
+        };
+        assert_ne!(next(&fresh), 8);
+        fresh.adapter = Some(Adapter::load(&file, &fresh.config).unwrap());
+        assert_eq!(next(&fresh), 8);
+        // Undo: removing the add-on restores the original model.
+        fresh.adapter = None;
+        assert_ne!(next(&fresh), 8);
+    }
+
+    #[test]
+    fn resuming_gives_the_same_result_as_never_stopping() {
+        let (dir, m) = tiny("resume");
+        let mut whole = Trainer::new(m, settings()).unwrap();
+        let file = dir.0.join("run.safetensors");
+        for i in 0..10 {
+            if i == 4 {
+                whole.save(&file).unwrap();
+            }
+            whole.step(&batch()).unwrap();
+        }
+        let load = || Model::load(&dir.0).unwrap();
+        let mut resumed = Trainer::resume(load(), settings(), &file).unwrap();
+        for _ in 4..10 {
+            resumed.step(&batch()).unwrap();
+        }
+        assert_eq!(whole.adapter(), resumed.adapter());
+
+        let other = Settings {
+            inputs: "other data".into(),
+            ..settings()
+        };
+        assert!(Trainer::resume(load(), other, &file).is_err());
+        let bytes = std::fs::read(&file).unwrap();
+        std::fs::write(&file, &bytes[..bytes.len() - 5]).unwrap();
+        assert!(Trainer::resume(load(), settings(), &file).is_err());
+    }
+
+    #[test]
+    fn unstable_or_invalid_training_stops() {
+        let (_dir, m) = tiny("unstable");
+        let mut t = Trainer::new(m, settings()).unwrap();
+        for bad in [
+            Example {
+                tokens: vec![1, 2],
+                answer_from: 0,
+            },
+            Example {
+                tokens: vec![1, 2],
+                answer_from: 2,
+            },
+            Example {
+                tokens: vec![1, 999],
+                answer_from: 1,
+            },
+        ] {
+            assert!(t.step(&[bad]).is_err());
+        }
+        assert!(t.step(&[]).is_err());
+        t.model.adapter.as_mut().unwrap().layers[0][0].b[0] = f32::NAN;
+        let before = t.adapter().layers[1][3].clone();
+        assert!(t.step(&batch()).is_err());
+        assert_eq!(before, t.adapter().layers[1][3]);
+        assert_eq!(t.step, 0);
+    }
+}
