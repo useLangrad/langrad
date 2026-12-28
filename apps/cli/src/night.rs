@@ -11,7 +11,10 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{Chat, store::Store};
-use eval::Task;
+use eval::{
+    Task,
+    skills::{self, damaged},
+};
 use learn::{
     Corrections,
     versions::{Version, Workers},
@@ -72,6 +75,20 @@ struct Report {
     /// Chance of a result at least this good if nothing had really changed
     luck: f64,
     verdict: String,
+    /// General questions, answered right before and after; missing in reports
+    /// of older versions
+    #[serde(default)]
+    general: Option<General>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct General {
+    old_right: usize,
+    new_right: usize,
+    total: usize,
+    /// Questions the old version answered right and the new one does not
+    lost: Vec<String>,
+    damaged: bool,
 }
 
 /// Exact one-sided sign test on the tasks whose result changed.
@@ -205,21 +222,26 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
         }
         wait();
     };
-    let mut score = |adapter: Option<&Path>| -> Result<Vec<Value>> {
-        let mut results = Vec::new();
+    let questions = skills::questions();
+    let mut score = |adapter: Option<&Path>| -> Result<(Vec<Value>, Vec<bool>)> {
+        let (mut results, mut general) = (Vec::new(), Vec::new());
         loop {
             wait();
             let mut chat = Chat::load(&model, a.recipe.device, 2048, adapter)?;
-            match exam::sit(&mut chat, &tasks, &mut results, interrupted)? {
-                None => return Ok(results),
+            let stopped = match exam::sit(&mut chat, &tasks, &mut results, interrupted)? {
+                None => exam::general(&mut chat, &questions, &mut general, interrupted)?,
+                stopped => stopped,
+            };
+            match stopped {
+                None => return Ok((results, general)),
                 Some(reason) => note(reason),
             }
         }
     };
     eprintln!("checking {}", number_name(old.number));
-    let before = score(old.adapter.as_deref())?;
+    let (before, general_before) = score(old.adapter.as_deref())?;
     eprintln!("checking the new version");
-    let after = score(Some(&trained))?;
+    let (after, general_after) = score(Some(&trained))?;
 
     let changed = |from: &[Value], to: &[Value]| -> Vec<String> {
         from.iter()
@@ -234,6 +256,28 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     let (old_passed, new_passed) = (passed(&before), passed(&after));
     let luck = luck(newly_fixed.len(), newly_broken.len());
     let verdict = verdict(old_passed, new_passed, luck);
+
+    let right = |r: &[bool]| r.iter().filter(|r| **r).count();
+    let lost: Vec<String> = questions
+        .iter()
+        .zip(general_before.iter().zip(&general_after))
+        .filter(|(_, (old, new))| **old && !**new)
+        .map(|(q, _)| q.question.clone())
+        .collect();
+    let (old_right, new_right) = (right(&general_before), right(&general_after));
+    let gained = new_right + lost.len() - old_right;
+    let general = General {
+        old_right,
+        new_right,
+        total: questions.len(),
+        damaged: damaged(
+            lost.len(),
+            gained,
+            questions.len(),
+            self::luck(lost.len(), gained),
+        ),
+        lost,
+    };
 
     let mut db = Workers::open(home)?;
     let about = format!("night, {learned_from} corrections, {verdict}");
@@ -260,6 +304,7 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
         newly_broken,
         luck,
         verdict: verdict.into(),
+        general: Some(general),
     };
     let reports = folder.join("reports");
     fs::create_dir_all(&reports)?;
@@ -336,6 +381,18 @@ pub fn show(home: &Path, worker: &str, as_json: bool) -> Result<()> {
             _ => "Result: not proven. The difference could be luck",
         }
     );
+    if let Some(g) = &r.general {
+        println!(
+            "\nGeneral questions: {} of {} right before, {} now",
+            g.old_right, g.total, g.new_right
+        );
+        if g.damaged {
+            println!("Warning: this training made other answers worse. For example:");
+            for q in g.lost.iter().take(3) {
+                println!("  {}", q.trim_end_matches(" Reply with only the answer."));
+            }
+        }
+    }
     if version.active {
         println!("You are using version {n}. To go back: langrad undo {worker}");
     } else if !version.rejected {

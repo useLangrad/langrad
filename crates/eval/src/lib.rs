@@ -3,6 +3,7 @@
 
 pub mod mutate;
 mod sandbox;
+pub mod skills;
 
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};

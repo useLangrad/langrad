@@ -2,9 +2,16 @@
 
 use anyhow::Result;
 use engine::{Chat, SamplerConfig};
-use eval::{Outcome, Runner, Task, extract_code};
+use eval::{Outcome, Runner, Task, extract_code, skills::Question};
 use serde_json::{Value, json};
 use std::{ops::ControlFlow, path::Path};
+
+const GREEDY: SamplerConfig = SamplerConfig {
+    temperature: 0.0,
+    top_p: 1.0,
+    top_k: 1,
+    seed: 0,
+};
 
 /// Continue an exam from the first unanswered task. Stops early, keeping the
 /// answers so far, as soon as `pause` gives a reason.
@@ -15,17 +22,11 @@ pub fn sit(
     mut pause: impl FnMut() -> Option<String>,
 ) -> Result<Option<String>> {
     let runner = Runner::new()?;
-    let greedy = SamplerConfig {
-        temperature: 0.0,
-        top_p: 1.0,
-        top_k: 1,
-        seed: 0,
-    };
     for t in &tasks[results.len()..] {
         if let Some(reason) = pause() {
             return Ok(Some(reason));
         }
-        let a = chat.ask(&t.prompt(), 400, greedy, |_| ControlFlow::Continue(()))?;
+        let a = chat.ask(&t.prompt(), 400, GREEDY, |_| ControlFlow::Continue(()))?;
         let code = extract_code(&a.text);
         let outcome = match code {
             None => Outcome::NoCode,
@@ -41,6 +42,23 @@ pub fn sit(
         );
         results
             .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
+    }
+    Ok(None)
+}
+
+/// Ask the general questions, continuing like `sit`.
+pub fn general(
+    chat: &mut Chat,
+    questions: &[Question],
+    results: &mut Vec<bool>,
+    mut pause: impl FnMut() -> Option<String>,
+) -> Result<Option<String>> {
+    for q in &questions[results.len()..] {
+        if let Some(reason) = pause() {
+            return Ok(Some(reason));
+        }
+        let a = chat.ask(&q.question, 60, GREEDY, |_| ControlFlow::Continue(()))?;
+        results.push(q.correct(&a.text));
     }
     Ok(None)
 }
