@@ -5,6 +5,7 @@
 //! but keeps a note of which trained versions had used it.
 
 mod secrets;
+pub mod versions;
 
 use anyhow::{Context, Result, bail, ensure};
 use rusqlite::{Connection, OptionalExtension, Row, params};
@@ -42,6 +43,37 @@ pub struct New {
     pub why: String,
 }
 
+/// Open a database only this user can read, creating its tables the first time.
+fn open_private(path: &Path, tables: &str) -> Result<Connection> {
+    if let Some(folder) = path.parent() {
+        fs::create_dir_all(folder)?;
+    }
+    let mut options = fs::OpenOptions::new();
+    options.create(true).append(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options
+        .open(path)
+        .with_context(|| format!("opening {}", path.display()))?;
+    let mut db = Connection::open(path)?;
+    db.busy_timeout(std::time::Duration::from_secs(5))?;
+    // secure_delete overwrites deleted text instead of leaving it in the file.
+    db.execute_batch("PRAGMA secure_delete = ON; PRAGMA foreign_keys = ON;")?;
+    let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    let version: i64 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    ensure!(
+        version <= 1,
+        "{} was made by a newer version of this app",
+        path.display()
+    );
+    if version == 0 {
+        tx.execute_batch(tables)?;
+        tx.execute_batch("PRAGMA user_version = 1;")?;
+    }
+    tx.commit()?;
+    Ok(db)
+}
+
 pub struct Corrections(Connection);
 
 const FIELDS: &str =
@@ -74,32 +106,9 @@ fn squash(s: &str) -> String {
 
 impl Corrections {
     pub fn open(home: &Path) -> Result<Self> {
-        fs::create_dir_all(home)?;
-        let path = home.join("corrections.db");
-        // Private from the first byte: only this user may read it.
-        let mut options = fs::OpenOptions::new();
-        options.create(true).append(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        options
-            .open(&path)
-            .with_context(|| format!("opening {}", path.display()))?;
-        let db = Connection::open(&path)?;
-        db.busy_timeout(std::time::Duration::from_secs(5))?;
-        // Overwrite deleted text instead of leaving it in the file.
-        db.execute_batch(
-            "PRAGMA secure_delete = ON;
-             PRAGMA foreign_keys = ON;",
-        )?;
-        let version: i64 = db.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        ensure!(
-            version <= 1,
-            "the corrections file was made by a newer version of this app"
-        );
-        if version == 0 {
-            db.execute_batch(
-                "BEGIN IMMEDIATE;
-                 CREATE TABLE IF NOT EXISTS corrections (
+        let db = open_private(
+            &home.join("corrections.db"),
+            "CREATE TABLE corrections (
                      id INTEGER PRIMARY KEY AUTOINCREMENT,
                      created INTEGER NOT NULL,
                      status TEXT NOT NULL CHECK (status IN ('waiting', 'approved', 'rejected')),
@@ -109,15 +118,12 @@ impl Corrections {
                      prompt TEXT NOT NULL, wrong TEXT NOT NULL, right_ TEXT NOT NULL,
                      why TEXT NOT NULL
                  );
-                 CREATE TABLE IF NOT EXISTS used (
+                 CREATE TABLE used (
                      correction INTEGER NOT NULL,
                      run TEXT NOT NULL,
                      PRIMARY KEY (correction, run)
-                 );
-                 PRAGMA user_version = 1;
-                 COMMIT;",
-            )?;
-        }
+                 );",
+        )?;
         Ok(Self(db))
     }
 
@@ -272,9 +278,9 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    struct Home(PathBuf);
+    pub(crate) struct Home(pub PathBuf);
     impl Home {
-        fn new(name: &str) -> Self {
+        pub fn new(name: &str) -> Self {
             let p = std::env::temp_dir().join(format!("learn-{name}-{}", std::process::id()));
             let _ = fs::remove_dir_all(&p);
             Self(p)
