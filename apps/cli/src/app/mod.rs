@@ -58,9 +58,11 @@ pub struct AppArgs {
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
 /// Models a new user can choose from, the most capable one first.
-const OFFERED: [&str; 2] = [
+const OFFERED: [&str; 4] = [
     include_str!("../../../../fixtures/qwen3-1.7b.json"),
     include_str!("../../../../fixtures/qwen3-0.6b.json"),
+    include_str!("../../../../fixtures/qwen3-1.7b-uncensored.json"),
+    include_str!("../../../../fixtures/qwen3-0.6b-uncensored.json"),
 ];
 
 type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
@@ -381,7 +383,7 @@ impl App {
                 let all: Vec<Value> = all
                     .iter()
                     .map(|m| {
-                        json!({"name": m.name, "license": m.license, "installed": store.path(&m.name).is_ok(),
+                        json!({"name": m.name, "license": m.license, "by": m.source.split('/').nth(3), "installed": store.path(&m.name).is_ok(),
                                "bytes": m.files.iter().map(|f| f.size).sum::<u64>()})
                     })
                     .collect();

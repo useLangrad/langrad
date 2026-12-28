@@ -157,3 +157,4 @@ Belum ada catatan.
 Catatan tersimpan.
 Jawaban sudah siap.
 Ke bagian utama
+Tanpa sensor: lebih jarang menolak pertanyaan. Diubah oleh {name}, bukan oleh Qwen. Jawabannya bisa salah atau menyinggung.

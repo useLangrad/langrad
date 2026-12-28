@@ -1,0 +1,33 @@
+{
+  "name": "qwen3-0.6b-uncensored",
+  "license": "Apache-2.0",
+  "source": "https://huggingface.co/p-e-w/Qwen3-0.6B-heretic/resolve",
+  "revision": "c3d06ae7c45a3af564174fbde6aa64d039235419",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 1417,
+      "sha256": "5dcb8ca78ae8796a2bda7400a19085aa340af784e03631a9f1fa993adc1cda09"
+    },
+    {
+      "path": "generation_config.json",
+      "size": 214,
+      "sha256": "711da27b174af517fc8a98758cdd2714f1d42abb4fe9e21024db0dc7336417d1"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 11422650,
+      "sha256": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 694,
+      "sha256": "04b1682c59acbd057f4c9072297faa73d56fc9de053094c659cdb4c464f58f86"
+    },
+    {
+      "path": "model.safetensors",
+      "size": 1192135096,
+      "sha256": "99dcdfbff0c0155f4716aac5942b1314a075a4e91a9fdb356c26ae4278047af8"
+    }
+  ]
+}

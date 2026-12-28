@@ -157,3 +157,4 @@ Noch keine Notizen.
 Die Notiz ist gespeichert.
 Die Antwort ist fertig.
 Zum Hauptbereich
+Unzensiert: lehnt weniger Fragen ab. Geändert von {name}, nicht von Qwen. Die Antworten können falsch oder anstößig sein.

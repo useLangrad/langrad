@@ -157,3 +157,4 @@ Nie ma jeszcze notatek.
 Notatka jest zapisana.
 Odpowiedź jest gotowa.
 Przejdź do głównej części
+Bez cenzury: odrzuca mniej pytań. Zmieniony przez {name}, nie przez Qwen. Odpowiedzi mogą być błędne lub obraźliwe.

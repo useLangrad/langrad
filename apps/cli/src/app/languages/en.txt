@@ -157,3 +157,4 @@ No notes yet.
 The note is saved.
 The answer is ready.
 Go to the main area
+Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.

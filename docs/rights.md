@@ -6,8 +6,10 @@
 |---|---|---|---|
 | Qwen3 0.6B | Qwen team, Alibaba Cloud | Apache-2.0 | Tests and quick answers |
 | Qwen3 1.7B | Qwen team, Alibaba Cloud | Apache-2.0 | Workers and training |
+| [Huihui-Qwen3-1.7B-abliterated-v2](https://huggingface.co/huihui-ai/Huihui-Qwen3-1.7B-abliterated-v2) | huihui-ai, from Qwen3 1.7B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
+| [Qwen3-0.6B-heretic](https://huggingface.co/p-e-w/Qwen3-0.6B-heretic) | p-e-w, from Qwen3 0.6B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 
-The exact versions and the digest of every file are in `fixtures/qwen3-0.6b.json` and `fixtures/qwen3-1.7b.json`. The models are downloaded by the user and are not part of this repository.
+The exact versions and the digest of every file are in `fixtures/qwen3-*.json`. The models are downloaded by the user and are not part of this repository.
 
 ## Data
 

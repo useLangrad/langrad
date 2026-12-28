@@ -29,7 +29,18 @@ pub struct Config {
 impl Config {
     pub fn load(dir: &Path) -> Result<Self> {
         let raw = std::fs::read(dir.join("config.json")).context("reading config.json")?;
-        let c: Config = serde_json::from_slice(&raw).context("config.json")?;
+        let mut raw: serde_json::Value = serde_json::from_slice(&raw).context("config.json")?;
+        // Newer files keep the rotation settings in a group of their own.
+        let rope = raw["rope_parameters"].take();
+        if !rope.is_null() {
+            ensure!(
+                rope["rope_type"] == "default",
+                "unsupported rope type {}",
+                rope["rope_type"]
+            );
+            raw["rope_theta"] = rope["rope_theta"].clone();
+        }
+        let c: Config = serde_json::from_value(raw).context("config.json")?;
         ensure!(
             c.model_type == "qwen3",
             "unsupported model type {:?}; this engine runs qwen3",
@@ -342,5 +353,33 @@ impl Model {
 pub(crate) fn add(x: &mut [f32], y: &[f32]) {
     for (a, b) in x.iter_mut().zip(y) {
         *a += b;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_both_layouts_of_the_rotation_settings() {
+        let dir = std::env::temp_dir().join(format!("langrad-config-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let load = |rope: &str| {
+            let text = format!(
+                r#"{{"model_type":"qwen3","hidden_size":8,"intermediate_size":8,
+                "num_hidden_layers":1,"num_attention_heads":2,"num_key_value_heads":1,
+                "head_dim":4,"vocab_size":9,"max_position_embeddings":16,
+                "rms_norm_eps":1e-6{rope}}}"#
+            );
+            std::fs::write(dir.join("config.json"), text).unwrap();
+            Config::load(&dir)
+        };
+        let old = load(r#","rope_theta":5000"#).unwrap();
+        let new = r#","rope_parameters":{"rope_theta":5000,"rope_type":"default"}"#;
+        assert_eq!(old.rope_theta, load(new).unwrap().rope_theta);
+        let other = r#","rope_parameters":{"rope_theta":5000,"rope_type":"yarn"}"#;
+        assert!(load(other).is_err());
+        assert!(load("").is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
