@@ -1,18 +1,17 @@
+mod conditions;
 mod corrections;
+mod exam;
+mod night;
+mod training;
 mod workers;
 
 use anyhow::{Context, Result, ensure};
-use clap::{Args, Parser, Subcommand};
+use clap::{Parser, Subcommand};
 use engine::{
-    Answer, Chat, Device, Model, SamplerConfig, Tokenizer,
-    adapter::Shape,
-    chat,
+    Answer, Chat, Device, SamplerConfig,
     store::{Manifest, Store},
-    train::{Settings, Trainer, schedule},
 };
-use learn::Corrections;
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use std::{
     io::{Read, Write},
     ops::ControlFlow,
@@ -89,6 +88,8 @@ enum Cmd {
     Versions { worker: String },
     /// Start using a trained version
     Keep { worker: String, version: i64 },
+    /// Refuse a trained version and erase its file
+    Reject { worker: String, version: i64 },
     /// Go back to the version used before the last keep
     Undo { worker: String },
     /// Correct the last answer from `ask`. Saved on this computer only.
@@ -99,46 +100,12 @@ enum Cmd {
         command: corrections::Command,
     },
     /// Train an add-on. Run again to continue after a stop.
-    Train(TrainArgs),
-}
-
-#[derive(Args)]
-struct TrainArgs {
-    /// Learn from a folder or file of bug-fixing tasks
-    #[arg(
-        long,
-        required_unless_present = "corrections",
-        conflicts_with = "corrections"
-    )]
-    suite: Option<PathBuf>,
-    /// Learn from your corrections: only those approved and allowed for training
-    #[arg(long)]
-    corrections: bool,
-    #[arg(long, default_value = "qwen3-1.7b")]
-    model: String,
-    /// Folder for the checkpoint, log and finished add-on
-    #[arg(long)]
-    out: PathBuf,
-    /// How many times to go through all tasks
-    #[arg(long, default_value_t = 3)]
-    passes: usize,
-    #[arg(long, default_value_t = 4)]
-    batch: usize,
-    #[arg(long, default_value_t = 1e-4)]
-    learning_rate: f32,
-    #[arg(long, default_value_t = 16)]
-    rank: usize,
-    #[arg(long, default_value_t = 1)]
-    seed: u64,
-    /// Updates between checkpoints
-    #[arg(long, default_value_t = 25)]
-    save_every: u64,
-    /// Stop after this many updates in total, keeping the checkpoint
-    #[arg(long)]
-    stop_at: Option<u64>,
-    /// auto, cpu or gpu
-    #[arg(long, default_value = "auto")]
-    device: Device,
+    Train(training::TrainArgs),
+    /// Learn from allowed corrections while the computer is idle and plugged in,
+    /// then compare the new version with the current one
+    Night(night::NightArgs),
+    /// Show the latest morning report
+    Report { worker: String },
 }
 
 #[derive(Subcommand)]
@@ -277,15 +244,18 @@ fn run(cli: Cli) -> Result<()> {
         } => {
             let mut chat = open_chat(&store, &model, device, 2048, adapter.as_deref())?;
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
-            evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
+            exam::evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
         Cmd::Worker { command } => workers::run(&home, &store, command, cli.json),
         Cmd::Versions { worker } => workers::versions(&home, &worker, cli.json),
         Cmd::Keep { worker, version } => workers::keep(&home, &worker, version, cli.json),
+        Cmd::Reject { worker, version } => workers::reject(&home, &worker, version, cli.json),
         Cmd::Undo { worker } => workers::undo(&home, &worker, cli.json),
         Cmd::Correct(args) => corrections::correct(&home, &args, cli.json),
         Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
-        Cmd::Train(args) => train(&home, &store, &args, cli.json),
+        Cmd::Train(args) => training::train(&home, &store, &args, cli.json),
+        Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
+        Cmd::Report { worker } => night::show(&home, &worker, cli.json),
     }
 }
 
@@ -330,179 +300,6 @@ fn ask(
         );
     }
     Ok(a)
-}
-
-fn evaluate(
-    chat: &mut Chat,
-    suite: &Path,
-    mut report: serde_json::Value,
-    out: Option<&Path>,
-    json: bool,
-) -> Result<()> {
-    let tasks = eval::load_suite(suite)?;
-    let runner = eval::Runner::new()?;
-    let greedy = SamplerConfig {
-        temperature: 0.0,
-        top_p: 1.0,
-        top_k: 1,
-        seed: 0,
-    };
-    let mut results = Vec::new();
-    let mut passed = 0;
-    for t in &tasks {
-        let a = chat.ask(&t.prompt(), 400, greedy, |_| ControlFlow::Continue(()))?;
-        let code = eval::extract_code(&a.text);
-        let outcome = match code {
-            None => eval::Outcome::NoCode,
-            Some(c) => runner.score(c, &t.tests)?,
-        };
-        // Tells "tried and got it wrong" apart from "changed nothing".
-        let squash = |s: &str| s.split_whitespace().collect::<String>();
-        let unchanged = code.is_some_and(|c| squash(c) == squash(&t.buggy));
-        passed += usize::from(outcome == eval::Outcome::Passed);
-        eprintln!(
-            "{:<16} {outcome:?}{}",
-            t.name,
-            if unchanged { " (unchanged)" } else { "" }
-        );
-        results
-            .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
-    }
-    report["device"] = json!(chat.device());
-    report["decoding"] = json!("greedy");
-    report["passed"] = json!(passed);
-    report["total"] = json!(tasks.len());
-    report["results"] = json!(results);
-    if let Some(p) = out {
-        std::fs::write(p, serde_json::to_vec_pretty(&report)?)?;
-    }
-    if json {
-        println!("{report}");
-    } else {
-        println!("{passed}/{} fixed", tasks.len());
-    }
-    Ok(())
-}
-
-fn train(home: &Path, store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
-    let dir = store.path(&a.model)?;
-    let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
-    let mut used = Vec::new();
-    let pairs: Vec<(String, String)> = match &a.suite {
-        Some(suite) => eval::load_suite(suite)?
-            .iter()
-            .map(|t| (t.prompt(), t.answer()))
-            .collect(),
-        None => Corrections::open(home)?
-            .for_training()?
-            .into_iter()
-            .map(|c| {
-                used.push(c.id);
-                (c.prompt, c.right)
-            })
-            .collect(),
-    };
-    ensure!(
-        !pairs.is_empty(),
-        "nothing to learn from: approve a correction with --allow-training first"
-    );
-    let examples = pairs
-        .iter()
-        .map(|(question, answer)| chat::example(&tokenizer, question, answer))
-        .collect::<Result<Vec<_>>>()?;
-    let longest = examples.iter().map(|e| e.tokens.len()).max().unwrap_or(0);
-    let plan = schedule(examples.len(), a.batch, a.passes, a.seed);
-
-    // Everything that decides the result, so a resumed run cannot mix inputs.
-    let installed = store.list()?.into_iter().find(|m| m.name == a.model);
-    let inputs = json!([installed, examples, a.batch, a.passes]).to_string();
-    let settings = Settings {
-        shape: Shape {
-            rank: a.rank,
-            alpha: 2.0 * a.rank as f32,
-        },
-        seed: a.seed,
-        learning_rate: a.learning_rate,
-        weight_decay: 0.01,
-        max_grad_norm: 1.0,
-        inputs: format!("{:x}", Sha256::digest(inputs)),
-    };
-    std::fs::create_dir_all(&a.out)?;
-    let checkpoint = a.out.join("checkpoint.safetensors");
-    let model = Model::load(&dir)?;
-    let mut trainer = if checkpoint.exists() {
-        let t = Trainer::resume(model, settings, &checkpoint)?;
-        eprintln!("continuing after update {}", t.steps_done());
-        t
-    } else {
-        Trainer::new(model, settings)?
-    };
-    if !used.is_empty() {
-        let run = std::path::absolute(&a.out)?.display().to_string();
-        Corrections::open(home)?.record_use(&run, &used)?;
-    }
-    let mut device = "CPU".to_string();
-    if a.device != Device::Cpu {
-        match trainer.use_gpu(longest) {
-            Ok(name) => device = name,
-            Err(e) if a.device == Device::Gpu => return Err(e),
-            Err(e) => eprintln!("using the CPU: {e:#}"),
-        }
-    }
-    eprintln!(
-        "{} examples, {} tokens in all, longest {longest}, {} updates, on {device}",
-        examples.len(),
-        examples.iter().map(|e| e.tokens.len()).sum::<usize>(),
-        plan.len()
-    );
-    let mut log = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(a.out.join("log.jsonl"))?;
-    let end = a.stop_at.map_or(plan.len(), |n| plan.len().min(n as usize));
-    let start = std::time::Instant::now();
-    let first = trainer.steps_done() as usize;
-    for (i, picks) in plan.iter().enumerate().take(end).skip(first) {
-        let batch: Vec<_> = picks.iter().map(|p| examples[*p].clone()).collect();
-        let s = trainer.step(&batch)?;
-        writeln!(
-            log,
-            "{}",
-            json!({"update": s.number, "loss": s.loss, "grad_norm": s.grad_norm,
-                   "seconds": start.elapsed().as_secs_f64()})
-        )?;
-        let left = start.elapsed().as_secs_f64() / (i + 1 - first) as f64 * (end - i - 1) as f64;
-        eprintln!(
-            "update {}/{} loss {:.4}, about {:.0} min left",
-            s.number,
-            plan.len(),
-            s.loss,
-            left / 60.0
-        );
-        if s.number % a.save_every.max(1) == 0 || i + 1 == end {
-            trainer.save(&checkpoint)?;
-        }
-    }
-    let finished = trainer.steps_done() as usize == plan.len();
-    let adapter = a.out.join("adapter.safetensors");
-    if finished {
-        trainer.adapter().save(&adapter)?;
-    }
-    if json {
-        println!(
-            "{}",
-            json!({"finished": finished, "updates": trainer.steps_done(), "device": device,
-                   "adapter": finished.then_some(&adapter)})
-        );
-    } else if finished {
-        println!("trained add-on saved to {}", adapter.display());
-    } else {
-        println!(
-            "stopped after update {}; run again to continue",
-            trainer.steps_done()
-        );
-    }
-    Ok(())
 }
 
 fn doctor(store: &Store, json: bool) -> Result<()> {
@@ -569,6 +366,9 @@ mod tests {
         assert!(ok("n correct --answer-file f --why b"));
         assert!(!ok("n correct --why b"));
         assert!(!ok("n correct --answer a --answer-file f"));
+        assert!(ok(
+            "n night dev --suite s --idle-minutes 0 --on-battery --passes 1"
+        ));
         assert!(ok("n ask hi --worker dev --max-tokens 5"));
         assert!(!ok("n ask hi --worker dev --model m"));
     }
