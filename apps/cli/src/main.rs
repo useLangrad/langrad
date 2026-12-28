@@ -102,6 +102,9 @@ enum Cmd {
         /// Trained add-on to use with the model
         #[arg(long)]
         adapter: Option<PathBuf>,
+        /// Answers allowed for each task; it counts if any of them is right
+        #[arg(long, default_value_t = 1)]
+        answers: usize,
         /// Save the full report, answers included
         #[arg(long)]
         out: Option<PathBuf>,
@@ -297,11 +300,12 @@ fn run(cli: Cli) -> Result<()> {
             model,
             device,
             adapter,
+            answers,
             out,
         } => {
             let mut chat = open_chat(&store, &model, device, 2048, adapter.as_deref())?;
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
-            exam::evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
+            exam::evaluate(&mut chat, &suite, answers, about, out.as_deref(), cli.json)
         }
         Cmd::App(args) => app::run(&home, &args),
         Cmd::Chat(args) => {

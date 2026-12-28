@@ -228,7 +228,7 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
         loop {
             wait();
             let mut chat = Chat::load(&model, a.recipe.device, 2048, adapter)?;
-            let stopped = match exam::sit(&mut chat, &tasks, &mut results, interrupted)? {
+            let stopped = match exam::sit(&mut chat, &tasks, &mut results, 1, interrupted)? {
                 None => exam::general(&mut chat, &questions, &mut general, interrupted)?,
                 stopped => stopped,
             };
