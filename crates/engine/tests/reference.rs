@@ -104,7 +104,7 @@ fn limits_are_errors_not_crashes() {
 fn gpu_matches_reference_and_cpu() {
     let (r, dir) = setup();
     let cpu = Model::load(&dir).unwrap();
-    let mut gpu = GpuModel::load(&dir, 256).unwrap();
+    let mut gpu = GpuModel::load(&dir, 256, None).unwrap();
     println!("running on {}", gpu.adapter);
     for run in r.runs {
         gpu.reset();
@@ -143,4 +143,61 @@ fn gpu_matches_reference_and_cpu() {
     println!("150-token prompt, largest difference: {worst}");
     assert!(worst < 1e-2);
     assert!(gpu.forward(&[1; 107]).is_err());
+}
+
+/// One gradient calculation on the real model. No weights are updated.
+#[test]
+#[ignore = "needs the installed qwen3-0.6b model and a graphics card"]
+fn gpu_gradients_match_cpu_on_the_real_model() {
+    use engine::{
+        adapter::{Adapter, Shape},
+        gpu::train::GpuGradients,
+        train::{Example, gradients},
+    };
+    let (r, dir) = setup();
+    let m = Model::load(&dir).unwrap();
+    let shape = Shape {
+        rank: 8,
+        alpha: 16.0,
+    };
+    let mut a = Adapter::new(&m.config, shape, 5).unwrap();
+    // Nonzero B, so that every trained matrix receives a gradient.
+    for l in a.layers.iter_mut().flatten() {
+        let n = l.a.len();
+        for (i, b) in l.b.iter_mut().enumerate() {
+            *b = 0.02 * l.a[i % n];
+        }
+    }
+    let run = &r.runs[2];
+    let tokens: Vec<u32> = run.ids.iter().chain(&run.greedy).copied().collect();
+    let batch = [Example {
+        tokens,
+        answer_from: run.ids.len(),
+    }];
+    let (cpu_loss, cpu) = gradients(&m, &a, &batch).unwrap();
+    let gpu = GpuGradients::new(&m, &a, 128).unwrap();
+    let start = std::time::Instant::now();
+    let (gpu_loss, got) = gpu.gradients(&m, &a, &batch).unwrap();
+    println!(
+        "loss {cpu_loss} on CPU, {gpu_loss} on {}; {:?}",
+        gpu.adapter_name,
+        start.elapsed()
+    );
+    assert!((cpu_loss - gpu_loss).abs() < 1e-3);
+    let mut worst = 0f32;
+    for (x, y) in cpu.layers.iter().flatten().zip(got.layers.iter().flatten()) {
+        for (x, y) in [(&x.a, &y.a), (&x.b, &y.b)] {
+            let size = x.iter().map(|v| v * v).sum::<f32>().sqrt();
+            let off = x
+                .iter()
+                .zip(y)
+                .map(|(a, b)| (a - b).powi(2))
+                .sum::<f32>()
+                .sqrt();
+            assert!(size > 0.0);
+            worst = worst.max(off / size);
+        }
+    }
+    println!("largest relative difference over 392 matrices: {worst}");
+    assert!(worst < 1e-2);
 }

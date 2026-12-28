@@ -6,7 +6,7 @@ use std::time::Instant;
 
 fn main() -> anyhow::Result<()> {
     let dir = std::env::args().nth(1).expect("model folder");
-    let mut m = GpuModel::load(dir.as_ref(), 1100)?;
+    let mut m = GpuModel::load(dir.as_ref(), 1100, None)?;
     println!("{}", m.adapter);
     m.forward(&[1])?; // first run compiles kernels
     for length in [16, 256, 1024] {

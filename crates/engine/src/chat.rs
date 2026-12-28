@@ -34,7 +34,7 @@ impl Backend {
     fn load(dir: &Path, device: Device, context: usize) -> Result<(Self, Option<String>)> {
         let mut note = None;
         if device != Device::Cpu {
-            match GpuModel::load(dir, context) {
+            match GpuModel::load(dir, context, None) {
                 Ok(m) => return Ok((Self::Gpu(Box::new(m)), None)),
                 Err(e) if device == Device::Gpu => return Err(e),
                 Err(e) => note = Some(format!("using the CPU: {e:#}")),
