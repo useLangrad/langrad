@@ -55,11 +55,20 @@ pub fn available() -> Result<()> {
 /// The folder of the user's normal Rust toolchain. Asked from the root folder,
 /// so that settings inside an untrusted project cannot choose another program.
 pub fn rust_folder() -> Result<PathBuf> {
-    let out = Command::new("rustc")
-        .args(["--print", "sysroot"])
-        .current_dir("/")
-        .output()
-        .context("rustc is needed for this")?;
+    let ask = |rustc: &Path| {
+        Command::new(rustc)
+            .args(["--print", "sysroot"])
+            .current_dir("/")
+            .output()
+    };
+    // Programs opened from the Finder do not get the user's PATH.
+    let mut places = vec![PathBuf::from("rustc")];
+    places.extend(std::env::home_dir().map(|h| h.join(".cargo/bin/rustc")));
+    places.extend(["/opt/homebrew/bin/rustc", "/usr/local/bin/rustc"].map(PathBuf::from));
+    let out = places
+        .iter()
+        .find_map(|p| ask(p).ok())
+        .context("Rust is needed for this; install it from https://rustup.rs")?;
     ensure!(out.status.success(), "rustc --print sysroot failed");
     Ok(PathBuf::from(String::from_utf8(out.stdout)?.trim()).canonicalize()?)
 }

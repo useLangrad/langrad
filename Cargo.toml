@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "apps/cli"]
+members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "apps/cli", "apps/desktop"]
+# The window has many dependencies; build it with -p desktop.
+default-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "apps/cli"]
 
 [workspace.package]
 version = "0.1.0"

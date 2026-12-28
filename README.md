@@ -23,6 +23,9 @@ To chat, open Langrad in your browser. Everything stays on your computer:
 cargo run --release -p langrad -- app
 ```
 
+On a Mac, `tools/mac-app.sh FOLDER` puts the same window into Langrad.app. It is not yet signed with an Apple
+certificate, so it is only meant for the Mac it was built on.
+
 ## Checks
 
 ```sh

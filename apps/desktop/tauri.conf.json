@@ -1,0 +1,7 @@
+{
+  "productName": "Langrad",
+  "identifier": "sh.accuard.langrad",
+  "build": {},
+  "app": { "windows": [], "security": { "csp": "default-src 'none'" } },
+  "bundle": { "icon": ["icons/icon.png"] }
+}
