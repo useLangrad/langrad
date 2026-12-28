@@ -113,3 +113,47 @@ Annulla
 Domanda
 Risposta sbagliata
 Risposta giusta
+Esecuzione dei test in una copia chiusa
+Non copiati, perché sono collegamenti o possono contenere segreti: {files}
+Tentativo di riparare {name} in {file}
+È servito: i test sono migliorati
+No, i test non sono migliorati
+No, non si compila o non termina
+No, la risposta non era utilizzabile
+sono state provate tutte le {n} risposte consentite
+è stato raggiunto il limite di tempo
+in src non è stata trovata nessuna funzione usata dai test che falliscono
+nessuna risposta ha fatto passare i test
+Non è stato possibile eseguire i test nella copia chiusa. Se manca una libreria, esegui prima {command} nel progetto.
+Indica il percorso completo della cartella, iniziando con /
+{path} non è stato trovato.
+{path} non è un progetto Rust: manca Cargo.toml.
+Il progetto supera i 500 MB.
+Per questo serve Rust. Installalo da {url}
+Il modello {name} non è installato.
+Scegli prima un assistente o un modello.
+Il tuo assistente è ancora occupato con altro.
+Questa pagina è di un avvio precedente. Apri l'indirizzo mostrato nel terminale.
+{file} è stato modificato dopo la creazione di questa modifica. Non è stato cambiato nulla.
+Su questa modifica è già stato deciso. Apri di nuovo la pagina.
+{name} nel frattempo è stato rinominato, rimosso o aggiunto, quindi le versioni non si possono confrontare.
+{name} ha ancora il problema. Correggilo prima nel progetto.
+La risposta corretta è vuota.
+La risposta corretta è uguale a quella sbagliata.
+Il nome di un assistente può contenere lettere senza accento, cifre, - e _
+Esiste già un assistente di nome {name}.
+Questa versione è in uso, oppure un annullamento potrebbe tornarci. Prima annulla.
+Questa versione manca o è danneggiata. Non è stato cambiato nulla.
+Il file scaricato non corrisponde all'originale. Non è stato installato nulla.
+Non c'è abbastanza spazio libero su questo computer.
+Il download non è riuscito. Controlla la connessione a internet.
+Il messaggio è troppo lungo per questo modello.
+{name} non usa più {calls}. Era parte del problema o una protezione?
+{name} ora usa {calls}, che può terminare il programma
+Caricamento…
+Ancora nessuna modifica. Le riparazioni appariranno qui.
+Non hai ancora un assistente. Dai un nome al primo.
+Ancora nessuna nota.
+La nota è salvata.
+La risposta è pronta.
+Vai all'area principale

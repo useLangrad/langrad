@@ -9,8 +9,111 @@ const el = (tag, props = {}, ...kids) => {
 
 // Texts are written in English here; the chosen language replaces them.
 let texts = {}, language = "en";
-const t = (text, values = {}) => (texts[text] || text).replace(/\{(\w+)\}/g, (all, name) => values[name] ?? all);
+// Names and paths keep their own direction inside a right-to-left text.
+const apart = (value) => (document.dir === "rtl" ? `\u2068${value}\u2069` : value);
+const t = (text, values = {}) => (texts[text] || text).replace(/\{(\w+)\}/g, (all, name) => (name in values ? apart(values[name]) : all));
 const number = (n, digits) => new Intl.NumberFormat(language, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+
+// Messages of the programs behind the window that most users meet. All others
+// are shown as they are, in English.
+const known = [
+  [/^not copied \(links or possible secrets\): (?<files>.+)/, (v) => t("Not copied, because they are links or may hold secrets: {files}", v)],
+  [/^running the project's tests in a closed copy/, () => t("Running the tests in a closed copy")],
+  [/^trying to repair `(?<name>.+)` in (?<file>.+)/, (v) => t("Trying to repair {name} in {file}", v)],
+  [/^yes: the tests improved/, () => t("That helped: the tests improved")],
+  [/^no: the tests did not improve/, () => t("No, the tests did not improve")],
+  [/^no: it does not build or finish/, () => t("No, it does not build or does not finish")],
+  [/^no: the (answer|corrected file) /, () => t("No, the answer could not be used")],
+  [/^tried (?<n>\d+) answers, the most allowed/, (v) => t("all {n} allowed answers were tried", v)],
+  [/^the time limit was reached/, () => t("the time limit was reached")],
+  [/^found no function in `src`/, () => t("no function in src was found that the failing tests use")],
+  [/^no answer made the tests pass/, () => t("no answer made the tests pass")],
+  [/^the project's tests could not run in the closed copy[^\n]*(?<log>[^]*)/, (v) => t("The tests could not run in the closed copy. If a library is missing, run {command} in the project first.", { command: "cargo fetch" }) + v.log],
+  [/^give the whole path of the folder/, () => t("Give the whole path of the folder, starting with /")],
+  [/^opening (?<path>.+): No such file or directory/, (v) => t("{path} was not found.", v)],
+  [/^(?<path>.+) is not a Rust project/, (v) => t("{path} is not a Rust project: it has no Cargo.toml.", v)],
+  [/^the project is larger than 500 MB/, () => t("The project is larger than 500 MB.")],
+  [/^Rust is needed for this/, () => t("Rust is needed for this. Install it from {url}", { url: "https://rustup.rs" })],
+  [/^model (?<name>\S+) is not installed/, (v) => t("The model {name} is not installed.", v)],
+  [/^choose a worker or a model/, () => t("Choose a worker or a model first.")],
+  [/^Your worker is still busy/, () => t("Your worker is still busy with something else.")],
+  [/^This page is from an earlier start/, () => t("This page is from an earlier start. Open the address shown in the terminal.")],
+  [/^(?<file>.+) was edited (since this change was made|after this change);/, (v) => t("{file} was edited after this change was made. Nothing was changed.", v)],
+  [/^change \d+ (was already|is not in use)/, () => t("This change was already decided. Open the page again.")],
+  [/^`(?<name>.+)` was renamed, removed or added since/, (v) => t("{name} was renamed, removed or added since, so the versions cannot be compared.", v)],
+  [/^`(?<name>.+)` is still the version with the problem/, (v) => t("{name} still has the problem. Correct it in the project first.", v)],
+  [/^the corrected answer is empty/, () => t("The corrected answer is empty.")],
+  [/^the corrected answer is the same/, () => t("The corrected answer is the same as the wrong one.")],
+  [/^a worker name may use/, () => t("A worker name may use letters, digits, - and _")],
+  [/^worker (?<name>\S+) already exists/, (v) => t("There is already a worker named {name}.", v)],
+  [/^version \d+ is in use, or undo/, () => t("This version is in use, or undo could return to it. Undo first.")],
+  [/^version \d+ is missing or damaged/, () => t("This version is missing or damaged. Nothing was changed.")],
+  [/does not match its pinned digest/, () => t("The downloaded file does not match the original. Nothing was installed.")],
+  [/No space left on device/, () => t("There is not enough free space on this computer.")],
+  [/^https:\S+: (?!http status)/, () => t("The download did not work. Check the internet connection.")],
+  [/^the question is \d+ tokens/, () => t("The message is too long for this model.")],
+  [/^`(?<name>.+?)` no longer uses (?<calls>.+)\. Was that/, (v) => t("{name} no longer uses {calls}. Was that part of the problem, or a safeguard?", v)],
+  [/^`(?<name>.+?)` now uses (?<calls>.+), which can end the program/, (v) => t("{name} now uses {calls}, which can end the program", v)],
+];
+function plain(text = "") {
+  for (const [form, words] of known) {
+    const found = form.exec(text);
+    if (found) return words(found.groups || {});
+  }
+  return text;
+}
+// A worker as it is named in a change, with its version.
+const by = (worker) => worker.replace(/ \((?:the untrained model|version (\d+))\)$/, (_, n) => ` (${n ? t("Version {n}", { n }) : t("Untrained model")})`);
+
+// ---- for screen readers and the keyboard
+
+// Read out once, without moving the focus.
+function say(text) {
+  $("say").textContent = "";
+  setTimeout(() => ($("say").textContent = text), 50);
+}
+const wrong = (text) => el("p", { className: "told wrong", role: "alert", textContent: text });
+// `about` tells buttons with the same text apart.
+function label(b, text, about) {
+  b.textContent = text;
+  b.ariaLabel = about ? `${text}: ${about}` : null;
+}
+// Whether the focused button is gone. The conversation can have the focus itself.
+const lost = () => [document.body, $("talk")].includes(document.activeElement);
+// Continue at a card whose button is gone.
+function land(card) {
+  if (!card) return;
+  card.tabIndex = -1;
+  (card.querySelector("summary") || card).focus({ preventScroll: true });
+}
+// The first press only asks. Leaving the button or waiting takes it back.
+function twice(b, name, sure, about, act) {
+  let timer;
+  const back = () => {
+    clearTimeout(timer);
+    b.classList.remove("sure");
+    label(b, name, about);
+  };
+  back();
+  b.onblur = back;
+  b.onclick = () => {
+    if (b.classList.contains("sure")) {
+      back();
+      return act();
+    }
+    b.classList.add("sure");
+    label(b, sure, about);
+    say(sure);
+    timer = setTimeout(back, 10000);
+  };
+}
+// The list of chats is a drawer in a narrow window.
+function drawer(open) {
+  $("side").classList.toggle("show", open);
+  $("main").inert = open;
+  $("menu").ariaExpanded = open;
+  if (open) $("side").querySelector("button:not(:disabled), input").focus();
+}
 
 async function speak() {
   const r = await get("language", { like: navigator.languages });
@@ -22,7 +125,7 @@ async function speak() {
   for (const name of ["placeholder", "aria-label"]) {
     for (const e of document.querySelectorAll(`[${name}]`)) e.setAttribute(name, t(e.getAttribute(name)));
   }
-  $("language").replaceChildren(...r.all.map(([code, name]) => el("option", { value: code, textContent: name, selected: code === language })));
+  $("language").replaceChildren(...r.all.map(([code, name]) => el("option", { value: code, textContent: name, lang: code, selected: code === language })));
   $("language").onchange = async () => {
     await get("language", { choose: $("language").value });
     location.reload();
@@ -36,7 +139,8 @@ async function call(path, body) {
     headers: { "x-langrad-key": key },
     body: JSON.stringify(body || {}),
   }).catch(() => { throw new Error(t("Langrad is not running. Start it again in the terminal.")); });
-  if (!r.ok) throw new Error((await r.json()).error);
+  if (!r.ok) throw new Error(plain((await r.json()).error));
+  $("trouble").textContent = "";
   return r;
 }
 const get = async (path, body) => (await call(path, body)).json();
@@ -45,7 +149,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let projects = false;  // whether the projects are on screen
+let place = "";        // "projects" or "workers" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -63,7 +167,7 @@ function render(into, text) {
   text.split(/^```/m).forEach((block, i) => {
     if (i % 2) {
       const code = block.slice(block.indexOf("\n") + 1);
-      into.append(el("pre", {}, el("code", { textContent: block.includes("\n") ? code : "" })));
+      into.append(el("pre", { tabIndex: 0 }, el("code", { textContent: block.includes("\n") ? code : "" })));
       return;
     }
     let list = null, para = [];
@@ -96,10 +200,16 @@ function render(into, text) {
 
 // ---- conversation
 
+function mark(name) {
+  place = name;
+  for (const id of ["projects", "workers"]) $(id).ariaCurrent = id === name ? "page" : null;
+  $("ask").hidden = !!name;
+}
+
 function show() {
   const talk = $("talk");
-  projects = false;
-  $("ask").hidden = false;
+  mark("");
+  document.title = "Langrad";
   $("export").hidden = !turns.length;
   talk.replaceChildren();
   $("title").textContent = temporary ? t("Temporary chat") : turns[0]?.question || t("New chat");
@@ -127,12 +237,12 @@ function show() {
   talk.scrollTop = talk.scrollHeight;
 }
 
-const mine = (text) => $("talk").append(el("div", { className: "me" }, el("div", { textContent: text })));
+const mine = (text) => $("talk").append(el("div", { className: "me", role: "article", ariaLabel: t("Your message") }, el("div", { dir: "auto", textContent: text })));
 
 function reply(text) {
-  const body = el("div");
+  const body = el("div", { dir: "auto" });
   render(body, text);
-  $("talk").append(el("article", { className: "reply" }, body));
+  $("talk").append(el("article", { className: "reply", ariaLabel: "Langrad" }, body));
   return body;
 }
 
@@ -146,20 +256,21 @@ function tools(body, turn, last, info) {
   button(t("Copy"), async (b) => {
     await navigator.clipboard.writeText(turn.answer);
     b.textContent = t("Copied");
+    say(t("Copied"));
     setTimeout(() => (b.textContent = t("Copy")), 1500);
   });
   if (last) button(t("Try again"), () => !busy && send(turn.question, true));
-  if (!temporary) button(t("Correct"), () => fix(bar, turn));
+  if (!temporary) button(t("Correct"), (b) => fix(bar, turn, b));
   if (info) bar.append(el("span", { textContent: info }));
   body.parentNode.append(bar);
 }
 
-function fix(bar, turn) {
+function fix(bar, turn, from) {
   const old = bar.parentNode.querySelector(".fix");
   if (old) return old.remove();
-  const text = el("textarea", { value: turn.answer });
+  const text = el("textarea", { value: turn.answer, dir: "auto" });
   const may = el("input", { type: "checkbox" });
-  const told = el("p", { className: "told" });
+  const told = el("p", { className: "told", role: "alert" });
   const form = el("form", { className: "fix" },
     el("label", {}, t("What should the answer have been?"), text),
     el("label", { className: "check" }, may, t("My worker may learn from this on this computer")),
@@ -168,7 +279,10 @@ function fix(bar, turn) {
     e.preventDefault();
     try {
       const r = await get("correct", { who: $("who").value, question: turn.question, wrong: turn.answer, right: text.value, may_train: may.checked });
-      form.replaceChildren(el("p", { className: "told", textContent: t("Correction {n} is saved.", { n: r.id }) + " " + (may.checked ? t("Your worker may use it the next time it trains.") : t("It will not be used for training.")) }));
+      const done = t("Correction {n} is saved.", { n: r.id }) + " " + (may.checked ? t("Your worker may use it the next time it trains.") : t("It will not be used for training."));
+      form.replaceChildren(el("p", { className: "told", textContent: done }));
+      from.focus({ preventScroll: true });
+      say(done);
     } catch (err) {
       told.textContent = err.message;
       told.className = "told wrong";
@@ -182,7 +296,9 @@ function fix(bar, turn) {
 function working(on) {
   busy = on;
   $("send").textContent = on ? t("Stop") : t("Send");
-  $("who").disabled = on || (!projects && turns.length > 0);
+  $("who").disabled = on || (!place && turns.length > 0);
+  // These wait until the work is done or stopped.
+  for (const b of $("side").querySelectorAll("button:not(#notes-open)")) b.disabled = on;
 }
 
 async function send(question, again = false) {
@@ -196,22 +312,24 @@ async function send(question, again = false) {
   mine(question);
   const body = reply("");
   body.classList.add("live");
+  body.parentNode.ariaBusy = "true";
+  if (lost()) $("text").focus();
   working(true);
   const talk = $("talk");
   talk.scrollTop = talk.scrollHeight;
-  let text = "", info = "", note = "", failed = null;
+  let text = "", info = "", note = "", failed = null, over = t("The answer is ready.");
   try {
     await stream("send", { chat, temporary, who: $("who").value, question, again, turns: temporary ? turns : [] }, (messages) => {
       const near = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 80;
       for (const m of messages) {
-        if (m.loading) note = t("Starting the model. This takes a few seconds the first time.");
+        if (m.loading) say(note = t("Starting the model. This takes a few seconds the first time."));
         if (m.text) text += m.text;
-        if (m.error) failed = m.error;
+        if (m.error) failed = plain(m.error);
         if (m.done) {
           chat = m.chat;
           const parts = [t("{n} tokens a second, on this computer", { n: number(m.tokens_per_second, 0) })];
-          if (m.finish === "length") parts.push(t("Cut off at the length limit"));
-          if (m.finish === "cancelled") parts.push(t("Stopped"));
+          if (m.finish === "length") parts.push(over = t("Cut off at the length limit"));
+          if (m.finish === "cancelled") parts.push(over = t("Stopped"));
           if (m.left_out) parts.push(t("Oldest messages that no longer fit: {n}", { n: m.left_out }));
           info = parts.join(" · ");
         }
@@ -225,9 +343,10 @@ async function send(question, again = false) {
     failed = err.message;
   }
   body.classList.remove("live");
+  body.parentNode.ariaBusy = "false";
   if (failed) {
     turns = before;
-    body.parentNode.append(el("p", { className: "told wrong", textContent: failed }));
+    body.parentNode.append(wrong(failed));
     if (!again) $("text").value = question;
   } else {
     const turn = { question, answer: text };
@@ -236,6 +355,8 @@ async function send(question, again = false) {
     tools(body, turn, true, info);
     if (!temporary) $("title").textContent = turns[0].question;
     $("export").hidden = false;
+    // Only now, not word by word. A long answer is for the reader to open.
+    say(text.length < 400 ? `${over} ${body.innerText}` : over);
     talk.scrollTop = talk.scrollHeight;
   }
   working(false);
@@ -248,7 +369,7 @@ function start(temp) {
   show();
   working(false);
   chats();
-  $("side").classList.remove("show");
+  drawer(false);
   $("text").focus();
 }
 
@@ -259,7 +380,7 @@ async function stream(path, body, on) {
   const reader = (await call(path, body)).body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
   for (;;) {
-    const { value, done } = await reader.read();
+    const { value, done } = await reader.read().catch(() => ({ done: true })); // the caller sees that the end is missing
     if (done) return;
     const lines = (rest + value).split("\n");
     rest = lines.pop();
@@ -270,7 +391,7 @@ async function stream(path, body, on) {
 const states = () => ({ proposed: t("Waiting for you"), applying: t("Partly applied"), applied: t("In use"), undone: t("Undone"), rejected: t("Refused") });
 
 function changeCard(c) {
-  const card = el("article", { className: "change" });
+  const card = el("article", { className: "change", ariaLabel: c.function });
   const told = el("p", { className: "told", role: "status" });
   const bar = el("div", { className: "acts" });
   const act = (name, path, body, quiet) => {
@@ -278,13 +399,16 @@ function changeCard(c) {
     b.onclick = async () => {
       bar.querySelectorAll("button").forEach((x) => (x.disabled = true));
       try {
-        const next = changeCard(await get(path, { change: c.id, ...body }));
+        const now = await get(path, { change: c.id, ...body });
+        const next = changeCard(now);
         card.replaceWith(next);
-        next.querySelector("button")?.focus({ preventScroll: true });
+        land(next);
+        say(states()[now.state]);
       } catch (err) {
         told.textContent = err.message;
         told.className = "told wrong";
         bar.querySelectorAll("button").forEach((x) => (x.disabled = false));
+        b.focus();
       }
     };
     bar.append(b);
@@ -295,18 +419,18 @@ function changeCard(c) {
   }
   if (c.state === "applying") act(t("Finish"), "apply", { approval: c.approval });
   if (c.state === "applied" || c.state === "applying") act(t("Undo"), "undo", {}, true);
-  const diff = el("pre", { className: "diff", tabIndex: 0 });
+  const diff = el("pre", { className: "diff", tabIndex: 0, role: "group", ariaLabel: c.file });
   for (const line of c.diff.trimEnd().split("\n").filter((l) => !l.startsWith("--- "))) {
     diff.append(el("span", { className: line.startsWith("+++ ") ? "file" : line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: line.replace(/^\+\+\+ /, "") + "\n" }));
   }
   const names = (tests) => tests.map((t) => t.split(" ").pop()).join(", ");
   card.append(
-    el("h3", {}, el("code", { textContent: c.function }), ` · ${c.file}`),
-    el("p", { className: "told", textContent: `${states()[c.state]} · ${c.worker} · ${c.workspace}` }),
+    el("h3", {}, el("code", { textContent: c.function }), " · ", el("bdi", { textContent: c.file })),
+    el("p", { className: "told", textContent: `${states()[c.state]} · ${apart(by(c.worker))} · ${apart(c.workspace)}` }),
     diff,
     el("p", { className: "told", textContent: t("Now passes in the closed copy: {tests}", { tests: names(c.fixed) }) }));
   if (c.remaining.length) card.append(el("p", { className: "told wrong", textContent: t("Still fails: {tests}", { tests: names(c.remaining) }) }));
-  for (const d of c.doubts) card.append(el("p", { className: "told look", textContent: t("Look at this: {text}", { text: d.replaceAll("`", "") }) }));
+  for (const d of c.doubts) card.append(el("p", { className: "told look", textContent: t("Look at this: {text}", { text: plain(d).replaceAll("`", "") }) }));
   if (c.state === "applied") bar.append(learnButton(c, told));
   card.append(bar, told);
   return card;
@@ -332,26 +456,37 @@ function learnButton(c, told) {
     b.replaceWith(el("div", { className: "learn" },
       el("p", { className: "told", textContent: t("Change the function in your editor first. Langrad then compares it with the worker's version.") }),
       el("label", { className: "check" }, may, t("My worker may learn from this on this computer")), save));
+    may.focus();
   };
   return b;
 }
 
-async function showProjects() {
-  if (busy) return;
-  [chat, temporary, turns, projects] = [null, false, [], true];
-  $("side").classList.remove("show");
-  $("title").textContent = t("Projects");
-  $("ask").hidden = true;
+// Leave the conversation for another page.
+function enter(name, title) {
+  [chat, temporary, turns] = [null, false, []];
+  mark(name);
+  drawer(false);
+  $("title").textContent = title;
+  document.title = title + " · Langrad";
   $("export").hidden = true;
   working(false);
-  const folder = el("input", { id: "folder", placeholder: "/Users/you/my-project", spellcheck: false, required: true });
+  $("title").focus();
+}
+
+const sorry = (text, act) => el("div", {}, wrong(text), el("button", { type: "button", className: "quiet", textContent: t("Try again"), onclick: act }));
+const page = (open) => open().catch((err) => $("talk").replaceChildren(sorry(err.message, () => page(open))));
+
+async function showProjects() {
+  if (busy) return;
+  enter("projects", t("Projects"));
+  const folder = el("input", { id: "folder", dir: "ltr", placeholder: "/Users/you/my-project", spellcheck: false, required: true });
   const usual = "Fix the failing tests"; // the model is asked in English
-  const goal = el("input", { id: "goal", value: t(usual), required: true });
+  const goal = el("input", { id: "goal", dir: "auto", value: t(usual), required: true });
   const pick = el("button", { type: "button", className: "quiet", textContent: t("Choose") });
   const go = el("button", { textContent: t("Start") });
   const log = el("ol", { className: "steps", ariaLive: "polite" });
   const result = el("div", { className: "result" });
-  const old = el("div");
+  const old = el("div", {}, said(t("Loading…")));
   const form = el("form", { className: "job" },
     el("label", { htmlFor: "folder", textContent: t("Folder of the Rust project") }), el("div", { className: "line" }, folder, pick),
     el("label", { htmlFor: "goal", textContent: t("What should be done? Functions you name are tried first") }), goal, go);
@@ -361,8 +496,13 @@ async function showProjects() {
     form, log, result, old);
   $("talk").scrollTop = 0;
   const list = async (except) => {
-    const all = (await get("changes")).filter((c) => c.id !== except);
-    old.replaceChildren(...(all.length ? [el("h2", { textContent: t("Earlier changes") }), ...all.map(changeCard)] : []));
+    try {
+      const all = (await get("changes")).filter((c) => c.id !== except);
+      if (all.length) old.replaceChildren(el("h2", { textContent: t("Earlier changes") }), ...all.map(changeCard));
+      else old.replaceChildren(...(except ? [] : [said(t("No changes yet. A repair will be listed here."))]));
+    } catch (err) {
+      old.replaceChildren(sorry(err.message, () => list(except)));
+    }
   };
   pick.onclick = async () => {
     pick.disabled = true;
@@ -370,9 +510,10 @@ async function showProjects() {
       const r = await get("folder");
       if (r.path) folder.value = r.path;
     } catch (err) {
-      result.replaceChildren(el("p", { className: "told wrong", textContent: err.message }));
+      result.replaceChildren(wrong(err.message));
     }
     pick.disabled = false;
+    (folder.value ? folder : pick).focus();
   };
   form.onsubmit = async (e) => {
     e.preventDefault();
@@ -390,7 +531,7 @@ async function showProjects() {
       await stream("repair", { who: $("who").value, workspace: folder.value, goal: goal.value === t(usual) ? usual : goal.value }, (messages) => {
         for (const m of messages) {
           if (m.loading) step(t("Starting the model"));
-          if (m.step) step(m.step.trim());
+          if (m.step) step(plain(m.step.trim()));
           if (m.done || m.error) last = m;
         }
       });
@@ -398,15 +539,20 @@ async function showProjects() {
       last = { error: err.message };
     }
     log.querySelector(".live")?.classList.remove("live");
-    const say = (text, wrong) => result.replaceChildren(el("p", { className: "told" + (wrong ? " wrong" : ""), textContent: text }));
-    if (last?.change) result.replaceChildren(changeCard(last.change));
-    else if (last?.nothing_fails) say(t("All tests already pass, so there is nothing to repair."));
-    else if (last?.gave_up) say(t("No repair found: {reason}. Your project was not changed.", { reason: last.gave_up }), true);
-    else if (last?.error === "stopped") say(t("Stopped. Your project was not changed."));
-    else say(last?.error || t("The work was interrupted. Your project was not changed."), true);
+    const tell = (text, bad) => {
+      result.replaceChildren(bad ? wrong(text) : said(text));
+      if (!bad) say(text);
+    };
+    if (last?.change) {
+      result.replaceChildren(changeCard(last.change));
+      say(`${last.change.function}: ${states()[last.change.state]}`);
+    } else if (last?.nothing_fails) tell(t("All tests already pass, so there is nothing to repair."));
+    else if (last?.error === "stopped" || last?.gave_up === "it was stopped") tell(t("Stopped. Your project was not changed."));
+    else if (last?.gave_up) tell(t("No repair found: {reason}. Your project was not changed.", { reason: plain(last.gave_up) }), true);
+    else tell(plain(last?.error) || t("The work was interrupted. Your project was not changed."), true);
     go.textContent = t("Start");
     working(false);
-    if (projects) list(last?.change?.id).catch(() => {});
+    if (place === "projects") list(last?.change?.id);
   };
   chats();
   await list();
@@ -415,23 +561,24 @@ async function showProjects() {
 // ---- workers, versions and corrections
 
 // Buttons that act on the server, then draw the page again.
-function action(name, path, body, after, { quiet = true, sure = "" } = {}) {
-  const b = el("button", { type: "button", textContent: name, className: quiet ? "quiet" : "" });
-  b.onclick = async () => {
-    if (sure && b.textContent !== sure) {
-      b.textContent = sure;
-      setTimeout(() => (b.textContent = name), 3000);
-      return;
-    }
+function action(name, path, body, after, { quiet = true, sure = "", about = "" } = {}) {
+  const b = el("button", { type: "button", className: quiet ? "quiet" : "" });
+  const act = async () => {
+    b.parentNode.querySelector(".wrong")?.remove();
     b.disabled = true;
     try {
+      if (busy) throw new Error(t("Your worker is still busy with something else."));
       await get(path, typeof body === "function" ? body() : body);
-      await after();
+      await after(b);
     } catch (err) {
+      b.parentNode.append(wrong(err.message));
       b.disabled = false;
-      b.parentNode.append(el("p", { className: "told wrong", role: "alert", textContent: err.message }));
+      b.focus();
     }
   };
+  label(b, name, about);
+  if (sure) twice(b, name, sure, about, act);
+  else b.onclick = act;
   return b;
 }
 
@@ -439,15 +586,17 @@ const said = (text, look) => el("p", { className: "told" + (look ? " look" : "")
 
 function modelCard(m, after) {
   const told = said(`${number(m.bytes / 1e9, 1)} GB · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
-  const card = el("article", { className: "change" }, el("h3", { textContent: m.name }), told);
+  const card = el("article", { className: "change", ariaLabel: m.name }, el("h3", { textContent: m.name }), told);
   if (m.installed) return card;
-  const go = el("button", { type: "button", textContent: t("Download") });
+  const go = el("button", { type: "button" });
+  label(go, t("Download"), m.name);
   go.onclick = async () => {
     if (go.textContent === t("Stop")) return void call("stop");
     if (busy) return;
     working(true);
-    go.textContent = t("Stop");
-    const bar = el("progress", { max: 100, value: 0, ariaLabel: t("Download") });
+    label(go, t("Stop"), m.name);
+    told.classList.remove("wrong");
+    const bar = el("progress", { max: 100, value: 0, ariaLabel: `${t("Download")}: ${m.name}` });
     told.after(bar);
     let last = null;
     try {
@@ -459,10 +608,15 @@ function modelCard(m, after) {
       });
     } catch (err) { last = { error: err.message }; }
     working(false);
-    if (last?.done) return after();
+    if (last?.done) {
+      say(`${m.name}: ${t("Installed")}`);
+      return after(go);
+    }
     bar.remove();
-    go.textContent = t("Download");
-    told.textContent = last?.error === "stopped" ? t("Stopped. Nothing was installed.") : last?.error || t("The download was interrupted.");
+    label(go, t("Download"), m.name);
+    told.textContent = last?.error === "stopped" ? t("Stopped. Nothing was installed.") : plain(last?.error) || t("The download was interrupted.");
+    told.classList.toggle("wrong", last?.error !== "stopped");
+    say(told.textContent);
   };
   card.append(el("div", { className: "acts" }, go));
   return card;
@@ -470,7 +624,7 @@ function modelCard(m, after) {
 
 function workerCard(w, after) {
   const name = (n) => (n ? t("Version {n}", { n }) : t("Untrained model"));
-  const card = el("article", { className: "change" }, el("h3", { textContent: w.name }),
+  const card = el("article", { className: "change", ariaLabel: w.name }, el("h3", { textContent: w.name }),
     said(`${t("In use")}: ${name(w.using)} · ${w.model}`));
   const r = w.report;
   if (r) {
@@ -482,8 +636,8 @@ function workerCard(w, after) {
   for (const v of [...w.versions].reverse()) {
     const bar = el("div", { className: "line version" }, el("span", { textContent: name(v.number) + (v.active ? " · " + t("In use") : v.rejected ? " · " + t("Refused") : "") }), el("small", { textContent: v.note }));
     if (!v.active && !v.rejected) {
-      bar.append(action(t("Use"), "keep", { worker: w.name, version: v.number }, after),
-        action(t("Refuse"), "version-reject", { worker: w.name, version: v.number }, after, { sure: t("Erase this version?") }));
+      bar.append(action(t("Use"), "keep", { worker: w.name, version: v.number }, after, { about: name(v.number) }),
+        action(t("Refuse"), "version-reject", { worker: w.name, version: v.number }, after, { sure: t("Erase this version?"), about: name(v.number) }));
     }
     card.append(bar);
   }
@@ -499,24 +653,34 @@ function correctionCard(c, after) {
   bar.append(action(t("Save"), "correction-approve", () => ({ id: c.id, may_train: may.checked }), after, { quiet: false }));
   if (c.status !== "rejected") bar.append(action(t("Refuse"), "correction-reject", { id: c.id }, after));
   bar.append(action(t("Erase"), "correction-forget", { id: c.id }, after, { sure: t("Erase for good?") }));
-  const part = (title, text) => { const body = el("div"); render(body, text); return [el("h4", { textContent: title }), body]; };
+  const part = (title, text) => { const body = el("div", { dir: "auto" }); render(body, text); return [el("h4", { textContent: title }), body]; };
   return el("details", { className: "change reply" },
-    el("summary", {}, el("span", { textContent: c.prompt.split("\n")[0].slice(0, 90) }), el("small", { textContent: state })),
+    el("summary", {}, el("span", { dir: "auto", textContent: c.prompt.split("\n")[0].slice(0, 90) }), el("small", { textContent: state })),
     ...part(t("Question"), c.prompt), ...part(t("Wrong answer"), c.wrong), ...part(t("Right answer"), c.right),
     el("label", { className: "check" }, may, t("My worker may learn from this on this computer")), bar);
 }
 
 async function showWorkers() {
   if (busy) return;
-  [chat, temporary, turns, projects] = [null, false, [], true];
-  $("side").classList.remove("show");
-  $("title").textContent = t("Workers");
-  $("ask").hidden = true;
-  $("export").hidden = true;
-  working(false);
+  enter("workers", t("Workers"));
+  $("talk").replaceChildren(said(t("Loading…")));
+  await drawWorkers();
+  $("talk").scrollTop = 0;
+  chats();
+}
+
+async function drawWorkers() {
   const [models, workers, corrections] = await Promise.all([get("models"), get("workers"), get("corrections")]);
+  if (place !== "workers") return; // the user went on
   const here = $("talk");
-  const again = async () => { const at = here.scrollTop; await fillWho(); await showWorkers(); here.scrollTop = at; };
+  const redraw = async (from) => {
+    if (place !== "workers") return;
+    const [at, card] = [here.scrollTop, [...here.children].findIndex((c) => c.contains(from))];
+    await fillWho();
+    await drawWorkers();
+    here.scrollTop = at;
+    if (lost()) land(here.children[Math.min(card, here.children.length - 1)]);
+  };
   const ready = models.filter((m) => m.installed);
   const parts = [];
   if (!ready.length) {
@@ -525,8 +689,8 @@ async function showWorkers() {
   } else {
     parts.push(el("div", { className: "intro" }, el("h2", { textContent: t("Your workers") }),
       el("p", { textContent: t("A worker learns only from corrections you allow. You choose which version it uses, and can always go back.") })));
-    parts.push(...workers.map((w) => workerCard(w, again)));
-    const name = el("input", { id: "worker-name", placeholder: "developer", required: true, maxLength: 40 });
+    parts.push(...(workers.length ? workers.map((w) => workerCard(w, redraw)) : [said(t("You have no worker yet. Give the first one a name."))]));
+    const name = el("input", { id: "worker-name", dir: "ltr", placeholder: "developer", required: true, maxLength: 40 });
     const from = el("select", { id: "worker-model", ariaLabel: t("Starts from") }, ...ready.map((m) => el("option", { value: m.name, textContent: m.name })));
     const told = el("p", { className: "told wrong", role: "alert" });
     const form = el("form", { className: "job" }, el("label", { htmlFor: "worker-name", textContent: t("New worker") }),
@@ -534,25 +698,24 @@ async function showWorkers() {
     form.onsubmit = async (e) => {
       e.preventDefault();
       try {
+        if (busy) throw new Error(t("Your worker is still busy with something else."));
         await get("worker-new", { name: name.value.trim(), model: from.value });
-        await again();
+        await redraw(form);
       } catch (err) { told.textContent = err.message; }
     };
     parts.push(form);
     parts.push(el("h2", { textContent: t("Corrections") }));
-    parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, again)) : [said(t("None yet. Use Correct under an answer, or change a repair in your editor."))]));
+    parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, redraw)) : [said(t("None yet. Use Correct under an answer, or change a repair in your editor."))]));
     parts.push(el("h2", { textContent: t("Models") }));
   }
-  parts.push(...models.map((m) => modelCard(m, again)));
+  parts.push(...models.map((m) => modelCard(m, redraw)));
   here.replaceChildren(...parts);
-  here.scrollTop = 0;
-  chats();
 }
 
 async function fillWho() {
   const all = await get("who");
   const old = $("who").value;
-  $("who").replaceChildren(...all.map((w) => el("option", { value: w.id, textContent: w.name })));
+  $("who").replaceChildren(...all.map((w) => el("option", { value: w.id, textContent: w.id.startsWith("model:") ? `${w.id.slice(6)} (${t("Untrained model")})` : w.name })));
   if (all.some((w) => w.id === old)) $("who").value = old;
   return all.length;
 }
@@ -566,24 +729,23 @@ function save(name, text) {
 // ---- saved chats and notes
 
 async function chats() {
-  const all = await get("chats", { words: $("search").value });
   const nav = $("chats");
+  const all = await get("chats", { words: $("search").value }).catch((err) => {
+    nav.replaceChildren(el("div", { className: "none", role: "alert", textContent: err.message }));
+  });
+  if (!all) return;
+  const focused = [...nav.querySelectorAll("button")].indexOf(document.activeElement);
   nav.replaceChildren();
+  if (!all.length && $("search").value) say(t("Nothing found"));
   if (!all.length) nav.append(el("div", { className: "none", textContent: $("search").value ? t("Nothing found") : t("Your chats will be listed here") }));
   for (const c of all) {
-    const drop = el("button", { className: "drop", textContent: t("Erase"), ariaLabel: t("Erase") + ": " + c.title });
-    drop.onclick = async () => {
+    const drop = el("button", { className: "drop", disabled: busy });
+    twice(drop, t("Erase"), t("Erase for good?"), c.title, async () => {
       if (busy) return;
-      if (!drop.classList.contains("sure")) {
-        drop.classList.add("sure");
-        drop.textContent = t("Erase for good?");
-        setTimeout(() => { drop.classList.remove("sure"); drop.textContent = t("Erase"); }, 3000);
-        return;
-      }
       await get("forget", { chat: c.id });
       if (c.id === chat) start(false); else chats();
-    };
-    const open = el("button", { className: "open", textContent: c.title, title: c.title });
+    });
+    const open = el("button", { className: "open", dir: "auto", textContent: c.title, title: c.title, disabled: busy, ariaCurrent: c.id === chat ? "page" : null });
     open.onclick = async () => {
       if (busy) return;
       const r = await get("open", { chat: c.id });
@@ -592,18 +754,38 @@ async function chats() {
       if (r.worker && [...$("who").options].some((o) => o.value === who)) $("who").value = who;
       show();
       working(false);
+      drawer(false);
+      $("title").focus();
       chats();
-      $("side").classList.remove("show");
     };
     nav.append(el("div", { className: "row" + (c.id === chat ? " on" : "") }, open, drop));
   }
+  // Two buttons in each row
+  if (focused >= 0) (nav.querySelectorAll(".open")[Math.min(focused >> 1, all.length - 1)] || $("search")).focus();
 }
 
-async function notes() {
-  const all = await get("notes");
-  $("note-list").replaceChildren(...all.map((n) => el("li", {}, el("span", { textContent: n.text }),
-    el("button", { className: "quiet", type: "button", textContent: t("Erase"), onclick: async () => { await get("note-forget", { note: n.id }); notes(); } }))));
+// Change the notes if a path is given, then list them.
+async function notes(path, body, done = "") {
+  const told = $("note-told");
+  try {
+    if (path) await get(path, body);
+    const all = await get("notes");
+    $("note-list").replaceChildren(...all.map((n) => {
+      const drop = el("button", { className: "quiet", type: "button", onclick: () => { $("note-text").focus(); notes("note-forget", { note: n.id }); } });
+      label(drop, t("Erase"), n.text);
+      return el("li", {}, el("span", { dir: "auto", textContent: n.text }), drop);
+    }));
+    told.className = "";
+    told.textContent = all.length ? done : t("No notes yet.");
+    return true;
+  } catch (err) {
+    told.className = "wrong";
+    told.textContent = err.message;
+  }
 }
+
+// Errors that no page shows itself, such as a lost connection
+addEventListener("unhandledrejection", (e) => ($("trouble").textContent = e.reason?.message || String(e.reason)));
 
 // Opening the address of a newer start in the same tab only changes the key.
 addEventListener("hashchange", () => location.reload());
@@ -629,21 +811,27 @@ $("text").oninput = () => {
 };
 $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
-$("workers").onclick = () => showWorkers().catch((err) => $("talk").append(el("p", { className: "told wrong", textContent: err.message })));
-$("projects").onclick = () => showProjects().catch((err) => $("talk").append(el("p", { className: "told wrong", textContent: err.message })));
+$("workers").onclick = () => page(showWorkers);
+$("projects").onclick = () => page(showProjects);
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
   turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
 $("search").oninput = () => chats();
-$("menu").onclick = () => $("side").classList.toggle("show");
-$("talk").onclick = () => $("side").classList.remove("show");
-$("notes-open").onclick = () => { notes(); $("notes").showModal(); };
+$("skip").onclick = () => { drawer(false); $("title").focus(); };
+$("menu").onclick = () => drawer(true);
+const drawn = () => $("side").classList.contains("show");
+addEventListener("click", (e) => drawn() && !e.composedPath().some((x) => x === $("side") || x === $("menu") || x === $("notes")) && drawer(false));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !drawn() || $("notes").open) return;
+  drawer(false);
+  $("menu").focus();
+});
+matchMedia("(max-width: 47.5em)").onchange = () => drawer(false);
+$("notes-open").onclick = () => { $("note-told").textContent = t("Loading…"); $("notes").showModal(); notes(); };
 $("notes-close").onclick = () => $("notes").close();
 $("note-form").onsubmit = async (e) => {
   e.preventDefault();
   if (!$("note-text").value.trim()) return;
-  await get("note", { text: $("note-text").value });
-  $("note-text").value = "";
-  notes();
+  if (await notes("note", { text: $("note-text").value }, t("The note is saved."))) $("note-text").value = "";
 };
 
 (async () => {
@@ -651,8 +839,8 @@ $("note-form").onsubmit = async (e) => {
     await speak();
     const count = await fillWho();
     start(false);
-    if (!count) await showWorkers();
+    if (!count) await page(showWorkers);
   } catch (err) {
-    $("talk").replaceChildren(el("p", { className: "wrong", textContent: err.message }));
+    $("talk").replaceChildren(sorry(err.message, () => location.reload()));
   }
 })();

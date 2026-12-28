@@ -113,3 +113,47 @@ Cofnij
 Pytanie
 Błędna odpowiedź
 Poprawna odpowiedź
+Uruchamianie testów w zamkniętej kopii
+Nie skopiowano, bo to dowiązania lub pliki, które mogą zawierać sekrety: {files}
+Próba naprawy {name} w {file}
+To pomogło: wyniki testów się poprawiły
+Nie, wyniki testów się nie poprawiły
+Nie, to się nie kompiluje albo nie kończy
+Nie, odpowiedź nie nadawała się do użycia
+wykorzystano limit odpowiedzi ({n})
+osiągnięto limit czasu
+w src nie znaleziono funkcji, której używają testy, które nie przechodzą
+po żadnej odpowiedzi testy nie przeszły
+Nie udało się uruchomić testów w zamkniętej kopii. Jeśli brakuje biblioteki, uruchom najpierw {command} w projekcie.
+Podaj pełną ścieżkę folderu, zaczynając od /
+Nie znaleziono {path}.
+{path} nie jest projektem Rust: brakuje Cargo.toml.
+Projekt jest większy niż 500 MB.
+Do tego potrzebny jest Rust. Zainstaluj go z {url}
+Model {name} nie jest zainstalowany.
+Najpierw wybierz asystenta albo model.
+Twój asystent jest jeszcze zajęty czymś innym.
+Ta strona pochodzi z wcześniejszego uruchomienia. Otwórz adres podany w terminalu.
+Plik {file} był edytowany po utworzeniu tej zmiany. Nic nie zostało zmienione.
+O tej zmianie już zdecydowano. Otwórz stronę ponownie.
+W międzyczasie zmieniono nazwę {name}, usunięto ją lub dodano, więc nie można porównać wersji.
+W {name} nadal jest ten problem. Najpierw popraw to w projekcie.
+Poprawiona odpowiedź jest pusta.
+Poprawiona odpowiedź jest taka sama jak błędna.
+Nazwa asystenta może zawierać litery bez polskich znaków, cyfry, - i _
+Asystent o nazwie {name} już istnieje.
+Ta wersja jest w użyciu albo cofnięcie mogłoby do niej wrócić. Najpierw cofnij wybór.
+Brakuje tej wersji albo jest uszkodzona. Nic nie zostało zmienione.
+Pobrany plik nie zgadza się z oryginałem. Nic nie zainstalowano.
+Na tym komputerze jest za mało wolnego miejsca.
+Pobieranie się nie udało. Sprawdź połączenie z internetem.
+Wiadomość jest za długa dla tego modelu.
+{name} nie używa już {calls}. Czy to była część problemu, czy zabezpieczenie?
+{name} używa teraz {calls}, co może zakończyć program
+Wczytywanie…
+Nie ma jeszcze zmian. Naprawy pojawią się tutaj.
+Nie masz jeszcze asystenta. Nadaj nazwę pierwszemu.
+Nie ma jeszcze notatek.
+Notatka jest zapisana.
+Odpowiedź jest gotowa.
+Przejdź do głównej części

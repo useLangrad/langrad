@@ -113,3 +113,47 @@ Dá a padà
 Ìbéèrè
 Ìdáhùn tí kò tọ̀nà
 Ìdáhùn tó tọ̀nà
+A ń ṣe àwọn ìdánwò nínú àdàkọ tí a tì
+A kò ṣe àdàkọ wọn, nítorí pé ìjápọ̀ ni wọ́n tàbí wọ́n lè ní àṣírí: {files}
+A ń gbìyànjú láti tún {name} ṣe nínú {file}
+Ìyẹn ṣèrànwọ́: èsì ìdánwò ti dára sí i
+Rárá, èsì ìdánwò kò dára sí i
+Rárá, kò ṣeé kọ́ tàbí kò parí
+Rárá, ìdáhùn náà kò ṣeé lò
+a ti gbìyànjú gbogbo ìdáhùn {n} tí a gbà láàyè
+àkókò tí a fún un ti pé
+a kò rí function kankan nínú src tí àwọn ìdánwò tó ń kùnà ń lò
+kò sí ìdáhùn tó mú kí àwọn ìdánwò yege
+Àwọn ìdánwò kò lè ṣiṣẹ́ nínú àdàkọ tí a tì. Bí library kan bá sọnù, kọ́kọ́ ṣe {command} nínú iṣẹ́ náà.
+Kọ ọ̀nà kíkún sí àpò náà, kí ó bẹ̀rẹ̀ pẹ̀lú /
+A kò rí {path}.
+{path} kì í ṣe iṣẹ́ Rust: kò ní Cargo.toml.
+Iṣẹ́ náà tóbi ju MB 500 lọ.
+A nílò Rust fún èyí. Fi sórí ẹ̀rọ láti {url}
+A kò tíì fi àwòṣe {name} sórí ẹ̀rọ.
+Kọ́kọ́ yan olùrànlọ́wọ́ tàbí àwòṣe.
+Olùrànlọ́wọ́ rẹ ṣì ń ṣe nǹkan mìíràn lọ́wọ́.
+Ojú ìwé yìí wá láti ìbẹ̀rẹ̀ ìṣáájú. Ṣí àdírẹ́sì tí ó hàn nínú terminal.
+A ti ṣàtúnkọ {file} lẹ́yìn tí a ṣe àyípadà yìí. A kò yí ohunkóhun padà.
+A ti ṣe ìpinnu lórí àyípadà yìí tẹ́lẹ̀. Tún ojú ìwé náà ṣí.
+A ti yí orúkọ {name} padà, a ti yọ ọ́ kúrò tàbí a ti fi kún un láti ìgbà náà, nítorí náà a kò lè fi àwọn ẹ̀yà wé ara wọn.
+{name} ṣì ní ìṣòro náà. Kọ́kọ́ ṣàtúnṣe rẹ̀ nínú iṣẹ́ náà.
+Ìdáhùn tí a ṣàtúnṣe ṣófo.
+Ìdáhùn tí a ṣàtúnṣe kò yàtọ̀ sí èyí tí kò tọ̀nà.
+Orúkọ olùrànlọ́wọ́ lè ní lẹ́tà Gẹ̀ẹ́sì, nọ́ńbà, - àti _
+Olùrànlọ́wọ́ kan ti wà tí ń jẹ́ {name}.
+A ń lo ẹ̀yà yìí, tàbí ìdápadà lè padà sí i. Kọ́kọ́ dá yíyàn padà.
+Ẹ̀yà yìí sọnù tàbí ó ti bàjẹ́. A kò yí ohunkóhun padà.
+Fáìlì tí a gbà sílẹ̀ kò bá ti ìpilẹ̀ṣẹ̀ mu. A kò fi ohunkóhun sórí ẹ̀rọ.
+Àyè tó ṣófo lórí kọ̀ǹpútà yìí kò tó.
+Ìgbàsílẹ̀ náà kò ṣiṣẹ́. Ṣàyẹ̀wò ìsopọ̀ íńtánẹ́ẹ̀tì.
+Ìfiránṣẹ́ náà gùn jù fún àwòṣe yìí.
+{name} kò lo {calls} mọ́. Ṣé ara ìṣòro náà ni, tàbí ààbò?
+{name} ń lo {calls} báyìí, èyí tó lè dá ètò náà dúró
+Ó ń gbé wọlé…
+Kò tíì sí àyípadà. Àtúnṣe yóò hàn níbí.
+O kò tíì ní olùrànlọ́wọ́. Fún ti àkọ́kọ́ ní orúkọ.
+Kò tíì sí àkọsílẹ̀.
+A ti fi àkọsílẹ̀ náà pamọ́.
+Ìdáhùn ti ṣetán.
+Lọ sí apá pàtàkì

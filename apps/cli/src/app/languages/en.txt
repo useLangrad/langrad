@@ -113,3 +113,47 @@ Undo
 Question
 Wrong answer
 Right answer
+Running the tests in a closed copy
+Not copied, because they are links or may hold secrets: {files}
+Trying to repair {name} in {file}
+That helped: the tests improved
+No, the tests did not improve
+No, it does not build or does not finish
+No, the answer could not be used
+all {n} allowed answers were tried
+the time limit was reached
+no function in src was found that the failing tests use
+no answer made the tests pass
+The tests could not run in the closed copy. If a library is missing, run {command} in the project first.
+Give the whole path of the folder, starting with /
+{path} was not found.
+{path} is not a Rust project: it has no Cargo.toml.
+The project is larger than 500 MB.
+Rust is needed for this. Install it from {url}
+The model {name} is not installed.
+Choose a worker or a model first.
+Your worker is still busy with something else.
+This page is from an earlier start. Open the address shown in the terminal.
+{file} was edited after this change was made. Nothing was changed.
+This change was already decided. Open the page again.
+{name} was renamed, removed or added since, so the versions cannot be compared.
+{name} still has the problem. Correct it in the project first.
+The corrected answer is empty.
+The corrected answer is the same as the wrong one.
+A worker name may use letters, digits, - and _
+There is already a worker named {name}.
+This version is in use, or undo could return to it. Undo first.
+This version is missing or damaged. Nothing was changed.
+The downloaded file does not match the original. Nothing was installed.
+There is not enough free space on this computer.
+The download did not work. Check the internet connection.
+The message is too long for this model.
+{name} no longer uses {calls}. Was that part of the problem, or a safeguard?
+{name} now uses {calls}, which can end the program
+Loading…
+No changes yet. A repair will be listed here.
+You have no worker yet. Give the first one a name.
+No notes yet.
+The note is saved.
+The answer is ready.
+Go to the main area

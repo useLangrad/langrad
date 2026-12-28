@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
+<button id="skip" class="sr" data-t>Go to the main area</button>
 <aside id="side" aria-label="Chats">
   <div class="brand"><span class="mark" aria-hidden="true"></span>Langrad</div>
   <button id="new" class="wide" data-t>New chat</button>
@@ -19,17 +20,18 @@
   <select id="language" aria-label="Language"></select>
   <p id="draft" data-t hidden>This translation has not been checked by a native speaker yet.</p>
 </aside>
-<main>
+<main id="main">
   <header>
-    <button id="menu" class="icon" aria-label="Show chats">&#9776;</button>
-    <h1 id="title">New chat</h1>
+    <button id="menu" class="icon" aria-label="Show chats" aria-controls="side" aria-expanded="false">&#9776;</button>
+    <h1 id="title" dir="auto" tabindex="-1">New chat</h1>
     <button id="export" class="quiet" hidden data-t>Export</button>
     <label class="pick"><span class="sr" data-t>Answer with</span><select id="who"></select></label>
   </header>
-  <section id="talk" aria-live="polite"></section>
+  <p id="trouble" class="wrong" role="alert"></p>
+  <section id="talk" tabindex="0" aria-labelledby="title"></section>
   <form id="ask">
     <div class="box">
-      <textarea id="text" rows="1" placeholder="Ask anything" aria-label="Your message"></textarea>
+      <textarea id="text" rows="1" dir="auto" placeholder="Ask anything" aria-label="Your message"></textarea>
       <button id="send" type="submit" data-t>Send</button>
     </div>
     <p id="foot"></p>
@@ -39,12 +41,14 @@
   <h2 id="notes-title" data-t>Memory</h2>
   <p data-t>Notes used in every saved chat. Temporary chats do not use them.</p>
   <ul id="note-list"></ul>
+  <p id="note-told" role="status"></p>
   <form id="note-form">
-    <input id="note-text" maxlength="500" placeholder="For example: I prefer short answers" aria-label="New note">
+    <input id="note-text" maxlength="500" dir="auto" autofocus placeholder="For example: I prefer short answers" aria-label="New note">
     <button type="submit" data-t>Remember</button>
   </form>
   <button id="notes-close" class="quiet" data-t>Close</button>
 </dialog>
+<p id="say" class="sr" role="status"></p>
 <script src="/app.js"></script>
 </body>
 </html>

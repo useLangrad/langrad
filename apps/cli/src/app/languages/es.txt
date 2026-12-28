@@ -113,3 +113,47 @@ Deshacer
 Pregunta
 Respuesta incorrecta
 Respuesta correcta
+Ejecutando las pruebas en una copia cerrada
+No se han copiado porque son enlaces o pueden contener secretos: {files}
+Intentando reparar {name} en {file}
+Eso ayudó: las pruebas han mejorado
+No, las pruebas no han mejorado
+No, no compila o no termina
+No, la respuesta no se pudo usar
+se probaron las {n} respuestas permitidas
+se alcanzó el límite de tiempo
+no se encontró en src ninguna función que usen las pruebas que fallan
+ninguna respuesta hizo pasar las pruebas
+Las pruebas no se pudieron ejecutar en la copia cerrada. Si falta una biblioteca, ejecuta primero {command} en el proyecto.
+Escribe la ruta completa de la carpeta, empezando por /
+No se encontró {path}.
+{path} no es un proyecto Rust: no tiene Cargo.toml.
+El proyecto ocupa más de 500 MB.
+Para esto se necesita Rust. Instálalo desde {url}
+El modelo {name} no está instalado.
+Elige primero un asistente o un modelo.
+Tu asistente todavía está ocupado con otra cosa.
+Esta página es de un inicio anterior. Abre la dirección que aparece en la terminal.
+{file} se editó después de hacer este cambio. No se ha cambiado nada.
+Ya se decidió sobre este cambio. Vuelve a abrir la página.
+{name} se ha renombrado, eliminado o añadido desde entonces, así que no se pueden comparar las versiones.
+{name} todavía tiene el problema. Corrígelo primero en el proyecto.
+La respuesta corregida está vacía.
+La respuesta corregida es igual que la incorrecta.
+El nombre de un asistente puede llevar letras sin tilde, cifras, - y _
+Ya hay un asistente llamado {name}.
+Esta versión está en uso, o se podría volver a ella al deshacer. Deshaz primero.
+Esta versión falta o está dañada. No se ha cambiado nada.
+El archivo descargado no coincide con el original. No se ha instalado nada.
+No hay suficiente espacio libre en este ordenador.
+La descarga no funcionó. Comprueba la conexión a internet.
+El mensaje es demasiado largo para este modelo.
+{name} ya no usa {calls}. ¿Era parte del problema o una protección?
+{name} ahora usa {calls}, que puede terminar el programa
+Cargando…
+Todavía no hay cambios. Las reparaciones aparecerán aquí.
+Todavía no tienes ningún asistente. Ponle nombre al primero.
+Todavía no hay notas.
+La nota está guardada.
+La respuesta está lista.
+Ir a la zona principal

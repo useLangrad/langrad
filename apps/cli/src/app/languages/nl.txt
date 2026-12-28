@@ -113,3 +113,47 @@ Ongedaan maken
 Vraag
 Fout antwoord
 Goed antwoord
+De tests draaien in een afgesloten kopie
+Niet gekopieerd, omdat het koppelingen zijn of ze geheimen kunnen bevatten: {files}
+Probeert {name} in {file} te repareren
+Dat hielp: de tests zijn verbeterd
+Nee, de tests zijn niet verbeterd
+Nee, het bouwt niet of komt niet klaar
+Nee, het antwoord was niet bruikbaar
+alle {n} toegestane antwoorden zijn geprobeerd
+de tijdslimiet is bereikt
+in src is geen functie gevonden die de mislukte tests gebruiken
+met geen enkel antwoord slaagden de tests
+De tests konden niet draaien in de afgesloten kopie. Ontbreekt er een bibliotheek, voer dan eerst {command} uit in het project.
+Geef het volledige pad van de map, beginnend met /
+{path} is niet gevonden.
+{path} is geen Rust-project: Cargo.toml ontbreekt.
+Het project is groter dan 500 MB.
+Hiervoor is Rust nodig. Installeer het via {url}
+Het model {name} is niet geïnstalleerd.
+Kies eerst een medewerker of een model.
+Je medewerker is nog met iets anders bezig.
+Deze pagina hoort bij een eerdere start. Open het adres dat in de terminal staat.
+{file} is bewerkt nadat deze wijziging is gemaakt. Er is niets gewijzigd.
+Over deze wijziging is al beslist. Open de pagina opnieuw.
+{name} is intussen hernoemd, verwijderd of toegevoegd, dus de versies zijn niet te vergelijken.
+{name} heeft het probleem nog. Corrigeer het eerst in het project.
+Het gecorrigeerde antwoord is leeg.
+Het gecorrigeerde antwoord is hetzelfde als het foute.
+De naam van een medewerker mag letters zonder accent, cijfers, - en _ bevatten
+Er is al een medewerker met de naam {name}.
+Deze versie is in gebruik, of ongedaan maken kan ernaar teruggaan. Maak dat eerst ongedaan.
+Deze versie ontbreekt of is beschadigd. Er is niets gewijzigd.
+Het gedownloade bestand komt niet overeen met het origineel. Er is niets geïnstalleerd.
+Er is niet genoeg vrije ruimte op deze computer.
+Het downloaden is niet gelukt. Controleer de internetverbinding.
+Het bericht is te lang voor dit model.
+{name} gebruikt {calls} niet meer. Was dat deel van het probleem of een beveiliging?
+{name} gebruikt nu {calls}, wat het programma kan beëindigen
+Laden…
+Nog geen wijzigingen. Een reparatie komt hier te staan.
+Je hebt nog geen medewerker. Geef de eerste een naam.
+Nog geen notities.
+De notitie is bewaard.
+Het antwoord is klaar.
+Naar het hoofdgedeelte
