@@ -1,3 +1,4 @@
+mod app;
 mod chatting;
 mod coding;
 mod conditions;
@@ -65,6 +66,8 @@ enum Cmd {
         #[arg(long)]
         adapter: Option<PathBuf>,
     },
+    /// Open Langrad in your browser. Everything stays on this computer.
+    App(app::AppArgs),
     /// Hold a conversation. Works offline and is saved on this computer only.
     Chat(chatting::ChatArgs),
     /// Search, show, export or erase saved chats
@@ -268,6 +271,7 @@ fn run(cli: Cli) -> Result<()> {
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
             exam::evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
+        Cmd::App(args) => app::run(&home, &args),
         Cmd::Chat(args) => {
             ensure!(!cli.json, "chat has no JSON output; use `ask --json`");
             chatting::chat(&home, &store, &args)

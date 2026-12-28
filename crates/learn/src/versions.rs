@@ -99,6 +99,12 @@ impl Workers {
         Ok(())
     }
 
+    pub fn names(&self) -> Result<Vec<String>> {
+        let mut q = self.db.prepare("SELECT name FROM workers ORDER BY name")?;
+        let all = q.query_map([], |r| r.get(0))?;
+        Ok(all.collect::<rusqlite::Result<_>>()?)
+    }
+
     pub fn model(&self, worker: &str) -> Result<String> {
         self.db
             .query_row("SELECT model FROM workers WHERE name = ?1", [worker], |r| {
