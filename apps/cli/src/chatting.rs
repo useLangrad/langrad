@@ -173,6 +173,13 @@ pub fn chat(home: &Path, store: &Store, a: &ChatArgs) -> Result<()> {
     }
 }
 
+/// Terminal control codes from the model are not passed on.
+pub fn clean(text: &str) -> String {
+    text.chars()
+        .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
+        .collect()
+}
+
 pub fn about_user(home: &Path, worker: &str) -> Result<String> {
     let notes: Vec<String> = Chats::open(home)?
         .notes()?
@@ -271,13 +278,8 @@ impl Session<'_> {
             self.max_tokens,
             sampling,
             |text| {
-                // Terminal control codes from the model are not passed on.
-                let clean: String = text
-                    .chars()
-                    .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
-                    .collect();
                 let mut out = std::io::stdout();
-                if write!(out, "{clean}").is_err() || out.flush().is_err() {
+                if write!(out, "{}", clean(text)).is_err() || out.flush().is_err() {
                     return ControlFlow::Break(());
                 }
                 ControlFlow::Continue(())
@@ -331,7 +333,7 @@ pub fn history(home: &Path, command: History, as_json: bool) -> Result<()> {
                     json!({"id": chat, "worker": worker, "exchanges": all})
                 );
             } else {
-                print!("{}", readable(&all));
+                print!("{}", clean(&readable(&all)));
             }
             return Ok(());
         }
@@ -363,7 +365,7 @@ pub fn history(home: &Path, command: History, as_json: bool) -> Result<()> {
     } else {
         for c in all {
             let who = if c.worker.is_empty() { "-" } else { &c.worker };
-            println!("{}\t{who}\t{}\t{}", c.id, c.exchanges, c.title);
+            println!("{}\t{who}\t{}\t{}", c.id, c.exchanges, clean(&c.title));
         }
     }
     Ok(())
@@ -402,7 +404,7 @@ pub fn memory(home: &Path, command: Memory, as_json: bool) -> Result<()> {
                     } else {
                         &n.worker
                     };
-                    println!("{}\t{who}\t{}", n.id, n.text);
+                    println!("{}\t{who}\t{}", n.id, clean(&n.text));
                 }
             }
         }

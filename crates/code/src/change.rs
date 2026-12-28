@@ -4,7 +4,7 @@
 use policy::{Action, Gate};
 
 use crate::{
-    project::digest,
+    project::{digest, plain},
     source::{self, Function},
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -285,7 +285,7 @@ impl Change {
     }
 
     pub fn file_names(&self) -> String {
-        let names: Vec<&str> = self.files.iter().map(|e| e.file.as_str()).collect();
+        let names: Vec<String> = self.files.iter().map(|e| plain(&e.file)).collect();
         names.join(", ")
     }
 
@@ -311,7 +311,8 @@ impl Change {
         Ok(real)
     }
 
-    /// The changed lines with a little context.
+    /// The changed lines with a little context. Hidden characters are written
+    /// out, so that nothing looks different from what is approved.
     pub fn diff(&self) -> String {
         self.files.iter().map(FileEdit::diff).collect()
     }
@@ -319,8 +320,11 @@ impl Change {
 
 impl FileEdit {
     fn diff(&self) -> String {
-        let (a, b): (Vec<&str>, Vec<&str>) =
-            (self.before.lines().collect(), self.after.lines().collect());
+        // With line endings, as they can change too.
+        let (a, b): (Vec<&str>, Vec<&str>) = (
+            self.before.split_inclusive('\n').collect(),
+            self.after.split_inclusive('\n').collect(),
+        );
         let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
         let most = a.len().min(b.len()) - same;
         let tail = a
@@ -333,7 +337,7 @@ impl FileEdit {
         let (from, to) = (same.saturating_sub(3), (a.len() - tail + 3).min(a.len()));
         let mut out = format!(
             "--- {0}\n+++ {0}\n@@ -{1},{2} +{1},{3} @@\n",
-            self.file,
+            plain(&self.file),
             from + 1,
             to - from,
             to - from + b.len() - a.len()
@@ -345,7 +349,10 @@ impl FileEdit {
             (' ', &a[a.len() - tail..to]),
         ] {
             for l in lines {
-                out += &format!("{mark}{l}\n");
+                out += &format!("{mark}{}\n", plain(l.trim_end_matches('\n')));
+                if !l.ends_with('\n') {
+                    out += "\\ no line break at the end\n";
+                }
             }
         }
         out
@@ -555,6 +562,19 @@ mod tests {
         assert_eq!(l.right, "/// F.\nfn f() -> i32 {\n    3\n}\n");
         fs::write(&file, "fn a() {}\n").unwrap();
         assert!(c.lessons().is_err());
+    }
+
+    #[test]
+    fn diff_hides_nothing() {
+        let (_root, _, mut c) = setup("hidden");
+        c.files[0].after = "a\n// \u{202e}x\u{1b}[8m\nc".into();
+        assert_eq!(
+            c.diff(),
+            "--- src/lib.rs\n+++ src/lib.rs\n@@ -1,3 +1,3 @@\n a\n-b\n-c\n\
+             +// \\u{202e}x\\u{1b}[8m\n+c\n\\ no line break at the end\n"
+        );
+        (c.files[0].before, c.files[0].after) = ("a\r\n".into(), "a\n".into());
+        assert!(c.diff().ends_with("-a\\u{d}\n+a\n"));
     }
 
     #[test]

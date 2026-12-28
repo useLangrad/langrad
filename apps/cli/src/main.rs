@@ -182,6 +182,19 @@ fn home() -> Result<PathBuf> {
         .join(".langrad"))
 }
 
+/// Everything is kept here, code of projects included, so other users of this
+/// computer are kept out. A folder the user chose keeps its permissions.
+fn keep_private(home: &Path, chosen: bool) -> Result<()> {
+    use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+    if !home.exists() {
+        let mut new = std::fs::DirBuilder::new();
+        new.recursive(true).mode(0o700).create(home)?;
+    } else if !chosen && home.metadata()?.permissions().mode() & 0o077 != 0 {
+        std::fs::set_permissions(home, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     let json = cli.json;
@@ -191,7 +204,7 @@ fn main() -> ExitCode {
             if json {
                 eprintln!("{}", json!({ "error": format!("{e:#}") }));
             } else {
-                eprintln!("error: {e:#}");
+                eprintln!("error: {}", code::project::plain(&format!("{e:#}")));
             }
             ExitCode::FAILURE
         }
@@ -200,6 +213,7 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<()> {
     let home = home()?;
+    keep_private(&home, std::env::var_os("LANGRAD_HOME").is_some())?;
     let store = Store::new(&home);
     if matches!(
         cli.command,
@@ -361,7 +375,7 @@ fn ask(
 ) -> Result<Answer> {
     let a = chat.ask(prompt, max_tokens, sampling, |text| {
         let mut out = std::io::stdout();
-        if !json && (write!(out, "{text}").is_err() || out.flush().is_err()) {
+        if !json && (write!(out, "{}", chatting::clean(text)).is_err() || out.flush().is_err()) {
             return ControlFlow::Break(());
         }
         ControlFlow::Continue(())
@@ -431,6 +445,22 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn other_users_cannot_look_in() {
+        use std::os::unix::fs::PermissionsExt;
+        let home = std::env::temp_dir().join(format!("langrad-private-{}", std::process::id()));
+        let set = |mode| std::fs::Permissions::from_mode(mode);
+        let mode = || home.metadata().unwrap().permissions().mode() & 0o777;
+        keep_private(&home, true).unwrap();
+        assert_eq!(mode(), 0o700);
+        std::fs::set_permissions(&home, set(0o755)).unwrap();
+        keep_private(&home, true).unwrap();
+        assert_eq!(mode(), 0o755);
+        keep_private(&home, false).unwrap();
+        assert_eq!(mode(), 0o700);
+        std::fs::remove_dir(&home).unwrap();
+    }
 
     #[test]
     fn options_combine_as_documented() {

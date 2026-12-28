@@ -2,6 +2,7 @@
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};
+use code::project::plain;
 use learn::{Correction, Corrections, New, remove_secrets};
 use serde_json::{Value, json};
 use std::{
@@ -159,7 +160,7 @@ pub fn run(home: &Path, command: Command, as_json: bool) -> Result<()> {
                 for c in all {
                     let first = c.prompt.lines().next().unwrap_or_default();
                     let short: String = first.chars().take(60).collect();
-                    println!("{}\t{}\t{short}", c.id, state(&c));
+                    println!("{}\t{}\t{}", c.id, state(&c), plain(&short));
                 }
             }
             return Ok(());
@@ -173,14 +174,14 @@ pub fn run(home: &Path, command: Command, as_json: bool) -> Result<()> {
                 return Ok(());
             }
             println!("correction {} ({})\n", c.id, state(&c));
-            println!("QUESTION\n{}\n", c.prompt);
-            println!("WRONG ANSWER\n{}\n", c.wrong);
-            println!("RIGHT ANSWER\n{}\n", c.right);
+            println!("QUESTION\n{}\n", plain(&c.prompt));
+            println!("WRONG ANSWER\n{}\n", plain(&c.wrong));
+            println!("RIGHT ANSWER\n{}\n", plain(&c.right));
             if !c.why.is_empty() {
-                println!("WHY\n{}\n", c.why);
+                println!("WHY\n{}\n", plain(&c.why));
             }
             if !c.source.is_empty() {
-                println!("SEEN IN\n{}\n{}\n", c.source, c.command);
+                println!("SEEN IN\n{}\n{}\n", plain(&c.source), plain(&c.command));
             }
             for r in runs {
                 println!("used by {r}");

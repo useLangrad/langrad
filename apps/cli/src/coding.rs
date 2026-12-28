@@ -6,6 +6,7 @@ use clap::{Args, Subcommand};
 use code::{
     Limits, Outcome,
     change::{Change, Changes, State, word},
+    project::plain,
 };
 use engine::{Chat, Device, SamplerConfig, store::Store};
 use learn::{Corrections, New};
@@ -121,7 +122,7 @@ pub fn run(home: &Path, store: &Store, args: &RunArgs, as_json: bool) -> Result<
             let chat = chat.as_mut().expect("just loaded");
             ask_for_fix(chat, question, attempt, &|| Instant::now() > end)
         },
-        |line| eprintln!("{line}"),
+        |line| eprintln!("{}", plain(line)),
     )?;
     match outcome {
         Outcome::Proposed(change) => {
@@ -165,7 +166,7 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
                         word(c.state),
                         c.function_names(),
                         c.file_names(),
-                        c.workspace.display()
+                        plain(&c.workspace.display().to_string())
                     );
                 }
             }
@@ -184,7 +185,7 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
                     show(&change, false)?;
                     print!(
                         "\nWrite this change into {}? Type yes: ",
-                        change.workspace.display()
+                        plain(&change.workspace.display().to_string())
                     );
                     std::io::stdout().flush()?;
                     let mut reply = String::new();
@@ -225,10 +226,10 @@ pub fn activity(home: &Path, last: u32, erase: bool, as_json: bool) -> Result<()
     let (mut job, now) = (0, learn::now()?);
     for e in all.iter().filter(|_| !as_json) {
         if e.job != job {
-            println!("{}. {} ({})", e.job, e.about, ago(now - e.time));
+            println!("{}. {} ({})", e.job, plain(&e.about), ago(now - e.time));
             job = e.job;
         }
-        println!("   {:<8} {:<15} {}", e.result, e.action, e.detail);
+        println!("   {:<8} {:<15} {}", e.result, e.action, plain(&e.detail));
     }
     Ok(())
 }
@@ -243,10 +244,13 @@ fn ago(seconds: i64) -> String {
     format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
 }
 
-/// Runs the first test that showed the problem.
+/// Runs the first test that showed the problem. People may copy this into a
+/// terminal, and the project chose the name, so only plain names are used.
 fn test_command(fixed: &[String]) -> String {
     let name = fixed.first().and_then(|t| t.rsplit(' ').next());
-    name.map_or_else(String::new, |n| format!("cargo test -- --exact {n}"))
+    let safe = |c: char| c.is_alphanumeric() || c == '_' || c == ':';
+    name.filter(|n| n.chars().all(safe))
+        .map_or_else(String::new, |n| format!("cargo test -- --exact {n}"))
 }
 
 /// Save the user's own versions as corrections. Returns their numbers and how
@@ -306,15 +310,15 @@ fn show(c: &Change, as_json: bool) -> Result<()> {
         return Ok(());
     }
     println!("change {} ({}), by {}", c.id, word(c.state), c.worker);
-    println!("project  {}", c.workspace.display());
-    println!("goal     {}\n", c.goal);
+    println!("project  {}", plain(&c.workspace.display().to_string()));
+    println!("goal     {}\n", plain(&c.goal));
     print!("{}", c.diff());
-    println!("\nnow pass: {}", c.fixed.join(", "));
+    println!("\nnow pass: {}", plain(&c.fixed.join(", ")));
     if !c.remaining.is_empty() {
-        println!("still fail: {}", c.remaining.join(", "));
+        println!("still fail: {}", plain(&c.remaining.join(", ")));
     }
     for d in c.doubts() {
-        println!("look at this: {d}");
+        println!("look at this: {}", plain(&d));
     }
     if c.state == State::Proposed {
         println!("\nThe project has not been changed.");
@@ -323,4 +327,17 @@ fn show(c: &Change, as_json: bool) -> Result<()> {
         println!("  approval code {}", c.approval());
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn commands_hold_only_plain_test_names() {
+        let command = |name: &str| test_command(&[format!("unittests src/lib.rs {name}")]);
+        assert_eq!(command("tests::a_1"), "cargo test -- --exact tests::a_1");
+        assert_eq!(command("a;touch${IFS}x"), "");
+        assert_eq!(command("$(id)"), "");
+    }
 }

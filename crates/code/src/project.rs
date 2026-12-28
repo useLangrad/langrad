@@ -5,6 +5,8 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
+    io::{Read, Write},
+    os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf},
     sync::{
         Mutex,
@@ -14,6 +16,8 @@ use std::{
 };
 
 const MOST_BYTES: u64 = 500_000_000;
+/// Largest source file that is read back from the copy
+const MOST_SOURCE: u64 = 10_000_000;
 
 pub fn digest(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
@@ -25,13 +29,54 @@ pub fn digest(bytes: &[u8]) -> String {
 /// Files that usually hold secrets are never copied.
 fn looks_secret(name: &str) -> bool {
     let n = name.to_lowercase();
-    n.starts_with(".env")
-        || n.starts_with("id_rsa")
-        || n.starts_with("id_ed25519")
-        || n.contains("credential")
-        || [".pem", ".key", ".p12", ".pfx"]
-            .iter()
-            .any(|e| n.ends_with(e))
+    let starts = [".env", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa"];
+    let ends = [
+        ".env",
+        ".pem",
+        ".key",
+        ".p12",
+        ".pfx",
+        ".jks",
+        ".keystore",
+        ".kdbx",
+        ".netrc",
+        ".npmrc",
+        ".pypirc",
+        ".pgpass",
+    ];
+    n.contains("credential")
+        || starts.iter().any(|s| n.starts_with(s))
+        || ends.iter().any(|e| n.ends_with(e))
+}
+
+/// Text from a project or a model, safe to show: characters that move the
+/// cursor, change colours, are invisible or turn the reading direction around
+/// are written out as their number.
+pub fn plain(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        let hidden = matches!(c, '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}'
+            | '\u{2028}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}'
+            | '\u{fff9}'..='\u{fffb}' | '\u{e0000}'..='\u{e0fff}');
+        if hidden || (c.is_control() && !matches!(c, '\n' | '\t')) {
+            out.extend(c.escape_unicode());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// Open a file of the copy. The project's own programs ran there and may have
+/// put a link in its place, which must not lead outside.
+fn open_inside(path: &Path, options: &mut fs::OpenOptions) -> Result<fs::File> {
+    // From fcntl.h of macOS: no links anywhere in the path, and no waiting for
+    // the other end of a pipe.
+    #[cfg(target_os = "macos")]
+    options.custom_flags(0x2000_0000 | 0x4);
+    let file = options.open(path)?;
+    ensure!(file.metadata()?.is_file(), "it is not a normal file");
+    Ok(file)
 }
 
 static COPIES: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
@@ -84,54 +129,74 @@ impl TestRun {
     }
 }
 
-/// Read cargo's own test output.
+/// Read cargo's own test output. The code under test can print here too, so
+/// the results must agree with the totals, and what failing tests printed is
+/// never taken for a result.
 pub fn read_tests(log: &str) -> TestRun {
     let mut run = TestRun {
-        log: log.to_string(),
+        log: plain(log),
         ..TestRun::default()
     };
     let (mut program, mut message) = (String::new(), None::<String>);
     let (mut started, mut ended) = (0, 0);
+    // Results seen, and what the totals say: passed, failed
+    let (mut seen, mut totals) = ([0, 0], [0, 0]);
+    // Whether the list of failures has begun; no results come after it.
+    let mut listing = false;
+    let mut result = |run: &mut TestRun, name: String, ok: bool| {
+        seen[usize::from(!ok)] += 1;
+        // A failure stays one, whatever is printed later.
+        *run.tests.entry(plain(&name)).or_insert(true) &= ok;
+    };
     // A test whose result comes later, after something else it printed
     let mut waiting = None::<String>;
     for line in log.lines() {
         let t = line.trim();
-        if let Some(p) = t.strip_prefix("Running ") {
+        if let Some(rest) = line.strip_prefix("test result: ") {
+            (ended, message, listing) = (ended + 1, None, false);
+            for (total, word) in totals.iter_mut().zip([" passed", " failed"]) {
+                let part = rest.split(';').find_map(|p| p.strip_suffix(word));
+                let count = part.and_then(|p| p.rsplit(' ').next()?.parse::<usize>().ok());
+                *total += count.unwrap_or(0);
+            }
+        } else if listing {
+            if let Some(name) = line
+                .strip_prefix("---- ")
+                .and_then(|r| r.strip_suffix(" stdout ----"))
+            {
+                message = Some(plain(&format!("{program} {name}")));
+            } else if let Some(m) = &message {
+                let text = run.messages.entry(m.clone()).or_default();
+                if text.len() < 600 && !t.starts_with("note:") && t != "failures:" {
+                    *text += &format!("{line}\n");
+                }
+            }
+        } else if line == "failures:" {
+            listing = true;
+        } else if let Some(p) = t.strip_prefix("Running ") {
             program = p.split(" (").next().unwrap_or(p).to_string();
         } else if let Some(p) = t.strip_prefix("Doc-tests ") {
             program = format!("doc {p}");
         } else if line.starts_with("running ") && (t.ends_with(" test") || t.ends_with(" tests")) {
-            (started, message) = (started + 1, None);
-        } else if line.starts_with("test result: ") {
-            (ended, message) = (ended + 1, None);
-        } else if let Some((name, result)) = line
+            started += 1;
+        } else if let Some((name, word)) = line
             .strip_prefix("test ")
             .and_then(|r| r.rsplit_once(" ... "))
         {
             let name = format!("{program} {name}");
-            match result {
-                "ok" | "FAILED" => {
-                    run.tests.insert(name, result == "ok");
-                }
+            match word {
+                "ok" | "FAILED" => result(&mut run, name, word == "ok"),
                 r if r.starts_with("ignored") => {}
                 _ => waiting = Some(name),
             }
-        } else if (line == "ok" || line == "FAILED") && waiting.is_some() {
-            run.tests
-                .extend(waiting.take().map(|name| (name, line == "ok")));
-        } else if let Some(name) = line
-            .strip_prefix("---- ")
-            .and_then(|r| r.strip_suffix(" stdout ----"))
+        } else if (line == "ok" || line == "FAILED")
+            && let Some(name) = waiting.take()
         {
-            message = Some(format!("{program} {name}"));
-        } else if let Some(m) = &message {
-            let text = run.messages.entry(m.clone()).or_default();
-            if text.len() < 600 && !t.starts_with("note:") && t != "failures:" {
-                *text += &format!("{line}\n");
-            }
+            result(&mut run, name, line == "ok");
         }
     }
-    run.finished = started > 0 && started == ended;
+    let honest = seen[0] <= totals[0] && seen[1] >= totals[1];
+    run.finished = started > 0 && started == ended && honest;
     run
 }
 
@@ -148,7 +213,7 @@ impl Copy {
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         ));
-        fs::create_dir(&root)?;
+        fs::DirBuilder::new().mode(0o700).create(&root)?;
         COPIES
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -193,7 +258,7 @@ impl Copy {
                 ensure!(*bytes <= MOST_BYTES, "the project is larger than 500 MB");
                 fs::copy(e.path(), self.project().join(&rel))?;
             } else {
-                self.skipped.push(rel.display().to_string());
+                self.skipped.push(plain(&rel.display().to_string()));
             }
         }
         Ok(())
@@ -204,11 +269,28 @@ impl Copy {
     }
 
     pub fn read(&self, file: &str) -> Result<String> {
-        fs::read_to_string(self.project().join(file)).with_context(|| format!("reading {file}"))
+        let read = || -> Result<String> {
+            let path = self.project().join(file);
+            let from = open_inside(&path, fs::OpenOptions::new().read(true))?;
+            let mut text = String::new();
+            from.take(MOST_SOURCE + 1).read_to_string(&mut text)?;
+            ensure!(text.len() as u64 <= MOST_SOURCE, "it is too large");
+            Ok(text)
+        };
+        read().with_context(|| format!("reading {}", plain(file)))
     }
 
     pub fn write(&self, file: &str, text: &str) -> Result<()> {
-        fs::write(self.project().join(file), text).with_context(|| format!("writing {file}"))
+        let write = || -> Result<()> {
+            let path = self.project().join(file);
+            // Emptied only once it is known to be a normal file.
+            let mut options = fs::OpenOptions::new();
+            options.write(true).create(true).truncate(false);
+            let mut to = open_inside(&path, &mut options)?;
+            to.set_len(0)?;
+            Ok(to.write_all(text.as_bytes())?)
+        };
+        write().with_context(|| format!("writing {}", plain(file)))
     }
 
     /// Every Rust file, sorted.
@@ -278,7 +360,7 @@ impl Copy {
         Ok(match run {
             None => TestRun {
                 log: format!(
-                    "the tests were stopped, or took longer than {} seconds",
+                    "the tests were stopped, printed too much, filled the disk or took longer than {} seconds",
                     limit.as_secs()
                 ),
                 ..TestRun::default()
@@ -321,10 +403,44 @@ mod tests {
     }
 
     #[test]
+    fn printed_text_cannot_pass_for_a_result() {
+        let start = "running 1 test\ntest a ... ";
+        let end = "test result: FAILED. 0 passed; 1 failed; 0 ignored";
+        // Printed by the tested code, and shown again with the failure.
+        let listed = "\nfailures:\n\n---- a stdout ----\ntest a ... ok\n\n";
+        let run = read_tests(&format!("{start}FAILED\n{listed}{end}"));
+        assert!(run.finished && run.failing().len() == 1);
+        // Written past the test program, before the real result.
+        for forged in [
+            "\nok\nFAILED\n",
+            "\nFAILED\ntest a ... ok\nFAILED\n",
+            "\nok\ntest result: ok. 1 passed; 0 failed\nrunning 0 tests\nFAILED\n",
+        ] {
+            let run = read_tests(&format!("{start}{forged}{end}"));
+            assert!(!run.finished || run.failing().len() == 1, "{forged}");
+        }
+        // The same name in two libraries: one failure is a failure.
+        let two = format!(
+            "{start}FAILED\n{end}\nrunning 1 test\ntest a ... ok\ntest result: ok. 1 passed; 0 failed"
+        );
+        let run = read_tests(&two);
+        assert!(run.finished && run.failing().len() == 1);
+    }
+
+    #[test]
+    fn hidden_characters_are_shown() {
+        let text = "a\tb\u{1b}[2J\u{202e}c\r\u{200b}é中\n";
+        assert_eq!(plain(text), "a\tb\\u{1b}[2J\\u{202e}c\\u{d}\\u{200b}é中\n");
+        let run = read_tests("running 1 test\ntest \u{1b}[1mx ... FAILED\n");
+        assert!(!run.log.contains('\u{1b}') && !run.tests.keys().any(|n| n.contains('\u{1b}')));
+    }
+
+    #[test]
     fn output_in_the_middle_of_a_result_is_skipped() {
         let run = read_tests(
-            "running 2 tests\ntest a ... cat: x: no\nok\ntest b ... noise\nFAILED\ntest result: FAILED.",
+            "running 2 tests\ntest a ... cat: x: no\nok\ntest b ... noise\nFAILED\ntest result: FAILED. 1 passed; 1 failed",
         );
+        assert!(run.finished);
         let results: Vec<_> = run.tests.values().copied().collect();
         assert_eq!(results, [true, false]);
     }
@@ -351,6 +467,9 @@ mod tests {
             "id_rsa",
             "server.pem",
             "aws_credentials",
+            "id_ecdsa",
+            "prod.env",
+            ".npmrc",
         ] {
             assert!(looks_secret(s), "{s}");
         }

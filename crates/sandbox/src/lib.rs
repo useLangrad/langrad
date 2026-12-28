@@ -1,9 +1,12 @@
 //! Runs untrusted programs on macOS without network, without writing outside
-//! one folder and without reading the user's files.
+//! one folder, without reading the user's files and without reaching other
+//! running programs.
+
+mod strays;
 
 use anyhow::{Context, Result, bail, ensure};
 use std::{
-    collections::BTreeSet,
+    collections::BTreeMap,
     fs,
     os::unix::process::CommandExt,
     path::{Path, PathBuf},
@@ -19,9 +22,33 @@ const PROFILE: &str = r#"(version 1)
 (deny network*)
 (deny file-write*)
 (allow file-write* (subpath (param "WORK")) (literal "/dev/null"))
-(deny file-read-data (subpath "/Users") (subpath "/Volumes"))
+(deny file-read-data (subpath "/Users") (subpath "/Volumes")
+    (subpath "/private/tmp") (subpath "/private/var/tmp") (subpath "/private/var/folders"))
 (allow file-read-data (subpath (param "WORK")))
+; System services act for whoever asks: one of them starts programs outside
+; the sandbox. Only user names, notifications and logging are left.
+(deny mach-lookup)
+(allow mach-lookup
+    (global-name "com.apple.system.opendirectoryd.libinfo")
+    (global-name "com.apple.system.opendirectoryd.membership")
+    (global-name "com.apple.system.notification_center")
+    (global-name "com.apple.system.logger")
+    (global-name "com.apple.logd"))
+(deny lsopen)
+(deny appleevent-send)
+(deny job-creation)
+; Other running programs can be neither ended nor looked at.
+(deny signal)
+(allow signal (target same-sandbox))
+(deny process-info*)
+(allow process-info* (target same-sandbox))
+(deny sysctl-read (sysctl-name-prefix "kern.procargs"))
 "#;
+
+/// Printing more than this ends the program.
+const MOST_PRINTED: u64 = 64_000_000;
+/// The disk always keeps this many kilobytes free, or half of what was free.
+const SPARE_DISK: u64 = 5_000_000;
 
 pub struct Job<'a> {
     /// The only folder the program may write to.
@@ -73,25 +100,45 @@ pub fn rust_folder() -> Result<PathBuf> {
     Ok(PathBuf::from(String::from_utf8(out.stdout)?.trim()).canonicalize()?)
 }
 
-/// Process groups running now; `None` once everything was stopped.
-static RUNNING: Mutex<Option<BTreeSet<u32>>> = Mutex::new(Some(BTreeSet::new()));
+/// Process groups running now, with the folder each may write to; `None` once
+/// everything was stopped.
+static RUNNING: Mutex<Option<BTreeMap<u32, PathBuf>>> = Mutex::new(Some(BTreeMap::new()));
 
-fn kill_group(id: u32) {
+/// Free space in kilobytes. `None` if the system does not say.
+fn free_disk(folder: &Path) -> Option<u64> {
+    let out = Command::new("/bin/df")
+        .arg("-Pk")
+        .arg(folder)
+        .output()
+        .ok()?;
+    let text = String::from_utf8(out.stdout).ok()?;
+    text.lines().nth(1)?.split_whitespace().nth(3)?.parse().ok()
+}
+
+fn too_full(at_start: Option<u64>, now: Option<u64>) -> bool {
+    matches!((at_start, now), (Some(s), Some(n)) if n < SPARE_DISK.min(s / 2))
+}
+
+fn kill_group(id: u32, work: &Path) {
     let _ = Command::new("/bin/kill")
         .args(["-KILL", "--", &format!("-{id}")])
         .stderr(Stdio::null())
         .status();
+    // A program can leave its group, but never its sandbox.
+    strays::kill(work);
 }
 
 /// End every program started here, with all it started itself, and refuse to
 /// start more.
 pub fn stop_all() {
     let groups = RUNNING.lock().unwrap_or_else(|e| e.into_inner()).take();
-    groups.into_iter().flatten().for_each(kill_group);
+    for (id, work) in groups.into_iter().flatten() {
+        kill_group(id, &work);
+    }
 }
 
 /// Whether the program succeeded and what it printed. `None` means the time
-/// limit was reached or it was stopped.
+/// limit was reached, it printed too much, the disk got full or it was stopped.
 pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
     available()?;
     let text =
@@ -106,12 +153,15 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         rules += "(deny process-fork)";
     }
     let out = fs::File::create(job.log)?;
-    // Limits: CPU seconds per process, and file size in 512-byte blocks.
+    // Limits: CPU seconds per process, and file size in 512-byte blocks. A
+    // quarter of the processes the user may have is left for other programs.
     let limits = format!(
-        "ulimit -t {} -f {} && exec \"$@\"",
+        "n=$(ulimit -u); [ \"$n\" = unlimited ] || ulimit -u $((n * 3 / 4)); \
+         ulimit -t {} -f {} && exec \"$@\"",
         job.limit.as_secs().max(1) * 2,
         job.file_megabytes * 2048
     );
+    let free = free_disk(job.work);
     // Held while starting, so a stop cannot miss a program that just began.
     let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let groups = running.as_mut().context("everything was stopped")?;
@@ -132,20 +182,28 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         // Its own group, so that everything it started can be stopped with it.
         .process_group(0)
         .spawn()?;
-    groups.insert(child.id());
+    groups.insert(child.id(), job.work.to_path_buf());
     drop(running);
+    let too_long = || fs::metadata(job.log).is_ok_and(|m| m.len() > MOST_PRINTED);
     let end = Instant::now() + job.limit;
+    let mut looked = Instant::now();
     let status = loop {
         if let Some(s) = child.try_wait()? {
-            break Some(s);
+            break Some(s).filter(|_| !too_long());
         }
-        if Instant::now() > end || (job.stop)() {
+        if Instant::now() > end || (job.stop)() || too_long() {
             break None;
+        }
+        if looked.elapsed() > Duration::from_secs(1) {
+            if too_full(free, free_disk(job.work)) {
+                break None;
+            }
+            looked = Instant::now();
         }
         std::thread::sleep(Duration::from_millis(10));
     };
     if job.may_fork || status.is_none() {
-        kill_group(child.id());
+        kill_group(child.id(), job.work);
     }
     if let Some(groups) = &mut *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) {
         groups.remove(&child.id());
@@ -160,4 +218,20 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         bail!("the sandbox could not start: {}", printed.trim());
     }
     Ok(Some((status.success(), printed)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_disk_is_never_filled() {
+        assert!(!too_full(Some(100_000_000), Some(50_000_000)));
+        assert!(too_full(Some(100_000_000), Some(4_000_000)));
+        // With little space at the start, half of it may be used.
+        assert!(!too_full(Some(2_000_000), Some(1_500_000)));
+        assert!(too_full(Some(2_000_000), Some(900_000)));
+        assert!(!too_full(None, None));
+        assert!(free_disk(Path::new("/")).is_some());
+    }
 }
