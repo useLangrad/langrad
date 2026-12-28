@@ -1,9 +1,11 @@
 #!/bin/bash
 # Send the committed source to a rented machine, train there, and keep copying
 # checkpoints back. Does not rent or delete machines.
-# usage: tools/cloud/train.sh HOST PORT KEY_FILE LOCAL_FOLDER
+# usage: tools/cloud/train.sh HOST PORT KEY_FILE LOCAL_FOLDER SETTINGS
+# SETTINGS is a file in tools/cloud without its ending, such as learning-test
 set -euo pipefail
-host=$1 port=$2 key=$3 local=$4
+host=$1 port=$2 key=$3 local=$4 settings=$5
+[ -f "$(dirname "$0")/$settings.txt" ]
 mkdir -p "$local"
 opts=(-i "$key" -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15
       -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$local/known_hosts")
@@ -25,7 +27,7 @@ if ! on 'test -f langrad/job.pid && kill -0 $(cat langrad/job.pid)' 2>/dev/null;
     if [ -d "$local/runs" ]; then
         tar cf - -C "$local" runs | on 'tar xf - -C langrad'
     fi
-    on 'cd langrad && (setsid nohup bash tools/cloud/remote.sh > job.log 2>&1 & echo $! > job.pid)'
+    on "cd langrad && (setsid nohup bash tools/cloud/remote.sh $settings > job.log 2>&1 & echo \$! > job.pid)"
 fi
 while true; do
     sleep 60

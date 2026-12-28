@@ -14,13 +14,14 @@ cargo build --release -q -p langrad
 app=./target/release/langrad
 [ -d "$HOME/.langrad/models/qwen3-1.7b" ] || $app models import --manifest fixtures/qwen3-1.7b.json
 
-# These settings are fixed by docs/learning-test.md.
-for seed in 1 2 3; do
-    out="runs/seed-$seed"
+# One run per line of the settings file: name, passes, learning rate, rank, seed
+while read -r name passes rate rank seed; do
+    case "$name" in ""|"#"*) continue ;; esac
+    out="runs/$name"
     [ -f "$out/adapter.safetensors" ] && continue
-    echo "RUN $seed"
+    echo "RUN $name"
     $app train --suite fixtures/learning/practice.jsonl --model qwen3-1.7b --out "$out" \
-        --passes 3 --batch 4 --learning-rate 0.0001 --rank 16 --seed "$seed" --device gpu
-done
-(cd runs && sha256sum seed-*/adapter.safetensors > SHA256SUMS)
+        --passes "$passes" --batch 4 --learning-rate "$rate" --rank "$rank" --seed "$seed" --device gpu </dev/null
+done < "tools/cloud/${1:?name of a settings file}.txt"
+(cd runs && sha256sum */adapter.safetensors > SHA256SUMS)
 echo "JOB FINISHED"
