@@ -314,11 +314,11 @@ pub fn show(home: &Path, worker: &str, as_json: bool) -> Result<()> {
         }
     );
     if version.active {
-        println!("You are using version {n}. To go back: nightshift undo {worker}");
+        println!("You are using version {n}. To go back: langrad undo {worker}");
     } else if !version.rejected {
         println!("\nYou decide. Until then, {worker} stays as it was.");
-        println!("  use it      nightshift keep {worker} {n}");
-        println!("  refuse it   nightshift reject {worker} {n}");
+        println!("  use it      langrad keep {worker} {n}");
+        println!("  refuse it   langrad reject {worker} {n}");
     }
     Ok(())
 }

@@ -96,7 +96,7 @@ pub fn remember(home: &Path, model: &str, prompt: &str, answer: &str) -> Result<
 
 pub fn correct(home: &Path, a: &CorrectArgs, as_json: bool) -> Result<()> {
     let last = fs::read_to_string(home.join("last.json")).map_err(|_| {
-        anyhow::anyhow!("there is no answer to correct yet; use `nightshift ask` first")
+        anyhow::anyhow!("there is no answer to correct yet; use `langrad ask` first")
     })?;
     let last: Value = serde_json::from_str(&last)?;
     let field = |name: &str| last[name].as_str().unwrap_or_default().to_string();
@@ -122,7 +122,7 @@ pub fn correct(home: &Path, a: &CorrectArgs, as_json: bool) -> Result<()> {
     }
     println!("saved correction {id} on this computer; it is not used for training yet");
     note_removed(removed);
-    println!("review it with `nightshift corrections review {id}`");
+    println!("review it with `langrad corrections review {id}`");
     Ok(())
 }
 

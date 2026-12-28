@@ -8,10 +8,16 @@ mkdir -p "$local"
 opts=(-i "$key" -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15
       -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$local/known_hosts")
 on() { ssh "${opts[@]}" -p "$port" "root@$host" "$@"; }
-# Only settled files: a checkpoint is written elsewhere and then renamed.
+# A checkpoint is written elsewhere and then renamed, so a copy is always whole.
+# Exit code 1 only means the log grew while it was read. Checkpoints of finished
+# runs are no longer needed.
 pull() {
-    on 'cd langrad && mkdir -p runs && tar cf - --exclude="*.partial" runs' > "$local/pull.tar" &&
-        tar xf "$local/pull.tar" -C "$local" && rm "$local/pull.tar"
+    on 'cd langrad && mkdir -p runs && skip=() &&
+        for d in runs/*/; do
+            [ -f "$d/adapter.safetensors" ] && skip+=(--exclude="${d%/}/checkpoint.safetensors")
+        done
+        tar cf - --warning=no-file-changed --exclude="*.partial" "${skip[@]}" runs || [ $? -eq 1 ]' \
+        > "$local/pull.tar" && tar xf "$local/pull.tar" -C "$local" && rm "$local/pull.tar"
 }
 
 if ! on 'test -f langrad/job.pid && kill -0 $(cat langrad/job.pid)' 2>/dev/null; then
