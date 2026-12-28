@@ -1,7 +1,13 @@
 //! The same Qwen3 decoder on the graphics card, through wgpu. Checked against
 //! the CPU engine in `tests/reference.rs`.
 
-use crate::{Config, tensors::Checkpoint};
+pub mod train;
+
+use crate::{
+    Config,
+    adapter::{Adapter, Slot},
+    tensors::Checkpoint,
+};
 use anyhow::{Context, Result, anyhow, ensure};
 use std::{path::Path, sync::mpsc, time::Duration};
 use wgpu::{BufferUsages as Use, util::DeviceExt};
@@ -22,6 +28,10 @@ enum Shape {
     Wide(u32),
     /// one workgroup per token
     PerToken,
+    /// this many workgroups per token, in one line
+    Rows(u32),
+    /// the same whatever the token count
+    Fixed(u32, u32),
 }
 
 struct Gpu {
@@ -114,12 +124,22 @@ impl Gpu {
             })
     }
 
+    /// Buffers bound in order from slot 0.
     fn kernel(&self, p: &wgpu::ComputePipeline, shape: Shape, buffers: &[&wgpu::Buffer]) -> Kernel {
+        let slots: Vec<_> = (0..).zip(buffers.iter().copied()).collect();
+        self.kernel_at(p, shape, &slots)
+    }
+
+    fn kernel_at(
+        &self,
+        p: &wgpu::ComputePipeline,
+        shape: Shape,
+        buffers: &[(u32, &wgpu::Buffer)],
+    ) -> Kernel {
         let entries: Vec<_> = buffers
             .iter()
-            .enumerate()
             .map(|(i, b)| wgpu::BindGroupEntry {
-                binding: i as u32,
+                binding: *i,
                 resource: b.as_entire_binding(),
             })
             .collect();
@@ -134,6 +154,20 @@ impl Gpu {
         }
     }
 
+    /// Cosine and sine of every position's rotation.
+    fn angles(&self, c: &Config, positions: usize) -> wgpu::Buffer {
+        let half = c.head_dim / 2;
+        let angles: Vec<f32> = (0..positions)
+            .flat_map(|p| {
+                (0..half).flat_map(move |i| {
+                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
+                    [a.cos() as f32, a.sin() as f32]
+                })
+            })
+            .collect();
+        self.filled(bytemuck::cast_slice(&angles), Use::STORAGE)
+    }
+
     fn wait(&self) -> Result<()> {
         self.device.poll(wgpu::PollType::Wait {
             submission_index: None,
@@ -145,7 +179,7 @@ impl Gpu {
 
 impl GpuModel {
     /// `context` is the most tokens one conversation can hold.
-    pub fn load(dir: &Path, context: usize) -> Result<Self> {
+    pub fn load(dir: &Path, context: usize, adapter: Option<&Adapter>) -> Result<Self> {
         let c = Config::load(dir)?;
         ensure!(
             context > 0 && context <= c.max_position_embeddings,
@@ -161,7 +195,7 @@ impl GpuModel {
             "the graphics card engine needs layer sizes that are multiples of 8"
         );
         let w = Checkpoint::open_dir(dir)?;
-        let (gpu, adapter) = Gpu::open()?;
+        let (gpu, card) = Gpu::open()?;
         let largest = 2 * c.vocab_size * h;
         ensure!(
             largest as u64 <= gpu.device.limits().max_storage_buffer_binding_size,
@@ -171,6 +205,7 @@ impl GpuModel {
         let invalid = gpu.device.push_error_scope(wgpu::ErrorFilter::Validation);
 
         let matmul = gpu.pipeline(include_str!("matmul.wgsl"), "main", &[]);
+        let contract = gpu.pipeline(include_str!("contract.wgsl"), "main", &[]);
         let norm = gpu.pipeline(include_str!("norm.wgsl"), "main", &[]);
         let rotate =
             |n: usize| gpu.pipeline(include_str!("rotate.wgsl"), "main", &[("HEADS", n as f64)]);
@@ -197,16 +232,7 @@ impl GpuModel {
         let mixed = gpu.buffer(BATCH * heads * d, store);
         let gate = gpu.buffer(BATCH * ff, store);
         let up = gpu.buffer(BATCH * ff, store);
-        let half = d / 2;
-        let angles: Vec<f32> = (0..context)
-            .flat_map(|p| {
-                (0..half).flat_map(move |i| {
-                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
-                    [a.cos() as f32, a.sin() as f32]
-                })
-            })
-            .collect();
-        let angles = gpu.filled(bytemuck::cast_slice(&angles), store);
+        let angles = gpu.angles(&c, context);
 
         let vector = |name: &str, len| -> Result<wgpu::Buffer> {
             Ok(gpu.filled(bytemuck::cast_slice(&w.vector(name, len)?), store))
@@ -232,6 +258,54 @@ impl GpuModel {
         let ff_wide = Shape::Wide((ff as u32 / 4).div_ceil(64));
         let one = Shape::PerToken;
 
+        // The trained add-on for one matrix: y += scale * (x A^T) B^T
+        let addon = |layer: usize,
+                     slot: Slot,
+                     from: &wgpu::Buffer,
+                     to: &wgpu::Buffer,
+                     to_cache: bool|
+         -> Vec<Kernel> {
+            let Some(a) = adapter else { return Vec::new() };
+            let l = &a.layers[layer][slot as usize];
+            let (rank, cols) = (l.rank, l.inputs());
+            let rows = l.b.len() / rank;
+            let z = gpu.buffer(BATCH * rank, store);
+            let run =
+                |width: usize, terms: usize, scale: f32, keep: f32, cached, p, q: &[f32], out| {
+                    let op = [
+                        width as u32,
+                        terms as u32,
+                        scale.to_bits(),
+                        keep.to_bits(),
+                        1,
+                        terms as u32,
+                        0,
+                        u32::from(cached),
+                        1,
+                        0,
+                        terms as u32,
+                        0,
+                    ];
+                    let op = gpu.filled(bytemuck::cast_slice(&op), Use::UNIFORM);
+                    let q = gpu.filled(bytemuck::cast_slice(q), store);
+                    let shape = Shape::Wide((width as u32).div_ceil(64));
+                    gpu.kernel(&contract, shape, &[&step, &op, p, &q, out])
+                };
+            vec![
+                run(rank, cols, 1.0, 0.0, false, from, &l.a, &z),
+                run(rows, rank, a.scale(), 1.0, to_cache, &z, &l.b, to),
+            ]
+        };
+        if let Some(a) = adapter {
+            let fits = a.layers.len() == c.num_hidden_layers
+                && Adapter::new(&c, a.shape, 0)?
+                    .parts()
+                    .iter()
+                    .zip(a.parts())
+                    .all(|(x, y)| x.len() == y.len());
+            ensure!(fits, "this add-on was trained for a different model");
+        }
+
         let mut layers = Vec::new();
         for i in 0..c.num_hidden_layers {
             let n = |s: &str| format!("model.layers.{i}.{s}.weight");
@@ -241,49 +315,99 @@ impl GpuModel {
             let norm2 = vector(&n("post_attention_layernorm"), h)?;
             let q_norm = vector(&n("self_attn.q_norm"), d)?;
             let k_norm = vector(&n("self_attn.k_norm"), d)?;
-            layers.push(vec![
-                gpu.kernel(&norm, one, &[&norm_op, &x, &norm1, &normed]),
-                mul(&n("self_attn.q_proj"), heads * d, h, &normed, &q_raw, false)?,
-                mul(
-                    &n("self_attn.k_proj"),
-                    kv_heads * d,
-                    h,
-                    &normed,
-                    &k_raw,
-                    false,
-                )?,
-                mul(
-                    &n("self_attn.v_proj"),
-                    kv_heads * d,
-                    h,
-                    &normed,
-                    &values,
-                    true,
-                )?,
-                gpu.kernel(
-                    &rotate_q,
-                    one,
-                    &[&step, &q_op, &q_raw, &q_norm, &angles, &q],
-                ),
-                gpu.kernel(
-                    &rotate_k,
-                    one,
-                    &[&step, &k_op, &k_raw, &k_norm, &angles, &keys],
-                ),
-                gpu.kernel(
-                    &attend,
-                    Shape::Wide(heads as u32),
-                    &[&step, &attend_op, &q, &keys, &values, &mixed],
-                ),
-                mul(&n("self_attn.o_proj"), h, heads * d, &mixed, &delta, false)?,
-                gpu.kernel(&add, h_wide, &[&x, &delta]),
-                gpu.kernel(&norm, one, &[&norm_op, &x, &norm2, &normed]),
-                mul(&n("mlp.gate_proj"), ff, h, &normed, &gate, false)?,
-                mul(&n("mlp.up_proj"), ff, h, &normed, &up, false)?,
-                gpu.kernel(&swish, ff_wide, &[&gate, &up]),
-                mul(&n("mlp.down_proj"), h, ff, &gate, &delta, false)?,
-                gpu.kernel(&add, h_wide, &[&x, &delta]),
-            ]);
+            let near = |slot, kernel: Kernel, from: &wgpu::Buffer, to: &wgpu::Buffer, cached| {
+                let mut all = vec![kernel];
+                all.extend(addon(i, slot, from, to, cached));
+                all
+            };
+            let base =
+                |name: &str, rows, cols, from: &wgpu::Buffer, to: &wgpu::Buffer, slot, cached| {
+                    Ok::<_, anyhow::Error>(near(
+                        slot,
+                        mul(&n(name), rows, cols, from, to, cached)?,
+                        from,
+                        to,
+                        cached,
+                    ))
+                };
+            let (hd, kd) = (heads * d, kv_heads * d);
+            let mut l = vec![gpu.kernel(&norm, one, &[&norm_op, &x, &norm1, &normed])];
+            l.extend(base(
+                "self_attn.q_proj",
+                hd,
+                h,
+                &normed,
+                &q_raw,
+                Slot::Q,
+                false,
+            )?);
+            l.extend(base(
+                "self_attn.k_proj",
+                kd,
+                h,
+                &normed,
+                &k_raw,
+                Slot::K,
+                false,
+            )?);
+            l.extend(base(
+                "self_attn.v_proj",
+                kd,
+                h,
+                &normed,
+                &values,
+                Slot::V,
+                true,
+            )?);
+            l.push(gpu.kernel(
+                &rotate_q,
+                one,
+                &[&step, &q_op, &q_raw, &q_norm, &angles, &q],
+            ));
+            l.push(gpu.kernel(
+                &rotate_k,
+                one,
+                &[&step, &k_op, &k_raw, &k_norm, &angles, &keys],
+            ));
+            let per_pair = Shape::Wide(heads as u32);
+            l.push(gpu.kernel(
+                &attend,
+                per_pair,
+                &[&step, &attend_op, &q, &keys, &values, &mixed],
+            ));
+            l.extend(base(
+                "self_attn.o_proj",
+                h,
+                hd,
+                &mixed,
+                &delta,
+                Slot::O,
+                false,
+            )?);
+            l.push(gpu.kernel(&add, h_wide, &[&x, &delta]));
+            l.push(gpu.kernel(&norm, one, &[&norm_op, &x, &norm2, &normed]));
+            l.extend(base(
+                "mlp.gate_proj",
+                ff,
+                h,
+                &normed,
+                &gate,
+                Slot::Gate,
+                false,
+            )?);
+            l.extend(base("mlp.up_proj", ff, h, &normed, &up, Slot::Up, false)?);
+            l.push(gpu.kernel(&swish, ff_wide, &[&gate, &up]));
+            l.extend(base(
+                "mlp.down_proj",
+                h,
+                ff,
+                &gate,
+                &delta,
+                Slot::Down,
+                false,
+            )?);
+            l.push(gpu.kernel(&add, h_wide, &[&x, &delta]));
+            layers.push(l);
             // Hand finished uploads to the card so copies do not pile up.
             gpu.queue.submit([]);
             gpu.wait()?;
@@ -323,7 +447,7 @@ impl GpuModel {
         let embed = w.matrix("model.embed_tokens.weight", c.vocab_size, h)?;
         Ok(Self {
             config: c,
-            adapter,
+            adapter: card,
             gpu,
             embed,
             layers,
@@ -405,6 +529,13 @@ impl GpuModel {
     }
 }
 
+fn run_all(enc: &mut wgpu::CommandEncoder, kernels: &[Kernel], tokens: usize) {
+    let mut pass = enc.begin_compute_pass(&Default::default());
+    for k in kernels {
+        k.run(&mut pass, tokens as u32);
+    }
+}
+
 impl Kernel {
     fn run(&self, pass: &mut wgpu::ComputePass<'_>, tokens: u32) {
         pass.set_pipeline(&self.pipeline);
@@ -412,6 +543,8 @@ impl Kernel {
         match self.shape {
             Shape::Wide(x) => pass.dispatch_workgroups(x, tokens, 1),
             Shape::PerToken => pass.dispatch_workgroups(tokens, 1, 1),
+            Shape::Rows(n) => pass.dispatch_workgroups(tokens * n, 1, 1),
+            Shape::Fixed(x, y) => pass.dispatch_workgroups(x, y, 1),
         }
     }
 }

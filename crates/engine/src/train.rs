@@ -6,6 +6,7 @@
 use crate::{
     Model,
     adapter::{Adapter, Lora, SLOTS, Shape, Slot},
+    gpu::train::GpuGradients,
     model::{add, dot, matmul, rms_norm, softmax},
     tensors::{Matrix, load_f32, save_f32},
 };
@@ -47,6 +48,8 @@ pub struct Trainer {
     first: Adapter,
     second: Adapter,
     step: u64,
+    /// Computes gradients when present; otherwise the CPU does.
+    gpu: Option<GpuGradients>,
 }
 
 const BETA1: f32 = 0.9;
@@ -67,16 +70,28 @@ impl Trainer {
             first: zeros.clone(),
             second: zeros,
             step: 0,
+            gpu: None,
         })
     }
 
-    fn adapter(&self) -> &Adapter {
+    /// Compute gradients on the graphics card, for examples up to `max_tokens`.
+    pub fn use_gpu(&mut self, max_tokens: usize) -> Result<String> {
+        let gpu = GpuGradients::new(&self.model, self.adapter(), max_tokens)?;
+        let name = gpu.adapter_name.clone();
+        self.gpu = Some(gpu);
+        Ok(name)
+    }
+
+    pub fn adapter(&self) -> &Adapter {
         self.model.adapter.as_ref().expect("set in new")
     }
 
     /// One AdamW update from a batch of examples.
     pub fn step(&mut self, batch: &[Example]) -> Result<Step> {
-        let (loss, mut grads) = gradients(&self.model, self.adapter(), batch)?;
+        let (loss, mut grads) = match &self.gpu {
+            Some(gpu) => gpu.gradients(&self.model, self.adapter(), batch)?,
+            None => gradients(&self.model, self.adapter(), batch)?,
+        };
         let norm = grads
             .parts()
             .iter()
@@ -169,7 +184,7 @@ pub fn gradients(model: &Model, adapter: &Adapter, batch: &[Example]) -> Result<
 }
 
 /// Check a batch and count the tokens to learn.
-fn learned(model: &Model, batch: &[Example]) -> Result<usize> {
+pub(crate) fn learned(model: &Model, batch: &[Example]) -> Result<usize> {
     let c = &model.config;
     let mut n = 0;
     for e in batch {
@@ -761,5 +776,62 @@ mod tests {
         assert!(t.step(&batch()).is_err());
         assert_eq!(before, t.adapter().layers[1][3]);
         assert_eq!(t.step, 0);
+    }
+
+    /// Largest difference relative to the size of each trained matrix's gradient.
+    fn mismatch(a: &Adapter, b: &Adapter) -> f32 {
+        let size = |v: &[f32]| v.iter().map(|v| v * v).sum::<f32>().sqrt();
+        a.parts()
+            .iter()
+            .zip(b.parts())
+            .map(|(a, b)| {
+                let off: Vec<f32> = a.iter().zip(b).map(|(a, b)| a - b).collect();
+                size(&off) / size(a)
+            })
+            .fold(0.0, f32::max)
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
+    fn gpu_training_matches_cpu() {
+        let (dir, m) = tiny("gpu");
+        let mut t = Trainer::new(m, settings()).unwrap();
+        t.use_gpu(48).unwrap();
+        // Long enough to need several scoring slices and attention lanes.
+        let mut b = batch();
+        b.push(Example {
+            tokens: (0..45).map(|i| i * 7 % 50).collect(),
+            answer_from: 4,
+        });
+        t.step(&b).unwrap(); // moves B away from zero
+        let (cpu_loss, cpu) = gradients(&t.model, t.adapter(), &b).unwrap();
+        let gpu = t.gpu.as_ref().unwrap();
+        let (gpu_loss, got) = gpu.gradients(&t.model, t.adapter(), &b).unwrap();
+        println!(
+            "loss {cpu_loss} {gpu_loss}, mismatch {}",
+            mismatch(&cpu, &got)
+        );
+        assert!((cpu_loss - gpu_loss).abs() < 1e-4);
+        assert!(mismatch(&cpu, &got) < 1e-3);
+        assert!(
+            gpu.gradients(
+                &t.model,
+                t.adapter(),
+                &[Example {
+                    tokens: vec![1; 49],
+                    answer_from: 1
+                }]
+            )
+            .is_err()
+        );
+
+        // The trained add-on must act the same in both inference engines.
+        let mut fast = crate::gpu::GpuModel::load(&dir.0, 32, Some(t.adapter())).unwrap();
+        let mut cache = KvCache::new(&t.model.config, 32).unwrap();
+        for tokens in [&[3u32, 17, 42][..], &[8], &[25]] {
+            let a = t.model.forward(tokens, &mut cache).unwrap();
+            let b = fast.forward(tokens).unwrap();
+            assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 1e-3));
+        }
     }
 }

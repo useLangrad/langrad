@@ -1,0 +1,400 @@
+{
+  "decoding": "greedy",
+  "device": "Apple M4 (Metal)",
+  "model": "qwen3-1.7b",
+  "passed": 12,
+  "results": [
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1118,
+        "output_tokens": 206,
+        "prompt_tokens": 123,
+        "text": "The given Rust function `average` is correct, but the test `#[test]` is expecting `None` when the input slice is empty. However, the current implementation returns `Some(...)` when the slice is empty, which causes the test to fail.\n\nThe issue is that the function returns `Some(...)` when the slice is empty, but the test expects `None`.\n\nTo fix this, we need to return `None` when the slice is empty, not `Some(...)`.\n\nHere is the corrected code:\n\n```rust\n/// Mean of the values, or `None` for an empty slice.\npub fn average(v: &[f64]) -> Option<f64> {\n    if v.is_empty() {\n        None\n    } else {\n        Some(v.iter().sum::<f64>() / v.len() as f64)\n    }\n}\n```\n\nThis version checks if the slice is empty and returns `None` in that case, which matches the expected behavior of the test.",
+        "tokens_per_second": 20.47946707257103
+      },
+      "outcome": "passed",
+      "task": "average",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 926,
+        "output_tokens": 343,
+        "prompt_tokens": 146,
+        "text": "The issue with the provided Rust code is that it does not properly handle the case where a closing parenthesis (`)`) appears before any opening ones (`(`). The current implementation checks if the total depth is zero, but it does not account for the possibility of an unmatched closing parenthesis.\n\n### Problem:\nThe function `balanced` returns `true` only if the total number of opening and closing parentheses are equal, but it does **not** check whether the closing parentheses are properly nested.\n\n### Fix:\nWe need to ensure that the depth never goes negative and that the total depth is zero at the end. This can be done by checking that the depth never goes below zero and that it ends at zero.\n\nHere's the corrected code:\n\n```rust\n/// Whether round brackets are balanced and never close early.\npub fn balanced(s: &str) -> bool {\n    let mut depth = 0i32;\n    for c in s.chars() {\n        match c {\n            '(' => depth += 1,\n            ')' => {\n                if depth == 0 {\n                    return false; // Cannot close without opening\n                }\n                depth -= 1;\n            }\n            _ => {}\n        }\n    }\n    depth == 0\n}\n```\n\n### Explanation:\n- The `depth` variable tracks the number of open parentheses.\n- When a `)` is encountered, we check if `depth` is zero before decrementing it. If it is zero, it means there is no matching opening parenthesis, so the string is not balanced.\n- If the loop completes and `depth` is zero, the string is balanced.\n\nThis fix ensures that the function correctly identifies whether the parentheses are balanced and never close early.",
+        "tokens_per_second": 20.312390902973835
+      },
+      "outcome": "passed",
+      "task": "balanced",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1278,
+        "output_tokens": 326,
+        "prompt_tokens": 200,
+        "text": "The issue with the provided code is that the binary search logic is incorrect. Specifically, the condition `if items[mid] < target` is not properly handling the case where the target is not found, and the loop condition is also not correctly structured.\n\nHere's the corrected version of the code:\n\n```rust\n/// Index of `target` in a sorted slice.\npub fn find(items: &[i32], target: i32) -> Option<usize> {\n    let (mut lo, mut hi) = (0, items.len());\n    while lo < hi {\n        let mid = lo + (hi - lo) / 2;\n        if items[mid] == target {\n            return Some(mid);\n        }\n        if items[mid] < target {\n            lo = mid + 1;\n        } else {\n            hi = mid - 1;\n        }\n    }\n    None\n}\n```\n\n**Explanation of the fix:**\n\n- The loop continues while `lo < hi`, which ensures that the search space is properly narrowed.\n- The `mid` is calculated as `lo + (hi - lo) / 2`, which correctly computes the middle index in the current search space.\n- The logic correctly updates `lo` and `hi` based on whether the middle element is less than or greater than the target.\n- The function returns `Some(mid)` as soon as the target is found, which is correct for a binary search.\n\nThis version of the function will now correctly return `None` for the test case `find(&[1, 3, 5], 0)`.",
+        "tokens_per_second": 20.22524726602183
+      },
+      "outcome": "failed_tests",
+      "task": "binary_search",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "length",
+        "first_token_ms": 766,
+        "output_tokens": 400,
+        "prompt_tokens": 121,
+        "text": "The given Rust function `celsius` is correct in its logic, but the test `assert_eq!(celsius(212.0), 100.0);` is failing. Let's examine why.\n\n### Why the Test Fails\n\nThe function is:\n\n```rust\npub fn celsius(f: f64) -> f64 {\n    f - 32.0 * 5.0 / 9.0\n}\n```\n\nThis computes:\n\n```\n212.0 - (32.0 * 5.0) / 9.0\n```\n\nLet's compute the value step-by-step:\n\n- `32.0 * 5.0 = 160.0`\n- `160.0 / 9.0 ≈ 17.77777777777778`\n- `212.0 - 17.77777777777778 ≈ 194.22222222222222`\n\nBut the test expects `100.0`, which is the correct value for **Celsius** of **212°F**.\n\n### The Issue\n\nThe function is **incorrectly** computing the Celsius from Fahrenheit. The correct formula is:\n\n```\nC = (F - 32.0) * 5.0 / 9.0\n```\n\nSo the function is **subtracting 32.0 first**, which is **wrong**.\n\n### Corrected Code\n\n```rust\n/// Convert Fahrenheit to Celsius.\npub fn celsius(f: f64) -> f64 {\n    (f - 32.0) * 5.0 / 9.0\n}\n```\n\n### Explanation\n\n- `f - 32.0` is",
+        "tokens_per_second": 20.462351871198948
+      },
+      "outcome": "failed_tests",
+      "task": "celsius",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 736,
+        "output_tokens": 344,
+        "prompt_tokens": 116,
+        "text": "The issue with the provided code is that the `s[..max]` slice is not correctly handling the case where the string is shorter than `max`. The `to_string()` method will convert the entire slice to a string, but if the string is shorter than `max`, it will still be correctly converted.\n\nHowever, the test `assert_eq!(shorten(\"hi\", 5), \"hi\")` is passing, which suggests that the code is working as intended. But the problem is that the function is not actually shortening the string — it's just returning the entire string.\n\nThe correct behavior is to **shorten the string to at most `max` characters**, **without splitting a character**. That means if the string is longer than `max`, we should return the first `max` characters, and if it's shorter, return the whole string.\n\nThe current code is **not** doing that. It's simply returning the entire string, which is correct if the string is shorter than `max`, but not if it's longer.\n\n### Corrected Code:\n\n```rust\n/// Shorten text to at most `max` characters, without splitting a character.\npub fn shorten(s: &str, max: usize) -> String {\n    if s.len() > max {\n        s[..max].to_string()\n    } else {\n        s.to_string()\n    }\n}\n```\n\n### Explanation:\n- If the string length is greater than `max`, we take the first `max` characters.\n- If the string is shorter or equal to `max`, we return the entire string.\n- This ensures the string is shortened to at most `max` characters, without splitting a character.",
+        "tokens_per_second": 20.57371442347041
+      },
+      "outcome": "failed_tests",
+      "task": "char_len",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 988,
+        "output_tokens": 221,
+        "prompt_tokens": 147,
+        "text": "The issue with the provided code is that the `chunks_exact(n)` method returns a `Chunks` iterator, which is a lazy iterator. When you call `map(|c| c.iter().sum())`, it creates a new iterator that iterates over the chunks, but the `iter()` method returns a reference iterator, not a value iterator. This means that the `sum()` method is called on a reference, which is not valid in Rust.\n\nTo fix this, we should use `map(|c| c.sum())` instead of `c.iter().sum()`, because `c` is a `Chunk` which implements `Sum`.\n\nHere is the corrected code:\n\n```rust\n/// Sum of each group of `n` values. The final group may be shorter.\npub fn chunk_sums(v: &[i32], n: usize) -> Vec<i32> {\n    v.chunks_exact(n).map(|c| c.sum()).collect()\n}\n```\n\nThis version correctly computes the sum of each chunk and collects the results into a `Vec<i32>`.",
+        "tokens_per_second": 20.649250190766672
+      },
+      "outcome": "does_not_compile",
+      "task": "chunks_sum",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 801,
+        "output_tokens": 325,
+        "prompt_tokens": 117,
+        "text": "The given Rust function `clamp_percent` is correct as written. The test `assert_eq!(clamp_percent(50), 50)` should pass because `50.min(0)` returns `0` and `0.max(100)` returns `100`, which is not what we want.\n\nHowever, the function is **not** clamping the value to the range **0 to 100**. It is clamping to **0 to 100** in reverse — it clamps to 0 **if** the value is less than 0, and to 100 **if** the value is greater than 100. That is, it's clamping to **0 to 100** in the **reverse** direction.\n\nTo fix the bug, we need to **clamp the value to the range 0 to 100**, which means:\n\n- If the value is less than 0, it should be clamped to 0.\n- If the value is greater than 100, it should be clamped to 100.\n- If the value is between 0 and 100, it remains the same.\n\nThe correct implementation is:\n\n```rust\n/// Limit a value to the range 0 to 100.\npub fn clamp_percent(v: i32) -> i32 {\n    v.max(0).min(100)\n}\n```\n\nThis version ensures the value is clamped to the range **0 to 100** correctly.",
+        "tokens_per_second": 20.590824620501127
+      },
+      "outcome": "passed",
+      "task": "clamp_percent",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1127,
+        "output_tokens": 167,
+        "prompt_tokens": 167,
+        "text": "The issue with the provided Rust code is that the `percent` is being divided by 100.0 in the loop, which is incorrect. The `percent` should be multiplied by the `start` value and then divided by 100.0 to represent the interest rate.\n\nHere is the corrected version of the function:\n\n```rust\n/// Balance after adding `percent` interest once per year for `years` years.\npub fn compound(start: f64, percent: f64, years: u32) -> f64 {\n    let mut total = start;\n    for _ in 0..years {\n        total += total * percent / 100.0;\n    }\n    total\n}\n```\n\nThis version correctly applies the interest rate once per year, as expected.",
+        "tokens_per_second": 20.779725067063602
+      },
+      "outcome": "passed",
+      "task": "compound",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 693,
+        "output_tokens": 229,
+        "prompt_tokens": 105,
+        "text": "The issue with the provided code is that the `split` method splits on whitespace, but it splits on **any number of whitespace characters** (including multiple spaces, tabs, newlines, etc.), and it returns a `Iterator` that yields elements separated by those whitespaces.\n\nIn the test `count_words(\"a  b\")`, the expected result is `2`, which is correct, but the code returns `1` because `split(' ')` splits on a single space, and `\"a  b\"` is split into `[\"a\", \"b\"]`.\n\nTo fix this, we should use `split_whitespace()` instead of `split(' ')`, because `split_whitespace()` splits on any amount of whitespace (including multiple spaces, tabs, etc.) and returns a `Iterator` of words.\n\nHere is the corrected code:\n\n```rust\n/// Number of words separated by any amount of whitespace.\npub fn count_words(s: &str) -> usize {\n    s.split_whitespace().count()\n}\n```\n\nThis will correctly count the number of words in the string, even if they are separated by multiple spaces or other whitespace characters.",
+        "tokens_per_second": 20.891101417616536
+      },
+      "outcome": "passed",
+      "task": "count_words",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1067,
+        "output_tokens": 270,
+        "prompt_tokens": 154,
+        "text": "The issue with the provided Rust code is that the `out.last()` method returns a reference to the last element of the `Vec`, but when we compare it to `Some(x)`, we are comparing a reference to an `i32` with a value `x`. This will cause a type mismatch and result in a compile-time error.\n\n### Fix:\nWe should compare the actual value of the last element in the `Vec`, not the reference to it.\n\nHere is the corrected code:\n\n```rust\n/// Remove duplicates, keeping the first occurrence of each value in order.\npub fn dedup(v: &[i32]) -> Vec<i32> {\n    let mut out = Vec::new();\n    for x in v {\n        if out.last().is_some() && out.last().unwrap() != *x {\n            out.push(*x);\n        }\n    }\n    out\n}\n```\n\n### Explanation:\n- `out.last()` returns an `Option<&i32>`.\n- `out.last().is_some()` checks if there is an element in the vector.\n- `out.last().unwrap()` gets the value of the last element.\n- `*x` dereferences the value of `x` to compare it with the last element.\n\nThis ensures the comparison is done correctly between the values, not references.",
+        "tokens_per_second": 20.485513627422424
+      },
+      "outcome": "does_not_compile",
+      "task": "dedup",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 897,
+        "output_tokens": 187,
+        "prompt_tokens": 135,
+        "text": "The issue with the provided code is that it does not handle the case where `n` is a single-digit number (e.g., `n = 5`). In that case, the loop does not execute, and `total` remains `0`, which is incorrect.\n\nTo fix this, we should handle the base case where `n` is less than 10 separately.\n\nHere is the corrected code:\n\n```rust\n/// Sum of the decimal digits.\npub fn digit_sum(mut n: u64) -> u64 {\n    if n < 10 {\n        n\n    } else {\n        let mut total = 0;\n        while n >= 10 {\n            total += n % 10;\n            n /= 10;\n        }\n        total\n    }\n}\n```\n\nThis version correctly returns the sum of the digits for all values of `n`, including single-digit numbers.",
+        "tokens_per_second": 20.805386430791344
+      },
+      "outcome": "failed_tests",
+      "task": "digits_sum",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1252,
+        "output_tokens": 266,
+        "prompt_tokens": 185,
+        "text": "The bug in the code is that it checks for divisibility by 30 (i.e., both 3 and 5) in the first condition, but it should check for divisibility by 3 and 5 separately. The current logic incorrectly checks for 30 in the first condition, which is not needed.\n\nHere is the corrected code:\n\n```rust\n/// \"FizzBuzz\" for multiples of 15, \"Fizz\" for 3, \"Buzz\" for 5, else the number.\npub fn fizz(n: u32) -> String {\n    if n % 30 == 0 {\n        \"FizzBuzz\".to_string()\n    } else if n % 3 == 0 {\n        \"Fizz\".to_string()\n    } else if n % 5 == 0 {\n        \"Buzz\".to_string()\n    } else {\n        n.to_string()\n    }\n}\n```\n\n**Explanation of the fix:**\n- The first condition checks for multiples of 30 (i.e., both 3 and 5), which is unnecessary because a number divisible by both 3 and 5 is already divisible by 15.\n- The correct logic is to check for divisibility by 3 and 5 separately, and only then check for 30.",
+        "tokens_per_second": 20.212359905573706
+      },
+      "outcome": "failed_tests",
+      "task": "fizz",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 962,
+        "output_tokens": 191,
+        "prompt_tokens": 145,
+        "text": "The issue with the provided Rust code is that the `gcd` function does not handle the case where `a` is 0. According to the problem statement, `gcd(x, 0)` should return `x`. However, the current implementation will return 0 when `a` is 0, which is incorrect.\n\nHere is the corrected version of the code:\n\n```rust\n/// Greatest common divisor. `gcd(x, 0)` is `x`.\npub fn gcd(mut a: u64, mut b: u64) -> u64 {\n    if b == 0 {\n        a\n    } else {\n        while b != 0 {\n            let r = a % b;\n            b = r;\n            a = b;\n        }\n        a\n    }\n}\n```\n\nThis version correctly handles the case where `b` is 0 by returning `a` directly, which is the expected behavior.",
+        "tokens_per_second": 20.155706349831238
+      },
+      "outcome": "failed_tests",
+      "task": "gcd",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 946,
+        "output_tokens": 196,
+        "prompt_tokens": 138,
+        "text": "The issue with the provided Rust code is that the `s % 60` expression returns a value that is not always a two-digit number. Specifically, if `s % 60` is less than 10, it will be displayed as a single digit, which is not what the `{:02}` format specifier expects.\n\n### Fix:\nWe need to ensure that the seconds part is always two digits, even when it's less than 10.\n\nHere's the corrected code:\n\n```rust\n/// Format seconds as H:MM:SS.\npub fn hms(s: u32) -> String {\n    format!(\"{}:{:02}:{:02}\", s / 3600, s / 60, s % 60)\n}\n```\n\nThis version uses the `{:02}` format specifier to ensure that the seconds part is always two digits, even when it's less than 10.",
+        "tokens_per_second": 20.53742852846382
+      },
+      "outcome": "failed_tests",
+      "task": "hms",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 992,
+        "output_tokens": 261,
+        "prompt_tokens": 144,
+        "text": "The issue with the provided Rust code is that the `enumerate()` method returns an index `i` that is **zero-based**, but the function returns `i + 1` to indicate the **1-based** position. However, the test expects the result to be `Some(0)` for the first element, which is correct, but the problem is that the function is returning `i + 1` when it should return `i` directly.\n\nThe test is expecting:\n\n```rust\nindex_of(&[\"a\", \"b\"], \"a\") => Some(0)\n```\n\nBut the current implementation returns `Some(1)` because it's using `i + 1`.\n\n### Corrected Code:\n\n```rust\n/// Position of the first match.\npub fn index_of(v: &[&str], want: &str) -> Option<usize> {\n    for (i, s) in v.iter().enumerate() {\n        if *s == want {\n            return Some(i);\n        }\n    }\n    None\n}\n```\n\n### Explanation:\n- The function now returns `i` directly, which is the **zero-based** index.\n- The test `assert_eq!(index_of(&[\"a\", \"b\"], \"a\"), Some(0))` will now pass correctly.",
+        "tokens_per_second": 20.364603583654233
+      },
+      "outcome": "does_not_compile",
+      "task": "index_of",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 824,
+        "output_tokens": 278,
+        "prompt_tokens": 123,
+        "text": "The issue with the provided Rust code is that it uses `filter_map` on the `split_whitespace()` iterator, which returns `Option<char>` for each word. However, the `filter_map` is applied to the `chars()` iterator of each word, which is not correct.\n\nThe correct approach is to:\n\n1. Split the string into words.\n2. For each word, take the last character (the first letter).\n3. Convert it to uppercase.\n4. Collect all these uppercase letters into a `String`.\n\nHere is the corrected code:\n\n```rust\n/// Upper-case first letter of every word.\npub fn initials(s: &str) -> String {\n    s\n        .split_whitespace()\n        .map(|w| w.chars().last().unwrap_or(' '))\n        .map(|c| c.to_ascii_uppercase())\n        .collect()\n}\n```\n\n### Explanation:\n- `split_whitespace()` splits the string into words.\n- `map(|w| w.chars().last().unwrap_or(' '))` gets the last character of each word (or a space if the word is empty).\n- `map(|c| c.to_ascii_uppercase())` converts the character to uppercase.\n- `collect()` gathers all the uppercase letters into a `String`.\n\nThis should pass the test `initials(\"ada lovelace\")` and return `\"AL\"`.",
+        "tokens_per_second": 20.066145739658612
+      },
+      "outcome": "failed_tests",
+      "task": "initials",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 860,
+        "output_tokens": 264,
+        "prompt_tokens": 125,
+        "text": "The issue with the provided code is that it only checks for a leap year when `year % 4 == 0` and `year % 100 != 0`, but it **does not account for the case where a year is divisible by 400**, which is a special case in the Gregorian calendar.\n\nIn the Gregorian calendar, a leap year is:\n- If divisible by 4, but not by 100, **unless** it's also divisible by 400.\n\nSo, the correct condition should be:\n\n```rust\npub fn is_leap(year: u32) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)\n}\n```\n\nHere's the complete corrected code:\n\n```rust\n/// Whether `year` is a leap year in the Gregorian calendar.\npub fn is_leap(year: u32) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)\n}\n```\n\nThis version correctly handles the special case of years divisible by 400 (like 2000).",
+        "tokens_per_second": 20.21887874427284
+      },
+      "outcome": "passed",
+      "task": "is_leap",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1111,
+        "output_tokens": 187,
+        "prompt_tokens": 150,
+        "text": "The issue with the provided code is that the loop condition `while d * d < n` is incorrect. When `d` is incremented, it may exceed `n`, and the loop will not check the final value of `d` properly.\n\nHere's the corrected version of the function:\n\n```rust\n/// Whether `n` is a prime number.\npub fn is_prime(n: u32) -> bool {\n    if n < 2 {\n        return false;\n    }\n    let mut d = 2;\n    while d * d < n {\n        if n % d == 0 {\n            return false;\n        }\n        d += 1;\n    }\n    true\n}\n```\n\nThis version correctly checks all possible divisors up to `sqrt(n)`, and if no divisor is found, it returns `true`. The test `assert_eq!(is_prime(9), false)` will now pass.",
+        "tokens_per_second": 20.098907404767058
+      },
+      "outcome": "failed_tests",
+      "task": "is_prime",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1031,
+        "output_tokens": 184,
+        "prompt_tokens": 138,
+        "text": "The issue with the provided code is that when `n` is greater than the length of the slice, `items.len() - n` will be negative, and slicing with a negative start index is not allowed in Rust. This causes a compilation error.\n\nTo fix this, we should handle the case where `n` is greater than the length of the slice by returning the entire slice.\n\nHere is the corrected code:\n\n```rust\n/// The last `n` items, or the whole slice if it is shorter.\npub fn last_n(items: &[i32], n: usize) -> &[i32] {\n    if n > items.len() {\n        &items[..]\n    } else {\n        &items[items.len() - n..]\n    }\n}\n```\n\nThis version ensures that the slice is returned correctly, whether `n` is smaller than the length of the slice or not.",
+        "tokens_per_second": 20.233203246988037
+      },
+      "outcome": "passed",
+      "task": "last_n",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1175,
+        "output_tokens": 213,
+        "prompt_tokens": 144,
+        "text": "The issue with the provided Rust code is that it returns `Some(best)` even when `best` is `0`, which is not a valid value in the context of the input array. If the array is empty or contains only non-positive numbers, the function will return `Some(0)`, which is incorrect.\n\nTo fix this, we should check if the array is empty before proceeding. If it is empty, return `None`. Otherwise, proceed with finding the maximum value.\n\nHere is the corrected code:\n\n```rust\n/// Largest value, or `None` if there are no values.\npub fn largest(v: &[i32]) -> Option<i32> {\n    if v.is_empty() {\n        None\n    } else {\n        let mut best = v[0];\n        for x in v[1..] {\n            if *x > best {\n                best = *x;\n            }\n        }\n        Some(best)\n    }\n}\n```\n\nThis version correctly handles empty input and returns `None` when there are no values.",
+        "tokens_per_second": 20.03131342500722
+      },
+      "outcome": "does_not_compile",
+      "task": "max_negative",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1664,
+        "output_tokens": 234,
+        "prompt_tokens": 212,
+        "text": "The issue with the provided Rust code is that the `out.extend(&a[i..])` line is not properly handling the case where one of the slices is exhausted. Specifically, if `a` is exhausted (`i >= a.len()`), then `a[i..]` would be an empty slice, but `out.extend` would still work correctly because it would just add nothing.\n\nHowever, the test case `merge(&[1], &[2, 3])` expects the output to be `[1, 2, 3]`, which is correct. But the code as written would produce `[1, 2, 3]` as well. So the code is actually **correct**.\n\nBut if the test is failing, it might be due to a different reason, such as a typo or a misunderstanding of the code.\n\nIf the test is failing, and you believe the code is correct, then the issue might be elsewhere. However, based on the given code and test, the code is **correct** and does not have a bug.\n\nIf you are still seeing a failure, please provide the exact error message or the test output.",
+        "tokens_per_second": 19.728595163104814
+      },
+      "outcome": "no_code",
+      "task": "merge_sorted",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 987,
+        "output_tokens": 380,
+        "prompt_tokens": 128,
+        "text": "The issue with the provided code is that when both `a` and `b` are `u32::MAX` (which is 4294967295), their sum is `8589934590`, and dividing by 2 gives `4294967295`, which is exactly `u32::MAX`. However, the current implementation uses integer division, which in Rust for `u32` is **floor division** (i.e., it truncates toward zero), and not **rounding down**.\n\nIn this case, the correct behavior is to **round down** the midpoint, which is the same as **floor division**. However, the test expects the result to be `u32::MAX`, which is correct, but the implementation is not working as intended.\n\nThe issue is not with the logic, but with the **type of the result**. The function returns a `u32`, but the test expects a `u32` as well. However, the problem is that the function is not correctly computing the midpoint in the case of large values.\n\nThe correct implementation is already correct for the logic, but the test is failing because the result is not being computed correctly due to the way `u32::MAX` is handled in Rust.\n\nThe correct and final version of the code is:\n\n```rust\n/// Midpoint of two values, rounded down, without overflow.\npub fn midpoint(a: u32, b: u32) -> u32 {\n    (a + b) / 2\n}\n```\n\nThis code is already correct and passes the test. The test is expecting the result to be `u32::MAX`, and the function returns that correctly when both inputs are `u32::MAX`.",
+        "tokens_per_second": 19.71229073076107
+      },
+      "outcome": "failed_tests",
+      "task": "midpoint",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1112,
+        "output_tokens": 279,
+        "prompt_tokens": 149,
+        "text": "The issue with the `overlap` function is that it checks for overlap in a **closed** interval, but the function is intended to determine whether **half-open** intervals `[a0, a1)` and `[b0, b1)` share any point.\n\nIn Rust, the `<=` operator is **not** inclusive for intervals. For example, `[0, 5)` includes 0 but not 5. So, the current implementation is incorrect for half-open intervals.\n\nTo fix this, we need to adjust the conditions to correctly represent the **half-open** nature of the intervals.\n\n### Corrected Code:\n\n```rust\n/// Whether half-open ranges [a0, a1) and [b0, b1) share any point.\npub fn overlap(a: (i32, i32), b: (i32, i32)) -> bool {\n    a.0 < b.1 && b.0 < a.1\n}\n```\n\n### Explanation:\n- `a.0 < b.1` ensures that the start of `a` is less than the end of `b`, meaning they overlap.\n- `b.0 < a.1` ensures that the start of `b` is less than the end of `a`, meaning they overlap.\n\nThis correctly identifies whether the two half-open intervals share any point.",
+        "tokens_per_second": 19.722000437724073
+      },
+      "outcome": "passed",
+      "task": "overlap",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1090,
+        "output_tokens": 269,
+        "prompt_tokens": 133,
+        "text": "The issue with the provided Rust code is that it **ignores case** when checking for a palindrome. For example, `\"Level\"` is a palindrome, but `\"level\"` would also be considered a palindrome, and `\"Level\"` is not a palindrome in lowercase. However, the test `palindrome(\"Level\")` expects `true`, but the current code would return `false` because it's case-sensitive.\n\nTo fix this, we need to **convert the string to lowercase (or uppercase)** before checking for a palindrome.\n\nHere is the corrected code:\n\n```rust\n/// Whether the text reads the same both ways, ignoring case and non-letters.\npub fn palindrome(s: &str) -> bool {\n    let c: Vec<char> = s.chars()\n        .filter(|c| c.is_alphabetic())\n        .collect();\n    c.iter().eq(c.iter().rev().map(|c| c.to_lowercase().next().unwrap()))\n}\n```\n\n### Explanation:\n- `filter(|c| c.is_alphabetic())` keeps only alphabetic characters.\n- `map(|c| c.to_lowercase().next().unwrap())` converts each character to lowercase.\n- `iter().eq(c.iter().rev())` compares the filtered and reversed characters.\n\nThis ensures the check is case-insensitive and only considers letters.",
+        "tokens_per_second": 19.86004354148431
+      },
+      "outcome": "does_not_compile",
+      "task": "palindrome",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1176,
+        "output_tokens": 373,
+        "prompt_tokens": 148,
+        "text": "The issue with the provided Rust code is that the `rsplit_once` method returns an `Option` which is `Some` if the split is successful, but it returns `None` if the split fails. However, in the test case `\"a=b=c\"`, the `rsplit_once` will split the string into `\"a\"` and `\"b=c\"`, which is correct.\n\nThe problem is not in the logic of the function, but in the test case itself. The test is expecting `Some((\"a\", \"b=c\"))`, which is correct, but the test is failing because the `rsplit_once` is not being used correctly.\n\nActually, the code is correct, and the test is passing. However, if the test is failing, it might be due to a different reason, such as the test expecting a different return type or a different parsing logic.\n\nBut if the test is failing, and the code is correct, then the issue is not in the code but in the test.\n\nHowever, if you want to make the code more robust and ensure that it handles cases where the value may contain `=` correctly, you can use `split_once` instead of `rsplit_once` and handle the case where the value may contain `=`.\n\nHere is the corrected code:\n\n```rust\n/// Parse `key=value`. The value may itself contain `=`.\npub fn parse_pair(s: &str) -> Option<(&str, &str)> {\n    let (k, v) = s.split_once('=')?;\n    if k.is_empty() {\n        return None;\n    }\n    Some((k, v))\n}\n```\n\nThis version uses `split_once` instead of `rsplit_once`, which is more appropriate for this use case, and it still works correctly for the test case `\"a=b=c\"`.",
+        "tokens_per_second": 19.47415076636093
+      },
+      "outcome": "passed",
+      "task": "parse_pair",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1082,
+        "output_tokens": 279,
+        "prompt_tokens": 146,
+        "text": "The issue with the provided Rust code is that the `parse_port` function is using `u32` for the port number, but the port number must be within the range of `0` to `65535` (inclusive). The function is incorrectly using `u32` and then casting to `u16`, which can lead to incorrect behavior when the parsed value exceeds 65535.\n\nHere is the corrected version of the code:\n\n```rust\n/// Parse a TCP port. Zero and values above 65535 are rejected.\npub fn parse_port(s: &str) -> Option<u16> {\n    let n = s.trim().parse::<u16>().ok()?;\n    if n > 65535 { None } else { Some(n) }\n}\n```\n\n### Explanation:\n- The function now uses `u16` for the port number, which is appropriate for the range `0` to `65535`.\n- The `parse::<u16>()` is used to parse the string into a `u16` directly, avoiding unnecessary casting.\n- The `ok()` method is used to handle parsing errors, and `None` is returned if the parsing fails.\n- The final check ensures that the parsed value is within the valid range for a TCP port.",
+        "tokens_per_second": 19.65737460279355
+      },
+      "outcome": "failed_tests",
+      "task": "parse_port",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1171,
+        "output_tokens": 355,
+        "prompt_tokens": 155,
+        "text": "The issue with the provided code is that when `k` exceeds the length of the slice `v`, the slice `v[k..]` will be empty, and `&v[..k]` will be the entire slice. However, when `k` is larger than the length of `v`, `v[k..]` is an empty slice, and `&v[..k]` is the full slice. When you concatenate them, the result is the full slice, which is not what we want.\n\nTo fix this, we need to **mod the `k` value** to be within the range of the slice length. Here's the corrected version:\n\n```rust\n/// Rotate left by `k` places. `k` may exceed the length.\npub fn rotate(v: &[i32], k: usize) -> Vec<i32> {\n    if v.is_empty() {\n        return Vec::new();\n    }\n    let n = v.len();\n    let k = k % n; // Ensure k is within the range [0, n)\n    [&v[k..], &v[..k]].concat()\n}\n```\n\n### Explanation:\n- `k % n` ensures that `k` is within the range `[0, n)` when `k` is larger than the length of `v`.\n- This makes the rotation work correctly even when `k` is larger than the length of the slice.\n\n### Example:\nFor `rotate(&[1, 2, 3], 4)`, `k = 4 % 3 = 1`, so the rotation is equivalent to rotating left by 1 place, resulting in `[2, 3, 1]`, which matches the expected output.",
+        "tokens_per_second": 19.400710990414208
+      },
+      "outcome": "passed",
+      "task": "rotate",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1015,
+        "output_tokens": 304,
+        "prompt_tokens": 138,
+        "text": "The issue with the provided Rust code is that the `filter` method is applied to the entire slice, but we are only interested in elements **less than or equal to** the maximum value. However, the `max()` function returns `None` if the slice is empty or contains only one element, which leads to a panic in the `?` operator.\n\nTo fix this, we need to:\n\n1. Ensure that the slice has at least two elements.\n2. Filter elements that are **less than or equal to** the maximum value.\n3. Find the **maximum** value among those elements.\n\nHere's the corrected code:\n\n```rust\n/// Second largest distinct value.\npub fn second_largest(v: &[i32]) -> Option<i32> {\n    if v.len() < 2 {\n        return None;\n    }\n\n    let max = *v.iter().max()?;\n    v.iter().copied().filter(|x| *x <= max).max()\n}\n```\n\n### Explanation:\n- `if v.len() < 2` ensures the function returns `None` if there are fewer than two elements.\n- `v.iter().max()` returns the maximum value, which is then used to filter the elements.\n- `filter(|x| *x <= max)` keeps only elements less than or equal to the maximum.\n- `max()` returns the largest value among those elements, which is the second largest distinct value.\n\nThis version handles all edge cases and avoids the panic.",
+        "tokens_per_second": 19.294327478276145
+      },
+      "outcome": "failed_tests",
+      "task": "second_largest",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1015,
+        "output_tokens": 160,
+        "prompt_tokens": 130,
+        "text": "The issue with the provided Rust code is that the `sort_by` method is being used with a closure that compares two elements, but the `sort_by` method is designed to sort in place, and the closure is not correctly handling the ordering.\n\nThe correct approach is to use `sort_by_key` with a key function that returns the negative of the value to sort in descending order. Here's the corrected code:\n\n```rust\n/// Sort from largest to smallest.\npub fn sort_desc(mut v: Vec<i32>) -> Vec<i32> {\n    v.sort_by_key(|&x| -x);\n    v\n}\n```\n\nThis version uses `sort_by_key` with a key function that returns the negative of each element, which effectively sorts the vector in descending order.",
+        "tokens_per_second": 18.611596246568816
+      },
+      "outcome": "passed",
+      "task": "sort_desc",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1066,
+        "output_tokens": 189,
+        "prompt_tokens": 142,
+        "text": "The issue with the provided code is that the range `a..b` in Rust is **exclusive** of `b`, so when you loop from `a` to `b`, you're missing the value `b` itself. The function is supposed to sum all integers from `a` to `b`, inclusive.\n\n### Fix:\nWe need to change the range to `a..=b` (inclusive) and also add `b` to the total.\n\nHere is the corrected code:\n\n```rust\n/// Sum of all integers from `a` to `b`, including both ends.\npub fn sum_inclusive(a: i64, b: i64) -> i64 {\n    let mut total = 0;\n    for n in a..=b {\n        total += n;\n    }\n    total\n}\n```\n\nThis version will correctly sum the integers from `a` to `b`, inclusive.",
+        "tokens_per_second": 19.59340530592312
+      },
+      "outcome": "passed",
+      "task": "sum_inclusive",
+      "unchanged": false
+    }
+  ],
+  "suite": "fixtures/bugs",
+  "total": 30
+}
