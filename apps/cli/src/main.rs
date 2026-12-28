@@ -1,3 +1,4 @@
+mod chatting;
 mod coding;
 mod conditions;
 mod corrections;
@@ -63,6 +64,18 @@ enum Cmd {
         /// Trained add-on to use with the model
         #[arg(long)]
         adapter: Option<PathBuf>,
+    },
+    /// Hold a conversation. Works offline and is saved on this computer only.
+    Chat(chatting::ChatArgs),
+    /// Search, show, export or erase saved chats
+    Chats {
+        #[command(subcommand)]
+        command: chatting::History,
+    },
+    /// Notes you asked to be remembered in later chats
+    Memory {
+        #[command(subcommand)]
+        command: chatting::Memory,
     },
     /// Let a worker repair the failing tests of a Rust project. It works in a
     /// closed copy and proposes a change; the project itself is not touched.
@@ -255,6 +268,12 @@ fn run(cli: Cli) -> Result<()> {
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
             exam::evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
+        Cmd::Chat(args) => {
+            ensure!(!cli.json, "chat has no JSON output; use `ask --json`");
+            chatting::chat(&home, &store, &args)
+        }
+        Cmd::Chats { command } => chatting::history(&home, command, cli.json),
+        Cmd::Memory { command } => chatting::memory(&home, command, cli.json),
         Cmd::Run(args) => coding::run(&home, &store, &args, cli.json),
         Cmd::Changes { command } => coding::changes(&home, command, cli.json),
         Cmd::Worker { command } => workers::run(&home, &store, command, cli.json),

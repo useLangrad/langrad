@@ -13,7 +13,7 @@ pub mod tensors;
 pub mod tokenizer;
 pub mod train;
 
-pub use chat::{Answer, Chat, Device};
+pub use chat::{Answer, Chat, Device, Turn};
 pub use model::{Config, KvCache, Model};
 pub use sample::{Sampler, SamplerConfig};
 pub use tokenizer::Tokenizer;

@@ -1,4 +1,4 @@
-//! One question, one streamed answer.
+//! Questions and conversations, with streamed answers.
 
 use crate::{
     Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter, gpu::GpuModel,
@@ -76,6 +76,49 @@ fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
     Ok(ids)
 }
 
+/// One finished exchange of a conversation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Turn {
+    pub question: String,
+    pub answer: String,
+}
+
+/// Lays out a conversation as Qwen3 expects. Oldest exchanges are left out
+/// until the rest takes at most `room` tokens; returns how many were.
+pub fn conversation_tokens(
+    t: &Tokenizer,
+    about: &str,
+    turns: &[Turn],
+    question: &str,
+    room: usize,
+) -> Result<(Vec<u32>, usize)> {
+    let mut start = Vec::new();
+    if !about.is_empty() {
+        start.extend(t.encode_template("<|im_start|>system\n")?);
+        start.extend(t.encode(about)?);
+        start.extend(t.encode_template("<|im_end|>\n")?);
+    }
+    let end = question_tokens(t, question)?;
+    let mut used = start.len() + end.len();
+    let mut kept = Vec::new();
+    for turn in turns.iter().rev() {
+        let mut ids = t.encode_template("<|im_start|>user\n")?;
+        ids.extend(t.encode(&turn.question)?);
+        ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n")?);
+        ids.extend(t.encode(&turn.answer)?);
+        ids.extend(t.encode_template("<|im_end|>\n")?);
+        if used + ids.len() > room {
+            break;
+        }
+        used += ids.len();
+        kept.push(ids);
+    }
+    let left_out = turns.len() - kept.len();
+    start.extend(kept.into_iter().rev().flatten());
+    start.extend(end);
+    Ok((start, left_out))
+}
+
 /// A question and its right answer, laid out exactly as `ask` lays them out.
 pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
     let mut tokens = question_tokens(t, question)?;
@@ -147,11 +190,37 @@ impl Chat {
         question: &str,
         max_tokens: usize,
         sampling: SamplerConfig,
+        on_text: impl FnMut(&str) -> ControlFlow<()>,
+    ) -> Result<Answer> {
+        let ids = question_tokens(&self.tokenizer, question)?;
+        self.answer(ids, max_tokens, sampling, on_text)
+    }
+
+    /// Answer as part of a conversation. `about` holds standing instructions
+    /// and may be empty. Also returns how many old exchanges did not fit.
+    pub fn talk(
+        &mut self,
+        about: &str,
+        turns: &[Turn],
+        question: &str,
+        max_tokens: usize,
+        sampling: SamplerConfig,
+        on_text: impl FnMut(&str) -> ControlFlow<()>,
+    ) -> Result<(Answer, usize)> {
+        let room = self.context.saturating_sub(max_tokens);
+        let (ids, left_out) = conversation_tokens(&self.tokenizer, about, turns, question, room)?;
+        Ok((self.answer(ids, max_tokens, sampling, on_text)?, left_out))
+    }
+
+    fn answer(
+        &mut self,
+        ids: Vec<u32>,
+        max_tokens: usize,
+        sampling: SamplerConfig,
         mut on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<Answer> {
         let context = self.context;
         let t = &self.tokenizer;
-        let ids = question_tokens(t, question)?;
         ensure!(
             ids.len() < context,
             "the question is {} tokens and the context holds {context}; raise --context",
