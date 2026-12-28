@@ -27,7 +27,7 @@ use std::{
     io::{Read, Write},
     ops::ControlFlow,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Stdio},
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
@@ -141,12 +141,27 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         });
     }
     if !a.no_open {
-        let _ = Command::new("open").arg(&url).status();
+        let _ = open_page(&url);
     }
     for request in server.incoming_requests() {
         let app = app.clone();
         std::thread::spawn(move || app.serve(request));
     }
+    Ok(())
+}
+
+/// Open the user's browser. The address holds the key, and every user of this
+/// computer can see the arguments of programs, so it goes through a pipe.
+fn open_page(url: &str) -> Result<()> {
+    let mut script = Command::new("/usr/bin/osascript")
+        .arg("-")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .spawn()?;
+    let mut to = script.stdin.take().context("no input")?;
+    to.write_all(format!("open location \"{url}\"\n").as_bytes())?;
+    drop(to);
+    script.wait()?;
     Ok(())
 }
 

@@ -420,9 +420,15 @@ function changeCard(c) {
   if (c.state === "applying") act(t("Finish"), "apply", { approval: c.approval });
   if (c.state === "applied" || c.state === "applying") act(t("Undo"), "undo", {}, true);
   const diff = el("pre", { className: "diff", tabIndex: 0, role: "group", ariaLabel: c.file });
-  for (const line of c.diff.trimEnd().split("\n").filter((l) => !l.startsWith("--- "))) {
-    diff.append(el("span", { className: line.startsWith("+++ ") ? "file" : line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: line.replace(/^\+\+\+ /, "") + "\n" }));
-  }
+  // A file starts with two header lines before an @@ line. Every other line is
+  // shown, whatever it looks like.
+  const lines = c.diff.trimEnd().split("\n");
+  const head = (i) => lines[i]?.startsWith("--- ") && lines[i + 1]?.startsWith("+++ ") && lines[i + 2]?.startsWith("@@ ");
+  lines.forEach((line, i) => {
+    if (head(i)) return;
+    const file = head(i - 1);
+    diff.append(el("span", { className: file ? "file" : line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: (file ? line.slice(4) : line) + "\n" }));
+  });
   const names = (tests) => tests.map((t) => t.split(" ").pop()).join(", ");
   card.append(
     el("h3", {}, el("code", { textContent: c.function }), " · ", el("bdi", { textContent: c.file })),
