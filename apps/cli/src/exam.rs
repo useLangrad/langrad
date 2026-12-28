@@ -19,6 +19,7 @@ pub fn sit(
     chat: &mut Chat,
     tasks: &[Task],
     results: &mut Vec<Value>,
+    answers: usize,
     mut pause: impl FnMut() -> Option<String>,
 ) -> Result<Option<String>> {
     let runner = Runner::new()?;
@@ -26,12 +27,30 @@ pub fn sit(
         if let Some(reason) = pause() {
             return Ok(Some(reason));
         }
-        let a = chat.ask(&t.prompt(), 400, GREEDY, |_| ControlFlow::Continue(()))?;
-        let code = extract_code(&a.text);
-        let outcome = match code {
-            None => Outcome::NoCode,
-            Some(c) => runner.score(c, &t.tests)?,
+        // First the most likely answer; others only while none was right.
+        let mut tries = 0;
+        let (a, outcome) = loop {
+            let sampling = if tries == 0 {
+                GREEDY
+            } else {
+                SamplerConfig {
+                    temperature: 0.7,
+                    top_p: 0.8,
+                    top_k: 20,
+                    seed: tries as u64,
+                }
+            };
+            let a = chat.ask(&t.prompt(), 400, sampling, |_| ControlFlow::Continue(()))?;
+            let outcome = match extract_code(&a.text) {
+                None => Outcome::NoCode,
+                Some(c) => runner.score(c, &t.tests)?,
+            };
+            tries += 1;
+            if tries >= answers || outcome == Outcome::Passed {
+                break (a, outcome);
+            }
         };
+        let code = extract_code(&a.text);
         // Tells "tried and got it wrong" apart from "changed nothing".
         let squash = |s: &str| s.split_whitespace().collect::<String>();
         let unchanged = code.is_some_and(|c| squash(c) == squash(&t.buggy));
@@ -41,7 +60,7 @@ pub fn sit(
             if unchanged { " (unchanged)" } else { "" }
         );
         results
-            .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
+            .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "tries": tries, "answer": a}));
     }
     Ok(None)
 }
@@ -70,16 +89,18 @@ pub fn passed(result: &Value) -> bool {
 pub fn evaluate(
     chat: &mut Chat,
     suite: &Path,
+    answers: usize,
     mut report: Value,
     out: Option<&Path>,
     as_json: bool,
 ) -> Result<()> {
     let tasks = eval::load_suite(suite)?;
     let mut results = Vec::new();
-    sit(chat, &tasks, &mut results, || None)?;
+    sit(chat, &tasks, &mut results, answers, || None)?;
     let fixed = results.iter().filter(|r| passed(r)).count();
     report["device"] = json!(chat.device());
     report["decoding"] = json!("greedy");
+    report["answers_allowed"] = json!(answers);
     report["passed"] = json!(fixed);
     report["total"] = json!(tasks.len());
     report["results"] = json!(results);
