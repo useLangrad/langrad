@@ -9,39 +9,41 @@
 <body>
 <aside id="side" aria-label="Chats">
   <div class="brand"><span class="mark" aria-hidden="true"></span>Langrad</div>
-  <button id="new" class="wide">New chat</button>
-  <button id="temp" class="wide quiet">Temporary chat</button>
-  <button id="projects" class="wide quiet">Projects</button>
-  <button id="workers" class="wide quiet">Workers</button>
+  <button id="new" class="wide" data-t>New chat</button>
+  <button id="temp" class="wide quiet" data-t>Temporary chat</button>
+  <button id="projects" class="wide quiet" data-t>Projects</button>
+  <button id="workers" class="wide quiet" data-t>Workers</button>
   <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
   <nav id="chats" aria-label="Saved chats"></nav>
-  <button id="notes-open" class="wide quiet">Memory</button>
+  <button id="notes-open" class="wide quiet" data-t>Memory</button>
+  <select id="language" aria-label="Language"></select>
+  <p id="draft" data-t hidden>This translation has not been checked by a native speaker yet.</p>
 </aside>
 <main>
   <header>
     <button id="menu" class="icon" aria-label="Show chats">&#9776;</button>
     <h1 id="title">New chat</h1>
-    <button id="export" class="quiet" hidden>Export</button>
-    <label class="pick"><span class="sr">Answer with</span><select id="who"></select></label>
+    <button id="export" class="quiet" hidden data-t>Export</button>
+    <label class="pick"><span class="sr" data-t>Answer with</span><select id="who"></select></label>
   </header>
   <section id="talk" aria-live="polite"></section>
   <form id="ask">
     <div class="box">
       <textarea id="text" rows="1" placeholder="Ask anything" aria-label="Your message"></textarea>
-      <button id="send" type="submit">Send</button>
+      <button id="send" type="submit" data-t>Send</button>
     </div>
     <p id="foot"></p>
   </form>
 </main>
 <dialog id="notes" aria-labelledby="notes-title">
-  <h2 id="notes-title">Memory</h2>
-  <p>Notes used in every saved chat. Temporary chats do not use them.</p>
+  <h2 id="notes-title" data-t>Memory</h2>
+  <p data-t>Notes used in every saved chat. Temporary chats do not use them.</p>
   <ul id="note-list"></ul>
   <form id="note-form">
     <input id="note-text" maxlength="500" placeholder="For example: I prefer short answers" aria-label="New note">
-    <button type="submit">Remember</button>
+    <button type="submit" data-t>Remember</button>
   </form>
-  <button id="notes-close" class="quiet">Close</button>
+  <button id="notes-close" class="quiet" data-t>Close</button>
 </dialog>
 <script src="/app.js"></script>
 </body>

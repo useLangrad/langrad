@@ -1,0 +1,115 @@
+Discussions
+Nouvelle discussion
+Discussion temporaire
+Projets
+Assistants
+Rechercher
+Discussions enregistrées
+Mémoire
+Langue
+Cette traduction n'a pas encore été vérifiée par un locuteur natif.
+Afficher les discussions
+Exporter
+Répondre avec
+Posez votre question
+Votre message
+Envoyer
+Notes utilisées dans toutes les discussions enregistrées. Les discussions temporaires ne les utilisent pas.
+Par exemple : je préfère les réponses courtes
+Nouvelle note
+Retenir
+Fermer
+Langrad n'est pas lancé. Relancez-le dans le terminal.
+Temporaire : rien de cette discussion n'est enregistré.
+Fonctionne sur cet ordinateur. Les réponses peuvent être fausses.
+Cette discussion ne laisse aucune trace
+De quoi avez-vous besoin ?
+Les messages, corrections et notes ne sont pas enregistrés, et votre mémoire n'est pas utilisée.
+Le modèle fonctionne sur cet ordinateur, même sans internet. Si une réponse est fausse, corrigez-la et décidez si votre assistant peut en tirer une leçon.
+Explique l'ownership en Rust avec un petit exemple
+Écris un court e-mail pour déplacer une réunion à vendredi
+Quelle est la différence entre une pile et une file ?
+Copier
+Copié
+Réessayer
+Corriger
+Quelle aurait dû être la réponse ?
+Mon assistant peut apprendre de ceci sur cet ordinateur
+Enregistrer la correction
+La correction {n} est enregistrée.
+Votre assistant pourra l'utiliser à son prochain entraînement.
+Elle ne servira pas à l'entraînement.
+Arrêter
+Démarrage du modèle. Cela prend quelques secondes la première fois.
+{n} tokens par seconde, sur cet ordinateur
+Coupé à la longueur maximale
+Arrêté
+Messages les plus anciens qui ne tiennent plus : {n}
+La réponse a été interrompue.
+En attente de votre décision
+Appliqué en partie
+En service
+Annulé
+Refusé
+Réussissent maintenant dans la copie fermée : {tests}
+Échouent encore : {tests}
+À regarder : {text}
+J'ai écrit une meilleure version
+Enregistrer ma version comme correction
+Votre projet contient encore la version de l'assistant, il n'y a donc rien à corriger.
+Modifiez d'abord la fonction dans votre éditeur. Langrad la compare ensuite à la version de l'assistant.
+Corriger les tests qui échouent
+Choisir
+Démarrer
+Dossier du projet Rust
+Que faut-il faire ? Les fonctions que vous nommez sont essayées en premier
+Réparer un projet
+Votre assistant travaille dans une copie fermée, sans internet. Votre projet ne change que si vous dites oui.
+Modifications précédentes
+Démarrage du modèle
+Tous les tests réussissent déjà, il n'y a rien à réparer.
+Aucune réparation trouvée : {reason}. Votre projet n'a pas été modifié.
+Arrêté. Votre projet n'a pas été modifié.
+Le travail a été interrompu. Votre projet n'a pas été modifié.
+Installé
+Télécharger
+Arrêté. Rien n'a été installé.
+Le téléchargement a été interrompu.
+Version {n}
+Modèle non entraîné
+La nuit dernière, il a appris de {n} corrections.
+Exercices réussis sur {total} : {before} avant, {after} avec la version {n}.
+Ce n'est probablement pas dû au hasard.
+C'est moins bien, elle a donc été refusée.
+La différence pourrait être due au hasard.
+Questions générales justes sur {total} : {before} avant, {after} maintenant.
+Cet entraînement a dégradé d'autres réponses.
+Utiliser
+Refuser
+Effacer cette version ?
+Annuler le dernier choix
+Pas encore entraîné. Corrigez ses réponses et autorisez-le à en apprendre.
+En attente de votre relecture
+Peut servir à l'entraînement
+Approuvée, mais pas pour l'entraînement
+Enregistrer
+Effacer
+Effacer définitivement ?
+D'abord, un modèle
+Il est téléchargé une seule fois, puis fonctionne sur cet ordinateur, même sans internet. Le plus grand répond mieux et demande un ordinateur avec 16 Go de mémoire.
+Vos assistants
+Un assistant n'apprend que des corrections que vous autorisez. Vous choisissez la version qu'il utilise et pouvez toujours revenir en arrière.
+À partir de
+Nouvel assistant
+Créer
+Corrections
+Aucune pour l'instant. Utilisez Corriger sous une réponse, ou modifiez une réparation dans votre éditeur.
+Modèles
+Rien trouvé
+Vos discussions apparaîtront ici
+Utiliser cette modification
+Terminer
+Annuler
+Question
+Mauvaise réponse
+Bonne réponse

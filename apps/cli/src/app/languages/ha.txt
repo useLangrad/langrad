@@ -1,0 +1,115 @@
+Hirarraki
+Sabuwar hira
+Hirar wucin gadi
+Ayyuka
+Mataimaka
+Nemo hira
+Hirarrakin da aka ajiye
+Ƙwaƙwalwa
+Harshe
+Har yanzu ba wani ɗan asalin harshen da ya duba wannan fassarar.
+Nuna hirarraki
+Fitar
+Mai amsawa
+Tambayi komai
+Saƙonka
+Aika
+Bayanan da ake amfani da su a kowace hirar da aka ajiye. Hirar wucin gadi ba ta amfani da su.
+Misali: Na fi son gajerun amsoshi
+Sabon bayani
+Tuna
+Rufe
+Langrad ba ya aiki. Sake kunna shi a terminal.
+Na wucin gadi: ba a ajiye komai daga wannan hirar.
+Yana aiki a wannan kwamfutar. Amsoshi na iya zama ba daidai ba.
+Wannan hirar ba ta barin alama
+Me kake buƙata?
+Ba a ajiye saƙonni, gyare-gyare da bayanai, kuma ba a amfani da ƙwaƙwalwarka.
+Samfurin yana aiki a wannan kwamfutar, ko babu intanet. Idan amsa ba daidai ba ce, gyara ta, ka zaɓi ko mataimakinka zai iya koyo daga gare ta.
+Bayyana ownership a Rust da ƙaramin misali
+Rubuta gajeren imel na neman a mayar da taro zuwa Juma'a
+Menene bambanci tsakanin stack da queue?
+Kwafi
+An kwafa
+Sake gwadawa
+Gyara
+Me ya kamata amsar ta kasance?
+Mataimakina zai iya koyo daga wannan a wannan kwamfutar
+Ajiye gyara
+An ajiye gyara na {n}.
+Mataimakinka zai iya amfani da shi a horo na gaba.
+Ba za a yi amfani da shi wajen horo ba.
+Tsaya
+Ana kunna samfurin. A karon farko yana ɗaukar 'yan daƙiƙu.
+Token {n} a daƙiƙa, a wannan kwamfutar
+An yanke a iyakar tsawo
+An tsayar
+Tsofaffin saƙonnin da ba su shiga ba yanzu: {n}
+An katse amsar.
+Yana jiranka
+An yi amfani da wani ɓangare
+Ana amfani da shi
+An soke
+An ƙi
+Yanzu suna cin nasara a kwafin da aka rufe: {tests}
+Har yanzu suna faɗuwa: {tests}
+Duba wannan: {text}
+Na rubuta sigar da ta fi kyau
+Ajiye sigata a matsayin gyara
+Har yanzu aikinka yana da sigar mataimaki, don haka babu abin gyarawa.
+Fara canza function ɗin a editanka. Sannan Langrad zai kwatanta shi da sigar mataimaki.
+Gyara gwaje-gwajen da suka faɗi
+Zaɓa
+Fara
+Babban fayil na aikin Rust
+Me za a yi? Ana fara gwada function ɗin da ka ambata
+Gyara aiki
+Mataimakinka yana aiki a kwafin da aka rufe, babu intanet. Aikinka yana canzawa ne kawai idan ka amince.
+Canje-canjen baya
+Ana kunna samfurin
+Duk gwaje-gwajen sun riga sun ci nasara, don haka babu abin gyarawa.
+Ba a sami gyara ba: {reason}. Ba a canza aikinka ba.
+An tsayar. Ba a canza aikinka ba.
+An katse aikin. Ba a canza aikinka ba.
+An shigar
+Sauke
+An tsayar. Ba a shigar da komai ba.
+An katse saukewar.
+Siga ta {n}
+Samfurin da ba a horar ba
+Daren jiya ya koya daga gyare-gyare {n}.
+Ayyukan gwaji da aka warware cikin {total}: da {before}, da siga ta {n} {after}.
+Da wuya wannan ya zama sa'a.
+Wannan ya fi muni, don haka an ƙi shi.
+Bambancin na iya zama sa'a.
+Tambayoyin gama-gari da aka amsa daidai cikin {total}: da {before}, yanzu {after}.
+Wannan horon ya sa wasu amsoshi sun yi muni.
+Yi amfani
+Ƙi
+A goge wannan sigar?
+Soke zaɓin ƙarshe
+Ba a horar da shi ba tukuna. Gyara amsoshinsa ka bar shi ya koya daga gare su.
+Yana jiran dubawarka
+Ana iya amfani da shi wajen horo
+An amince, amma ba don horo ba
+Ajiye
+Goge
+A goge har abada?
+Da farko, samo samfuri
+Ana sauke shi sau ɗaya, sannan yana aiki a wannan kwamfutar, ko babu intanet. Babban ya fi ba da amsa mai kyau kuma yana buƙatar kwamfuta mai GB 16 na memory.
+Mataimakanka
+Mataimaki yana koyo ne kawai daga gyare-gyaren da ka yarda. Kai ne kake zaɓar sigar da yake amfani da ita, kuma koyaushe za ka iya komawa baya.
+Yana farawa daga
+Sabon mataimaki
+Ƙirƙira
+Gyare-gyare
+Babu tukuna. Yi amfani da Gyara a ƙarƙashin amsa, ko ka canza wani gyara a editanka.
+Samfura
+Ba a sami komai ba
+Hirarrakinka za su bayyana a nan
+Yi amfani da wannan canjin
+Kammala
+Soke
+Tambaya
+Amsa marar daidai
+Amsa daidai

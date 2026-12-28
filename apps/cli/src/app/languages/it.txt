@@ -1,0 +1,115 @@
+Chat
+Nuova chat
+Chat temporanea
+Progetti
+Assistenti
+Cerca nelle chat
+Chat salvate
+Memoria
+Lingua
+Questa traduzione non è ancora stata controllata da un madrelingua.
+Mostra le chat
+Esporta
+Rispondi con
+Chiedi qualcosa
+Il tuo messaggio
+Invia
+Note usate in ogni chat salvata. Le chat temporanee non le usano.
+Per esempio: preferisco risposte brevi
+Nuova nota
+Ricorda
+Chiudi
+Langrad non è in esecuzione. Riavvialo nel terminale.
+Temporanea: nulla di questa chat viene salvato.
+Funziona su questo computer. Le risposte possono essere sbagliate.
+Questa chat non lascia tracce
+Di cosa hai bisogno?
+Messaggi, correzioni e note non vengono salvati e la tua memoria non viene usata.
+Il modello funziona su questo computer, anche senza internet. Se una risposta è sbagliata, correggila e scegli se il tuo assistente può imparare da essa.
+Spiega l'ownership in Rust con un piccolo esempio
+Scrivi una breve email per spostare una riunione a venerdì
+Qual è la differenza tra uno stack e una coda?
+Copia
+Copiato
+Riprova
+Correggi
+Quale doveva essere la risposta?
+Il mio assistente può imparare da questo su questo computer
+Salva correzione
+La correzione {n} è salvata.
+Il tuo assistente potrà usarla al prossimo addestramento.
+Non verrà usata per l'addestramento.
+Ferma
+Avvio del modello. La prima volta richiede alcuni secondi.
+{n} token al secondo, su questo computer
+Interrotto al limite di lunghezza
+Fermato
+Messaggi più vecchi che non ci stanno più: {n}
+La risposta è stata interrotta.
+In attesa di te
+Applicata in parte
+In uso
+Annullata
+Rifiutata
+Ora passano nella copia chiusa: {tests}
+Falliscono ancora: {tests}
+Controlla qui: {text}
+Ho scritto una versione migliore
+Salva la mia versione come correzione
+Il tuo progetto contiene ancora la versione dell'assistente, quindi non c'è nulla da correggere.
+Modifica prima la funzione nel tuo editor. Langrad la confronta poi con la versione dell'assistente.
+Correggi i test che falliscono
+Scegli
+Avvia
+Cartella del progetto Rust
+Che cosa va fatto? Le funzioni che nomini vengono provate per prime
+Ripara un progetto
+Il tuo assistente lavora in una copia chiusa, senza internet. Il tuo progetto cambia solo quando dici di sì.
+Modifiche precedenti
+Avvio del modello
+Tutti i test passano già, quindi non c'è nulla da riparare.
+Nessuna riparazione trovata: {reason}. Il tuo progetto non è cambiato.
+Fermato. Il tuo progetto non è cambiato.
+Il lavoro è stato interrotto. Il tuo progetto non è cambiato.
+Installato
+Scarica
+Fermato. Non è stato installato nulla.
+Il download è stato interrotto.
+Versione {n}
+Modello non addestrato
+La notte scorsa ha imparato da {n} correzioni.
+Esercizi risolti su {total}: {before} prima, {after} con la versione {n}.
+È improbabile che sia un caso.
+È peggiore, quindi è stata rifiutata.
+La differenza potrebbe essere un caso.
+Domande generali giuste su {total}: {before} prima, {after} ora.
+Questo addestramento ha peggiorato altre risposte.
+Usa
+Rifiuta
+Cancellare questa versione?
+Annulla l'ultima scelta
+Non ancora addestrato. Correggi le sue risposte e permettigli di imparare.
+In attesa della tua revisione
+Può essere usata per l'addestramento
+Approvata, ma non per l'addestramento
+Salva
+Cancella
+Cancellare per sempre?
+Prima, scarica un modello
+Si scarica una volta sola e poi funziona su questo computer, anche senza internet. Il più grande risponde meglio e richiede un computer con 16 GB di memoria.
+I tuoi assistenti
+Un assistente impara solo dalle correzioni che permetti. Scegli tu quale versione usa e puoi sempre tornare indietro.
+Parte da
+Nuovo assistente
+Crea
+Correzioni
+Ancora nessuna. Usa Correggi sotto una risposta o modifica una riparazione nel tuo editor.
+Modelli
+Nessun risultato
+Le tue chat appariranno qui
+Usa questa modifica
+Completa
+Annulla
+Domanda
+Risposta sbagliata
+Risposta giusta

@@ -1,0 +1,115 @@
+Chats
+Neuer Chat
+Temporärer Chat
+Projekte
+Mitarbeiter
+Chats durchsuchen
+Gespeicherte Chats
+Gedächtnis
+Sprache
+Diese Übersetzung wurde noch nicht von einem Muttersprachler geprüft.
+Chats anzeigen
+Exportieren
+Antworten mit
+Frag etwas
+Deine Nachricht
+Senden
+Notizen, die in jedem gespeicherten Chat verwendet werden. Temporäre Chats verwenden sie nicht.
+Zum Beispiel: Ich mag kurze Antworten
+Neue Notiz
+Merken
+Schließen
+Langrad läuft nicht. Starte es im Terminal neu.
+Temporär: Von diesem Chat wird nichts gespeichert.
+Läuft auf diesem Computer. Antworten können falsch sein.
+Dieser Chat hinterlässt keine Spuren
+Was brauchst du?
+Nachrichten, Korrekturen und Notizen werden nicht gespeichert, und dein Gedächtnis wird nicht verwendet.
+Das Modell läuft auf diesem Computer, auch ohne Internet. Ist eine Antwort falsch, korrigiere sie und entscheide, ob dein Mitarbeiter daraus lernen darf.
+Erkläre Ownership in Rust mit einem kleinen Beispiel
+Schreib eine kurze E-Mail mit der Bitte, ein Treffen auf Freitag zu verschieben
+Was ist der Unterschied zwischen einem Stack und einer Queue?
+Kopieren
+Kopiert
+Noch einmal
+Korrigieren
+Wie hätte die Antwort lauten sollen?
+Mein Mitarbeiter darf auf diesem Computer daraus lernen
+Korrektur speichern
+Korrektur {n} ist gespeichert.
+Dein Mitarbeiter darf sie beim nächsten Training verwenden.
+Sie wird nicht zum Training verwendet.
+Stoppen
+Das Modell startet. Beim ersten Mal dauert das einige Sekunden.
+{n} Tokens pro Sekunde, auf diesem Computer
+An der Längengrenze abgeschnitten
+Gestoppt
+Älteste Nachrichten, die nicht mehr passen: {n}
+Die Antwort wurde unterbrochen.
+Wartet auf dich
+Teilweise übernommen
+In Gebrauch
+Rückgängig gemacht
+Abgelehnt
+Läuft jetzt in der geschlossenen Kopie durch: {tests}
+Schlägt noch fehl: {tests}
+Bitte ansehen: {text}
+Ich habe eine bessere Version geschrieben
+Meine Version als Korrektur speichern
+In deinem Projekt steht noch die Version des Mitarbeiters, es gibt also nichts zu korrigieren.
+Ändere die Funktion zuerst in deinem Editor. Langrad vergleicht sie dann mit der Version des Mitarbeiters.
+Repariere die fehlschlagenden Tests
+Auswählen
+Starten
+Ordner des Rust-Projekts
+Was soll getan werden? Genannte Funktionen werden zuerst versucht
+Ein Projekt reparieren
+Dein Mitarbeiter arbeitet in einer geschlossenen Kopie ohne Internet. Dein Projekt ändert sich nur, wenn du Ja sagst.
+Frühere Änderungen
+Das Modell startet
+Alle Tests laufen bereits durch, es gibt nichts zu reparieren.
+Keine Reparatur gefunden: {reason}. Dein Projekt wurde nicht geändert.
+Gestoppt. Dein Projekt wurde nicht geändert.
+Die Arbeit wurde unterbrochen. Dein Projekt wurde nicht geändert.
+Installiert
+Herunterladen
+Gestoppt. Es wurde nichts installiert.
+Der Download wurde unterbrochen.
+Version {n}
+Untrainiertes Modell
+Letzte Nacht hat er aus {n} Korrekturen gelernt.
+Gelöste Testaufgaben von {total}: vorher {before}, mit Version {n} {after}.
+Das ist wahrscheinlich kein Zufall.
+Das ist schlechter, daher wurde sie abgelehnt.
+Der Unterschied kann Zufall sein.
+Richtige allgemeine Fragen von {total}: vorher {before}, jetzt {after}.
+Dieses Training hat andere Antworten verschlechtert.
+Verwenden
+Ablehnen
+Diese Version löschen?
+Letzte Auswahl rückgängig machen
+Noch nicht trainiert. Korrigiere seine Antworten und erlaube ihm, daraus zu lernen.
+Wartet auf deine Prüfung
+Darf zum Training verwendet werden
+Genehmigt, aber nicht zum Training
+Speichern
+Löschen
+Endgültig löschen?
+Zuerst ein Modell holen
+Es wird einmal heruntergeladen und läuft dann auf diesem Computer, auch ohne Internet. Das größere antwortet besser und braucht einen Computer mit 16 GB Arbeitsspeicher.
+Deine Mitarbeiter
+Ein Mitarbeiter lernt nur aus Korrekturen, die du erlaubst. Du wählst, welche Version er verwendet, und kannst immer zurück.
+Beginnt mit
+Neuer Mitarbeiter
+Erstellen
+Korrekturen
+Noch keine. Klicke unter einer Antwort auf Korrigieren oder ändere eine Reparatur in deinem Editor.
+Modelle
+Nichts gefunden
+Deine Chats erscheinen hier
+Diese Änderung übernehmen
+Abschließen
+Rückgängig
+Frage
+Falsche Antwort
+Richtige Antwort

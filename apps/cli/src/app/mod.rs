@@ -1,6 +1,8 @@
 //! `app` shows the chat in the user's browser. The server answers only this
 //! computer, and only pages that know the key made at each start.
 
+mod languages;
+
 use crate::{chatting, coding, download, night, workers};
 use anyhow::{Context, Result, ensure};
 use clap::Args;
@@ -341,6 +343,14 @@ impl App {
                     db.approve(id, true)?;
                 }
                 json!({"id": id})
+            }
+            "language" => {
+                if !v["choose"].is_null() {
+                    languages::choose(&self.home, &text("choose"))?;
+                }
+                let like: Vec<String> =
+                    serde_json::from_value(v["like"].clone()).unwrap_or_default();
+                languages::texts(&self.home, &like)
             }
             "models" => {
                 let store = Store::new(&self.home);

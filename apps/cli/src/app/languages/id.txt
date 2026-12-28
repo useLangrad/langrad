@@ -1,0 +1,115 @@
+Obrolan
+Obrolan baru
+Obrolan sementara
+Proyek
+Asisten
+Cari obrolan
+Obrolan tersimpan
+Ingatan
+Bahasa
+Terjemahan ini belum diperiksa oleh penutur asli.
+Tampilkan obrolan
+Ekspor
+Dijawab oleh
+Tanyakan apa saja
+Pesan Anda
+Kirim
+Catatan yang dipakai di setiap obrolan tersimpan. Obrolan sementara tidak memakainya.
+Contoh: Saya suka jawaban singkat
+Catatan baru
+Ingat
+Tutup
+Langrad tidak berjalan. Jalankan lagi di terminal.
+Sementara: tidak ada isi obrolan ini yang disimpan.
+Berjalan di komputer ini. Jawaban bisa salah.
+Obrolan ini tidak meninggalkan jejak
+Apa yang Anda butuhkan?
+Pesan, koreksi, dan catatan tidak disimpan, dan ingatan Anda tidak dipakai.
+Model berjalan di komputer ini, bahkan tanpa internet. Jika jawaban salah, perbaiki, lalu pilih apakah asisten Anda boleh belajar darinya.
+Jelaskan ownership di Rust dengan contoh kecil
+Tulis email singkat untuk meminta rapat dipindah ke hari Jumat
+Apa beda stack dan queue?
+Salin
+Tersalin
+Coba lagi
+Perbaiki
+Seharusnya apa jawabannya?
+Asisten saya boleh belajar dari ini di komputer ini
+Simpan koreksi
+Koreksi {n} tersimpan.
+Asisten Anda boleh memakainya pada pelatihan berikutnya.
+Koreksi ini tidak akan dipakai untuk pelatihan.
+Berhenti
+Memulai model. Pertama kali perlu beberapa detik.
+{n} token per detik, di komputer ini
+Terpotong di batas panjang
+Dihentikan
+Pesan terlama yang tidak muat lagi: {n}
+Jawaban terputus.
+Menunggu Anda
+Diterapkan sebagian
+Dipakai
+Dibatalkan
+Ditolak
+Kini lulus di salinan tertutup: {tests}
+Masih gagal: {tests}
+Perhatikan ini: {text}
+Saya menulis versi yang lebih baik
+Simpan versi saya sebagai koreksi
+Proyek Anda masih memakai versi asisten, jadi tidak ada yang perlu dikoreksi.
+Ubah dulu fungsinya di editor Anda. Setelah itu Langrad membandingkannya dengan versi asisten.
+Perbaiki tes yang gagal
+Pilih
+Mulai
+Folder proyek Rust
+Apa yang harus dikerjakan? Fungsi yang Anda sebut dicoba lebih dulu
+Perbaiki proyek
+Asisten Anda bekerja di salinan tertutup, tanpa internet. Proyek Anda hanya berubah jika Anda setuju.
+Perubahan sebelumnya
+Memulai model
+Semua tes sudah lulus, jadi tidak ada yang perlu diperbaiki.
+Perbaikan tidak ditemukan: {reason}. Proyek Anda tidak berubah.
+Dihentikan. Proyek Anda tidak berubah.
+Pekerjaan terputus. Proyek Anda tidak berubah.
+Terpasang
+Unduh
+Dihentikan. Tidak ada yang dipasang.
+Unduhan terputus.
+Versi {n}
+Model tanpa pelatihan
+Semalam ia belajar dari {n} koreksi.
+Soal tes yang selesai dari {total}: sebelumnya {before}, dengan versi {n} {after}.
+Kecil kemungkinan ini kebetulan.
+Hasilnya lebih buruk, jadi ditolak.
+Perbedaannya bisa jadi kebetulan.
+Pertanyaan umum yang benar dari {total}: sebelumnya {before}, sekarang {after}.
+Pelatihan ini membuat jawaban lain memburuk.
+Pakai
+Tolak
+Hapus versi ini?
+Batalkan pilihan terakhir
+Belum dilatih. Perbaiki jawabannya dan izinkan ia belajar darinya.
+Menunggu pemeriksaan Anda
+Boleh dipakai untuk pelatihan
+Disetujui, tetapi bukan untuk pelatihan
+Simpan
+Hapus
+Hapus selamanya?
+Pertama, ambil sebuah model
+Cukup diunduh sekali, lalu berjalan di komputer ini, juga tanpa internet. Yang lebih besar menjawab lebih baik dan perlu komputer dengan memori 16 GB.
+Asisten Anda
+Asisten hanya belajar dari koreksi yang Anda izinkan. Anda memilih versi yang dipakai dan selalu bisa kembali.
+Mulai dari
+Asisten baru
+Buat
+Koreksi
+Belum ada. Gunakan Perbaiki di bawah jawaban, atau ubah hasil perbaikan di editor Anda.
+Model
+Tidak ditemukan
+Obrolan Anda akan muncul di sini
+Pakai perubahan ini
+Selesaikan
+Urungkan
+Pertanyaan
+Jawaban salah
+Jawaban benar

@@ -1,0 +1,115 @@
+Àwọn ìjíròrò
+Ìjíròrò tuntun
+Ìjíròrò fún ìgbà díẹ̀
+Àwọn iṣẹ́ àkànṣe
+Àwọn olùrànlọ́wọ́
+Wá ìjíròrò
+Àwọn ìjíròrò tí a fi pamọ́
+Ìrántí
+Èdè
+Ẹni tó ń sọ èdè yìí láti ìbí kò tíì ṣàyẹ̀wò ìtumọ̀ yìí.
+Fi àwọn ìjíròrò hàn
+Gbé jáde
+Ẹni tí yóò dáhùn
+Béèrè ohunkóhun
+Ìfiránṣẹ́ rẹ
+Fi ránṣẹ́
+Àwọn àkọsílẹ̀ tí a ń lò nínú gbogbo ìjíròrò tí a fi pamọ́. Ìjíròrò fún ìgbà díẹ̀ kì í lò wọ́n.
+Fún àpẹẹrẹ: Mo fẹ́ràn ìdáhùn kúkúrú
+Àkọsílẹ̀ tuntun
+Rántí
+Pa dé
+Langrad kò ṣiṣẹ́. Tún un bẹ̀rẹ̀ nínú terminal.
+Fún ìgbà díẹ̀: a kò fi ohunkóhun pamọ́ nínú ìjíròrò yìí.
+Ó ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí. Ìdáhùn lè ṣàṣìṣe.
+Ìjíròrò yìí kì í fi àmì sílẹ̀
+Kí ni o nílò?
+A kì í fi ìfiránṣẹ́, àtúnṣe àti àkọsílẹ̀ pamọ́, a kì í sì í lo ìrántí rẹ.
+Àwòṣe náà ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí, kódà láìsí íńtánẹ́ẹ̀tì. Bí ìdáhùn bá ṣàṣìṣe, tún un ṣe, kí o sì yan bóyá olùrànlọ́wọ́ rẹ lè kẹ́kọ̀ọ́ lára rẹ̀.
+Ṣàlàyé ownership nínú Rust pẹ̀lú àpẹẹrẹ kékeré
+Kọ ímeèlì kúkúrú láti béèrè pé kí a sún ìpàdé sí ọjọ́ Ẹtì
+Kí ni ìyàtọ̀ láàárín stack àti queue?
+Ṣe àdàkọ
+A ti ṣe àdàkọ
+Gbìyànjú lẹ́ẹ̀kan sí i
+Ṣàtúnṣe
+Kí ni ó yẹ kí ìdáhùn náà jẹ́?
+Olùrànlọ́wọ́ mi lè kẹ́kọ̀ọ́ lára èyí lórí kọ̀ǹpútà yìí
+Fi àtúnṣe pamọ́
+A ti fi àtúnṣe {n} pamọ́.
+Olùrànlọ́wọ́ rẹ lè lò ó nígbà ìdánilẹ́kọ̀ọ́ tó ń bọ̀.
+A kò ní lò ó fún ìdánilẹ́kọ̀ọ́.
+Dúró
+Àwòṣe ń bẹ̀rẹ̀. Ó máa ń gba ìṣẹ́jú àáyá díẹ̀ ní ìgbà àkọ́kọ́.
+Token {n} ní ìṣẹ́jú àáyá kan, lórí kọ̀ǹpútà yìí
+A gé e ní òpin gígùn
+Ó ti dúró
+Àwọn ìfiránṣẹ́ àtijọ́ tí kò gba àyè mọ́: {n}
+Ìdáhùn náà já.
+Ó ń dúró dè ọ́
+A lo apá kan rẹ̀
+A ń lò ó
+A ti dá a padà
+A ti kọ̀ ọ́
+Ó ń yege báyìí nínú àdàkọ tí a tì: {tests}
+Ó ṣì ń kùnà: {tests}
+Wo èyí: {text}
+Mo kọ ẹ̀yà tó dára jù
+Fi ẹ̀yà mi pamọ́ bí àtúnṣe
+Iṣẹ́ rẹ ṣì ní ẹ̀yà olùrànlọ́wọ́, nítorí náà kò sí ohun tí a ó tún ṣe.
+Kọ́kọ́ yí function náà padà nínú editor rẹ. Lẹ́yìn náà Langrad yóò fi wé ẹ̀yà olùrànlọ́wọ́.
+Tún àwọn ìdánwò tó ń kùnà ṣe
+Yàn
+Bẹ̀rẹ̀
+Àpò iṣẹ́ Rust
+Kí ni kí a ṣe? Àwọn function tí o bá dárúkọ ni a ó kọ́kọ́ gbìyànjú
+Tún iṣẹ́ ṣe
+Olùrànlọ́wọ́ rẹ ń ṣiṣẹ́ nínú àdàkọ tí a tì, láìsí íńtánẹ́ẹ̀tì. Iṣẹ́ rẹ yóò yí padà nígbà tí o bá gbà nìkan.
+Àwọn àyípadà ìṣáájú
+Àwòṣe ń bẹ̀rẹ̀
+Gbogbo ìdánwò ti ń yege, nítorí náà kò sí ohun tí a ó tún ṣe.
+A kò rí àtúnṣe: {reason}. Iṣẹ́ rẹ kò yí padà.
+Ó ti dúró. Iṣẹ́ rẹ kò yí padà.
+Iṣẹ́ náà já. Iṣẹ́ rẹ kò yí padà.
+A ti fi sórí ẹ̀rọ
+Gbà sílẹ̀
+Ó ti dúró. A kò fi ohunkóhun sórí ẹ̀rọ.
+Ìgbàsílẹ̀ náà já.
+Ẹ̀yà {n}
+Àwòṣe tí a kò tíì dá lẹ́kọ̀ọ́
+Ní alẹ́ àná ó kẹ́kọ̀ọ́ láti inú àtúnṣe {n}.
+Iṣẹ́ ìdánwò tí ó yanjú nínú {total}: tẹ́lẹ̀ {before}, pẹ̀lú ẹ̀yà {n} {after}.
+Kò dàbí pé oríire lásán ni.
+Ó burú jù, nítorí náà a kọ̀ ọ́.
+Ìyàtọ̀ náà lè jẹ́ oríire lásán.
+Ìbéèrè gbogbogbòò tó tọ̀nà nínú {total}: tẹ́lẹ̀ {before}, báyìí {after}.
+Ìdánilẹ́kọ̀ọ́ yìí mú kí àwọn ìdáhùn mìíràn burú sí i.
+Lò ó
+Kọ̀ ọ́
+Ṣé kí a pa ẹ̀yà yìí rẹ́?
+Dá yíyàn tó kẹ́yìn padà
+A kò tíì dá a lẹ́kọ̀ọ́. Ṣàtúnṣe ìdáhùn rẹ̀, kí o sì jẹ́ kó kẹ́kọ̀ọ́ lára wọn.
+Ó ń dúró de àyẹ̀wò rẹ
+A lè lò ó fún ìdánilẹ́kọ̀ọ́
+A fọwọ́ sí i, ṣùgbọ́n kì í ṣe fún ìdánilẹ́kọ̀ọ́
+Fi pamọ́
+Pa rẹ́
+Pa rẹ́ pátápátá?
+Kọ́kọ́ gba àwòṣe kan
+Ẹ̀ẹ̀kan ni a ó gbà á sílẹ̀, lẹ́yìn náà yóò máa ṣiṣẹ́ lórí kọ̀ǹpútà yìí, kódà láìsí íńtánẹ́ẹ̀tì. Èyí tó tóbi jù ń dáhùn dáadáa jù, ó sì nílò kọ̀ǹpútà tó ní GB 16 memory.
+Àwọn olùrànlọ́wọ́ rẹ
+Olùrànlọ́wọ́ ń kẹ́kọ̀ọ́ láti inú àtúnṣe tí o bá gbà láàyè nìkan. Ìwọ ni o ń yan ẹ̀yà tí ó ń lò, o sì lè padà sẹ́yìn nígbàkúùgbà.
+Ó bẹ̀rẹ̀ láti
+Olùrànlọ́wọ́ tuntun
+Ṣẹ̀dá
+Àwọn àtúnṣe
+Kò tíì sí. Lo Ṣàtúnṣe lábẹ́ ìdáhùn, tàbí yí àtúnṣe kan padà nínú editor rẹ.
+Àwọn àwòṣe
+A kò rí nǹkan kan
+Àwọn ìjíròrò rẹ yóò hàn níbí
+Lo àyípadà yìí
+Parí
+Dá a padà
+Ìbéèrè
+Ìdáhùn tí kò tọ̀nà
+Ìdáhùn tó tọ̀nà

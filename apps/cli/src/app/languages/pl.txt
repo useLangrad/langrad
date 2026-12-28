@@ -1,0 +1,115 @@
+Czaty
+Nowy czat
+Czat tymczasowy
+Projekty
+Asystenci
+Szukaj w czatach
+Zapisane czaty
+Pamięć
+Język
+To tłumaczenie nie zostało jeszcze sprawdzone przez rodzimego użytkownika języka.
+Pokaż czaty
+Eksportuj
+Odpowiada
+Zapytaj o cokolwiek
+Twoja wiadomość
+Wyślij
+Notatki używane w każdym zapisanym czacie. Czaty tymczasowe ich nie używają.
+Na przykład: wolę krótkie odpowiedzi
+Nowa notatka
+Zapamiętaj
+Zamknij
+Langrad nie działa. Uruchom go ponownie w terminalu.
+Tymczasowy: nic z tego czatu nie jest zapisywane.
+Działa na tym komputerze. Odpowiedzi mogą być błędne.
+Ten czat nie zostawia śladów
+Czego potrzebujesz?
+Wiadomości, poprawki i notatki nie są zapisywane, a twoja pamięć nie jest używana.
+Model działa na tym komputerze, nawet bez internetu. Jeśli odpowiedź jest błędna, popraw ją i zdecyduj, czy twój asystent może się z niej uczyć.
+Wyjaśnij ownership w Rust na małym przykładzie
+Napisz krótki e-mail z prośbą o przeniesienie spotkania na piątek
+Jaka jest różnica między stosem a kolejką?
+Kopiuj
+Skopiowano
+Spróbuj ponownie
+Popraw
+Jaka powinna być odpowiedź?
+Mój asystent może się z tego uczyć na tym komputerze
+Zapisz poprawkę
+Poprawka {n} jest zapisana.
+Twój asystent będzie mógł jej użyć podczas następnego treningu.
+Nie będzie używana do treningu.
+Zatrzymaj
+Uruchamianie modelu. Za pierwszym razem trwa to kilka sekund.
+Tokeny na sekundę: {n}, na tym komputerze
+Ucięto na limicie długości
+Zatrzymano
+Najstarsze wiadomości, które już się nie mieszczą: {n}
+Odpowiedź została przerwana.
+Czeka na ciebie
+Zastosowano częściowo
+W użyciu
+Cofnięto
+Odrzucono
+Teraz przechodzą w zamkniętej kopii: {tests}
+Nadal nie przechodzą: {tests}
+Zwróć uwagę: {text}
+Mam lepszą wersję
+Zapisz moją wersję jako poprawkę
+W twoim projekcie nadal jest wersja asystenta, więc nie ma czego poprawiać.
+Najpierw zmień funkcję w swoim edytorze. Langrad porówna ją potem z wersją asystenta.
+Napraw testy, które nie przechodzą
+Wybierz
+Rozpocznij
+Folder projektu Rust
+Co trzeba zrobić? Funkcje, które podasz, są sprawdzane najpierw
+Napraw projekt
+Twój asystent pracuje w zamkniętej kopii, bez internetu. Projekt zmienia się tylko za twoją zgodą.
+Wcześniejsze zmiany
+Uruchamianie modelu
+Wszystkie testy już przechodzą, więc nie ma czego naprawiać.
+Nie znaleziono naprawy: {reason}. Twój projekt nie został zmieniony.
+Zatrzymano. Twój projekt nie został zmieniony.
+Praca została przerwana. Twój projekt nie został zmieniony.
+Zainstalowano
+Pobierz
+Zatrzymano. Nic nie zainstalowano.
+Pobieranie zostało przerwane.
+Wersja {n}
+Model bez treningu
+Poprawki, z których uczył się ostatniej nocy: {n}.
+Rozwiązane zadania testowe z {total}: wcześniej {before}, z wersją {n} {after}.
+To raczej nie jest przypadek.
+To gorszy wynik, więc wersja została odrzucona.
+Różnica może być przypadkowa.
+Poprawne odpowiedzi na pytania ogólne z {total}: wcześniej {before}, teraz {after}.
+Ten trening pogorszył inne odpowiedzi.
+Użyj
+Odrzuć
+Usunąć tę wersję?
+Cofnij ostatni wybór
+Jeszcze bez treningu. Poprawiaj jego odpowiedzi i pozwól mu się z nich uczyć.
+Czeka na twoje sprawdzenie
+Może być użyta do treningu
+Zatwierdzona, ale nie do treningu
+Zapisz
+Usuń
+Usunąć na zawsze?
+Najpierw pobierz model
+Pobiera się go raz, a potem działa na tym komputerze, także bez internetu. Większy odpowiada lepiej i wymaga komputera z 16 GB pamięci.
+Twoi asystenci
+Asystent uczy się tylko z poprawek, na które pozwolisz. Ty wybierasz jego wersję i zawsze możesz wrócić do poprzedniej.
+Zaczyna od
+Nowy asystent
+Utwórz
+Poprawki
+Jeszcze żadnych. Użyj przycisku Popraw pod odpowiedzią albo zmień naprawę w swoim edytorze.
+Modele
+Nic nie znaleziono
+Tutaj pojawią się twoje czaty
+Użyj tej zmiany
+Dokończ
+Cofnij
+Pytanie
+Błędna odpowiedź
+Poprawna odpowiedź
