@@ -45,6 +45,8 @@ The same 56 bugs, same limits, in this order:
 
 1. The untrained model and training run 1 with the plain question.
 2. Training run 1 with `--more-context`, which also shows what the test printed and the code the function relies on.
-3. Training runs 2 and 3 with the plain question, once the computer is free of other work.
+3. Training runs 2 and 3 with the plain question.
+
+At 22:45, after 21 runs of step 1, steps 2 and 3 were moved behind other work on the same computer, because the runs take longer than expected: far more answers are now tested instead of refused.
 
 Reported whatever the outcome, each with an exact one-sided McNemar test: new program against the exam for each model, trained against untrained with the new program, and more context against the plain question. All of it is **exploratory**, because the bugs are no longer new. It can decide what to test next. A claim needs new bugs, and the result of the exam above stays as it is.
