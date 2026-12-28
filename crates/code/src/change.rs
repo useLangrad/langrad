@@ -1,7 +1,10 @@
 //! Proposed changes. The user's project is only touched by `apply` and `undo`,
 //! and `apply` needs approval of exactly this change, which works once.
 
-use crate::project::digest;
+use crate::{
+    project::digest,
+    source::{self, Function},
+};
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -29,6 +32,9 @@ pub struct Change {
     pub worker: String,
     pub file: String,
     pub function: String,
+    /// What the model was asked; empty in changes made by older versions
+    #[serde(default)]
+    pub question: String,
     pub before: String,
     pub after: String,
     /// Tests that failed before and pass now
@@ -168,7 +174,55 @@ pub fn word(state: State) -> &'static str {
     }
 }
 
+/// What the user made of a worker's change.
+#[derive(Debug, PartialEq)]
+pub struct Lesson {
+    pub wrong: String,
+    pub right: String,
+}
+
 impl Change {
+    /// Compare the worker's version of the function with the one in the
+    /// project now. `None` means that they are the same.
+    pub fn lesson(&self) -> Result<Option<Lesson>> {
+        ensure!(
+            !self.question.is_empty(),
+            "this change was made by an older version, which did not record the question"
+        );
+        let now = fs::read_to_string(self.target()?)?;
+        let all = |text: &str| -> Vec<Function> {
+            source::functions(&self.file, text)
+                .into_iter()
+                .filter(|f| f.name == self.function && !f.is_test)
+                .collect()
+        };
+        // Functions can share a name; the changed one differs from before.
+        let (old, new, mine) = (all(&self.before), all(&self.after), all(&now));
+        ensure!(
+            old.len() == mine.len() && new.len() == mine.len(),
+            "`{}` was renamed, removed or added since; the versions cannot be compared",
+            self.function
+        );
+        for ((o, n), m) in old.iter().zip(&new).zip(&mine) {
+            let (o, n) = (
+                source::text_of(o, &self.before),
+                source::text_of(n, &self.after),
+            );
+            if o == n {
+                continue;
+            }
+            let m = source::text_of(m, &now);
+            ensure!(
+                source::meaning(&m) != source::meaning(&o),
+                "`{}` is still the version with the problem; correct it in the project first",
+                self.function
+            );
+            let same = source::meaning(&m) == source::meaning(&n);
+            return Ok((!same).then_some(Lesson { wrong: n, right: m }));
+        }
+        bail!("the change does not touch `{}`", self.function)
+    }
+
     /// Identifies exactly this edit of exactly this file.
     pub fn approval(&self) -> String {
         let parts = [
@@ -276,6 +330,7 @@ mod tests {
             worker: String::new(),
             file: "src/lib.rs".into(),
             function: "f".into(),
+            question: "q".into(),
             before: "a\nb\nc\n".into(),
             after: "a\nB\nc\n".into(),
             fixed: vec![],
@@ -337,6 +392,30 @@ mod tests {
         assert!(changes.apply(c.id, &c.approval()).is_err());
         let outside = fs::read_to_string(root.0.join("outside.rs")).unwrap();
         assert_eq!(outside, "a\nb\nc\n");
+    }
+
+    #[test]
+    fn a_users_own_fix_becomes_a_lesson() {
+        let (root, _, mut c) = setup("lesson");
+        let file = root.0.join("p/src/lib.rs");
+        let text =
+            |body: &str| format!("fn a() {{}}\n\n/// F.\nfn f() -> i32 {{\n    {body}\n}}\n");
+        (c.before, c.after) = (text("1"), text("2"));
+        c.workspace = c.workspace.canonicalize().unwrap();
+        fs::write(&file, text("1")).unwrap();
+        assert!(c.lesson().is_err());
+        fs::write(&file, text("2 // fine")).unwrap();
+        assert_eq!(c.lesson().unwrap(), None);
+        fs::write(
+            &file,
+            text("3").replace("fn a() {}", "fn a() { b() }\nfn b() {}"),
+        )
+        .unwrap();
+        let l = c.lesson().unwrap().unwrap();
+        assert_eq!(l.wrong, "/// F.\nfn f() -> i32 {\n    2\n}\n");
+        assert_eq!(l.right, "/// F.\nfn f() -> i32 {\n    3\n}\n");
+        fs::write(&file, "fn a() {}\n").unwrap();
+        assert!(c.lesson().is_err());
     }
 
     #[test]

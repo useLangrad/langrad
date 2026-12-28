@@ -15,7 +15,7 @@ At most 3 per project. No bug is removed for being too hard or too easy. A commi
 
 ## The exam
 
-The untrained Qwen3 1.7B and the three versions from the [learning test](learning-test.md) each get every bug through the same steps as `langrad run`: 5 minutes and 5 answers at most, first answer always the most likely one, goal text "Fix the failing tests". They are not told which function is wrong.
+The untrained Qwen3 1.7B and the three versions from the [learning test](learning-test.md) each get every bug through the same steps as `langrad run`: 5 minutes and 5 answers at most, first answer always the most likely one, goal text "Fix the failing tests". `tools/real-bugs.py` runs it. They are not told which function is wrong.
 
 A bug counts as repaired only if **every** test that passes with the real fix passes, including those the worker was not shown.
 
@@ -25,7 +25,7 @@ Repaired bugs for all four, whatever the outcome, and how often the right functi
 
 ## Changed before any model was asked
 
-On 28 December 2026, after the first search had found 11 bugs: examples in documentation are no longer run, because building them took minutes and larger projects ran out of time; and a project is no longer dropped because of a test that fails with the real fix too. The search was started again from the beginning.
+On 28 December 2026, after the first search had found 11 bugs: examples in documentation are no longer run, because building them took minutes and larger projects ran out of time; and a project is no longer dropped because of a test that fails with the real fix too. The search was started again from the beginning. Two of the downloaded projects turned out to be copies of others under a different owner, so a commit found twice counts once.
 
 ## Limits known beforehand
 
