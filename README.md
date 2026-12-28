@@ -1,3 +1,5 @@
+<img src="apps/cli/src/app/icon.svg" width="88" alt="Langrad logo">
+
 # Langrad
 
 AI workers you own, that learn and prove it.
