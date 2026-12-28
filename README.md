@@ -1,14 +1,15 @@
 # Langrad
 
-AI workers you own, that learn and prove it. (Product working name: Nightshift.)
+AI workers you own, that learn and prove it.
 
-Early Phase 1. Today a Mac can run Qwen3 0.6B locally with our own Rust engine.
-Correcting, overnight training, evaluation and rollback are **not built yet**.
+Early Phase 1. A Mac can run Qwen3 locally with our own Rust engine, save corrections,
+train on them, compare versions and undo. Correcting, overnight training and undo have
+only been tested on a tiny throwaway model so far.
 
 ```sh
-cargo run --release -p nightshift -- doctor
-cargo run --release -p nightshift -- models import --manifest fixtures/qwen3-0.6b.json  # 1.5 GB, once
-cargo run --release -p nightshift -- ask "Explain Rust ownership in two sentences."      # works offline
+cargo run --release -p langrad -- doctor
+cargo run --release -p langrad -- models import --manifest fixtures/qwen3-0.6b.json  # 1.5 GB, once
+cargo run --release -p langrad -- ask "Explain Rust ownership in two sentences."      # works offline
 ```
 
 ## Checks

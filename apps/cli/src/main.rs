@@ -20,7 +20,7 @@ use std::{
 };
 
 #[derive(Parser)]
-#[command(name = "nightshift", version, about = "AI workers you own")]
+#[command(name = "langrad", version, about = "AI workers you own")]
 struct Cli {
     /// Print results as JSON
     #[arg(long, global = true)]
@@ -126,12 +126,12 @@ enum Models {
 }
 
 fn home() -> Result<PathBuf> {
-    if let Some(h) = std::env::var_os("NIGHTSHIFT_HOME") {
+    if let Some(h) = std::env::var_os("LANGRAD_HOME") {
         return Ok(h.into());
     }
     Ok(std::env::home_dir()
-        .context("no home folder found; set NIGHTSHIFT_HOME")?
-        .join(".nightshift"))
+        .context("no home folder found; set LANGRAD_HOME")?
+        .join(".langrad"))
 }
 
 fn main() -> ExitCode {
@@ -342,9 +342,7 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
         if sandbox { "available" } else { "not found" }
     );
     if models.is_empty() {
-        println!(
-            "models   none; run `nightshift models import --manifest fixtures/qwen3-0.6b.json`"
-        );
+        println!("models   none; run `langrad models import --manifest fixtures/qwen3-0.6b.json`");
     } else {
         println!("models   {}", models.join(", "));
     }

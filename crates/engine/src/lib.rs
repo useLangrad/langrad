@@ -1,4 +1,4 @@
-//! Nightshift's own inference engine.
+//! Langrad's own inference engine.
 //!
 //! `model` is the CPU reference: it favours clarity and exact agreement with the
 //! published architecture. `gpu` is the fast path and is checked against it.

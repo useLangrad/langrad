@@ -106,7 +106,7 @@ impl Workers {
             })
             .optional()?
             .with_context(|| {
-                format!("there is no worker {worker}; run `nightshift worker create {worker}`")
+                format!("there is no worker {worker}; run `langrad worker create {worker}`")
             })
     }
 

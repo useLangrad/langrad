@@ -48,7 +48,7 @@ pub fn run(home: &Path, store: &Store, command: Command, as_json: bool) -> Resul
             if as_json {
                 println!("{}", json!({"worker": name, "version": number}));
             } else {
-                println!("stored version {number}; use it with `nightshift keep {name} {number}`");
+                println!("stored version {number}; use it with `langrad keep {name} {number}`");
             }
         }
     }

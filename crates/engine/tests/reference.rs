@@ -25,9 +25,9 @@ struct Run {
 }
 
 fn setup() -> (Reference, PathBuf) {
-    let home = std::env::var_os("NIGHTSHIFT_HOME")
+    let home = std::env::var_os("LANGRAD_HOME")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::home_dir().unwrap().join(".nightshift"));
+        .unwrap_or_else(|| std::env::home_dir().unwrap().join(".langrad"));
     let dir = Store::new(&home).path("qwen3-0.6b").unwrap();
     let raw = include_str!("../../../fixtures/qwen3-0.6b-reference.json");
     (serde_json::from_str(raw).unwrap(), dir)

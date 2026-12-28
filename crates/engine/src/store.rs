@@ -78,7 +78,7 @@ impl Store {
         let p = self.root.join(name);
         ensure!(
             p.join("manifest.json").is_file(),
-            "model {name} is not installed; run `nightshift models import`"
+            "model {name} is not installed; run `langrad models import`"
         );
         Ok(p)
     }

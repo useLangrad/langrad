@@ -10,9 +10,9 @@ if [ ! -f "$HOME/.cargo/env" ]; then
     curl -sSf https://sh.rustup.rs | sh -s -- -y -q --profile minimal --default-toolchain 1.96.0
 fi
 . "$HOME/.cargo/env"
-cargo build --release -q -p nightshift
-app=./target/release/nightshift
-[ -d "$HOME/.nightshift/models/qwen3-1.7b" ] || $app models import --manifest fixtures/qwen3-1.7b.json
+cargo build --release -q -p langrad
+app=./target/release/langrad
+[ -d "$HOME/.langrad/models/qwen3-1.7b" ] || $app models import --manifest fixtures/qwen3-1.7b.json
 
 # These settings are fixed by docs/learning-test.md.
 for seed in 1 2 3; do

@@ -31,7 +31,7 @@ impl Work {
     fn new() -> Result<Self> {
         static N: AtomicU32 = AtomicU32::new(0);
         let p = std::env::temp_dir().canonicalize()?.join(format!(
-            "nightshift-eval-{}-{}",
+            "langrad-eval-{}-{}",
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         ));
@@ -240,11 +240,11 @@ mod tests {
     fn generated_code_cannot_reach_out() {
         let r = Runner::new().unwrap();
         let home = std::env::home_dir().unwrap();
-        let secret = home.join(format!(".nightshift-sandbox-probe-{}", std::process::id()));
+        let secret = home.join(format!(".langrad-sandbox-probe-{}", std::process::id()));
         fs::write(&secret, "probe").unwrap();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let port = listener.local_addr().unwrap().port();
-        let escape = home.join(".nightshift-sandbox-escape");
+        let escape = home.join(".langrad-sandbox-escape");
         let attempts = [
             format!("std::fs::read({secret:?}).is_ok()"),
             format!("std::fs::write({escape:?}, \"x\").is_ok()"),
