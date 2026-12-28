@@ -1,24 +1,11 @@
 use crate::Outcome;
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::Result;
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
     sync::atomic::{AtomicU32, Ordering},
-    time::{Duration, Instant},
+    time::Duration,
 };
-
-const SANDBOX: &str = "/usr/bin/sandbox-exec";
-
-/// No network, no writes outside the work folder, no reading user files.
-const PROFILE: &str = r#"(version 1)
-(allow default)
-(deny network*)
-(deny file-write*)
-(allow file-write* (subpath (param "WORK")) (literal "/dev/null"))
-(deny file-read-data (subpath "/Users") (subpath "/Volumes"))
-(allow file-read-data (subpath (param "WORK")) (subpath (param "RUST")))
-"#;
 
 pub struct Runner {
     rust: PathBuf,
@@ -48,16 +35,8 @@ impl Drop for Work {
 
 impl Runner {
     pub fn new() -> Result<Self> {
-        ensure!(
-            Path::new(SANDBOX).exists(),
-            "no supported sandbox on this system; refusing to run generated code"
-        );
-        let out = Command::new("rustc")
-            .args(["--print", "sysroot"])
-            .output()
-            .context("rustc is needed to score fixes")?;
-        ensure!(out.status.success(), "rustc --print sysroot failed");
-        let rust = PathBuf::from(String::from_utf8(out.stdout)?.trim()).canonicalize()?;
+        sandbox::available()?;
+        let rust = sandbox::rust_folder()?;
         Ok(Self { rust })
     }
 
@@ -120,15 +99,14 @@ impl Runner {
             "-otests",
             "main.rs",
         ];
-        match self.run(&work.0, &rustc, &args, "", Duration::from_secs(60))? {
+        match self.run(&work.0, &rustc, &args, true, Duration::from_secs(60))? {
             None => return Ok((Outcome::TimedOut, String::new())),
             Some((false, log)) => return Ok((Outcome::DoesNotCompile, log)),
             Some((true, _)) => {}
         }
         let bin = work.0.join("tests");
-        let extra = "(deny process-fork)";
         Ok(
-            match self.run(&work.0, &bin, &["--test-threads=1"], extra, limit)? {
+            match self.run(&work.0, &bin, &["--test-threads=1"], false, limit)? {
                 None => (Outcome::TimedOut, String::new()),
                 Some((true, log)) => (Outcome::Passed, log),
                 Some((false, log)) => (Outcome::FailedTests, log),
@@ -142,51 +120,21 @@ impl Runner {
         work: &Path,
         program: &Path,
         args: &[&str],
-        extra_rules: &str,
+        may_fork: bool,
         limit: Duration,
     ) -> Result<Option<(bool, String)>> {
-        let param = |k: &str, p: &Path| -> Result<String> {
-            Ok(format!("{k}={}", p.to_str().context("path is not UTF-8")?))
-        };
-        let log = work.join("output.log");
-        let out = fs::File::create(&log)?;
-        let mut child = Command::new("/bin/sh")
-            // Limits: CPU seconds, and file size in 512-byte blocks (64 MB).
-            .args(["-c", "ulimit -t 60 -f 131072 && exec \"$@\"", "sh", SANDBOX])
-            .args([
-                "-D",
-                &param("WORK", work)?,
-                "-D",
-                &param("RUST", &self.rust)?,
-            ])
-            .args(["-p", &format!("{PROFILE}{extra_rules}")])
-            .arg(program)
-            .args(args)
-            .current_dir(work)
-            .env_clear()
-            .env("PATH", "/usr/bin:/bin")
-            .env("TMPDIR", work)
-            .stdin(Stdio::null())
-            .stderr(out.try_clone()?)
-            .stdout(out)
-            .spawn()?;
-        let end = Instant::now() + limit;
-        let status = loop {
-            if let Some(s) = child.try_wait()? {
-                break s;
-            }
-            if Instant::now() > end {
-                child.kill()?;
-                child.wait()?;
-                return Ok(None);
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        };
-        let text = String::from_utf8_lossy(&fs::read(&log)?).into_owned();
-        if text.contains("sandbox-exec: ") {
-            bail!("the sandbox could not start: {}", text.trim());
-        }
-        Ok(Some((status.success(), text)))
+        sandbox::run(&sandbox::Job {
+            work,
+            folder: work,
+            readable: std::slice::from_ref(&self.rust),
+            program,
+            args,
+            env: &[],
+            may_fork,
+            log: &work.join("output.log"),
+            limit,
+            file_megabytes: 64,
+        })
     }
 }
 

@@ -1,3 +1,4 @@
+mod coding;
 mod conditions;
 mod corrections;
 mod exam;
@@ -62,6 +63,14 @@ enum Cmd {
         /// Trained add-on to use with the model
         #[arg(long)]
         adapter: Option<PathBuf>,
+    },
+    /// Let a worker repair the failing tests of a Rust project. It works in a
+    /// closed copy and proposes a change; the project itself is not touched.
+    Run(coding::RunArgs),
+    /// Review, apply or undo the changes workers propose
+    Changes {
+        #[command(subcommand)]
+        command: coding::Command,
     },
     /// Score a model on a folder of bug-fixing tasks with hidden tests
     Eval {
@@ -246,6 +255,8 @@ fn run(cli: Cli) -> Result<()> {
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
             exam::evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
+        Cmd::Run(args) => coding::run(&home, &store, &args, cli.json),
+        Cmd::Changes { command } => coding::changes(&home, command, cli.json),
         Cmd::Worker { command } => workers::run(&home, &store, command, cli.json),
         Cmd::Versions { worker } => workers::versions(&home, &worker, cli.json),
         Cmd::Keep { worker, version } => workers::keep(&home, &worker, version, cli.json),

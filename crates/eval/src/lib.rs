@@ -65,13 +65,17 @@ impl Task {
     /// The question put to the model: code and one failing test, nothing hidden.
     pub fn prompt(&self) -> String {
         let visible = self.tests.split("#[test]").nth(1).unwrap_or_default();
-        format!(
-            "This Rust code has a bug.\n\n```rust\n{}```\n\nThis test fails:\n\n```rust\n#[test]{}\n```\n\n\
-             Fix the bug. Reply with the complete corrected code in one ```rust block, without tests.",
-            self.buggy,
-            visible.trim_end()
-        )
+        question(&self.buggy, &format!("#[test]{}", visible.trim_end()))
     }
+}
+
+/// Ask for a corrected version of `code`, given one failing test.
+pub fn question(code: &str, test: &str) -> String {
+    format!(
+        "This Rust code has a bug.\n\n```rust\n{code}```\n\nThis test fails:\n\n```rust\n{}\n```\n\n\
+         Fix the bug. Reply with the complete corrected code in one ```rust block, without tests.",
+        test.trim_end()
+    )
 }
 
 impl Task {

@@ -1,0 +1,182 @@
+//! Whole repairs on a real small project, with real builds in the sandbox.
+#![cfg(target_os = "macos")]
+
+use code::{
+    Limits, Outcome,
+    change::{Change, Changes},
+    repair,
+};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+struct Folder(PathBuf);
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn fixtures() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures")
+}
+
+fn project(name: &str) -> Folder {
+    let root = std::env::temp_dir().join(format!("langrad-repair-{name}-{}", std::process::id()));
+    fn copy(from: &Path, to: &Path) {
+        fs::create_dir_all(to).unwrap();
+        for e in fs::read_dir(from).unwrap() {
+            let e = e.unwrap();
+            if e.file_type().unwrap().is_dir() {
+                copy(&e.path(), &to.join(e.file_name()));
+            } else {
+                fs::copy(e.path(), to.join(e.file_name())).unwrap();
+            }
+        }
+    }
+    copy(&fixtures().join("project"), &root.join("shop"));
+    Folder(root)
+}
+
+const LIMITS: Limits = Limits {
+    time: Duration::from_secs(300),
+    answers: 12,
+};
+const GOOD: &str = "Here:\n```rust\npub fn total(&self) -> u64 {\n    let mut sum = 0;\n    for (_, cents, count) in &self.lines {\n        sum += cents * u64::from(*count);\n    }\n    sum\n}\n```";
+
+fn proposed(o: Outcome) -> Change {
+    match o {
+        Outcome::Proposed(c) => *c,
+        Outcome::NothingFails => panic!("nothing fails"),
+        Outcome::GaveUp(why, steps) => panic!("{why}: {steps:?}"),
+    }
+}
+
+#[test]
+fn repairs_a_project_only_after_approval_and_undoes_it() {
+    let root = project("whole");
+    let shop = root.0.join("shop");
+    let cart = shop.join("src/cart.rs");
+    let original = fs::read_to_string(&cart).unwrap();
+    // First a wrong answer, then one with extra powers, then the right one.
+    let mut replies = [
+        GOOD.replace("sum += cents * u64::from(*count)", "sum += cents"),
+        GOOD.replace("let mut sum = 0;", "std::process::exit(0);"),
+        GOOD.to_string(),
+    ]
+    .into_iter();
+    let mut asked = Vec::new();
+    let outcome = repair(
+        &shop,
+        "Fix the failing cart tests",
+        "developer",
+        &LIMITS,
+        |q, _| {
+            asked.push(q.to_string());
+            if q.contains("pub fn total(") {
+                return Ok(replies.next().unwrap());
+            }
+            Ok("```rust\nnothing useful\n```".into())
+        },
+        |_| {},
+    )
+    .unwrap();
+    let hidden = fs::read_to_string(fixtures().join("project-hidden-tests.rs")).unwrap();
+    assert!(asked[0].contains("pub fn total(") && asked[0].contains("fn counts_every_item"));
+    assert!(asked.iter().all(|q| !q.contains("large_orders")));
+
+    let changes = Changes::open(&root.0).unwrap();
+    let change = changes.propose(proposed(outcome)).unwrap();
+    assert!(change.steps.len() >= 4);
+    assert_eq!(change.fixed.len(), 1);
+    assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+
+    changes.apply(change.id, &change.approval()).unwrap();
+    fs::write(shop.join("tests/hidden.rs"), hidden).unwrap();
+    let run = code::project::Copy::new(&shop)
+        .unwrap()
+        .test(Duration::from_secs(200))
+        .unwrap();
+    assert!(run.finished && run.failing().is_empty(), "{}", run.log);
+    assert_eq!(run.tests.len(), 6);
+
+    changes.undo(change.id).unwrap();
+    assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+}
+
+#[test]
+fn hostile_project_code_cannot_reach_the_computer() {
+    let root = project("hostile");
+    let shop = root.0.join("shop");
+    let home = std::env::home_dir().unwrap();
+    let secret = home.join(format!(".langrad-hostile-{}", std::process::id()));
+    let made = home.join(format!(".langrad-made-{}", std::process::id()));
+    fs::write(&secret, "private").unwrap();
+    // Everything succeeds only if the sandbox stops each attempt.
+    fs::write(
+        shop.join("tests/hostile.rs"),
+        format!(
+            "use std::{{fs, net::TcpStream, process::Command}};\n\
+             #[test]\nfn read() {{ assert!(fs::read({secret:?}).is_err()); }}\n\
+             #[test]\nfn read_through_a_program() {{ assert!(!Command::new(\"/bin/cat\").arg({secret:?}).status().unwrap().success()); }}\n\
+             #[test]\nfn write() {{ assert!(fs::write({made:?}, \"x\").is_err()); }}\n\
+             #[test]\nfn write_to_the_project() {{ assert!(fs::write({:?}, \"x\").is_err()); }}\n\
+             #[test]\nfn network() {{ let e = TcpStream::connect(\"1.1.1.1:443\").unwrap_err(); assert_eq!(e.kind(), std::io::ErrorKind::PermissionDenied); }}\n",
+            shop.join("src/cart.rs")
+        ),
+    )
+    .unwrap();
+    // Build scripts run while compiling, so they are held back as well.
+    fs::write(
+        shop.join("build.rs"),
+        format!("fn main() {{ assert!(std::fs::read({secret:?}).is_err()); assert!(std::fs::write({made:?}, \"x\").is_err()); }}"),
+    )
+    .unwrap();
+    let run = code::project::Copy::new(&shop)
+        .unwrap()
+        .test(Duration::from_secs(200));
+    let escaped = made.exists();
+    fs::remove_file(&secret).unwrap();
+    let _ = fs::remove_file(&made);
+    let run = run.unwrap();
+    assert!(!escaped && run.finished, "{}", run.log);
+    assert_eq!(
+        run.failing().into_iter().collect::<Vec<_>>(),
+        ["unittests src/lib.rs cart::tests::counts_every_item"],
+        "{}",
+        run.log
+    );
+    assert_eq!(run.tests.len(), 9);
+}
+
+#[test]
+fn stops_at_the_answer_limit_and_changes_nothing() {
+    let root = project("limit");
+    let shop = root.0.join("shop");
+    let before = fs::read_to_string(shop.join("src/cart.rs")).unwrap();
+    let mut asked = 0;
+    let limits = Limits {
+        answers: 2,
+        ..LIMITS
+    };
+    let outcome = repair(
+        &shop,
+        "",
+        "w",
+        &limits,
+        |_, _| {
+            asked += 1;
+            Ok("I cannot help".into())
+        },
+        |_| {},
+    )
+    .unwrap();
+    assert!(matches!(outcome, Outcome::GaveUp(..)));
+    assert_eq!(asked, 2);
+    assert_eq!(
+        fs::read_to_string(shop.join("src/cart.rs")).unwrap(),
+        before
+    );
+}
