@@ -157,3 +157,4 @@ Aucune note pour l'instant.
 La note est enregistrée.
 La réponse est prête.
 Aller à la zone principale
+Non censuré : refuse moins de questions. Modifié par {name}, pas par Qwen. Ses réponses peuvent être fausses ou choquantes.

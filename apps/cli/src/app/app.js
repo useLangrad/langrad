@@ -593,6 +593,7 @@ const said = (text, look) => el("p", { className: "told" + (look ? " look" : "")
 function modelCard(m, after) {
   const told = said(`${number(m.bytes / 1e9, 1)} GB · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
   const card = el("article", { className: "change", ariaLabel: m.name }, el("h3", { textContent: m.name }), told);
+  if (m.name.endsWith("-uncensored")) card.append(said(t("Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.", { name: m.by })));
   if (m.installed) return card;
   const go = el("button", { type: "button" });
   label(go, t("Download"), m.name);

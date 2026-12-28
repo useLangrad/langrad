@@ -157,3 +157,4 @@ Bado hakuna maelezo.
 Maelezo yamehifadhiwa.
 Jibu liko tayari.
 Nenda kwenye sehemu kuu
+Bila udhibiti: hukataa maswali machache. Imebadilishwa na {name}, si Qwen. Majibu yake yanaweza kuwa na makosa au ya kuudhi.

@@ -157,3 +157,4 @@ Ainda não há notas.
 A nota está guardada.
 A resposta está pronta.
 Ir para a área principal
+Sem censura: recusa menos perguntas. Modificado por {name}, não pela Qwen. As respostas podem estar erradas ou ser ofensivas.

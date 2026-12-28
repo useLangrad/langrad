@@ -157,3 +157,4 @@ Nog geen notities.
 De notitie is bewaard.
 Het antwoord is klaar.
 Naar het hoofdgedeelte
+Ongecensureerd: weigert minder vragen. Aangepast door {name}, niet door Qwen. De antwoorden kunnen onjuist of kwetsend zijn.
