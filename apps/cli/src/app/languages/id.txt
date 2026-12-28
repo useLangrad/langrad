@@ -113,3 +113,47 @@ Urungkan
 Pertanyaan
 Jawaban salah
 Jawaban benar
+Menjalankan tes di salinan tertutup
+Tidak disalin karena berupa tautan atau mungkin berisi rahasia: {files}
+Mencoba memperbaiki {name} di {file}
+Itu membantu: hasil tes membaik
+Tidak, hasil tes tidak membaik
+Tidak, kodenya tidak bisa dibangun atau tidak selesai
+Tidak, jawabannya tidak bisa dipakai
+semua {n} jawaban yang diizinkan sudah dicoba
+batas waktu tercapai
+di src tidak ditemukan fungsi yang dipakai oleh tes yang gagal
+tidak ada jawaban yang membuat tes lulus
+Tes tidak bisa dijalankan di salinan tertutup. Jika ada pustaka yang kurang, jalankan dulu {command} di proyek.
+Tulis jalur lengkap folder, diawali dengan /
+{path} tidak ditemukan.
+{path} bukan proyek Rust: tidak ada Cargo.toml.
+Proyek ini lebih besar dari 500 MB.
+Rust diperlukan untuk ini. Pasang dari {url}
+Model {name} belum terpasang.
+Pilih dulu asisten atau model.
+Asisten Anda masih sibuk dengan hal lain.
+Halaman ini berasal dari sesi sebelumnya. Buka alamat yang ditampilkan di terminal.
+{file} diedit setelah perubahan ini dibuat. Tidak ada yang diubah.
+Perubahan ini sudah diputuskan. Buka lagi halamannya.
+{name} sudah diganti namanya, dihapus, atau ditambahkan, jadi versinya tidak bisa dibandingkan.
+{name} masih memiliki masalah itu. Perbaiki dulu di proyek.
+Jawaban yang diperbaiki kosong.
+Jawaban yang diperbaiki sama dengan jawaban yang salah.
+Nama asisten boleh memakai huruf, angka, - dan _
+Sudah ada asisten bernama {name}.
+Versi ini sedang dipakai, atau pembatalan bisa kembali ke versi ini. Batalkan dulu pilihannya.
+Versi ini hilang atau rusak. Tidak ada yang diubah.
+File yang diunduh tidak cocok dengan aslinya. Tidak ada yang dipasang.
+Ruang kosong di komputer ini tidak cukup.
+Unduhan tidak berhasil. Periksa sambungan internet.
+Pesan terlalu panjang untuk model ini.
+{name} tidak lagi memakai {calls}. Apakah itu bagian dari masalah, atau pengaman?
+{name} kini memakai {calls}, yang bisa menghentikan program
+Memuat…
+Belum ada perubahan. Hasil perbaikan akan muncul di sini.
+Anda belum punya asisten. Beri nama untuk yang pertama.
+Belum ada catatan.
+Catatan tersimpan.
+Jawaban sudah siap.
+Ke bagian utama

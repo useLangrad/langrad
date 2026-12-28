@@ -83,9 +83,16 @@ mod tests {
             used += 1;
         }
         assert!(used > 100, "{used}");
-        for part in include_str!("index.html").split("data-t").skip(1) {
+        let page = include_str!("index.html");
+        for part in page.split("data-t").skip(1) {
             let text = part.split(['>', '<']).nth(1).unwrap();
             assert!(english.contains(&text), "not in en.txt: {text}");
+        }
+        for name in ["placeholder=\"", "aria-label=\""] {
+            for part in page.split(name).skip(1) {
+                let text = part.split('"').next().unwrap();
+                assert!(english.contains(&text), "not in en.txt: {text}");
+            }
         }
     }
 

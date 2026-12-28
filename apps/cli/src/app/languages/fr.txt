@@ -113,3 +113,47 @@ Annuler
 Question
 Mauvaise réponse
 Bonne réponse
+Exécution des tests dans une copie fermée
+Non copiés, car ce sont des liens ou ils peuvent contenir des secrets : {files}
+Tentative de réparation de {name} dans {file}
+Cela a aidé : les tests se sont améliorés
+Non, les tests ne se sont pas améliorés
+Non, cela ne compile pas ou ne se termine pas
+Non, la réponse n'était pas utilisable
+les {n} réponses autorisées ont été essayées
+la limite de temps a été atteinte
+aucune fonction utilisée par les tests qui échouent n'a été trouvée dans src
+aucune réponse n'a fait réussir les tests
+Les tests n'ont pas pu s'exécuter dans la copie fermée. S'il manque une bibliothèque, lancez d'abord {command} dans le projet.
+Indiquez le chemin complet du dossier, en commençant par /
+{path} est introuvable.
+{path} n'est pas un projet Rust : il n'a pas de Cargo.toml.
+Le projet dépasse 500 Mo.
+Rust est nécessaire pour cela. Installez-le depuis {url}
+Le modèle {name} n'est pas installé.
+Choisissez d'abord un assistant ou un modèle.
+Votre assistant est encore occupé à autre chose.
+Cette page vient d'un démarrage précédent. Ouvrez l'adresse affichée dans le terminal.
+{file} a été modifié après la création de cette modification. Rien n'a été changé.
+Cette modification a déjà été traitée. Ouvrez à nouveau la page.
+{name} a été renommé, supprimé ou ajouté depuis, les versions ne peuvent donc pas être comparées.
+{name} a toujours le problème. Corrigez-le d'abord dans le projet.
+La réponse corrigée est vide.
+La réponse corrigée est identique à la mauvaise.
+Le nom d'un assistant peut contenir des lettres sans accent, des chiffres, - et _
+Il existe déjà un assistant nommé {name}.
+Cette version est en service, ou une annulation pourrait y revenir. Annulez d'abord.
+Cette version est absente ou endommagée. Rien n'a été changé.
+Le fichier téléchargé ne correspond pas à l'original. Rien n'a été installé.
+Il n'y a pas assez d'espace libre sur cet ordinateur.
+Le téléchargement n'a pas fonctionné. Vérifiez la connexion internet.
+Le message est trop long pour ce modèle.
+{name} n'utilise plus {calls}. Cela faisait-il partie du problème, ou était-ce une protection ?
+{name} utilise maintenant {calls}, ce qui peut arrêter le programme
+Chargement…
+Aucune modification pour l'instant. Les réparations apparaîtront ici.
+Vous n'avez pas encore d'assistant. Donnez un nom au premier.
+Aucune note pour l'instant.
+La note est enregistrée.
+La réponse est prête.
+Aller à la zone principale

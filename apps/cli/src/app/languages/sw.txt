@@ -113,3 +113,47 @@ Tengua
 Swali
 Jibu lisilo sahihi
 Jibu sahihi
+Inaendesha majaribio kwenye nakala iliyofungwa
+Hazikunakiliwa kwa sababu ni viungo au huenda zina siri: {files}
+Inajaribu kurekebisha {name} katika {file}
+Hiyo imesaidia: matokeo ya majaribio yameboreka
+Hapana, matokeo ya majaribio hayajaboreka
+Hapana, msimbo haujengeki au haumaliziki
+Hapana, jibu halikuweza kutumika
+majibu yote {n} yanayoruhusiwa yamejaribiwa
+kikomo cha muda kimefikiwa
+hakuna kitendakazi kilichopatikana katika src kinachotumiwa na majaribio yanayoshindwa
+hakuna jibu lililofanya majaribio yapite
+Majaribio hayakuweza kuendeshwa kwenye nakala iliyofungwa. Ikiwa maktaba inakosekana, endesha kwanza {command} kwenye mradi.
+Andika njia kamili ya folda, ikianza na /
+{path} haikupatikana.
+{path} si mradi wa Rust: haina Cargo.toml.
+Mradi ni mkubwa kuliko MB 500.
+Rust inahitajika kwa hili. Isakinishe kutoka {url}
+Modeli {name} haijasakinishwa.
+Chagua kwanza msaidizi au modeli.
+Msaidizi wako bado ana shughuli nyingine.
+Ukurasa huu ni wa uanzishaji wa awali. Fungua anwani inayoonyeshwa kwenye terminal.
+{file} ilihaririwa baada ya badiliko hili kufanywa. Hakuna kilichobadilishwa.
+Badiliko hili tayari limeamuliwa. Fungua ukurasa tena.
+{name} kimebadilishwa jina, kimeondolewa au kimeongezwa tangu wakati huo, kwa hiyo matoleo hayawezi kulinganishwa.
+{name} bado kina tatizo. Kisahihishe kwanza kwenye mradi.
+Jibu lililosahihishwa ni tupu.
+Jibu lililosahihishwa ni sawa na lile lisilo sahihi.
+Jina la msaidizi linaweza kuwa na herufi, tarakimu, - na _
+Tayari kuna msaidizi anayeitwa {name}.
+Toleo hili linatumika, au kutengua kunaweza kulirudia. Tengua kwanza.
+Toleo hili halipo au limeharibika. Hakuna kilichobadilishwa.
+Faili iliyopakuliwa hailingani na ya asili. Hakuna kilichosakinishwa.
+Hakuna nafasi ya kutosha kwenye kompyuta hii.
+Upakuaji haukufanikiwa. Angalia muunganisho wa intaneti.
+Ujumbe ni mrefu mno kwa modeli hii.
+{name} hakitumii tena {calls}. Je, hiyo ilikuwa sehemu ya tatizo, au kinga?
+{name} sasa kinatumia {calls}, jambo linaloweza kusimamisha programu
+Inapakia…
+Bado hakuna mabadiliko. Rekebisho litaonekana hapa.
+Bado huna msaidizi. Mpe wa kwanza jina.
+Bado hakuna maelezo.
+Maelezo yamehifadhiwa.
+Jibu liko tayari.
+Nenda kwenye sehemu kuu

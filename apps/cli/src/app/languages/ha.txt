@@ -113,3 +113,47 @@ Soke
 Tambaya
 Amsa marar daidai
 Amsa daidai
+Ana gudanar da gwaje-gwaje a kwafin da aka rufe
+Ba a kwafa su ba, saboda hanyoyin haɗi ne ko suna iya ƙunsar sirri: {files}
+Ana ƙoƙarin gyara {name} a cikin {file}
+Wannan ya taimaka: sakamakon gwaje-gwajen ya inganta
+A'a, sakamakon gwaje-gwajen bai inganta ba
+A'a, ba ya ginuwa ko ba ya ƙarewa
+A'a, ba a iya amfani da amsar ba
+an gwada dukan amsoshi {n} da aka yarda
+an kai iyakar lokaci
+ba a sami function a src da gwaje-gwajen da suka faɗi ke amfani da shi ba
+babu amsar da ta sa gwaje-gwajen suka ci nasara
+Ba a iya gudanar da gwaje-gwajen a kwafin da aka rufe ba. Idan wani library ya ɓace, fara gudanar da {command} a cikin aikin.
+Rubuta cikakkiyar hanyar babban fayil, ta fara da /
+Ba a sami {path} ba.
+{path} ba aikin Rust ba ne: babu Cargo.toml.
+Aikin ya fi MB 500 girma.
+Ana buƙatar Rust don wannan. Shigar da shi daga {url}
+Ba a shigar da samfurin {name} ba.
+Da farko zaɓi mataimaki ko samfuri.
+Har yanzu mataimakinka yana aiki da wani abu.
+Wannan shafin na wani farawa ne na baya. Buɗe adireshin da aka nuna a terminal.
+An gyara {file} bayan an yi wannan canjin. Ba a canza komai ba.
+An riga an yanke shawara kan wannan canjin. Sake buɗe shafin.
+An canza sunan {name}, an cire shi ko an ƙara shi tun lokacin, don haka ba za a iya kwatanta sigogin ba.
+Har yanzu {name} yana da matsalar. Fara gyara shi a cikin aikin.
+Amsar da aka gyara babu komai a ciki.
+Amsar da aka gyara iri ɗaya ce da marar daidai.
+Sunan mataimaki zai iya ƙunsar haruffan Turanci, lambobi, - da _
+Akwai mataimaki mai suna {name} tuni.
+Ana amfani da wannan sigar, ko sokewa na iya komawa gare ta. Fara sokewa.
+Wannan sigar ta ɓace ko ta lalace. Ba a canza komai ba.
+Fayil ɗin da aka sauke bai yi daidai da na asali ba. Ba a shigar da komai ba.
+Babu isasshen wuri a wannan kwamfutar.
+Saukewar ba ta yi nasara ba. Duba haɗin intanet.
+Saƙon ya yi tsayi da yawa ga wannan samfurin.
+{name} ba ya amfani da {calls} yanzu. Shin hakan ɓangaren matsalar ne, ko kariya?
+Yanzu {name} yana amfani da {calls}, wanda zai iya dakatar da shirin
+Ana lodawa…
+Babu canje-canje tukuna. Gyara zai bayyana a nan.
+Ba ka da mataimaki tukuna. Ba na farko suna.
+Babu bayanai tukuna.
+An ajiye bayanin.
+Amsar ta shirya.
+Je zuwa babban sashe

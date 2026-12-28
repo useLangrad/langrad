@@ -113,3 +113,47 @@ Desfazer
 Pergunta
 Resposta errada
 Resposta certa
+A executar os testes numa cópia fechada
+Não copiados, porque são ligações ou podem conter segredos: {files}
+A tentar reparar {name} em {file}
+Isso ajudou: os testes melhoraram
+Não, os testes não melhoraram
+Não, não compila ou não termina
+Não, a resposta não pôde ser usada
+foram tentadas todas as {n} respostas permitidas
+o limite de tempo foi atingido
+não foi encontrada em src nenhuma função usada pelos testes que falham
+nenhuma resposta fez os testes passar
+Não foi possível executar os testes na cópia fechada. Se faltar uma biblioteca, execute primeiro {command} no projeto.
+Indique o caminho completo da pasta, a começar por /
+{path} não foi encontrado.
+{path} não é um projeto Rust: não tem Cargo.toml.
+O projeto tem mais de 500 MB.
+Para isto é preciso o Rust. Instale-o a partir de {url}
+O modelo {name} não está instalado.
+Escolha primeiro um assistente ou um modelo.
+O seu assistente ainda está ocupado com outra coisa.
+Esta página é de um arranque anterior. Abra o endereço mostrado no terminal.
+{file} foi editado depois de esta alteração ter sido feita. Nada foi alterado.
+Já foi tomada uma decisão sobre esta alteração. Abra a página novamente.
+{name} mudou de nome, foi removido ou adicionado entretanto, por isso não é possível comparar as versões.
+{name} ainda tem o problema. Corrija-o primeiro no projeto.
+A resposta corrigida está vazia.
+A resposta corrigida é igual à errada.
+O nome de um assistente pode ter letras sem acento, algarismos, - e _
+Já existe um assistente chamado {name}.
+Esta versão está em uso, ou desfazer poderia voltar a ela. Desfaça primeiro.
+Esta versão está em falta ou danificada. Nada foi alterado.
+O ficheiro transferido não corresponde ao original. Nada foi instalado.
+Não há espaço livre suficiente neste computador.
+A transferência não funcionou. Verifique a ligação à internet.
+A mensagem é demasiado longa para este modelo.
+{name} já não usa {calls}. Fazia parte do problema ou era uma proteção?
+{name} usa agora {calls}, que pode terminar o programa
+A carregar…
+Ainda não há alterações. As reparações aparecerão aqui.
+Ainda não tem nenhum assistente. Dê um nome ao primeiro.
+Ainda não há notas.
+A nota está guardada.
+A resposta está pronta.
+Ir para a área principal

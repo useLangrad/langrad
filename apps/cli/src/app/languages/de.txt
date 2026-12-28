@@ -113,3 +113,47 @@ Rückgängig
 Frage
 Falsche Antwort
 Richtige Antwort
+Die Tests laufen in einer geschlossenen Kopie
+Nicht kopiert, weil es Verknüpfungen sind oder sie Geheimnisse enthalten könnten: {files}
+Versuche, {name} in {file} zu reparieren
+Das hat geholfen: Die Tests sind besser geworden
+Nein, die Tests sind nicht besser geworden
+Nein, das lässt sich nicht bauen oder wird nicht fertig
+Nein, die Antwort war nicht brauchbar
+alle {n} erlaubten Antworten wurden versucht
+die Zeitgrenze wurde erreicht
+in src wurde keine Funktion gefunden, die die fehlschlagenden Tests verwenden
+mit keiner Antwort liefen die Tests durch
+Die Tests konnten in der geschlossenen Kopie nicht laufen. Falls eine Bibliothek fehlt, führe zuerst {command} im Projekt aus.
+Gib den ganzen Pfad des Ordners an, beginnend mit /
+{path} wurde nicht gefunden.
+{path} ist kein Rust-Projekt: Cargo.toml fehlt.
+Das Projekt ist größer als 500 MB.
+Dafür wird Rust gebraucht. Installiere es von {url}
+Das Modell {name} ist nicht installiert.
+Wähle zuerst einen Mitarbeiter oder ein Modell.
+Dein Mitarbeiter ist noch mit etwas anderem beschäftigt.
+Diese Seite stammt von einem früheren Start. Öffne die Adresse, die im Terminal steht.
+{file} wurde nach dieser Änderung bearbeitet. Es wurde nichts geändert.
+Über diese Änderung wurde schon entschieden. Öffne die Seite noch einmal.
+{name} wurde inzwischen umbenannt, entfernt oder hinzugefügt, daher lassen sich die Versionen nicht vergleichen.
+{name} hat das Problem noch. Korrigiere es zuerst im Projekt.
+Die korrigierte Antwort ist leer.
+Die korrigierte Antwort ist dieselbe wie die falsche.
+Der Name eines Mitarbeiters darf Buchstaben ohne Umlaute, Ziffern, - und _ enthalten
+Es gibt schon einen Mitarbeiter namens {name}.
+Diese Version ist in Gebrauch, oder Rückgängig könnte zu ihr zurückführen. Mach das zuerst rückgängig.
+Diese Version fehlt oder ist beschädigt. Es wurde nichts geändert.
+Die heruntergeladene Datei stimmt nicht mit dem Original überein. Es wurde nichts installiert.
+Auf diesem Computer ist nicht genug Speicherplatz frei.
+Das Herunterladen hat nicht geklappt. Prüfe die Internetverbindung.
+Die Nachricht ist zu lang für dieses Modell.
+{name} verwendet {calls} nicht mehr. War das Teil des Problems oder ein Schutz?
+{name} verwendet jetzt {calls}, was das Programm beenden kann
+Wird geladen …
+Noch keine Änderungen. Eine Reparatur erscheint dann hier.
+Du hast noch keinen Mitarbeiter. Gib dem ersten einen Namen.
+Noch keine Notizen.
+Die Notiz ist gespeichert.
+Die Antwort ist fertig.
+Zum Hauptbereich
