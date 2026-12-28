@@ -28,16 +28,21 @@ pub enum Outcome {
     NoCode,
 }
 
+/// Read one JSON task per line.
+pub fn read_tasks(text: &str) -> Result<Vec<Task>> {
+    let tasks = text
+        .lines()
+        .map(serde_json::from_str)
+        .collect::<Result<Vec<Task>, _>>()?;
+    ensure!(!tasks.is_empty(), "there are no tasks");
+    Ok(tasks)
+}
+
 /// Read a folder of tasks, or a file with one JSON task per line.
 pub fn load_suite(dir: &Path) -> Result<Vec<Task>> {
     if dir.is_file() {
-        let tasks = fs::read_to_string(dir)?
-            .lines()
-            .map(serde_json::from_str)
-            .collect::<Result<Vec<Task>, _>>()
-            .with_context(|| format!("reading suite {}", dir.display()))?;
-        ensure!(!tasks.is_empty(), "suite {} has no tasks", dir.display());
-        return Ok(tasks);
+        return read_tasks(&fs::read_to_string(dir)?)
+            .with_context(|| format!("reading suite {}", dir.display()));
     }
     let mut tasks = Vec::new();
     for e in fs::read_dir(dir).with_context(|| format!("reading suite {}", dir.display()))? {

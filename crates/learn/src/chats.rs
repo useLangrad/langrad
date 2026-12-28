@@ -38,7 +38,7 @@ impl Chats {
     pub fn open(home: &Path) -> Result<Self> {
         Ok(Self(open_private(
             &home.join("chats.db"),
-            "CREATE TABLE chats (
+            &["CREATE TABLE chats (
                      id INTEGER PRIMARY KEY AUTOINCREMENT,
                      created INTEGER NOT NULL,
                      worker TEXT NOT NULL
@@ -54,7 +54,7 @@ impl Chats {
                      id INTEGER PRIMARY KEY AUTOINCREMENT,
                      worker TEXT NOT NULL,
                      text TEXT NOT NULL
-                 );",
+                 );"],
         )?))
     }
 

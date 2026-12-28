@@ -5,6 +5,7 @@ mod conditions;
 mod corrections;
 mod exam;
 mod night;
+mod schedule;
 mod training;
 mod workers;
 
@@ -129,6 +130,11 @@ enum Cmd {
     /// Learn from allowed corrections while the computer is idle and plugged in,
     /// then compare the new version with the current one
     Night(night::NightArgs),
+    /// Learn every night without typing a command
+    Nights {
+        #[command(subcommand)]
+        command: schedule::Nights,
+    },
     /// Show the latest morning report
     Report { worker: String },
 }
@@ -289,6 +295,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
         Cmd::Train(args) => training::train(&home, &store, &args, cli.json),
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
+        Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Report { worker } => night::show(&home, &worker, cli.json),
     }
 }

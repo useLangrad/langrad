@@ -12,7 +12,10 @@ use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{Chat, store::Store};
 use eval::Task;
-use learn::{Corrections, versions::Workers};
+use learn::{
+    Corrections,
+    versions::{Version, Workers},
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -23,12 +26,18 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
+const BUILT_IN: &str = include_str!("../../../fixtures/learning/exam.jsonl");
+
 #[derive(Args)]
 pub struct NightArgs {
     worker: String,
-    /// Tasks for comparing the old and new version
+    /// Tasks for comparing the old and new version; 60 small Rust bugs if left
+    /// out
     #[arg(long)]
-    suite: PathBuf,
+    suite: Option<PathBuf>,
+    /// Do nothing if the last night already learned the same corrections
+    #[arg(long)]
+    only_if_new: bool,
     /// Wait until nobody has used the computer for this long. 0 does not wait.
     #[arg(long, default_value_t = 10)]
     idle_minutes: u64,
@@ -42,6 +51,9 @@ pub struct NightArgs {
 #[derive(Serialize, Deserialize)]
 struct Report {
     worker: String,
+    /// Identifies what was learned and how
+    #[serde(default)]
+    job: String,
     started: u64,
     ended: u64,
     device: String,
@@ -123,7 +135,10 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     let lessons = Lessons::from_corrections(home)?;
     let learned_from = lessons.pairs.len();
     let not_allowed = Corrections::open(home)?.list()?.len() - learned_from;
-    let all = eval::load_suite(&a.suite)?;
+    let all = match &a.suite {
+        Some(suite) => eval::load_suite(suite)?,
+        None => eval::read_tasks(BUILT_IN)?,
+    };
     let count = all.len();
     let tasks = unseen(all, &lessons.pairs);
     ensure!(
@@ -132,6 +147,12 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     );
     let job = Job::new(store, &old.model, lessons, &a.recipe)?;
     let model = store.path(&old.model)?;
+    if a.only_if_new
+        && newest(home, &a.worker)?.is_some_and(|(_, r)| job.id().is_ok_and(|id| id == r.job))
+    {
+        println!("nothing new to learn since the last night");
+        return Ok(());
+    }
 
     // On the charger, keep the computer from sleeping until this program ends.
     let _ = Command::new("/usr/bin/caffeinate")
@@ -222,6 +243,7 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     }
     let report = Report {
         worker: a.worker.clone(),
+        job: job.id()?,
         started,
         ended: seconds()?,
         device,
@@ -250,20 +272,21 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     show(home, &a.worker, as_json)
 }
 
+fn newest(home: &Path, worker: &str) -> Result<Option<(Version, Report)>> {
+    for v in Workers::open(home)?.versions(worker)?.into_iter().rev() {
+        let p = home.join(format!("workers/{worker}/reports/{}.json", v.number));
+        if p.exists() {
+            return Ok(Some((v, serde_json::from_slice(&fs::read(p)?)?)));
+        }
+    }
+    Ok(None)
+}
+
 pub fn show(home: &Path, worker: &str, as_json: bool) -> Result<()> {
-    let newest = Workers::open(home)?
-        .versions(worker)?
-        .into_iter()
-        .rev()
-        .find_map(|v| {
-            let p = home.join(format!("workers/{worker}/reports/{}.json", v.number));
-            p.exists().then_some((v, p))
-        });
-    let (version, path) = newest.with_context(|| format!("{worker} has no report yet"))?;
-    let text = fs::read_to_string(path)?;
-    let r: Report = serde_json::from_str(&text)?;
+    let (version, r) =
+        newest(home, worker)?.with_context(|| format!("{worker} has no report yet"))?;
     if as_json {
-        println!("{}", serde_json::from_str::<Value>(&text)?);
+        println!("{}", serde_json::to_string(&r)?);
         return Ok(());
     }
     let n = r.new_version;

@@ -30,6 +30,10 @@ pub struct Correction {
     pub wrong: String,
     pub right: String,
     pub why: String,
+    /// Which version of which code the problem was in
+    pub source: String,
+    /// What to run to see the problem
+    pub command: String,
 }
 
 /// What a person supplies; everything else is filled in when saving.
@@ -42,10 +46,15 @@ pub struct New {
     pub wrong: String,
     pub right: String,
     pub why: String,
+    /// Which version of which code the problem was in
+    pub source: String,
+    /// What to run to see the problem
+    pub command: String,
 }
 
-/// Open a database only this user can read, creating its tables the first time.
-fn open_private(path: &Path, tables: &str) -> Result<Connection> {
+/// Open a database only this user can read. Each step changes its tables once;
+/// a new version of the app adds steps at the end and never edits old ones.
+fn open_private(path: &Path, steps: &[&str]) -> Result<Connection> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
@@ -63,22 +72,22 @@ fn open_private(path: &Path, tables: &str) -> Result<Connection> {
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let version: i64 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     ensure!(
-        version <= 1,
+        version <= steps.len() as i64,
         "{} was made by a newer version of this app",
         path.display()
     );
-    if version == 0 {
-        tx.execute_batch(tables)?;
-        tx.execute_batch("PRAGMA user_version = 1;")?;
+    for step in &steps[version as usize..] {
+        tx.execute_batch(step)?;
     }
+    tx.pragma_update(None, "user_version", steps.len() as i64)?;
     tx.commit()?;
     Ok(db)
 }
 
 pub struct Corrections(Connection);
 
-const FIELDS: &str =
-    "id, created, status, may_train, model, language, family, prompt, wrong, right_, why";
+const FIELDS: &str = "id, created, status, may_train, model, language, family, prompt, wrong, right_, why, \
+     source, command";
 
 fn read(r: &Row) -> rusqlite::Result<Correction> {
     Ok(Correction {
@@ -93,6 +102,8 @@ fn read(r: &Row) -> rusqlite::Result<Correction> {
         wrong: r.get(8)?,
         right: r.get(9)?,
         why: r.get(10)?,
+        source: r.get(11)?,
+        command: r.get(12)?,
     })
 }
 
@@ -109,7 +120,8 @@ impl Corrections {
     pub fn open(home: &Path) -> Result<Self> {
         let db = open_private(
             &home.join("corrections.db"),
-            "CREATE TABLE corrections (
+            &[
+                "CREATE TABLE corrections (
                      id INTEGER PRIMARY KEY AUTOINCREMENT,
                      created INTEGER NOT NULL,
                      status TEXT NOT NULL CHECK (status IN ('waiting', 'approved', 'rejected')),
@@ -124,6 +136,9 @@ impl Corrections {
                      run TEXT NOT NULL,
                      PRIMARY KEY (correction, run)
                  );",
+                "ALTER TABLE corrections ADD COLUMN source TEXT NOT NULL DEFAULT '';
+               ALTER TABLE corrections ADD COLUMN command TEXT NOT NULL DEFAULT '';",
+            ],
         )?;
         Ok(Self(db))
     }
@@ -142,8 +157,8 @@ impl Corrections {
         check(&prompt, &wrong, &right)?;
         self.0.execute(
             "INSERT INTO corrections
-                 (created, status, model, language, family, prompt, wrong, right_, why)
-             VALUES (?1, 'waiting', ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                 (created, status, model, language, family, prompt, wrong, right_, why, source, command)
+             VALUES (?1, 'waiting', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
             params![
                 now()?,
                 new.model,
@@ -152,7 +167,9 @@ impl Corrections {
                 prompt,
                 wrong,
                 right,
-                why
+                why,
+                new.source,
+                new.command
             ],
         )?;
         Ok((self.0.last_insert_rowid(), removed))
@@ -387,5 +404,26 @@ mod tests {
                 .mode();
             assert_eq!(mode & 0o077, 0, "other users can read corrections");
         }
+    }
+
+    #[test]
+    fn older_databases_are_upgraded_and_newer_ones_refused() {
+        let home = Home::new("upgrade");
+        fs::create_dir_all(&home.0).unwrap();
+        let file = home.0.join("t.db");
+        let old = ["CREATE TABLE t (a TEXT); INSERT INTO t VALUES ('kept');"];
+        let new = [
+            old[0],
+            "ALTER TABLE t ADD COLUMN b TEXT NOT NULL DEFAULT 'x';",
+        ];
+        drop(open_private(&file, &old).unwrap());
+        for _ in 0..2 {
+            let db = open_private(&file, &new).unwrap();
+            let row: (String, String) = db
+                .query_row("SELECT a, b FROM t", [], |r| Ok((r.get(0)?, r.get(1)?)))
+                .unwrap();
+            assert_eq!(row, ("kept".into(), "x".into()));
+        }
+        assert!(open_private(&file, &old).is_err());
     }
 }

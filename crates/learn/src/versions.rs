@@ -57,7 +57,8 @@ impl Workers {
     pub fn open(home: &Path) -> Result<Self> {
         let db = open_private(
             &home.join("workers.db"),
-            "CREATE TABLE workers (name TEXT PRIMARY KEY, model TEXT NOT NULL);
+            &[
+                "CREATE TABLE workers (name TEXT PRIMARY KEY, model TEXT NOT NULL);
              CREATE TABLE versions (
                  worker TEXT NOT NULL REFERENCES workers (name),
                  number INTEGER NOT NULL CHECK (number > 0),
@@ -75,6 +76,7 @@ impl Workers {
                  keep INTEGER,
                  FOREIGN KEY (worker, keep) REFERENCES versions (worker, number)
              );",
+            ],
         )?;
         Ok(Self {
             db,
