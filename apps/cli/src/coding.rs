@@ -1,6 +1,6 @@
 //! `run` lets a worker repair a project; `changes` reviews what it proposes.
 
-use crate::{open_chat, workers};
+use crate::{corrections, open_chat, workers};
 use anyhow::{Result, ensure};
 use clap::{Args, Subcommand};
 use code::{
@@ -8,6 +8,7 @@ use code::{
     change::{Change, Changes, State, word},
 };
 use engine::{Device, SamplerConfig, store::Store};
+use learn::{Corrections, New};
 use serde_json::json;
 use std::{
     io::{IsTerminal, Write},
@@ -51,6 +52,13 @@ pub enum Command {
     },
     /// Refuse a change
     Reject { id: u32 },
+    /// Learn from the version you wrote yourself after a change
+    Learn {
+        id: u32,
+        /// Also let it be used for training on this computer
+        #[arg(long)]
+        allow_training: bool,
+    },
     /// Put the project back as it was before a change
     Undo { id: u32 },
 }
@@ -171,6 +179,9 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
             };
             changes.apply(id, &approval)?
         }
+        Command::Learn { id, allow_training } => {
+            return learn(home, &changes.get(id)?, allow_training, as_json);
+        }
         Command::Reject { id } => changes.reject(id)?,
         Command::Undo { id } => changes.undo(id)?,
     };
@@ -181,6 +192,39 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
         if done.state == State::Applied {
             println!("to go back: langrad changes undo {}", done.id);
         }
+    }
+    Ok(())
+}
+
+fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result<()> {
+    let Some(lesson) = c.lesson()? else {
+        if as_json {
+            println!("{}", json!({"correction": null}));
+        } else {
+            println!("you kept the worker's version, so there is nothing to correct");
+        }
+        return Ok(());
+    };
+    let block = |code: &str| format!("```rust\n{code}```");
+    let db = Corrections::open(home)?;
+    let (id, removed) = db.add(&New {
+        model: c.worker.clone(),
+        prompt: c.question.clone(),
+        wrong: block(&lesson.wrong),
+        right: block(&lesson.right),
+        why: format!("own fix of `{}` in {}", c.function, c.file),
+        family: "bug fixes".into(),
+        language: "rust".into(),
+    })?;
+    if allow_training {
+        db.approve(id, true)?;
+    }
+    if as_json {
+        println!("{}", json!({"correction": id, "may_train": allow_training}));
+    } else if allow_training {
+        println!("saved correction {id}; the worker may learn from it on this computer");
+    } else {
+        corrections::saved(id, removed);
     }
     Ok(())
 }

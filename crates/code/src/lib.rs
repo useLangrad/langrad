@@ -85,10 +85,8 @@ pub fn repair(
                 answers += 1;
                 say(&format!("trying to repair `{}` in {}", f.name, f.file));
                 let file = copy.read(&f.file)?;
-                let reply = ask(
-                    &eval::question(&source::text_of(f, &file), &test_code),
-                    attempt,
-                )?;
+                let question = eval::question(&source::text_of(f, &file), &test_code);
+                let reply = ask(&question, attempt)?;
                 let mut step =
                     json!({"step": "answer", "function": f.name, "file": f.file, "test": test});
                 let new = eval::extract_code(&reply)
@@ -111,6 +109,7 @@ pub fn repair(
                                 worker: worker.into(),
                                 file: f.file.clone(),
                                 function: f.name.clone(),
+                                question,
                                 before: file,
                                 after: text.clone(),
                                 fixed: fixed(&failing, &after),

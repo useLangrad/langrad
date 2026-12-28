@@ -3,6 +3,10 @@
 //! if the old body makes tests fail that pass with the new one.
 //!
 //! usage: collect FOLDER_OF_CLONES CASES.jsonl [MOST_PER_PROJECT]
+//!        collect FOLDER_OF_CLONES CASES.jsonl --prepare NEW_FOLDER
+//!
+//! The second form writes each project with its bug to NEW_FOLDER/NUMBER, and
+//! the file with the real fix next to it as NUMBER.fixed.
 
 use anyhow::{Context, Result, ensure};
 use code::{
@@ -170,9 +174,37 @@ fn check(repo: &Path, c: &Candidate, work: &Path) -> Result<Vec<String>> {
     Ok(failing)
 }
 
+fn prepare_all(clones: &str, cases: &str, to: &str) -> Result<()> {
+    fs::create_dir(to)?;
+    let to = Path::new(to).canonicalize()?;
+    for (i, line) in fs::read_to_string(cases)?.lines().enumerate() {
+        let v: serde_json::Value = serde_json::from_str(line)?;
+        let text = |k: &str| v[k].as_str().unwrap_or_default().to_string();
+        let c = Candidate {
+            commit: text("commit"),
+            file: text("file"),
+            function: text("function"),
+            number: v["number"].as_u64().context("number")? as usize,
+        };
+        let repo = Path::new(clones).join(text("project")).canonicalize()?;
+        let project = to.join(i.to_string());
+        let (buggy, fixed) = prepare(&repo, &c, &project)?;
+        fs::write(project.join(&c.file), buggy)?;
+        fs::write(to.join(format!("{i}.fixed")), fixed)?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     ensure!(args.len() >= 2, "usage: collect CLONES CASES.jsonl [MOST]");
+    if args.get(2).is_some_and(|a| a == "--prepare") {
+        return prepare_all(
+            &args[0],
+            &args[1],
+            args.get(3).context("give a new folder")?,
+        );
+    }
     let most: usize = args.get(2).map_or(Ok(3), |s| s.parse())?;
     let mut repos: Vec<PathBuf> = fs::read_dir(&args[0])?
         .map(|e| Ok(e?.path().canonicalize()?))
