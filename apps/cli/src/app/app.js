@@ -272,8 +272,8 @@ function changeCard(c) {
   if (c.state === "applying") act("Finish", "apply", { approval: c.approval });
   if (c.state === "applied" || c.state === "applying") act("Undo", "undo", {}, true);
   const diff = el("pre", { className: "diff", tabIndex: 0 });
-  for (const line of c.diff.trimEnd().split("\n").slice(2)) {
-    diff.append(el("span", { className: line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: line + "\n" }));
+  for (const line of c.diff.trimEnd().split("\n").filter((l) => !l.startsWith("--- "))) {
+    diff.append(el("span", { className: line.startsWith("+++ ") ? "file" : line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: line.replace(/^\+\+\+ /, "") + "\n" }));
   }
   const names = (tests) => tests.map((t) => t.split(" ").pop()).join(", ");
   card.append(
@@ -297,8 +297,8 @@ function learnButton(c, told) {
       try {
         const r = await get("learn", { change: c.id, may_train: may.checked });
         told.className = "told";
-        told.textContent = r.id === null ? "Your project still has the worker's version, so there is nothing to correct."
-          : `Correction ${r.id} saved. ` + (may.checked ? "Your worker may use it the next time it trains." : "It will not be used for training.");
+        told.textContent = !r.ids.length ? "Your project still has the worker's version, so there is nothing to correct."
+          : `Saved as correction ${r.ids.join(" and ")}. ` + (may.checked ? "Your worker may use it the next time it trains." : "It will not be used for training.");
       } catch (err) {
         told.textContent = err.message;
         told.className = "told wrong";

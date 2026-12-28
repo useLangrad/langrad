@@ -24,7 +24,7 @@ for i, case in enumerate(cases):
         steps = [s for s in r.get("steps", []) if s["step"] == "answer"]
         row = {
             "case": i, "project": case["project"], "commit": case["commit"], "worker": worker,
-            "proposed": "after" in r,
+            "proposed": "diff" in r,
             "still_failing": r.get("remaining"),
             "why": r.get("why"),
             "answers": len(steps),

@@ -230,3 +230,56 @@ fn a_stop_ends_the_work_without_an_answer() {
         _ => panic!("the work went on"),
     }
 }
+
+#[test]
+fn several_bugs_in_several_files_become_one_change() {
+    let root = project("several");
+    let shop = root.0.join("shop");
+    let (cart, price) = (shop.join("src/cart.rs"), shop.join("src/price.rs"));
+    let good = fs::read_to_string(&price).unwrap();
+    let bad = good.replace("min(100) / 100", "min(100) / 10")
+        + "\n#[cfg(test)]\nmod more {\n    use super::*;\n    #[test]\n    fn ten_percent_off() {\n        assert_eq!(discounted(1000, 10), 900);\n    }\n}\n";
+    assert!(bad.contains("min(100) / 10\n"));
+    fs::write(&price, &bad).unwrap();
+    let original = fs::read_to_string(&cart).unwrap();
+    let mut asked = 0;
+    let outcome = repair(
+        &Gate::open(&root.0, "test").unwrap(),
+        &shop,
+        "",
+        "developer",
+        &LIMITS,
+        |q, _| {
+            asked += 1;
+            let code = &q[q.find("```rust\n").unwrap() + 8..];
+            let code = &code[..code.find("```").unwrap()];
+            Ok(if code.contains("fn total(") {
+                GOOD.into()
+            } else {
+                format!(
+                    "```rust\n{}```",
+                    code.replace("min(100) / 10\n", "min(100) / 100\n")
+                )
+            })
+        },
+        |_| {},
+    )
+    .unwrap();
+    let changes = Changes::open(&root.0).unwrap();
+    let change = changes.propose(proposed(outcome)).unwrap();
+    assert_eq!((change.files.len(), change.repairs.len()), (2, 2));
+    // The second bug also broke a test of the cart.
+    assert_eq!((change.fixed.len(), change.remaining.len()), (3, 0));
+    assert!(asked <= LIMITS.answers);
+
+    changes.apply(change.id, &change.approval()).unwrap();
+    assert!(
+        !fs::read_to_string(&price)
+            .unwrap()
+            .contains("percent / 10;")
+    );
+    assert_ne!(fs::read_to_string(&cart).unwrap(), original);
+    changes.undo(change.id).unwrap();
+    assert_eq!(fs::read_to_string(&price).unwrap(), bad);
+    assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+}

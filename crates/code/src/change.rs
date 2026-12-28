@@ -27,18 +27,30 @@ pub enum State {
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct FileEdit {
+    pub file: String,
+    pub before: String,
+    pub after: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Repair {
+    pub file: String,
+    pub function: String,
+    /// What the model was asked
+    pub question: String,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Change {
     pub id: u32,
     pub workspace: PathBuf,
     pub goal: String,
     pub worker: String,
-    pub file: String,
-    pub function: String,
-    /// What the model was asked; empty in changes made by older versions
-    #[serde(default)]
-    pub question: String,
-    pub before: String,
-    pub after: String,
+    /// Every file it changes, each once
+    pub files: Vec<FileEdit>,
+    /// Every function it changes
+    pub repairs: Vec<Repair>,
     /// Tests that failed before and pass now
     pub fixed: Vec<String>,
     /// Tests that still fail
@@ -120,17 +132,24 @@ impl Changes {
         let gate = Gate::open(&self.home, &format!("apply change {id}"))?;
         let (about, subject) = (c.about(), c.subject());
         gate.act_approved(Action::WriteProject, &about, &subject, approval, || {
-            let target = c.target()?;
-            let now = fs::read(&target)?;
-            let resumed = c.state == State::Applying && now == c.after.as_bytes();
-            ensure!(
-                resumed || now == c.before.as_bytes(),
-                "{} was edited since this change was made; nothing was changed",
-                c.file
-            );
+            // All files are checked before the first one is written.
+            let mut targets = Vec::new();
+            for e in &c.files {
+                let target = c.target(&e.file)?;
+                let now = fs::read(&target)?;
+                let resumed = c.state == State::Applying && now == e.after.as_bytes();
+                ensure!(
+                    resumed || now == e.before.as_bytes(),
+                    "{} was edited since this change was made; nothing was changed",
+                    e.file
+                );
+                targets.push(target);
+            }
             c.state = State::Applying;
             self.save(&c)?;
-            write_safely(&target, c.after.as_bytes())?;
+            for (e, target) in c.files.iter().zip(&targets) {
+                write_safely(target, e.after.as_bytes())?;
+            }
             c.state = State::Applied;
             self.save(&c)?;
             Ok(c)
@@ -145,16 +164,25 @@ impl Changes {
             matches!(c.state, State::Applied | State::Applying),
             "change {id} is not in use"
         );
-        let target = c.target()?;
-        let now = fs::read(&target)?;
-        ensure!(
-            now == c.after.as_bytes() || now == c.before.as_bytes(),
-            "{} was edited after this change; undoing would lose those edits, so nothing was changed",
-            c.file
-        );
+        let mut targets = Vec::new();
+        for e in &c.files {
+            let target = c.target(&e.file)?;
+            let now = fs::read(&target)?;
+            ensure!(
+                now == e.after.as_bytes() || now == e.before.as_bytes(),
+                "{} was edited after this change; undoing would lose those edits, so nothing was changed",
+                e.file
+            );
+            targets.push(target);
+        }
         let gate = Gate::open(&self.home, &format!("undo change {id}"))?;
         gate.act(Action::Undo, &c.about(), || {
-            write_safely(&target, c.before.as_bytes())?;
+            // Recorded first, so that an interrupted undo can be finished.
+            c.state = State::Applying;
+            self.save(&c)?;
+            for (e, target) in c.files.iter().zip(&targets) {
+                write_safely(target, e.before.as_bytes())?;
+            }
             c.state = State::Undone;
             self.save(&c)?;
             Ok(c)
@@ -185,64 +213,48 @@ pub fn word(state: State) -> &'static str {
     }
 }
 
-/// What the user made of a worker's change.
+/// What the user made of one function a worker changed.
 #[derive(Debug, PartialEq)]
 pub struct Lesson {
+    pub file: String,
+    pub function: String,
+    pub question: String,
+    /// Digest of the file as it was with the problem
+    pub source: String,
     pub wrong: String,
     pub right: String,
 }
 
 impl Change {
-    /// Compare the worker's version of the function with the one in the
-    /// project now. `None` means that they are the same.
-    pub fn lesson(&self) -> Result<Option<Lesson>> {
-        ensure!(
-            !self.question.is_empty(),
-            "this change was made by an older version, which did not record the question"
-        );
-        let now = fs::read_to_string(self.target()?)?;
-        let all = |text: &str| -> Vec<Function> {
-            source::functions(&self.file, text)
-                .into_iter()
-                .filter(|f| f.name == self.function && !f.is_test)
-                .collect()
-        };
-        // Functions can share a name; the changed one differs from before.
-        let (old, new, mine) = (all(&self.before), all(&self.after), all(&now));
-        ensure!(
-            old.len() == mine.len() && new.len() == mine.len(),
-            "`{}` was renamed, removed or added since; the versions cannot be compared",
-            self.function
-        );
-        for ((o, n), m) in old.iter().zip(&new).zip(&mine) {
-            let (o, n) = (
-                source::text_of(o, &self.before),
-                source::text_of(n, &self.after),
-            );
-            if o == n {
-                continue;
-            }
-            let m = source::text_of(m, &now);
-            ensure!(
-                source::meaning(&m) != source::meaning(&o),
-                "`{}` is still the version with the problem; correct it in the project first",
-                self.function
-            );
-            let same = source::meaning(&m) == source::meaning(&n);
-            return Ok((!same).then_some(Lesson { wrong: n, right: m }));
+    /// Compare the worker's versions of the functions with the ones in the
+    /// project now. Functions that are the same are left out.
+    pub fn lessons(&self) -> Result<Vec<Lesson>> {
+        let mut out = Vec::new();
+        for r in &self.repairs {
+            let e = self
+                .files
+                .iter()
+                .find(|e| e.file == r.file)
+                .context("the saved change is incomplete")?;
+            let now = fs::read_to_string(self.target(&e.file)?)?;
+            out.extend(lesson(r, e, &now)?);
         }
-        bail!("the change does not touch `{}`", self.function)
+        Ok(out)
     }
 
-    /// Identifies exactly this edit of exactly this file.
+    /// Identifies exactly these edits of exactly these files.
     fn subject(&self) -> String {
-        let parts = [
+        let mut parts = vec![
             self.id.to_string(),
             self.workspace.to_string_lossy().into_owned(),
-            self.file.clone(),
-            digest(self.before.as_bytes()),
-            digest(self.after.as_bytes()),
         ];
+        for e in &self.files {
+            parts.extend([
+                e.file.clone(),
+                digest(e.before.as_bytes()),
+                digest(e.after.as_bytes()),
+            ]);
+        }
         parts.join("\0")
     }
 
@@ -251,26 +263,41 @@ impl Change {
         policy::approval(Action::WriteProject, &self.subject())
     }
 
+    pub fn file_names(&self) -> String {
+        let names: Vec<&str> = self.files.iter().map(|e| e.file.as_str()).collect();
+        names.join(", ")
+    }
+
+    pub fn function_names(&self) -> String {
+        let names: Vec<&str> = self.repairs.iter().map(|r| r.function.as_str()).collect();
+        names.join(", ")
+    }
+
     fn about(&self) -> String {
-        format!("{} in {}", self.file, self.workspace.display())
+        format!("{} in {}", self.file_names(), self.workspace.display())
     }
 
     /// The file to change, refusing anything outside the project.
-    fn target(&self) -> Result<PathBuf> {
-        let p = self.workspace.join(&self.file);
+    fn target(&self, file: &str) -> Result<PathBuf> {
+        let p = self.workspace.join(file);
         let real = p
             .canonicalize()
-            .with_context(|| format!("{} no longer exists", self.file))?;
+            .with_context(|| format!("{file} no longer exists"))?;
         ensure!(
             real.starts_with(&self.workspace) && real == p,
-            "{} is outside the project",
-            self.file
+            "{file} is outside the project"
         );
         Ok(real)
     }
 
     /// The changed lines with a little context.
     pub fn diff(&self) -> String {
+        self.files.iter().map(FileEdit::diff).collect()
+    }
+}
+
+impl FileEdit {
+    fn diff(&self) -> String {
         let (a, b): (Vec<&str>, Vec<&str>) =
             (self.before.lines().collect(), self.after.lines().collect());
         let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
@@ -302,6 +329,45 @@ impl Change {
         }
         out
     }
+}
+
+/// `None` if the user kept the worker's version of this function.
+fn lesson(r: &Repair, e: &FileEdit, now: &str) -> Result<Option<Lesson>> {
+    let all = |text: &str| -> Vec<Function> {
+        source::functions(&r.file, text)
+            .into_iter()
+            .filter(|f| f.name == r.function && !f.is_test)
+            .collect()
+    };
+    // Functions can share a name; the changed one differs from before.
+    let (old, new, mine) = (all(&e.before), all(&e.after), all(now));
+    ensure!(
+        old.len() == mine.len() && new.len() == mine.len(),
+        "`{}` was renamed, removed or added since; the versions cannot be compared",
+        r.function
+    );
+    for ((o, n), m) in old.iter().zip(&new).zip(&mine) {
+        let (o, n) = (source::text_of(o, &e.before), source::text_of(n, &e.after));
+        if o == n {
+            continue;
+        }
+        let m = source::text_of(m, now);
+        ensure!(
+            source::meaning(&m) != source::meaning(&o),
+            "`{}` is still the version with the problem; correct it in the project first",
+            r.function
+        );
+        let same = source::meaning(&m) == source::meaning(&n);
+        return Ok((!same).then(|| Lesson {
+            file: r.file.clone(),
+            function: r.function.clone(),
+            question: r.question.clone(),
+            source: digest(e.before.as_bytes()),
+            wrong: n,
+            right: m,
+        }));
+    }
+    bail!("the change does not touch `{}`", r.function)
 }
 
 /// Replace a file in one step, so a crash leaves the old or the new one.
@@ -348,11 +414,16 @@ mod tests {
             workspace: root.join("p"),
             goal: String::new(),
             worker: String::new(),
-            file: "src/lib.rs".into(),
-            function: "f".into(),
-            question: "q".into(),
-            before: "a\nb\nc\n".into(),
-            after: "a\nB\nc\n".into(),
+            files: vec![FileEdit {
+                file: "src/lib.rs".into(),
+                before: "a\nb\nc\n".into(),
+                after: "a\nB\nc\n".into(),
+            }],
+            repairs: vec![Repair {
+                file: "src/lib.rs".into(),
+                function: "f".into(),
+                question: "q".into(),
+            }],
             fixed: vec![],
             remaining: vec![],
             steps: vec![],
@@ -367,7 +438,7 @@ mod tests {
         let file = root.0.join("p/src/lib.rs");
         let one = changes.propose(change.clone()).unwrap();
         let mut other = change;
-        other.after = "a\nX\nc\n".into();
+        other.files[0].after = "a\nX\nc\n".into();
         let two = changes.propose(other).unwrap();
         assert_eq!((one.state, two.id), (State::Proposed, 2));
 
@@ -400,14 +471,41 @@ mod tests {
     }
 
     #[test]
+    fn several_files_change_together_or_not_at_all() {
+        let (root, changes, mut change) = setup("several");
+        let (a, b) = (root.0.join("p/src/lib.rs"), root.0.join("p/src/b.rs"));
+        let read = || [&a, &b].map(|p| fs::read_to_string(p).unwrap());
+        change.files.push(FileEdit {
+            file: "src/b.rs".into(),
+            before: "1\n".into(),
+            after: "2\n".into(),
+        });
+        let c = changes.propose(change).unwrap();
+        fs::write(&b, "mine").unwrap();
+        assert!(changes.apply(1, &c.approval()).is_err());
+        assert_eq!(read(), ["a\nb\nc\n", "mine"]);
+        fs::write(&b, "1\n").unwrap();
+        changes.apply(1, &c.approval()).unwrap();
+        assert_eq!(read(), ["a\nB\nc\n", "2\n"]);
+        fs::write(&b, "mine").unwrap();
+        assert!(changes.undo(1).is_err());
+        assert_eq!(read(), ["a\nB\nc\n", "mine"]);
+        // As after a crash between the two files.
+        fs::write(&b, "1\n").unwrap();
+        changes.undo(1).unwrap();
+        assert_eq!(read(), ["a\nb\nc\n", "1\n"]);
+        assert!(c.diff().contains("--- src/lib.rs") && c.diff().contains("--- src/b.rs"));
+    }
+
+    #[test]
     fn files_outside_the_project_are_refused() {
         let (root, changes, mut change) = setup("escape");
-        change.file = "../outside.rs".into();
+        change.files[0].file = "../outside.rs".into();
         let c = changes.propose(change.clone()).unwrap();
         assert!(changes.apply(c.id, &c.approval()).is_err());
         fs::remove_file(root.0.join("p/src/lib.rs")).unwrap();
         std::os::unix::fs::symlink(root.0.join("outside.rs"), root.0.join("p/src/lib.rs")).unwrap();
-        change.file = "src/lib.rs".into();
+        change.files[0].file = "src/lib.rs".into();
         let c = changes.propose(change).unwrap();
         assert!(changes.apply(c.id, &c.approval()).is_err());
         let outside = fs::read_to_string(root.0.join("outside.rs")).unwrap();
@@ -420,22 +518,22 @@ mod tests {
         let file = root.0.join("p/src/lib.rs");
         let text =
             |body: &str| format!("fn a() {{}}\n\n/// F.\nfn f() -> i32 {{\n    {body}\n}}\n");
-        (c.before, c.after) = (text("1"), text("2"));
+        (c.files[0].before, c.files[0].after) = (text("1"), text("2"));
         c.workspace = c.workspace.canonicalize().unwrap();
         fs::write(&file, text("1")).unwrap();
-        assert!(c.lesson().is_err());
+        assert!(c.lessons().is_err());
         fs::write(&file, text("2 // fine")).unwrap();
-        assert_eq!(c.lesson().unwrap(), None);
+        assert_eq!(c.lessons().unwrap(), []);
         fs::write(
             &file,
             text("3").replace("fn a() {}", "fn a() { b() }\nfn b() {}"),
         )
         .unwrap();
-        let l = c.lesson().unwrap().unwrap();
+        let l = c.lessons().unwrap().remove(0);
         assert_eq!(l.wrong, "/// F.\nfn f() -> i32 {\n    2\n}\n");
         assert_eq!(l.right, "/// F.\nfn f() -> i32 {\n    3\n}\n");
         fs::write(&file, "fn a() {}\n").unwrap();
-        assert!(c.lesson().is_err());
+        assert!(c.lessons().is_err());
     }
 
     #[test]
