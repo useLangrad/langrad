@@ -98,12 +98,37 @@ pub struct Copy {
     pub skipped: Vec<String>,
 }
 
+/// A line of code that was running when a test failed.
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Place {
+    pub file: String,
+    /// From 1
+    pub line: usize,
+    /// With its modules; empty where only the line was printed
+    pub function: String,
+}
+
+impl Place {
+    /// `src/a.rs:3:5`
+    fn read(text: &str, function: &str) -> Option<Self> {
+        let mut parts = text.trim_end_matches(':').rsplitn(3, ':');
+        let (_, line, file) = (parts.next()?, parts.next()?, parts.next()?);
+        Some(Self {
+            file: file.into(),
+            line: line.parse().ok().filter(|l| *l > 0)?,
+            function: function.into(),
+        })
+    }
+}
+
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct TestRun {
     /// Test name, with the test program it belongs to, and whether it passed
     pub tests: BTreeMap<String, bool>,
     /// What failing tests printed
     pub messages: BTreeMap<String, String>,
+    /// Where they failed, and the calls that led there, innermost first
+    pub places: BTreeMap<String, Vec<Place>>,
     pub finished: bool,
     pub log: String,
 }
@@ -150,6 +175,8 @@ pub fn read_tests(log: &str) -> TestRun {
     };
     // A test whose result comes later, after something else it printed
     let mut waiting = None::<String>;
+    // Inside a list of calls: the function named last
+    let mut calls = None::<String>;
     for line in log.lines() {
         let t = line.trim();
         if let Some(rest) = line.strip_prefix("test result: ") {
@@ -164,8 +191,30 @@ pub fn read_tests(log: &str) -> TestRun {
                 .strip_prefix("---- ")
                 .and_then(|r| r.strip_suffix(" stdout ----"))
             {
-                message = Some(plain(&format!("{program} {name}")));
+                (calls, message) = (None, Some(plain(&format!("{program} {name}"))));
             } else if let Some(m) = &message {
+                let places = run.places.entry(m.clone()).or_default();
+                if t == "stack backtrace:" {
+                    calls = Some(String::new());
+                    continue;
+                }
+                if let Some(function) = &mut calls {
+                    let number = |n: &str| n.parse::<u32>().is_ok();
+                    if let Some(at) = t.strip_prefix("at ") {
+                        places.extend(Place::read(at, function));
+                        continue;
+                    } else if let Some((_, f)) = t.split_once(": ").filter(|(n, _)| number(n)) {
+                        *function = f.to_string();
+                        continue;
+                    }
+                    calls = None;
+                }
+                if let Some((_, at)) = line
+                    .split_once("' panicked at ")
+                    .or_else(|| line.split_once(") panicked at "))
+                {
+                    places.extend(Place::read(at, ""));
+                }
                 let text = run.messages.entry(m.clone()).or_default();
                 if text.len() < 600 && !t.starts_with("note:") && t != "failures:" {
                     *text += &format!("{line}\n");
@@ -183,6 +232,7 @@ pub fn read_tests(log: &str) -> TestRun {
             .strip_prefix("test ")
             .and_then(|r| r.rsplit_once(" ... "))
         {
+            let name = name.trim_end_matches(" - should panic");
             let name = format!("{program} {name}");
             match word {
                 "ok" | "FAILED" => result(&mut run, name, word == "ok"),
@@ -313,6 +363,12 @@ impl Copy {
         Ok(out)
     }
 
+    /// Every Rust file with its text.
+    pub fn files(&self) -> Result<Vec<(String, String)>> {
+        let names = self.rust_files()?.into_iter();
+        names.map(|f| Ok((f.clone(), self.read(&f)?))).collect()
+    }
+
     /// Build and run all tests in the sandbox. A build failure gives a run
     /// that did not finish.
     pub fn test(&self, limit: Duration, stop: &dyn Fn() -> bool) -> Result<TestRun> {
@@ -350,6 +406,10 @@ impl Copy {
                 ("CARGO_HOME", &text(&cargo)),
                 ("CARGO_TARGET_DIR", &text(&build)),
                 ("CARGO_INCREMENTAL", "0"),
+                // Show which calls led to a panic, but not in error values:
+                // tests may compare how those are printed.
+                ("RUST_BACKTRACE", "1"),
+                ("RUST_LIB_BACKTRACE", "0"),
             ],
             may_fork: true,
             log: &self.root.join("outside/tests.log"),
@@ -443,6 +503,35 @@ mod tests {
         assert!(run.finished);
         let results: Vec<_> = run.tests.values().copied().collect();
         assert_eq!(results, [true, false]);
+    }
+
+    #[test]
+    fn reads_where_a_test_failed() {
+        let run = read_tests(
+            "     Running tests/a.rs (target/a-1)\nrunning 1 test\ntest x - should panic ... FAILED\n\nfailures:\n\n---- x stdout ----\nthread 'x' (17) panicked at src/a.rs:9:5:\nno\nstack backtrace:\n   0: core::panicking::panic\n             at /rustc/1/core/src/panicking.rs:1:1\n   1: a::cut\n             at ./src/a.rs:9:5\n   2: a::x::{{closure}}\n             at ./tests/a.rs:3:4\nnote: Some details are omitted\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored",
+        );
+        let places: Vec<_> = run.places["tests/a.rs x"]
+            .iter()
+            .map(|p| (p.function.as_str(), p.line))
+            .collect();
+        assert_eq!(
+            places,
+            [
+                ("", 9),
+                ("core::panicking::panic", 1),
+                ("a::cut", 9),
+                ("a::x::{{closure}}", 3)
+            ]
+        );
+        let message = &run.messages["tests/a.rs x"];
+        assert!(
+            message.contains("\nno\n") && !message.contains("rustc"),
+            "{message}"
+        );
+        assert_eq!(
+            run.failing().into_iter().collect::<Vec<_>>(),
+            ["tests/a.rs x"]
+        );
     }
 
     #[test]

@@ -1,0 +1,147 @@
+A bug several calls below an integration test, among many other helpers.
+bug src/units.rs scale | value * 1024), => value * 1000),
+bug src/lexer.rs digits | c.is_ascii_digit() => c.is_alphanumeric()
+bug src/plan.rs merge | last.1 = last.1.max(end) => last.1 = end
+bug src/report.rs pad | width - text.len() => width - text.len() - 1
+=== Cargo.toml
+[package]
+name = "deep"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+mod lexer;
+mod plan;
+mod report;
+mod units;
+
+pub use plan::Plan;
+
+pub fn summary(text: &str) -> Result<String, String> {
+    let plan = Plan::read(text)?;
+    Ok(report::table(&plan))
+}
+=== src/lexer.rs
+pub fn pieces(text: &str) -> Vec<&str> {
+    text.split(',').map(str::trim).filter(|p| !p.is_empty()).collect()
+}
+
+pub fn digits(text: &str) -> (&str, &str) {
+    let end = text
+        .find(|c: char| !(c.is_ascii_digit()))
+        .unwrap_or(text.len());
+    text.split_at(end)
+}
+
+pub fn range(text: &str) -> Option<(&str, &str)> {
+    let (a, b) = text.split_once("..")?;
+    Some((a.trim(), b.trim()))
+}
+=== src/units.rs
+use crate::lexer::digits;
+
+pub fn size(text: &str) -> Result<u64, String> {
+    let (number, unit) = digits(text);
+    let value: u64 = number.parse().map_err(|_| format!("no number in {text}"))?;
+    scale(value, unit)
+}
+
+fn scale(value: u64, unit: &str) -> Result<u64, String> {
+    match unit {
+        "" => Ok(value),
+        "k" => Ok(value * 1024),
+        "m" => Ok(value * 1024 * 1024),
+        _ => Err(format!("unknown unit {unit}")),
+    }
+}
+=== src/plan.rs
+use crate::{lexer, units};
+
+pub struct Plan {
+    parts: Vec<(u64, u64)>,
+}
+
+impl Plan {
+    pub fn read(text: &str) -> Result<Self, String> {
+        let mut parts = Vec::new();
+        for piece in lexer::pieces(text) {
+            parts.push(part(piece)?);
+        }
+        Ok(Self { parts: merge(parts) })
+    }
+
+    pub fn parts(&self) -> &[(u64, u64)] {
+        &self.parts
+    }
+
+    pub fn total(&self) -> u64 {
+        self.parts.iter().map(|(a, b)| b - a).sum()
+    }
+}
+
+fn part(piece: &str) -> Result<(u64, u64), String> {
+    let (a, b) = lexer::range(piece).ok_or("no range")?;
+    let (a, b) = (units::size(a)?, units::size(b)?);
+    if a > b {
+        return Err(format!("{a} is after {b}"));
+    }
+    Ok((a, b))
+}
+
+fn merge(mut parts: Vec<(u64, u64)>) -> Vec<(u64, u64)> {
+    parts.sort();
+    let mut out: Vec<(u64, u64)> = Vec::new();
+    for (start, end) in parts {
+        match out.last_mut() {
+            Some(last) if start <= last.1 => last.1 = last.1.max(end),
+            _ => out.push((start, end)),
+        }
+    }
+    out
+}
+=== src/report.rs
+use crate::Plan;
+
+pub fn table(plan: &Plan) -> String {
+    let mut out = String::new();
+    for (a, b) in plan.parts() {
+        out += &row(*a, *b);
+    }
+    out + &row(0, plan.total())
+}
+
+fn row(a: u64, b: u64) -> String {
+    format!("{}{}\n", pad(&a.to_string(), 6), pad(&b.to_string(), 6))
+}
+
+fn pad(text: &str, width: usize) -> String {
+    if text.len() >= width {
+        return text.to_string();
+    }
+    let gap = width - text.len();
+    " ".repeat(gap) + text
+}
+=== tests/summary.rs
+use deep::{summary, Plan};
+
+#[test]
+fn plain_ranges() {
+    assert_eq!(summary("1..2").unwrap(), "     1     2\n     0     1\n");
+}
+
+#[test]
+fn units_are_understood() {
+    let plan = Plan::read("0..1k").unwrap();
+    assert_eq!(plan.total(), 1024);
+}
+
+#[test]
+fn a_range_inside_another() {
+    let plan = Plan::read("1..9, 2..3").unwrap();
+    assert_eq!(plan.total(), 8);
+}
+
+#[test]
+fn bad_input() {
+    assert!(summary("5..1").is_err());
+    assert!(summary("x").is_err());
+}

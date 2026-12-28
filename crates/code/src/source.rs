@@ -61,12 +61,31 @@ impl Visit<'_> for Calls {
     }
 }
 
-fn marked(attributes: &[syn::Attribute], word: &str) -> bool {
-    attributes.iter().any(|a| match &a.meta {
-        syn::Meta::Path(p) => p.is_ident(word),
-        syn::Meta::List(l) => l.path.is_ident("cfg") && l.tokens.to_string() == word,
-        _ => false,
+/// Marked `#[test]`, `#[tokio::test]`, `#[cfg(test)]` or similar.
+pub(crate) fn is_test(attributes: &[syn::Attribute]) -> bool {
+    attributes.iter().any(|a| {
+        if let syn::Meta::List(l) = &a.meta
+            && l.path.is_ident("cfg")
+        {
+            let condition = l.tokens.to_string();
+            let all = condition.starts_with("all") && !condition.contains("not");
+            return condition == "test" || all && words(l.tokens.clone()).contains("test");
+        }
+        let last = a.path().segments.last().map(|s| s.ident.to_string());
+        matches!(
+            last.as_deref(),
+            Some("test" | "rstest" | "test_case" | "quickcheck")
+        )
     })
+}
+
+/// The name of the type a block of methods is for.
+pub(crate) fn type_name(t: &syn::Type) -> Option<String> {
+    match t {
+        syn::Type::Path(p) => p.path.segments.last().map(|s| s.ident.to_string()),
+        syn::Type::Reference(r) => type_name(&r.elem),
+        _ => None,
+    }
 }
 
 impl Finder<'_> {
@@ -84,7 +103,7 @@ impl Finder<'_> {
             file: self.file.to_string(),
             name: name.to_string(),
             owner: self.owner.clone(),
-            is_test: self.in_tests || marked(attributes, "test"),
+            is_test: self.in_tests || is_test(attributes),
             calls: calls.all,
             checks: calls.in_macros,
             lines: whole.start().line - 1..whole.end().line,
@@ -99,24 +118,84 @@ impl Visit<'_> for Finder<'_> {
     fn visit_impl_item_fn(&mut self, f: &syn::ImplItemFn) {
         self.add(&f.attrs, &f.sig.ident, &f.block, f.span());
     }
-    fn visit_item_impl(&mut self, i: &syn::ItemImpl) {
-        let before = self.owner.take();
-        if let syn::Type::Path(p) = &*i.self_ty {
-            self.owner = p.path.segments.last().map(|s| s.ident.to_string());
+    fn visit_trait_item_fn(&mut self, f: &syn::TraitItemFn) {
+        if let Some(block) = &f.default {
+            self.add(&f.attrs, &f.sig.ident, block, f.span());
         }
+    }
+    fn visit_item_trait(&mut self, t: &syn::ItemTrait) {
+        let before = self.owner.replace(t.ident.to_string());
+        syn::visit::visit_item_trait(self, t);
+        self.owner = before;
+    }
+    fn visit_item_impl(&mut self, i: &syn::ItemImpl) {
+        let before = std::mem::replace(&mut self.owner, type_name(&i.self_ty));
         syn::visit::visit_item_impl(self, i);
         self.owner = before;
     }
     fn visit_item_mod(&mut self, m: &syn::ItemMod) {
         let before = self.in_tests;
-        self.in_tests |= marked(&m.attrs, "test");
+        self.in_tests |= is_test(&m.attrs);
         syn::visit::visit_item_mod(self, m);
         self.in_tests = before;
     }
 }
 
-fn in_source(file: &str) -> bool {
-    file.starts_with("src/") || file.contains("/src/")
+pub(crate) fn in_source(file: &str) -> bool {
+    let inner = file.find("/src/").map(|at| &file[..at]);
+    // Projects inside `tests` and the like are material for the tests.
+    let material = |f: &str| {
+        f.split('/')
+            .any(|p| matches!(p, "tests" | "examples" | "benches"))
+    };
+    file.starts_with("src/") || inner.is_some_and(|before| !material(before))
+}
+
+/// Files that hold only tests: those outside `src`, and modules declared as
+/// `#[cfg(test)] mod name;` in another file.
+pub(crate) fn test_files(files: &[(String, String)]) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = files
+        .iter()
+        .map(|(f, _)| f.clone())
+        .filter(|f| !in_source(f))
+        .collect();
+    for (file, text) in files.iter().filter(|(f, _)| in_source(f)) {
+        let Ok(tree) = syn::parse_file(text) else {
+            continue;
+        };
+        let (folder, own) = file.rsplit_once('/').unwrap_or(("", file));
+        let folder = match own {
+            "mod.rs" | "lib.rs" | "main.rs" => folder.to_string(),
+            _ => file.trim_end_matches(".rs").to_string(),
+        };
+        for item in &tree.items {
+            if let syn::Item::Mod(m) = item
+                && m.content.is_none()
+                && is_test(&m.attrs)
+            {
+                let start = format!("{folder}/{}", m.ident);
+                let inside = |f: &&String| {
+                    f.strip_prefix(&start)
+                        .is_some_and(|rest| rest == ".rs" || rest.starts_with('/'))
+                };
+                out.extend(files.iter().map(|(f, _)| f).filter(inside).cloned());
+            }
+        }
+    }
+    out
+}
+
+/// Every function in all files, given with their texts.
+pub fn all_functions(files: &[(String, String)]) -> Vec<Function> {
+    let tests = test_files(files);
+    let mut out = Vec::new();
+    for (file, text) in files {
+        out.extend(functions(file, text).into_iter().map(|mut f| {
+            f.is_test |= tests.contains(file);
+            f
+        }));
+    }
+    out
 }
 
 /// Every function in one file. Files outside `src` hold tests or helpers for
@@ -141,8 +220,12 @@ fn indent(line: &str) -> usize {
 
 /// The function's own text, moved to the left margin.
 pub fn text_of(f: &Function, file: &str) -> String {
+    part_of(f.lines.clone(), file)
+}
+
+pub(crate) fn part_of(range: Range<usize>, file: &str) -> String {
     let lines: Vec<&str> = file.lines().collect();
-    let part = &lines[f.lines.clone()];
+    let part = &lines[range];
     let margin = part.first().map_or(0, |l| indent(l));
     part.iter()
         .map(|l| {
@@ -269,7 +352,7 @@ impl Visit<'_> for Definitions<'_> {
         self.add(&i.ident, i.static_token.span(), i.span());
     }
     fn visit_item_mod(&mut self, m: &syn::ItemMod) {
-        if !marked(&m.attrs, "test") {
+        if !is_test(&m.attrs) {
             syn::visit::visit_item_mod(self, m);
         }
     }
@@ -333,6 +416,11 @@ const SUSPICIOUS: &[&str] = &[
     "include_str",
     "include_bytes",
     "asm",
+    "exit",
+    "abort",
+    "stdout",
+    "stderr",
+    "libc",
     "extern",
     "ignore",
     "should_panic",
@@ -401,58 +489,28 @@ pub fn replace(f: &Function, file: &str, answer: &str) -> Result<String> {
 
 /// The file with the function's lines exchanged for `text`, unchecked.
 pub fn put(f: &Function, file: &str, text: &str) -> String {
-    let lines: Vec<&str> = file.lines().collect();
-    let margin = " ".repeat(indent(lines[f.lines.start]));
-    let mut out: Vec<String> = lines[..f.lines.start]
-        .iter()
-        .map(|l| l.to_string())
-        .collect();
-    out.extend(text.lines().map(|l| {
-        if l.is_empty() {
-            String::new()
-        } else {
-            format!("{margin}{l}")
-        }
-    }));
-    out.extend(lines[f.lines.end..].iter().map(|l| l.to_string()));
-    let mut out = out.join("\n");
-    if file.ends_with('\n') {
-        out.push('\n');
-    }
-    out
-}
-
-/// Which functions to suspect first for a failing test: those it calls, then
-/// those they call. Names in the goal come first, then what the test checks.
-pub fn suspects<'a>(all: &'a [Function], test: &str, goal: &str) -> Vec<&'a Function> {
-    let own = test.rsplit("::").next().unwrap_or(test);
-    let mut level: BTreeSet<&str> = all
-        .iter()
-        .filter(|f| f.is_test && f.name == own)
-        .flat_map(|f| f.calls.iter().map(String::as_str))
-        .collect();
-    let mut out: Vec<&Function> = Vec::new();
-    for _ in 0..3 {
-        let mut next = BTreeSet::new();
-        for f in all.iter().filter(|f| level.contains(f.name.as_str())) {
-            let seen = out.iter().any(|o| o.file == f.file && o.lines == f.lines);
-            next.extend(f.calls.iter().map(String::as_str));
-            if !f.is_test && !seen {
-                out.push(f);
-            }
-        }
-        level = next;
-    }
-    let mentioned = |f: &Function| {
-        goal.split(|c: char| !c.is_alphanumeric() && c != '_')
-            .any(|w| w == f.name)
+    let lines: Vec<&str> = file.split_inclusive('\n').collect();
+    let (before, after) = (&lines[..f.lines.start], &lines[f.lines.end..]);
+    let first = lines[f.lines.start];
+    let margin = " ".repeat(indent(first));
+    // Files from Windows keep their own line endings.
+    let end = if first.ends_with("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
     };
-    let checked = |f: &Function| {
-        all.iter()
-            .any(|t| t.is_test && t.name == own && t.checks.contains(&f.name))
-    };
-    out.sort_by_key(|f| (!mentioned(f), !checked(f)));
-    out
+    let mut out = before.concat();
+    for l in text.lines() {
+        if !l.is_empty() {
+            out += &margin;
+        }
+        out += l;
+        out += end;
+    }
+    if after.is_empty() && !file.ends_with('\n') {
+        out.truncate(out.len() - end.len());
+    }
+    out + &after.concat()
 }
 
 #[cfg(test)]
@@ -462,7 +520,7 @@ mod tests {
     const FILE: &str = "use std::fmt;\n\npub struct P(i32);\n\nimpl P {\n    /// Adds.\n    pub fn add(&self, n: i32) -> i32 {\n        helper(self.0) - n\n    }\n}\n\nfn helper(x: i32) -> i32 {\n    x\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n    fn make() -> P { P(1) }\n    #[test]\n    fn adds() {\n        assert_eq!(make().add(2), 3);\n    }\n}\n";
 
     #[test]
-    fn finds_functions_and_ranks_suspects() {
+    fn finds_functions() {
         let all = functions("src/lib.rs", FILE);
         let names: Vec<_> = all.iter().map(|f| (f.name.as_str(), f.is_test)).collect();
         assert_eq!(
@@ -474,15 +532,44 @@ mod tests {
                 ("adds", true)
             ]
         );
-        let order = |goal| -> Vec<String> {
-            suspects(&all, "tests::adds", goal)
-                .iter()
-                .map(|f| f.name.clone())
-                .collect()
-        };
-        assert_eq!(order(""), ["add", "helper"]);
-        assert_eq!(order("fix helper please"), ["helper", "add"]);
         assert!(functions("tests/a.rs", "fn x() {}")[0].is_test);
+        let kinds = "trait T { fn a(); fn b() {} }\n#[tokio::test]\nasync fn c() {}\n#[cfg(all(test, unix))]\nmod m { fn d() {} }\n#[cfg(not(test))]\nfn e() {}";
+        let kinds: Vec<_> = functions("src/a.rs", kinds)
+            .into_iter()
+            .map(|f| (f.name, f.is_test))
+            .collect();
+        let of = |n: &str, t| (n.to_string(), t);
+        assert_eq!(
+            kinds,
+            [of("b", false), of("c", true), of("d", true), of("e", false)]
+        );
+    }
+
+    #[test]
+    fn a_change_keeps_the_line_endings() {
+        let file = "// a\r\nfn x() {\r\n    1;\r\n}\r\n// b\r\nfn y() {}";
+        let all = functions("src/a.rs", file);
+        let new = put(&all[0], file, "fn x() {\n    2;\n}\n");
+        assert_eq!(new, file.replace('1', "2"));
+        assert_eq!(put(&all[1], file, "fn y() {}"), file);
+    }
+
+    #[test]
+    fn test_modules_in_their_own_file_are_no_source() {
+        let file = |n: &str, t: &str| (n.to_string(), t.to_string());
+        let files = [
+            file("src/a.rs", "#[cfg(test)]\nmod tests;\nmod testing;"),
+            file("src/a/testing.rs", "fn x() {}"),
+            file("src/a/tests.rs", "fn y() {}"),
+            file("src/a/tests/more.rs", "fn z() {}"),
+            file("tests/data/src/lib.rs", "fn w() {}"),
+        ];
+        let source: Vec<_> = all_functions(&files)
+            .into_iter()
+            .filter(|f| !f.is_test)
+            .map(|f| f.name)
+            .collect();
+        assert_eq!(source, ["x"]);
     }
 
     #[test]

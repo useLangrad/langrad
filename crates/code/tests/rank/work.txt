@@ -1,0 +1,199 @@
+Two packages, tests in files of their own, noisy set-up and a wrong panic.
+bug core/src/rules.rs Rules::allowed | self.most_items >= order.count() => self.most_items > order.count()
+bug core/src/order.rs Order::price | l.count * l.cents => l.count + l.cents
+bug shop/src/checkout.rs shipping | cents >= 5000 => cents > 5000
+bug core/src/order.rs Order::add | "count must not be 0" => "count is wrong"
+bug shop/src/checkout.rs receipt | {} items => {} item
+=== Cargo.toml
+[workspace]
+members = ["core", "shop"]
+resolver = "2"
+=== core/Cargo.toml
+[package]
+name = "core_rules"
+version = "0.1.0"
+edition = "2021"
+=== core/src/lib.rs
+pub mod order;
+pub mod rules;
+pub mod user;
+=== core/src/user.rs
+pub struct User {
+    pub name: String,
+    pub country: String,
+}
+
+impl User {
+    pub fn new(name: &str) -> Self {
+        User { name: name.trim().to_string(), country: "NL".into() }
+    }
+    pub fn from_country(mut self, country: &str) -> Self {
+        self.country = country.to_uppercase();
+        self
+    }
+    pub fn is_local(&self) -> bool {
+        self.country == "NL"
+    }
+}
+=== core/src/order.rs
+use crate::user::User;
+
+pub struct Line {
+    pub name: String,
+    pub count: u64,
+    pub cents: u64,
+}
+
+pub struct Order {
+    pub user: User,
+    pub lines: Vec<Line>,
+}
+
+impl Order {
+    pub fn new(user: User) -> Self {
+        Order { user, lines: Vec::new() }
+    }
+    pub fn add(&mut self, name: &str, count: u64, cents: u64) -> &mut Self {
+        if count == 0 {
+            panic!("count must not be 0");
+        }
+        self.lines.push(Line { name: name.to_string(), count, cents });
+        self
+    }
+    pub fn count(&self) -> u64 {
+        self.lines.iter().map(|l| l.count).sum()
+    }
+    pub fn price(&self) -> u64 {
+        self.lines.iter().map(|l| l.count * l.cents).sum()
+    }
+}
+
+#[cfg(test)]
+mod tests;
+=== core/src/order/tests.rs
+use super::*;
+
+fn sample() -> Order {
+    let mut o = Order::new(User::new("ann"));
+    o.add("tea", 2, 300).add("cup", 1, 900);
+    o
+}
+
+#[test]
+fn works() {
+    let o = sample();
+    assert_eq!(o.count(), 3);
+    assert_eq!(o.price(), 1500);
+}
+
+#[test]
+#[should_panic(expected = "count must not be 0")]
+fn refuses_nothing() {
+    sample().add("tea", 0, 1);
+}
+=== core/src/rules.rs
+use crate::order::Order;
+
+pub struct Rules {
+    pub most_items: u64,
+    pub countries: Vec<String>,
+}
+
+impl Rules {
+    pub fn standard() -> Self {
+        Rules { most_items: 10, countries: vec!["NL".into(), "BE".into()] }
+    }
+    pub fn known(&self, country: &str) -> bool {
+        self.countries.iter().any(|c| c == country)
+    }
+    pub fn allowed(&self, order: &Order) -> bool {
+        self.known(&order.user.country) && self.most_items >= order.count()
+    }
+}
+=== shop/Cargo.toml
+[package]
+name = "shop"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+core_rules = { path = "../core" }
+=== shop/src/lib.rs
+pub mod checkout;
+=== shop/src/checkout.rs
+use core_rules::{order::Order, rules::Rules};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NotAllowed,
+    Empty,
+}
+
+pub fn checkout(order: &Order, rules: &Rules) -> Result<u64, Problem> {
+    if order.lines.is_empty() {
+        return Err(Problem::Empty);
+    }
+    if !rules.allowed(order) {
+        return Err(Problem::NotAllowed);
+    }
+    let cents = order.price();
+    Ok(cents + shipping(cents, order.user.is_local()))
+}
+
+fn shipping(cents: u64, local: bool) -> u64 {
+    if cents >= 5000 {
+        0
+    } else if local {
+        495
+    } else {
+        995
+    }
+}
+
+pub fn receipt(order: &Order) -> String {
+    format!("{}: {} items", order.user.name, order.count())
+}
+=== shop/tests/buying.rs
+use core_rules::{order::Order, rules::Rules, user::User};
+use shop::checkout::{checkout, receipt, Problem};
+
+fn order(country: &str) -> Order {
+    let user = User::new(" bob ").from_country(country);
+    let mut o = Order::new(user);
+    o.add("tea", 4, 500);
+    o
+}
+
+fn pays(o: &Order, cents: u64) {
+    assert_eq!(checkout(o, &Rules::standard()), Ok(cents));
+}
+
+#[test]
+fn small_orders_pay_shipping() {
+    pays(&order("nl"), 2495);
+    pays(&order("be"), 2995);
+}
+
+#[test]
+fn large_orders_do_not() {
+    let mut o = order("nl");
+    o.add("pot", 1, 3000);
+    pays(&o, 5000);
+}
+
+#[test]
+fn ten_items_are_fine() {
+    let mut o = order("nl");
+    o.add("cup", 6, 100);
+    assert_eq!(checkout(&o, &Rules::standard()).unwrap(), 3095);
+}
+
+#[test]
+fn far_away() {
+    assert_eq!(checkout(&order("us"), &Rules::standard()), Err(Problem::NotAllowed));
+}
+
+#[test]
+fn receipts() {
+    assert_eq!(receipt(&order("nl")), "bob: 4 items");
+}

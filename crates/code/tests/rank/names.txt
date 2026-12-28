@@ -1,0 +1,125 @@
+Re-exports, renamed imports and free functions sharing one name.
+bug src/csv/read.rs cells | line.split(';') => line.split(',')
+bug src/ini.rs parse | trim_end_matches(']') => trim_end_matches('}')
+bug src/text/inner.rs squeeze | out.ends_with(' ') => !out.ends_with(' ')
+bug src/csv/write.rs quote | text.contains(';') => text.contains('"')
+=== Cargo.toml
+[package]
+name = "names"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+mod csv;
+pub mod ini;
+mod json;
+mod text;
+
+pub use csv::{parse as parse_csv, write_row};
+pub use json::parse as parse_json;
+pub use text::tidy;
+=== src/csv/mod.rs
+mod read;
+mod write;
+pub use read::parse;
+pub use write::row as write_row;
+=== src/csv/read.rs
+pub fn parse(text: &str) -> Vec<Vec<String>> {
+    text.lines().map(cells).collect()
+}
+
+fn cells(line: &str) -> Vec<String> {
+    line.split(';').map(clean).collect()
+}
+
+fn clean(cell: &str) -> String {
+    cell.trim().trim_matches('"').to_string()
+}
+=== src/csv/write.rs
+pub fn row(cells: &[&str]) -> String {
+    let all: Vec<String> = cells.iter().map(|c| quote(c)).collect();
+    all.join(";")
+}
+
+fn quote(text: &str) -> String {
+    if text.contains(';') {
+        format!("\"{text}\"")
+    } else {
+        text.to_string()
+    }
+}
+=== src/ini.rs
+pub fn parse(text: &str) -> Vec<(String, String)> {
+    let mut section = String::new();
+    let mut out = Vec::new();
+    for line in text.lines() {
+        if let Some(name) = line.strip_prefix('[') {
+            section = name.trim_end_matches(']').to_string();
+        } else if let Some((k, v)) = line.split_once('=') {
+            out.push((format!("{section}.{}", clean(k)), clean(v)));
+        }
+    }
+    out
+}
+
+fn clean(text: &str) -> String {
+    text.trim().to_string()
+}
+=== src/json.rs
+pub fn parse(text: &str) -> Option<bool> {
+    match clean(text) {
+        "true" => Some(true),
+        "false" => Some(false),
+        _ => None,
+    }
+}
+
+fn clean(text: &str) -> &str {
+    text.trim()
+}
+=== src/text/mod.rs
+mod inner;
+use inner::squeeze as smaller;
+
+pub fn tidy(text: &str) -> String {
+    let lines: Vec<String> = text.lines().map(|l| smaller(l)).collect();
+    lines.join("\n")
+}
+=== src/text/inner.rs
+pub fn squeeze(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        if c == ' ' && out.ends_with(' ') {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+=== tests/formats.rs
+use names::{ini, parse_csv, parse_json, tidy, write_row};
+
+#[test]
+fn table() {
+    assert_eq!(parse_csv("a; \"b\""), [["a", "b"]]);
+}
+
+#[test]
+fn sections() {
+    let got = ini::parse("[a]\nb = c");
+    assert_eq!(got, [("a.b".to_string(), "c".to_string())]);
+}
+
+#[test]
+fn yes() {
+    assert_eq!(parse_json(" true"), Some(true));
+}
+
+#[test]
+fn spaces() {
+    assert_eq!(tidy("a  b"), "a b");
+}
+
+#[test]
+fn separators_are_protected() {
+    assert_eq!(write_row(&["a;b", "c"]), "\"a;b\";c");
+}
