@@ -138,6 +138,22 @@ pub fn text_of(f: &Function, file: &str) -> String {
         .collect()
 }
 
+/// The body without comments and layout, to tell real edits from cosmetic ones.
+pub fn meaning(function: &str) -> Option<String> {
+    let f: syn::ImplItemFn = syn::parse_str(function).ok()?;
+    Some(f.block.to_token_stream().to_string())
+}
+
+/// How the function is declared, without its description.
+pub fn declaration(function: &str) -> Option<String> {
+    let f: syn::ImplItemFn = syn::parse_str(function).ok()?;
+    Some(format!(
+        "{} {}",
+        f.vis.to_token_stream(),
+        f.sig.to_token_stream()
+    ))
+}
+
 /// Words a fix may not introduce: a small bug never needs them.
 const SUSPICIOUS: &[&str] = &[
     "unsafe",
@@ -210,15 +226,20 @@ pub fn replace(f: &Function, file: &str, answer: &str) -> Result<String> {
     let last = head.last().copied().unwrap_or_default();
     let cut: usize = last.chars().skip(open.column).map(char::len_utf8).sum();
     kept.truncate(kept.len() - cut);
-    let whole = kept + &body(&new, answer);
+    let out = put(f, file, &(kept + &body(&new, answer)));
+    syn::parse_file(&out).context("the corrected file is not valid Rust")?;
+    Ok(out)
+}
 
+/// The file with the function's lines exchanged for `text`, unchecked.
+pub fn put(f: &Function, file: &str, text: &str) -> String {
     let lines: Vec<&str> = file.lines().collect();
     let margin = " ".repeat(indent(lines[f.lines.start]));
     let mut out: Vec<String> = lines[..f.lines.start]
         .iter()
         .map(|l| l.to_string())
         .collect();
-    out.extend(whole.lines().map(|l| {
+    out.extend(text.lines().map(|l| {
         if l.is_empty() {
             String::new()
         } else {
@@ -230,8 +251,7 @@ pub fn replace(f: &Function, file: &str, answer: &str) -> Result<String> {
     if file.ends_with('\n') {
         out.push('\n');
     }
-    syn::parse_file(&out).context("the corrected file is not valid Rust")?;
-    Ok(out)
+    out
 }
 
 /// Which functions to suspect first for a failing test: those it calls, then
