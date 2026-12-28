@@ -1,0 +1,135 @@
+Panics below the test: the place is printed, or only the way to it.
+bug src/store.rs Store::slot | id % self.rows.len() => id
+bug src/index.rs Index::build | for (i, w) in words.iter().enumerate() => for (i, w) in words.iter().enumerate().skip(1)
+bug src/text.rs cut | text.char_indices().nth(most) => text.char_indices().nth(most + 1).map(|(i, c)| (i - 1, c))
+bug src/store.rs Store::check | count > self.most => count >= self.most
+=== Cargo.toml
+[package]
+name = "panics"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+pub mod index;
+pub mod store;
+pub mod text;
+
+use index::Index;
+use store::Store;
+
+pub struct Search {
+    store: Store,
+    index: Index,
+}
+
+impl Search {
+    pub fn open(words: &[&str]) -> Self {
+        let mut store = Store::new(4, 3);
+        for (i, w) in words.iter().enumerate() {
+            store.put(i, w);
+        }
+        Search { store, index: Index::build(words) }
+    }
+
+    pub fn find(&self, word: &str) -> String {
+        let id = self.index.find(word);
+        text::cut(self.store.read(id), 5).to_string()
+    }
+
+    pub fn describe(&self) -> String {
+        format!("{} words", self.index.count())
+    }
+}
+=== src/index.rs
+use std::collections::HashMap;
+
+pub struct Index {
+    places: HashMap<String, usize>,
+}
+
+impl Index {
+    pub fn build(words: &[&str]) -> Self {
+        let mut places = HashMap::new();
+        for (i, w) in words.iter().enumerate() {
+            places.insert(normal(w), i);
+        }
+        Index { places }
+    }
+
+    pub fn find(&self, word: &str) -> usize {
+        *self.places.get(&normal(word)).expect("word is known")
+    }
+
+    pub fn count(&self) -> usize {
+        self.places.len()
+    }
+}
+
+fn normal(word: &str) -> String {
+    word.trim().to_lowercase()
+}
+=== src/store.rs
+pub struct Store {
+    rows: Vec<Vec<(usize, String)>>,
+    most: usize,
+}
+
+impl Store {
+    pub fn new(rows: usize, most: usize) -> Self {
+        Store { rows: vec![Vec::new(); rows], most }
+    }
+
+    pub fn put(&mut self, id: usize, text: &str) {
+        let slot = self.slot(id);
+        self.rows[slot].push((id, text.to_string()));
+        self.check(slot);
+    }
+
+    pub fn read(&self, id: usize) -> &str {
+        let row = &self.rows[self.slot(id)];
+        &row.iter().find(|(i, _)| *i == id).unwrap().1
+    }
+
+    fn slot(&self, id: usize) -> usize {
+        id % self.rows.len()
+    }
+
+    fn check(&self, slot: usize) {
+        let count = self.rows[slot].len();
+        if count > self.most {
+            panic!("row {slot} is full");
+        }
+    }
+}
+=== src/text.rs
+pub fn cut(text: &str, most: usize) -> &str {
+    match text.char_indices().nth(most) {
+        Some((i, _)) => &text[..i],
+        None => text,
+    }
+}
+
+pub fn words(text: &str) -> Vec<&str> {
+    text.split_whitespace().collect()
+}
+=== tests/search.rs
+use panics::{text::words, Search};
+
+const LONG: &str = "one two three four five six seven eight nine ten eleven twelve";
+
+#[test]
+fn finds_words() {
+    let s = Search::open(&words(LONG));
+    assert_eq!(s.find("Seven"), "seven");
+    assert_eq!(s.find("one"), "one");
+}
+
+#[test]
+fn accents() {
+    let s = Search::open(&["ééééééé"]);
+    assert_eq!(s.find("ééééééé"), "ééééé");
+}
+
+#[test]
+fn describes() {
+    assert_eq!(Search::open(&["a", "b"]).describe(), "2 words");
+}

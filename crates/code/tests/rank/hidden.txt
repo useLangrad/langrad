@@ -1,0 +1,141 @@
+Calls that no name shows: parse, collect, operators, printing, generics.
+bug src/money.rs Money::from_str | cents.len() == 2 => cents.len() == 1
+bug src/money.rs Money::add | self.0 + other.0 => self.0 - other.0
+bug src/money.rs Money::fmt | self.0 % 100 => self.0 / 100
+bug src/walk.rs Pairs::next | self.at += 2 => self.at += 1
+bug src/walk.rs Hex::read | u32::from_str_radix(text, 16) => u32::from_str_radix(text, 10)
+=== Cargo.toml
+[package]
+name = "hidden"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+pub mod money;
+pub mod walk;
+=== src/money.rs
+use std::{fmt, ops::Add, str::FromStr};
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Money(pub i64);
+
+#[derive(Debug, PartialEq)]
+pub struct BadMoney;
+
+impl FromStr for Money {
+    type Err = BadMoney;
+    fn from_str(text: &str) -> Result<Self, BadMoney> {
+        let (whole, cents) = text.split_once('.').ok_or(BadMoney)?;
+        let whole: i64 = whole.parse().map_err(|_| BadMoney)?;
+        let part: i64 = cents.parse().map_err(|_| BadMoney)?;
+        if cents.len() == 2 {
+            Ok(Money(whole * 100 + part))
+        } else {
+            Err(BadMoney)
+        }
+    }
+}
+
+impl Add for Money {
+    type Output = Money;
+    fn add(self, other: Money) -> Money {
+        Money(self.0 + other.0)
+    }
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}.{:02}", self.0 / 100, self.0 % 100)
+    }
+}
+
+impl Money {
+    pub fn is_zero(&self) -> bool {
+        self.0 == 0
+    }
+    pub fn half(&self) -> Money {
+        Money(self.0 / 2)
+    }
+}
+
+pub fn sum(all: &[Money]) -> Money {
+    let mut total = Money(0);
+    for m in all {
+        total = total + *m;
+    }
+    total
+}
+=== src/walk.rs
+pub struct Pairs<'a> {
+    items: &'a [i32],
+    at: usize,
+}
+
+pub fn pairs(items: &[i32]) -> Pairs<'_> {
+    Pairs { items, at: 0 }
+}
+
+impl Iterator for Pairs<'_> {
+    type Item = (i32, i32);
+    fn next(&mut self) -> Option<(i32, i32)> {
+        let a = *self.items.get(self.at)?;
+        let b = *self.items.get(self.at + 1)?;
+        self.at += 2;
+        Some((a, b))
+    }
+}
+
+pub trait Read: Sized {
+    fn read(text: &str) -> Option<Self>;
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Hex(pub u32);
+#[derive(Debug, PartialEq)]
+pub struct Word(pub String);
+
+impl Read for Hex {
+    fn read(text: &str) -> Option<Self> {
+        u32::from_str_radix(text, 16).ok().map(Hex)
+    }
+}
+
+impl Read for Word {
+    fn read(text: &str) -> Option<Self> {
+        (!text.is_empty()).then(|| Word(text.to_string()))
+    }
+}
+
+pub fn read_all<T: Read>(text: &str) -> Vec<T> {
+    text.split(' ').filter_map(T::read).collect()
+}
+=== tests/all.rs
+use hidden::money::{sum, Money};
+use hidden::walk::{pairs, read_all, Hex, Word};
+
+#[test]
+fn text_to_money() {
+    let m: Money = "12.34".parse().unwrap();
+    assert_eq!(m, Money(1234));
+}
+
+#[test]
+fn many_together() {
+    assert_eq!(sum(&[Money(1), Money(2)]), Money(3));
+}
+
+#[test]
+fn shown_with_cents() {
+    assert_eq!(Money(1205).to_string(), "12.05");
+}
+
+#[test]
+fn two_by_two() {
+    let all: Vec<_> = pairs(&[1, 2, 3, 4]).collect();
+    assert_eq!(all, [(1, 2), (3, 4)]);
+}
+
+#[test]
+fn numbers_and_words() {
+    assert_eq!(read_all::<Hex>("a 10"), [Hex(10), Hex(16)]);
+    assert_eq!(read_all::<Word>("a"), [Word("a".into())]);
+}

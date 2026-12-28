@@ -1,0 +1,200 @@
+Methods, trait impls, default methods and names shared by several types.
+bug src/shapes.rs Square::area | self.side * self.side => self.side + self.side
+bug src/shapes.rs Shape::describe | self.name().to_uppercase() => self.name().to_lowercase()
+bug src/stack.rs Stack::len | self.items.len() + self.spare.len() => self.items.len()
+bug src/ring.rs Ring::push | if self.items.len() > self.most => if self.items.len() >= self.most
+bug src/ring.rs Ring::get | self.items.len().checked_sub(back + 1)? => self.items.len().checked_sub(back)?
+=== Cargo.toml
+[package]
+name = "traits"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+pub mod bag;
+pub mod ring;
+pub mod shapes;
+pub mod stack;
+=== src/bag.rs
+#[derive(Default)]
+pub struct Bag {
+    items: Vec<(String, u32)>,
+}
+
+impl Bag {
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub fn push(&mut self, name: &str) {
+        match self.items.iter_mut().find(|(n, _)| n == name) {
+            Some((_, count)) => *count += 1,
+            None => self.items.push((name.to_string(), 1)),
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.items.iter().map(|(_, count)| *count as usize).sum()
+    }
+    pub fn get(&self, name: &str) -> u32 {
+        self.items.iter().find(|(n, _)| n == name).map_or(0, |(_, c)| *c)
+    }
+}
+=== src/ring.rs
+pub struct Ring {
+    items: Vec<i32>,
+    most: usize,
+}
+
+impl Ring {
+    pub fn new(most: usize) -> Self {
+        Self { items: Vec::new(), most }
+    }
+    pub fn push(&mut self, item: i32) {
+        self.items.push(item);
+        if self.items.len() > self.most {
+            self.items.remove(0);
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+    /// 0 is the newest one
+    pub fn get(&self, back: usize) -> Option<i32> {
+        let at = self.items.len().checked_sub(back + 1)?;
+        self.items.get(at).copied()
+    }
+}
+=== src/stack.rs
+#[derive(Default)]
+pub struct Stack {
+    items: Vec<i32>,
+    spare: Vec<i32>,
+}
+
+impl Stack {
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub fn push(&mut self, item: i32) {
+        if self.items.len() < 2 {
+            self.items.push(item);
+        } else {
+            self.spare.push(item);
+        }
+    }
+    pub fn len(&self) -> usize {
+        self.items.len() + self.spare.len()
+    }
+    pub fn get(&self, at: usize) -> Option<i32> {
+        self.items.iter().chain(&self.spare).nth(at).copied()
+    }
+}
+=== src/shapes.rs
+pub trait Shape {
+    fn area(&self) -> u32;
+    fn name(&self) -> String;
+    fn describe(&self) -> String {
+        let name = self.name().to_uppercase();
+        format!("{name} {}", self.area())
+    }
+}
+
+pub struct Rect {
+    pub wide: u32,
+    pub high: u32,
+}
+
+pub struct Square {
+    pub side: u32,
+}
+
+pub struct Frame {
+    pub outer: Square,
+    pub inner: Rect,
+}
+
+impl Shape for Rect {
+    fn area(&self) -> u32 {
+        self.wide * self.high
+    }
+    fn name(&self) -> String {
+        "rect".into()
+    }
+}
+
+impl Shape for Square {
+    fn area(&self) -> u32 {
+        self.side * self.side
+    }
+    fn name(&self) -> String {
+        "square".into()
+    }
+}
+
+impl Shape for Frame {
+    fn area(&self) -> u32 {
+        self.outer.area() - self.inner.area()
+    }
+    fn name(&self) -> String {
+        "frame".into()
+    }
+}
+
+pub fn total(shapes: &[Box<dyn Shape>]) -> u32 {
+    shapes.iter().map(|s| s.area()).sum()
+}
+
+pub fn largest(shapes: &[Box<dyn Shape>]) -> Option<String> {
+    shapes.iter().max_by_key(|s| s.area()).map(|s| s.describe())
+}
+=== tests/boxes.rs
+use traits::{bag::Bag, ring::Ring, stack::Stack};
+
+#[test]
+fn bag_counts() {
+    let mut b = Bag::new();
+    b.push("a");
+    b.push("a");
+    assert_eq!((b.len(), b.get("a")), (2, 2));
+}
+
+#[test]
+fn ring_forgets_the_oldest() {
+    let mut r = Ring::new(2);
+    for i in 0..3 {
+        r.push(i);
+    }
+    assert_eq!(r.len(), 2);
+    assert_eq!(r.get(1), Some(1));
+}
+
+#[test]
+fn stack_keeps_everything() {
+    let mut s = Stack::new();
+    for i in 0..3 {
+        s.push(i);
+    }
+    assert_eq!(s.get(2), Some(2));
+    assert_eq!(s.len(), 3);
+}
+=== tests/shapes.rs
+use traits::shapes::{largest, total, Frame, Rect, Shape, Square};
+
+#[test]
+fn adds_areas() {
+    let all: Vec<Box<dyn Shape>> = vec![
+        Box::new(Rect { wide: 2, high: 3 }),
+        Box::new(Square { side: 4 }),
+    ];
+    assert_eq!(total(&all), 22);
+}
+
+#[test]
+fn finds_the_largest() {
+    let all: Vec<Box<dyn Shape>> = vec![Box::new(Rect { wide: 2, high: 9 })];
+    assert_eq!(largest(&all).unwrap(), "RECT 18");
+}
+
+#[test]
+fn a_frame_has_a_hole() {
+    let f = Frame { outer: Square { side: 4 }, inner: Rect { wide: 2, high: 1 } };
+    assert_eq!(f.area(), 14);
+}

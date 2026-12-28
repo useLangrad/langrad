@@ -1,0 +1,126 @@
+Functions reached through macros, and tests that a macro writes.
+bug src/lib.rs metres_from_feet | feet * 3048 / 10000 => feet * 3048 / 1000
+bug src/lib.rs clamp_to | value.min(most) => value.max(most)
+bug src/checks.rs is_even | n % 2 == 0 => n % 2 == 1
+bug src/lib.rs join | out.push_str(", ") => out.push_str(",")
+=== Cargo.toml
+[package]
+name = "macros"
+version = "0.1.0"
+edition = "2021"
+=== src/lib.rs
+pub mod checks;
+
+pub trait Metres {
+    fn metres(&self) -> u32;
+}
+
+pub struct Feet(pub u32);
+pub struct Yards(pub u32);
+
+macro_rules! convert {
+    ($t:ty, $f:path) => {
+        impl Metres for $t {
+            fn metres(&self) -> u32 {
+                $f(self.0)
+            }
+        }
+    };
+}
+
+convert!(Feet, metres_from_feet);
+convert!(Yards, metres_from_yards);
+
+fn metres_from_feet(feet: u32) -> u32 {
+    feet * 3048 / 10000
+}
+
+fn metres_from_yards(yards: u32) -> u32 {
+    yards * 9144 / 10000
+}
+
+#[macro_export]
+macro_rules! limited {
+    ($v:expr) => {
+        $crate::clamp_to($v, 10)
+    };
+}
+
+pub fn clamp_to(value: u32, most: u32) -> u32 {
+    value.min(most)
+}
+
+pub fn unused_helper(value: u32) -> u32 {
+    value + 1
+}
+
+#[macro_export]
+macro_rules! listed {
+    ($($v:expr),*) => {{
+        let mut all: Vec<String> = Vec::new();
+        $(all.push($v.to_string());)*
+        $crate::join(&all)
+    }};
+}
+
+pub fn join(all: &[String]) -> String {
+    let mut out = String::new();
+    for (i, a) in all.iter().enumerate() {
+        if i > 0 {
+            out.push_str(", ");
+        }
+        out.push_str(a);
+    }
+    out
+}
+=== src/checks.rs
+pub fn is_even(n: u32) -> bool {
+    n % 2 == 0
+}
+
+pub fn is_small(n: u32) -> bool {
+    n < 10
+}
+
+pub fn is_square(n: u32) -> bool {
+    (0..=n).any(|i| i * i == n)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    macro_rules! cases {
+        ($($name:ident: $check:ident($n:expr) is $want:expr;)*) => {
+            $(#[test]
+            fn $name() {
+                assert_eq!($check($n), $want);
+            })*
+        };
+    }
+
+    cases! {
+        four_even: is_even(4) is true;
+        ten_big: is_small(10) is false;
+        nine_square: is_square(9) is true;
+    }
+}
+=== tests/use_macros.rs
+use macros::{limited, listed, Feet, Metres, Yards};
+
+#[test]
+fn lengths() {
+    assert_eq!(Feet(100).metres(), 30);
+    assert_eq!(Yards(100).metres(), 91);
+}
+
+#[test]
+fn never_above_ten() {
+    assert_eq!(limited!(12), 10);
+}
+
+#[test]
+fn lists() {
+    let text = listed!(1, "b");
+    assert_eq!(text, "1, b");
+}

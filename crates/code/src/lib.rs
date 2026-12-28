@@ -3,6 +3,7 @@
 
 pub mod change;
 pub mod project;
+pub mod rank;
 pub mod source;
 
 use anyhow::{Result, ensure};
@@ -78,100 +79,90 @@ pub fn repair(
     let (mut edits, mut repairs) = (Vec::<FileEdit>::new(), Vec::<Repair>::new());
     // Each round repairs one function; the next one continues from there.
     let why = 'rounds: loop {
-        let left: Vec<String> = before.failing().into_iter().map(str::to_string).collect();
-        if left.is_empty() {
+        if before.failing().is_empty() {
             break "every test passes".to_string();
         }
-        let (mut all, mut files) = (Vec::new(), Vec::new());
-        for f in copy.rust_files()? {
-            let text = copy.read(&f)?;
-            all.extend(source::functions(&f, &text));
-            files.push((f, text));
-        }
-        // First the most likely answer for every suspect, then other attempts.
+        let files = copy.files()?;
+        let all = source::all_functions(&files);
+        let suspects = rank::suspects(&files, &all, &before, goal);
+        // First the most likely answer for every suspect, then other attempts
+        // for the best ones.
         for attempt in 0..3 {
-            for test in &left {
-                let name = test.rsplit(' ').next().unwrap_or(test);
-                let own = name.rsplit("::").next().unwrap_or(name);
-                let Some(t) = all.iter().find(|f| f.is_test && f.name == own) else {
-                    continue;
+            let most = if attempt == 0 { 10 } else { 5 };
+            for s in suspects.iter().take(most) {
+                let (f, test) = (&s.function, &s.test);
+                let file = copy.read(&f.file)?;
+                let code = source::text_of(f, &file);
+                let question = if limits.more_context {
+                    let printed = before.messages.get(test).map_or("", String::as_str);
+                    let related = source::related(f, &all, &files, 3000);
+                    eval::question_with_context(&code, &s.test_code, printed, &related)
+                } else {
+                    eval::question(&code, &s.test_code)
                 };
-                let test_code = source::text_of(t, &copy.read(&t.file)?);
-                for f in source::suspects(&all, name, goal).into_iter().take(5) {
-                    let file = copy.read(&f.file)?;
-                    let code = source::text_of(f, &file);
-                    let question = if limits.more_context {
-                        let printed = before.messages.get(test).map_or("", String::as_str);
-                        let related = source::related(f, &all, &files, 3000);
-                        eval::question_with_context(&code, &test_code, printed, &related)
-                    } else {
-                        eval::question(&code, &test_code)
-                    };
-                    if !tried.insert((attempt, question.clone())) {
-                        continue;
-                    }
-                    if (limits.stop)() {
-                        break 'rounds "it was stopped".into();
-                    }
-                    if answers == limits.answers {
-                        break 'rounds format!("tried {answers} answers, the most allowed");
-                    }
-                    if Instant::now() > end {
-                        break 'rounds "the time limit was reached".into();
-                    }
-                    answers += 1;
-                    say(&format!("trying to repair `{}` in {}", f.name, f.file));
-                    let about = format!("`{}` in {}", f.name, f.file);
-                    let reply = gate.act(Action::AskModel, &about, || ask(&question, attempt))?;
-                    let mut step =
-                        json!({"step": "answer", "function": f.name, "file": f.file, "test": test});
-                    let new = eval::extract_code(&reply)
-                        .ok_or_else(|| anyhow::anyhow!("the answer has no code"))
-                        .and_then(|code| source::replace(f, &file, code));
-                    let result = match new {
-                        Err(e) => format!("{e:#}"),
-                        Ok(text) => {
-                            copy.write(&f.file, &text)?;
-                            let left = end.saturating_duration_since(Instant::now());
-                            let after =
-                                gate.act(Action::RunTests, &format!("new {about}"), || {
-                                    copy.test(TEST_LIMIT.min(left), limits.stop)
-                                })?;
-                            if after.improves(&before) {
-                                say("  yes: the tests improved");
-                                step["result"] = json!("tests improved");
-                                steps.push(step);
-                                match edits.iter_mut().find(|e| e.file == f.file) {
-                                    Some(e) => e.after = text,
-                                    None => edits.push(FileEdit {
-                                        file: f.file.clone(),
-                                        before: file,
-                                        after: text,
-                                    }),
-                                }
-                                let same = |r: &&Repair| r.file == f.file && r.function == f.name;
-                                if repairs.iter().find(same).is_none() {
-                                    repairs.push(Repair {
-                                        file: f.file.clone(),
-                                        function: f.name.clone(),
-                                        question,
-                                    });
-                                }
-                                before = after;
-                                continue 'rounds;
-                            }
-                            copy.write(&f.file, &file)?;
-                            if after.finished {
-                                "the tests did not improve".into()
-                            } else {
-                                "it does not build or finish".into()
-                            }
-                        }
-                    };
-                    say(&format!("  no: {result}"));
-                    step["result"] = json!(result);
-                    steps.push(step);
+                if !tried.insert((attempt, question.clone())) {
+                    continue;
                 }
+                if (limits.stop)() {
+                    break 'rounds "it was stopped".into();
+                }
+                if answers == limits.answers {
+                    break 'rounds format!("tried {answers} answers, the most allowed");
+                }
+                if Instant::now() > end {
+                    break 'rounds "the time limit was reached".into();
+                }
+                answers += 1;
+                say(&format!("trying to repair `{}` in {}", f.name, f.file));
+                let about = format!("`{}` in {}", f.name, f.file);
+                let reply = gate.act(Action::AskModel, &about, || ask(&question, attempt))?;
+                let mut step =
+                    json!({"step": "answer", "function": f.name, "file": f.file, "test": test});
+                let new = eval::extract_code(&reply)
+                    .ok_or_else(|| anyhow::anyhow!("the answer has no code"))
+                    .and_then(|code| source::replace(f, &file, code));
+                let result = match new {
+                    Err(e) => format!("{e:#}"),
+                    Ok(text) => {
+                        copy.write(&f.file, &text)?;
+                        let left = end.saturating_duration_since(Instant::now());
+                        let after = gate.act(Action::RunTests, &format!("new {about}"), || {
+                            copy.test(TEST_LIMIT.min(left), limits.stop)
+                        })?;
+                        if after.improves(&before) {
+                            say("  yes: the tests improved");
+                            step["result"] = json!("tests improved");
+                            steps.push(step);
+                            match edits.iter_mut().find(|e| e.file == f.file) {
+                                Some(e) => e.after = text,
+                                None => edits.push(FileEdit {
+                                    file: f.file.clone(),
+                                    before: file,
+                                    after: text,
+                                }),
+                            }
+                            let same = |r: &&Repair| r.file == f.file && r.function == f.name;
+                            if repairs.iter().find(same).is_none() {
+                                repairs.push(Repair {
+                                    file: f.file.clone(),
+                                    function: f.name.clone(),
+                                    question,
+                                });
+                            }
+                            before = after;
+                            continue 'rounds;
+                        }
+                        copy.write(&f.file, &file)?;
+                        if after.finished {
+                            "the tests did not improve".into()
+                        } else {
+                            "it does not build or finish".into()
+                        }
+                    }
+                };
+                say(&format!("  no: {result}"));
+                step["result"] = json!(result);
+                steps.push(step);
             }
         }
         break if answers == 0 {
