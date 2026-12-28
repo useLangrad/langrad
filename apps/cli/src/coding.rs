@@ -301,6 +301,7 @@ fn show(c: &Change, as_json: bool) -> Result<()> {
         let mut v = serde_json::to_value(c)?;
         v["approval"] = json!(c.approval());
         v["diff"] = json!(c.diff());
+        v["doubts"] = json!(c.doubts());
         println!("{v}");
         return Ok(());
     }
@@ -311,6 +312,9 @@ fn show(c: &Change, as_json: bool) -> Result<()> {
     println!("\nnow pass: {}", c.fixed.join(", "));
     if !c.remaining.is_empty() {
         println!("still fail: {}", c.remaining.join(", "));
+    }
+    for d in c.doubts() {
+        println!("look at this: {d}");
     }
     if c.state == State::Proposed {
         println!("\nThe project has not been changed.");

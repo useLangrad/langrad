@@ -263,6 +263,27 @@ impl Change {
         policy::approval(Action::WriteProject, &self.subject())
     }
 
+    /// What to look at before saying yes, besides the tests.
+    pub fn doubts(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for r in &self.repairs {
+            let Some(e) = self.files.iter().find(|e| e.file == r.file) else {
+                continue;
+            };
+            let all = |text: &str| -> Vec<String> {
+                source::functions(&e.file, text)
+                    .iter()
+                    .filter(|f| f.name == r.function && !f.is_test)
+                    .map(|f| source::text_of(f, text))
+                    .collect()
+            };
+            for (old, new) in all(&e.before).iter().zip(&all(&e.after)) {
+                out.extend(source::doubts(&r.function, old, new));
+            }
+        }
+        out
+    }
+
     pub fn file_names(&self) -> String {
         let names: Vec<&str> = self.files.iter().map(|e| e.file.as_str()).collect();
         names.join(", ")

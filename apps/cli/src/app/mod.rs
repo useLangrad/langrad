@@ -177,7 +177,7 @@ impl Lines {
 fn view(c: &Change) -> Value {
     json!({"id": c.id, "state": c.state, "file": c.file_names(), "function": c.function_names(),
            "workspace": c.workspace, "worker": c.worker, "fixed": c.fixed,
-           "remaining": c.remaining, "diff": c.diff(), "approval": c.approval()})
+           "remaining": c.remaining, "diff": c.diff(), "doubts": c.doubts(), "approval": c.approval()})
 }
 
 /// Ask with the normal macOS window. `None` if the user closed it.
