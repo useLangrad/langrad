@@ -33,6 +33,7 @@ All three runs lost the same three: `balanced`, `last_n` and `parse_pair`.
 - The corrections came from us, not from a user's daily work.
 - The training error was close to zero at the end, so the practice bugs were probably learned by heart. Fewer passes may do as well. This exam is now used: any change of settings needs a new one.
 - Training made other answers worse: 91 of 100 general questions right before, 84 on average after ([report](2026-12-28-other-skills.md)).
+- 22 of the 60 exam functions have the same form as a practice function when names and numbers are ignored, as a [later check](../tuning-set.md) showed. The gain does not come from them: on these, 15 fixed before and 18, 19 and 17 after; on the other 38, 15 before and 23, 26 and 29 after.
 - Three runs differ only in their random seed, on one set of bugs.
 
 ## Add-ons (SHA-256)

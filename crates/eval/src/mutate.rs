@@ -5,7 +5,7 @@ use crate::{Runner, Task};
 use anyhow::{Context, Result, ensure};
 use sha2::{Digest, Sha256};
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{
         Mutex,
         atomic::{AtomicUsize, Ordering},
@@ -217,31 +217,88 @@ pub fn build(families: &[Family], per_family: usize, runner: &Runner) -> Result<
 /// Share of five-token sequences two pieces of code have in common,
 /// ignoring layout and descriptions.
 pub fn similarity(a: &str, b: &str) -> f64 {
-    let grams = |code: &str| -> std::collections::HashSet<Vec<String>> {
-        let code: String = code
-            .lines()
-            .filter(|l| !l.starts_with("///"))
-            .collect::<Vec<_>>()
-            .join("\n");
-        let mut words = Vec::new();
-        let mut word = String::new();
-        for c in code.chars() {
-            if c.is_alphanumeric() || c == '_' {
-                word.push(c);
-                continue;
-            }
-            if !word.is_empty() {
-                words.push(std::mem::take(&mut word));
-            }
-            if !c.is_whitespace() {
-                words.push(c.to_string());
-            }
-        }
-        words.windows(5).map(<[String]>::to_vec).collect()
-    };
+    shared(&words(a), &words(b))
+}
+
+/// The same share when names, types and numbers do not count, so a renamed
+/// copy is still a copy. Only keywords, methods and signs are compared.
+pub fn same_shape(a: &str, b: &str) -> f64 {
+    shared(&shape(a), &shape(b))
+}
+
+fn shared(a: &[String], b: &[String]) -> f64 {
+    let grams =
+        |w: &[String]| -> HashSet<Vec<String>> { w.windows(5).map(<[String]>::to_vec).collect() };
     let (a, b) = (grams(a), grams(b));
     let shared = a.intersection(&b).count() as f64;
     shared / (a.len() + b.len()) as f64 * 2.0
+}
+
+/// Names, numbers and single signs, without the description.
+fn words(code: &str) -> Vec<String> {
+    let code: String = code
+        .lines()
+        .filter(|l| !l.starts_with("///"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    let mut words = Vec::new();
+    let mut word = String::new();
+    for c in code.chars() {
+        if c.is_alphanumeric() || c == '_' {
+            word.push(c);
+            continue;
+        }
+        if !word.is_empty() {
+            words.push(std::mem::take(&mut word));
+        }
+        if !c.is_whitespace() {
+            words.push(c.to_string());
+        }
+    }
+    words
+}
+
+const KEYWORDS: &[&str] = &[
+    "as", "break", "continue", "else", "false", "fn", "for", "if", "in", "let", "loop", "match",
+    "mut", "pub", "return", "true", "while",
+];
+
+fn shape(code: &str) -> Vec<String> {
+    let words = words(code);
+    let plain = |i: usize| {
+        let w = &words[i];
+        let first = w.chars().next().unwrap_or(' ');
+        if first.is_ascii_digit() {
+            return "0".to_string();
+        }
+        let method = i > 0 && words[i - 1] == ".";
+        let name = first.is_alphabetic() || first == '_';
+        if name && !method && !KEYWORDS.contains(&w.as_str()) {
+            return "name".to_string();
+        }
+        w.clone()
+    };
+    (0..words.len()).map(plain).collect()
+}
+
+/// Put pieces of code into groups: two belong together when their shapes are
+/// alike by at least `limit`, directly or through others in between.
+pub fn groups(codes: &[&str], limit: f64) -> Vec<Vec<usize>> {
+    let mut group: Vec<usize> = (0..codes.len()).collect();
+    for i in 0..codes.len() {
+        for j in 0..i {
+            if group[i] != group[j] && same_shape(codes[i], codes[j]) >= limit {
+                let (keep, gone) = (group[j], group[i]);
+                for g in group.iter_mut().filter(|g| **g == gone) {
+                    *g = keep;
+                }
+            }
+        }
+    }
+    (0..codes.len())
+        .map(|g| (0..codes.len()).filter(|i| group[*i] == g).collect())
+        .filter(|members: &Vec<usize>| !members.is_empty())
+        .collect()
 }
 
 #[cfg(test)]
@@ -266,7 +323,7 @@ mod tests {
 
     #[test]
     fn built_suites_match_their_functions() {
-        for (name, count) in [("practice", 359), ("exam", 60)] {
+        for (name, count) in [("practice", 359), ("exam", 60), ("tuning", 78)] {
             let families = read(&format!("{name}.txt"));
             let file = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join(format!("../../fixtures/learning/{name}.jsonl"));
@@ -285,31 +342,77 @@ mod tests {
         }
     }
 
-    /// The exam means nothing if practice contains its answers.
+    /// The exam means nothing if practice contains its answers, and choosing
+    /// settings means nothing if the tuning set repeats either of them.
     #[test]
-    fn practice_and_exam_do_not_overlap() {
-        let (practice, exam) = (read("practice.txt"), read("exam.txt"));
+    fn practice_exam_and_tuning_do_not_overlap() {
         let bugs = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/bugs");
-        let known: Vec<(String, String)> = practice
-            .iter()
-            .map(|f| (f.name.clone(), f.code.clone()))
-            .chain(
-                load_suite(&bugs)
-                    .unwrap()
-                    .into_iter()
-                    .map(|t| (t.name, t.fixed)),
-            )
+        let mut known: Vec<(String, String)> = load_suite(&bugs)
+            .unwrap()
+            .into_iter()
+            .map(|t| (t.name, t.fixed))
             .collect();
         let mut close = Vec::new();
-        for e in &exam {
-            for (name, code) in &known {
-                assert_ne!(&e.name, name);
-                let s = similarity(&e.code, code);
-                if s >= 0.5 {
-                    close.push(format!("{} ~ {name}: {s:.2}", e.name));
+        known.extend(read("practice.txt").into_iter().map(|f| (f.name, f.code)));
+        for set in ["exam.txt", "tuning.txt"] {
+            let new = read(set);
+            for e in &new {
+                for (name, code) in &known {
+                    assert_ne!(&e.name, name);
+                    let s = similarity(&e.code, code);
+                    if s >= 0.5 {
+                        close.push(format!("{} ~ {name}: {s:.2}", e.name));
+                    }
                 }
             }
+            known.extend(new.into_iter().map(|f| (f.name, f.code)));
         }
         assert!(close.is_empty(), "too similar:\n{}", close.join("\n"));
+    }
+
+    #[test]
+    fn shapes_ignore_names_but_not_structure() {
+        let a = "pub fn a(v: &[i32]) -> i32 {\n    v.iter().map(|x| x * 2).sum()\n}\n";
+        let renamed = "pub fn b(w: &[u8]) -> u8 {\n    w.iter().map(|y| y * 7).sum()\n}\n";
+        let other = "pub fn a(v: &[i32]) -> i32 {\n    if v.is_empty() { 0 } else { v[0] }\n}\n";
+        assert_eq!(same_shape(a, renamed), 1.0);
+        assert!(similarity(a, renamed) < 0.5 && same_shape(a, other) < 0.5);
+        assert_eq!(groups(&[a, other, renamed], 0.5), [vec![0, 2], vec![1]]);
+    }
+
+    /// Groups that practice and exam already shared when this check was added.
+    /// Published results depend on both files, so they stay as they are.
+    const SHARED_BEFORE: &[&str] = &[
+        "practice/factorial exam/retry_delay",
+        "practice/fibonacci exam/triangular",
+        "practice/triangle_kind practice/age_group practice/battery_state exam/bmi_band exam/score_winner",
+        "practice/count_positive practice/count_char practice/dot_product practice/perfect_square practice/partition_point practice/sum_until_negative practice/matrix_trace exam/unique_count exam/take_while_sum exam/column_sum exam/consecutive_days exam/diagonal_check",
+        "practice/zigzag_sum exam/luhn",
+        "practice/replace_negatives exam/cumulative_max",
+        "practice/every_nth practice/interleave practice/remove_at practice/insert_sorted exam/windows_max exam/sum_strings",
+        "practice/truncate_list exam/moving_average",
+        "practice/shipping_cost practice/discount practice/login_allowed practice/sign practice/ticket_price practice/wrap_index practice/seats_left practice/last_digit_match practice/speed_fine exam/spiral_ring exam/quadrant exam/stock_reorder",
+        "practice/minutes_between practice/distance_squared practice/rectangle_fits exam/knight_move exam/version_newer exam/steps_grid",
+        "practice/power exam/digital_root exam/harshad",
+    ];
+
+    #[test]
+    fn no_group_is_in_two_sets() {
+        let mut all = Vec::new();
+        for set in ["practice", "tuning", "exam"] {
+            for f in read(&format!("{set}.txt")) {
+                all.push((set, f.name, f.code));
+            }
+        }
+        let codes: Vec<&str> = all.iter().map(|f| f.2.as_str()).collect();
+        let shared: Vec<String> = groups(&codes, 0.5)
+            .iter()
+            .filter(|g| g.iter().any(|i| all[*i].0 != all[g[0]].0))
+            .map(|g| {
+                let names = g.iter().map(|i| format!("{}/{}", all[*i].0, all[*i].1));
+                names.collect::<Vec<_>>().join(" ")
+            })
+            .collect();
+        assert_eq!(shared, SHARED_BEFORE, "groups in more than one set");
     }
 }

@@ -1,0 +1,728 @@
+=== josephus
+/// People 0 to n - 1 sit in a circle and every k-th one leaves. Who is left?
+pub fn last_in_circle(n: usize, k: usize) -> Option<usize> {
+    let mut circle: Vec<usize> = (0..n).collect();
+    let mut at = 0;
+    while circle.len() > 1 {
+        at = (at + k - 1) % circle.len();
+        circle.remove(at);
+    }
+    circle.pop()
+}
+---
+last_in_circle(7, 3) => Some(3)
+last_in_circle(1, 5) => Some(0)
+last_in_circle(5, 2) => Some(2)
+last_in_circle(6, 1) => Some(5)
+last_in_circle(0, 2) => None
+=== edit_distance
+/// Fewest letters to insert, delete or replace to turn `a` into `b`.
+pub fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, x) in a.chars().enumerate() {
+        let mut corner = row[0];
+        row[0] = i + 1;
+        for (j, y) in b.iter().enumerate() {
+            let replaced = if x == *y { corner } else { corner + 1 };
+            corner = row[j + 1];
+            row[j + 1] = replaced.min(row[j] + 1).min(corner + 1);
+        }
+    }
+    row[b.len()]
+}
+---
+edit_distance("kitten", "sitting") => 3
+edit_distance("", "abc") => 3
+edit_distance("abc", "") => 3
+edit_distance("same", "same") => 0
+edit_distance("ab", "ba") => 2
+=== life_cell
+/// Whether a cell of Conway's Game of Life is alive in the next round.
+pub fn next_life(alive: bool, neighbours: u32) -> bool {
+    match neighbours {
+        2 => alive,
+        3 => true,
+        _ => false,
+    }
+}
+---
+next_life(false, 3) => true
+next_life(true, 2) => true
+next_life(false, 2) => false
+next_life(true, 1) => false
+next_life(true, 4) => false
+next_life(true, 3) => true
+=== trapped_water
+/// Units of rain held between bars of the given heights.
+pub fn trapped_water(bars: &[u32]) -> u32 {
+    let mut held = 0;
+    for (i, height) in bars.iter().enumerate() {
+        let left = bars[..=i].iter().max().unwrap();
+        let right = bars[i..].iter().max().unwrap();
+        held += left.min(right) - height;
+    }
+    held
+}
+---
+trapped_water(&[3, 0, 2]) => 2
+trapped_water(&[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]) => 6
+trapped_water(&[]) => 0
+trapped_water(&[1, 2, 3]) => 0
+=== islands
+/// Number of islands on a map, where '#' is land joined up, down and sideways.
+pub fn islands(map: &[&str]) -> usize {
+    let mut land: Vec<Vec<bool>> =
+        map.iter().map(|line| line.chars().map(|c| c == '#').collect()).collect();
+    let mut found = 0;
+    for r in 0..land.len() {
+        for c in 0..land[r].len() {
+            if !land[r][c] {
+                continue;
+            }
+            found += 1;
+            let mut todo = vec![(r, c)];
+            while let Some((y, x)) = todo.pop() {
+                if y < land.len() && x < land[y].len() && land[y][x] {
+                    land[y][x] = false;
+                    todo.push((y + 1, x));
+                    todo.push((y, x + 1));
+                    todo.push((y.wrapping_sub(1), x));
+                    todo.push((y, x.wrapping_sub(1)));
+                }
+            }
+        }
+    }
+    found
+}
+---
+islands(&["##.", "..#", "#.#"]) => 3
+islands(&[]) => 0
+islands(&["..."]) => 0
+islands(&["#.#", "###"]) => 1
+islands(&[".#", "##"]) => 1
+=== build_order
+/// An order in which every step comes after the steps it needs, lowest first.
+/// `None` when steps wait for each other.
+pub fn build_order(needs: &[Vec<usize>]) -> Option<Vec<usize>> {
+    let mut order: Vec<usize> = Vec::new();
+    while order.len() < needs.len() {
+        let ready = (0..needs.len())
+            .find(|s| !order.contains(s) && needs[*s].iter().all(|n| order.contains(n)))?;
+        order.push(ready);
+    }
+    Some(order)
+}
+---
+build_order(&[vec![2], vec![0], vec![]]) => Some(vec![2, 0, 1])
+build_order(&[]) => Some(vec![])
+build_order(&[vec![1], vec![0]]) => None
+build_order(&[vec![1, 2], vec![], vec![]]) => Some(vec![1, 2, 0])
+=== knapsack
+/// Best total value of items, given as (weight, value), that a bag can carry.
+pub fn best_load(items: &[(usize, u32)], limit: usize) -> u32 {
+    let mut best = vec![0; limit + 1];
+    for (weight, value) in items {
+        for room in (*weight..=limit).rev() {
+            best[room] = best[room].max(best[room - weight] + value);
+        }
+    }
+    best[limit]
+}
+---
+best_load(&[(3, 4), (4, 5), (2, 3)], 6) => 8
+best_load(&[(1, 5)], 3) => 5
+best_load(&[(4, 9)], 3) => 0
+best_load(&[], 2) => 0
+best_load(&[(2, 7), (2, 6)], 2) => 7
+=== catalan
+/// In how many shapes `n` nodes can form a binary tree.
+pub fn tree_shapes(n: u32) -> u32 {
+    if n == 0 {
+        return 1;
+    }
+    (0..n).map(|left| tree_shapes(left) * tree_shapes(n - 1 - left)).sum()
+}
+---
+tree_shapes(3) => 5
+tree_shapes(0) => 1
+tree_shapes(1) => 1
+tree_shapes(4) => 14
+tree_shapes(5) => 42
+=== polygon_area
+/// Twice the area of a polygon with the given corners.
+pub fn double_area(corners: &[(i32, i32)]) -> i32 {
+    let mut twice = 0;
+    for (i, (x, y)) in corners.iter().enumerate() {
+        let (next_x, next_y) = corners[(i + 1) % corners.len()];
+        twice += x * next_y - next_x * y;
+    }
+    twice.abs()
+}
+---
+double_area(&[(0, 0), (4, 0), (0, 3)]) => 12
+double_area(&[(0, 0), (0, 2), (2, 2), (2, 0)]) => 8
+double_area(&[]) => 0
+double_area(&[(1, 1), (3, 1), (3, 2)]) => 2
+=== longest_climb
+/// Length of the longest strictly growing series left after deleting values.
+pub fn longest_climb(v: &[i32]) -> usize {
+    let mut ends: Vec<i32> = Vec::new();
+    for x in v {
+        match ends.iter().position(|e| e >= x) {
+            Some(i) => ends[i] = *x,
+            None => ends.push(*x),
+        }
+    }
+    ends.len()
+}
+---
+longest_climb(&[3, 1, 4, 1, 5, 9, 2, 6]) => 4
+longest_climb(&[]) => 0
+longest_climb(&[2, 2, 2]) => 1
+longest_climb(&[5, 4, 3]) => 1
+=== unescape
+/// Turn the two characters `\n` into a line break; `\` keeps any other one.
+pub fn unescape(s: &str) -> String {
+    let mut letters = s.chars();
+    std::iter::from_fn(|| match letters.next()? {
+        '\\' => letters.next().map(|c| if c == 'n' { '\n' } else { c }),
+        c => Some(c),
+    })
+    .collect()
+}
+---
+unescape(r"a\nb") => "a\nb"
+unescape("nn") => "nn"
+unescape(r"\\n") => "\\n"
+unescape("") => ""
+=== adler_checksum
+/// Adler-32 checksum of the bytes.
+pub fn adler(data: &[u8]) -> u32 {
+    let (mut low, mut high) = (1, 0);
+    for byte in data {
+        low = (low + *byte as u32) % 65521;
+        high = (high + low) % 65521;
+    }
+    high * 65536 + low
+}
+---
+adler(b"Wikipedia") => 300286872
+adler(b"") => 1
+adler(&[1]) => 131074
+adler(&[255; 300]) => 3104778980
+=== bowling
+/// Score of a full bowling game, given the pins of every ball.
+pub fn bowling(balls: &[u32]) -> u32 {
+    let mut score = 0;
+    let mut at = 0;
+    for _ in 0..10 {
+        let two = balls[at] + balls[at + 1];
+        if balls[at] == 10 {
+            score += two + balls[at + 2];
+            at += 1;
+        } else {
+            score += if two == 10 { two + balls[at + 2] } else { two };
+            at += 2;
+        }
+    }
+    score
+}
+---
+bowling(&[10; 12]) => 300
+bowling(&[3; 20]) => 60
+bowling(&[5; 21]) => 150
+bowling(&[10, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) => 24
+=== robot_walk
+/// Where a robot ends that starts at (0, 0) facing north.
+/// 'L' and 'R' turn it, 'F' moves it one step.
+pub fn robot_walk(orders: &str) -> (i32, i32) {
+    let (mut x, mut y) = (0, 0);
+    let (mut dx, mut dy) = (0, 1);
+    for order in orders.chars() {
+        match order {
+            'L' => (dx, dy) = (-dy, dx),
+            'R' => (dx, dy) = (dy, -dx),
+            _ => {
+                x += dx;
+                y += dy;
+            }
+        }
+    }
+    (x, y)
+}
+---
+robot_walk("FFRF") => (1, 2)
+robot_walk("") => (0, 0)
+robot_walk("LFLF") => (-1, -1)
+robot_walk("RRF") => (0, -1)
+=== mines_near
+/// Mines ('*') in the up to eight squares around a square.
+pub fn mines_near(field: &[&[u8]], row: usize, col: usize) -> usize {
+    let mut mines = 0;
+    for r in row.saturating_sub(1)..=(row + 1).min(field.len() - 1) {
+        for c in col.saturating_sub(1)..=(col + 1).min(field[r].len() - 1) {
+            if (r, c) != (row, col) && field[r][c] == b'*' {
+                mines += 1;
+            }
+        }
+    }
+    mines
+}
+---
+mines_near(&[b"*..", b".**", b"..*"], 1, 1) => 3
+mines_near(&[b"*"], 0, 0) => 0
+mines_near(&[b".*", b"**"], 0, 0) => 3
+mines_near(&[b"*...", b"...*"], 0, 2) => 1
+=== same_network
+/// Whether two IPv4 addresses share their first `bits` bits.
+pub fn same_network(a: [u8; 4], b: [u8; 4], bits: u32) -> bool {
+    let differing = u32::from_be_bytes(a) ^ u32::from_be_bytes(b);
+    differing.leading_zeros() >= bits
+}
+---
+same_network([10, 0, 0, 1], [10, 0, 0, 200], 24) => true
+same_network([10, 0, 0, 1], [10, 0, 1, 1], 24) => false
+same_network([10, 0, 0, 1], [10, 0, 1, 1], 23) => true
+same_network([1, 2, 3, 4], [1, 2, 3, 4], 32) => true
+=== lru_hits
+/// How many requests find their page in a cache that drops the page unused
+/// for longest when it holds more than `size`.
+pub fn cache_hits(requests: &[u32], size: usize) -> usize {
+    let mut cache: Vec<u32> = Vec::new();
+    let mut hits = 0;
+    for page in requests {
+        if let Some(i) = cache.iter().position(|p| p == page) {
+            cache.remove(i);
+            hits += 1;
+        }
+        cache.push(*page);
+        if cache.len() > size {
+            cache.remove(0);
+        }
+    }
+    hits
+}
+---
+cache_hits(&[1, 2, 1, 3, 1, 2], 2) => 2
+cache_hits(&[1, 1, 1], 1) => 2
+cache_hits(&[1, 2, 1], 1) => 0
+cache_hits(&[], 3) => 0
+cache_hits(&[1, 2, 3, 1], 3) => 1
+=== postfix
+/// Work out a sum in postfix order, such as "3 4 + 2 *".
+pub fn postfix(s: &str) -> Option<i32> {
+    let mut stack: Vec<i32> = Vec::new();
+    for part in s.split(' ') {
+        if let Ok(n) = part.parse() {
+            stack.push(n);
+            continue;
+        }
+        let (right, left) = (stack.pop()?, stack.pop()?);
+        stack.push(match part {
+            "+" => left + right,
+            "-" => left - right,
+            "*" => left * right,
+            _ => return None,
+        });
+    }
+    if stack.len() == 1 { stack.pop() } else { None }
+}
+---
+postfix("3 4 + 2 *") => Some(14)
+postfix("9 4 -") => Some(5)
+postfix("1 +") => None
+postfix("1 2") => None
+postfix("1 2 ?") => None
+=== zigzag_encode
+/// Map 0, -1, 1, -2, 2 to 0, 1, 2, 3, 4, so small numbers stay small.
+pub fn zigzag_encode(n: i32) -> u32 {
+    if n < 0 {
+        n.unsigned_abs() * 2 - 1
+    } else {
+        n as u32 * 2
+    }
+}
+---
+zigzag_encode(-1) => 1
+zigzag_encode(0) => 0
+zigzag_encode(1) => 2
+zigzag_encode(-50) => 99
+=== friend_circles
+/// Number of separate circles among `n` people, given pairs of friends.
+pub fn friend_circles(n: usize, friends: &[(usize, usize)]) -> usize {
+    let mut circle: Vec<usize> = (0..n).collect();
+    let mut circles = n;
+    for (a, b) in friends {
+        let (keep, gone) = (circle[*a], circle[*b]);
+        if keep != gone {
+            circles -= 1;
+            for c in circle.iter_mut().filter(|c| **c == gone) {
+                *c = keep;
+            }
+        }
+    }
+    circles
+}
+---
+friend_circles(5, &[(0, 1), (3, 4)]) => 3
+friend_circles(3, &[]) => 3
+friend_circles(3, &[(0, 1), (1, 2), (2, 0)]) => 1
+friend_circles(4, &[(0, 1), (2, 3), (1, 3)]) => 1
+=== maze_steps
+/// Fewest steps from the top left to the bottom right, avoiding walls ('#').
+pub fn maze_steps(maze: &[&[u8]]) -> Option<usize> {
+    let goal = (maze.len() - 1, maze[0].len() - 1);
+    let mut seen = vec![(0, 0)];
+    let mut now = vec![(0usize, 0usize)];
+    let mut steps = 0;
+    while !now.is_empty() {
+        if now.contains(&goal) {
+            return Some(steps);
+        }
+        let mut next = Vec::new();
+        for (r, c) in now {
+            for (y, x) in [(r + 1, c), (r, c + 1), (r.wrapping_sub(1), c), (r, c.wrapping_sub(1))] {
+                if y <= goal.0 && x <= goal.1 && maze[y][x] != b'#' && !seen.contains(&(y, x)) {
+                    seen.push((y, x));
+                    next.push((y, x));
+                }
+            }
+        }
+        now = next;
+        steps += 1;
+    }
+    None
+}
+---
+maze_steps(&[b"..", b"#."]) => Some(2)
+maze_steps(&[b"."]) => Some(0)
+maze_steps(&[b".#", b"#."]) => None
+maze_steps(&[b".#...", b".#.#.", b"...#."]) => Some(10)
+=== busiest_moment
+/// Most guests present at once, given (arrival, departure) of each.
+/// A guest who leaves makes room for one arriving at that moment.
+pub fn most_guests(visits: &[(u32, u32)]) -> usize {
+    visits
+        .iter()
+        .map(|(start, _)| visits.iter().filter(|(a, d)| a <= start && start < d).count())
+        .max()
+        .unwrap_or(0)
+}
+---
+most_guests(&[(1, 5), (2, 6), (5, 8)]) => 2
+most_guests(&[]) => 0
+most_guests(&[(1, 9), (2, 3), (4, 5), (4, 6)]) => 3
+most_guests(&[(1, 2), (2, 3)]) => 1
+=== rail_fence
+/// Cipher that writes letters in turn on two rails, then joins the rails.
+pub fn rail_fence(s: &str) -> String {
+    let (mut upper, mut lower) = (String::new(), String::new());
+    let mut on_upper = true;
+    for c in s.chars() {
+        if on_upper {
+            upper.push(c);
+        } else {
+            lower.push(c);
+        }
+        on_upper = !on_upper;
+    }
+    upper + &lower
+}
+---
+rail_fence("abcdef") => "acebdf"
+rail_fence("") => ""
+rail_fence("abc") => "acb"
+=== wildcard
+/// Whether text matches a pattern: '?' is any letter, '*' any number of them.
+pub fn wildcard(pattern: &[u8], text: &[u8]) -> bool {
+    match pattern.split_first() {
+        None => text.is_empty(),
+        Some((b'*', rest)) => (0..=text.len()).any(|skip| wildcard(rest, &text[skip..])),
+        Some((p, rest)) => {
+            !text.is_empty() && (*p == b'?' || *p == text[0]) && wildcard(rest, &text[1..])
+        }
+    }
+}
+---
+wildcard(b"a*d", b"abcd") => true
+wildcard(b"a?c", b"abc") => true
+wildcard(b"a?", b"a") => false
+wildcard(b"*", b"") => true
+wildcard(b"ab", b"abc") => false
+wildcard(b"b", b"a") => false
+=== heat_step
+/// One step of heat spreading along a rod: each inner point becomes the mean
+/// of its two neighbours, and the ends stay as they are.
+pub fn heat_step(rod: &[i32]) -> Vec<i32> {
+    let mut after = rod.to_vec();
+    for i in 1..rod.len().saturating_sub(1) {
+        after[i] = (rod[i - 1] + rod[i + 1]) / 2;
+    }
+    after
+}
+---
+heat_step(&[0, 0, 100, 0, 0]) => vec![0, 50, 0, 50, 0]
+heat_step(&[]) => Vec::<i32>::new()
+heat_step(&[8, 1]) => vec![8, 1]
+heat_step(&[10, 0, 20]) => vec![10, 15, 20]
+=== polynomial
+/// Factors of a polynomial's derivative, with the constant's place first.
+pub fn derivative(factors: &[i32]) -> Vec<i32> {
+    factors.iter().zip(0..).skip(1).map(|(factor, power)| factor * power).collect()
+}
+---
+derivative(&[4, 3, 2, 5]) => vec![3, 4, 15]
+derivative(&[]) => Vec::<i32>::new()
+derivative(&[7]) => Vec::<i32>::new()
+derivative(&[0, 0, 1]) => vec![0, 2]
+=== matrix_product
+/// Product of two grids; the first is as wide as the second is high.
+pub fn matrix_product(a: &[Vec<i32>], b: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    let mut out = vec![vec![0; b[0].len()]; a.len()];
+    for (r, line) in a.iter().enumerate() {
+        for (k, factor) in line.iter().enumerate() {
+            for (c, cell) in b[k].iter().enumerate() {
+                out[r][c] += factor * cell;
+            }
+        }
+    }
+    out
+}
+---
+matrix_product(&[vec![1, 2], vec![3, 4]], &[vec![5, 6], vec![7, 8]]) => vec![vec![19, 22], vec![43, 50]]
+matrix_product(&[vec![2, 3]], &[vec![4], vec![5]]) => vec![vec![23]]
+matrix_product(&[vec![2]], &[vec![1, 0, 3]]) => vec![vec![2, 0, 6]]
+=== histogram
+/// Count readings in bars of equal width; too large ones go in the last bar.
+pub fn histogram(readings: &[usize], width: usize, bars: usize) -> Vec<u32> {
+    let mut counts = vec![0; bars];
+    for reading in readings {
+        counts[(reading / width).min(bars - 1)] += 1;
+    }
+    counts
+}
+---
+histogram(&[0, 9, 10, 25, 99], 10, 3) => vec![2, 1, 2]
+histogram(&[], 5, 2) => vec![0, 0]
+histogram(&[4, 5], 5, 4) => vec![1, 1, 0, 0]
+=== permission_text
+/// Write file permissions such as 0o754 as "rwxr-xr--".
+pub fn permission_text(mode: u32) -> String {
+    let mut text = String::new();
+    for bit in (0..9).rev() {
+        let letter = ['x', 'w', 'r'][bit % 3];
+        text.push(if mode >> bit & 1 == 1 { letter } else { '-' });
+    }
+    text
+}
+---
+permission_text(0o754) => "rwxr-xr--"
+permission_text(0) => "---------"
+permission_text(0o621) => "rw--w---x"
+=== hanoi
+/// Moves (from, to) that bring `discs` discs from one peg to another.
+/// The three pegs are 1, 2 and 3.
+pub fn hanoi(discs: u32, from: u32, to: u32) -> Vec<(u32, u32)> {
+    if discs == 0 {
+        return Vec::new();
+    }
+    let spare = 6 - from - to;
+    let mut moves = hanoi(discs - 1, from, spare);
+    moves.push((from, to));
+    moves.extend(hanoi(discs - 1, spare, to));
+    moves
+}
+---
+hanoi(2, 1, 3) => vec![(1, 2), (1, 3), (2, 3)]
+hanoi(0, 1, 3) => Vec::<(u32, u32)>::new()
+hanoi(1, 3, 2) => vec![(3, 2)]
+hanoi(3, 1, 2).len() => 7
+=== next_permutation
+/// The next larger arrangement of the same digits, if there is one.
+pub fn next_arrangement(mut d: Vec<u32>) -> Option<Vec<u32>> {
+    let pivot = (1..d.len()).rev().find(|i| d[i - 1] < d[*i])? - 1;
+    let swap = (0..d.len()).rev().find(|i| d[*i] > d[pivot])?;
+    d.swap(pivot, swap);
+    d[pivot + 1..].reverse();
+    Some(d)
+}
+---
+next_arrangement(vec![1, 3, 2]) => Some(vec![2, 1, 3])
+next_arrangement(vec![3, 2, 1]) => None
+next_arrangement(vec![1, 2, 3]) => Some(vec![1, 3, 2])
+next_arrangement(vec![1, 1, 5]) => Some(vec![1, 5, 1])
+next_arrangement(vec![]) => None
+=== loan_months
+/// Months to pay off a loan when `percent` interest is added before each
+/// payment. `None` if the debt never shrinks.
+pub fn loan_months(mut debt: u32, percent: u32, payment: u32) -> Option<u32> {
+    let mut months = 0;
+    while debt > 0 {
+        let owed = debt + debt * percent / 100;
+        if owed >= debt + payment {
+            return None;
+        }
+        debt = owed.saturating_sub(payment);
+        months += 1;
+    }
+    Some(months)
+}
+---
+loan_months(1000, 10, 600) => Some(2)
+loan_months(1000, 10, 100) => None
+loan_months(0, 5, 10) => Some(0)
+loan_months(300, 0, 100) => Some(3)
+loan_months(1000, 10, 550) => Some(3)
+=== borda_vote
+/// Points of each candidate when a ballot of n names, best first, gives
+/// n - 1 points to the first name, one less to the next, and 0 to the last.
+pub fn ballot_points(ballots: &[Vec<usize>], candidates: usize) -> Vec<usize> {
+    let mut points = vec![0; candidates];
+    for ballot in ballots {
+        for (place, name) in ballot.iter().enumerate() {
+            points[*name] += ballot.len() - 1 - place;
+        }
+    }
+    points
+}
+---
+ballot_points(&[vec![0, 1, 2], vec![1, 0, 2]], 3) => vec![3, 3, 0]
+ballot_points(&[], 2) => vec![0, 0]
+ballot_points(&[vec![2, 0, 1]], 3) => vec![1, 0, 2]
+=== note_name
+/// Name of a MIDI note; 60 is "C4" and twelve notes make an octave.
+pub fn note_name(note: usize) -> String {
+    let names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    format!("{}{}", names[note % 12], (note / 12) as i32 - 1)
+}
+---
+note_name(60) => "C4"
+note_name(69) => "A4"
+note_name(59) => "B3"
+note_name(0) => "C-1"
+=== thermostat
+/// Heating goes on 2 degrees below the target, goes off 2 above it, and
+/// otherwise stays as it was.
+pub fn heating(on: bool, degrees: i32, target: i32) -> bool {
+    match degrees - target {
+        ..=-2 => true,
+        2.. => false,
+        _ => on,
+    }
+}
+---
+heating(false, 18, 20) => true
+heating(false, 19, 20) => false
+heating(true, 21, 20) => true
+heating(true, 22, 20) => false
+heating(false, 5, 20) => true
+heating(true, 30, 20) => false
+=== dna_partner
+/// The opposite DNA strand, read from its own start.
+pub fn dna_partner(strand: &str) -> String {
+    let opposite = |base| match base {
+        'A' => 'T',
+        'T' => 'A',
+        'C' => 'G',
+        'G' => 'C',
+        other => other,
+    };
+    strand.chars().rev().map(opposite).collect()
+}
+---
+dna_partner("AAC") => "GTT"
+dna_partner("") => ""
+dna_partner("GATTACA") => "TGTAATC"
+=== sudoku_unit
+/// Whether nine sudoku cells break no rule; 0 is a cell still to fill.
+pub fn sudoku_ok(cells: &[u32]) -> bool {
+    let mut used = 0;
+    for cell in cells {
+        let mark = 1 << cell;
+        if *cell > 9 || (*cell > 0 && used & mark != 0) {
+            return false;
+        }
+        used |= mark;
+    }
+    true
+}
+---
+sudoku_ok(&[5, 3, 0, 0, 7, 0, 0, 0, 0]) => true
+sudoku_ok(&[5, 3, 0, 0, 5, 0, 0, 0, 0]) => false
+sudoku_ok(&[1, 2, 3, 4, 5, 6, 7, 8, 9]) => true
+sudoku_ok(&[10, 0, 0, 0, 0, 0, 0, 0, 0]) => false
+sudoku_ok(&[1, 1, 0, 0, 0, 0, 0, 0, 0]) => false
+=== typed_text
+/// What is on the screen after typing, where '<' deletes the last letter.
+pub fn typed(keys: &str) -> String {
+    let mut deleted = 0;
+    let mut screen: Vec<char> = keys.chars().rev().collect();
+    screen.retain(|key| {
+        if *key == '<' {
+            deleted += 1;
+            return false;
+        }
+        if deleted > 0 {
+            deleted -= 1;
+            return false;
+        }
+        true
+    });
+    screen.iter().rev().collect()
+}
+---
+typed("cat<r") => "car"
+typed("<a") => "a"
+typed("ab<<c") => "c"
+typed("") => ""
+=== rate_limit
+/// Which requests pass when at most `max` may pass in any `window` seconds.
+pub fn rate_limit(times: &[u32], max: usize, window: u32) -> Vec<bool> {
+    let mut passed: Vec<u32> = Vec::new();
+    let mut answers = Vec::new();
+    for now in times {
+        let recent = passed.iter().filter(|t| *t + window > *now).count();
+        if recent < max {
+            passed.push(*now);
+        }
+        answers.push(recent < max);
+    }
+    answers
+}
+---
+rate_limit(&[0, 1, 2, 10], 2, 10) => vec![true, true, false, true]
+rate_limit(&[], 1, 5) => Vec::<bool>::new()
+rate_limit(&[0, 4, 5, 6], 1, 5) => vec![true, false, true, false]
+=== stock_cost
+/// Cost of `sold` units taken from the oldest lots first, given as
+/// (units, price). `None` if there are not enough units.
+pub fn cost_of_sale(lots: &[(u32, u32)], mut sold: u32) -> Option<u32> {
+    let mut cost = 0;
+    for (units, price) in lots {
+        let used = sold.min(*units);
+        cost += used * price;
+        sold -= used;
+    }
+    if sold == 0 { Some(cost) } else { None }
+}
+---
+cost_of_sale(&[(10, 2), (5, 3)], 12) => Some(26)
+cost_of_sale(&[(1, 9)], 2) => None
+cost_of_sale(&[], 0) => Some(0)
+cost_of_sale(&[(4, 5), (4, 7)], 4) => Some(20)
+=== dice_ways
+/// In how many ways `dice` six-sided dice can show `total` together.
+pub fn dice_ways(dice: u32, total: u32) -> u32 {
+    if dice == 0 {
+        return if total == 0 { 1 } else { 0 };
+    }
+    (1..=total.min(6)).map(|face| dice_ways(dice - 1, total - face)).sum()
+}
+---
+dice_ways(2, 7) => 6
+dice_ways(1, 6) => 1
+dice_ways(1, 7) => 0
+dice_ways(2, 12) => 1
+dice_ways(3, 4) => 3
+dice_ways(0, 0) => 1

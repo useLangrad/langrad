@@ -11,7 +11,17 @@ pub struct Runner {
     rust: PathBuf,
 }
 
-/// A private folder, removed when scoring ends.
+/// Code with these words could print a result of its own; what `println!`
+/// prints is held back. No task needs them.
+const CHEATING: &[&str] = &["stdout", "stderr", "libc", "unsafe", "extern"];
+
+fn may_cheat(code: &str) -> bool {
+    code.split(|c: char| !c.is_alphanumeric() && c != '_')
+        .any(|w| CHEATING.contains(&w))
+}
+
+/// A private folder, removed when scoring ends. The programs may write only
+/// to `work` inside it, so not to their own log.
 struct Work(PathBuf);
 
 impl Work {
@@ -22,7 +32,7 @@ impl Work {
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         ));
-        fs::create_dir(&p)?;
+        fs::create_dir_all(p.join("work"))?;
         Ok(Self(p))
     }
 }
@@ -42,6 +52,9 @@ impl Runner {
 
     /// Compile `solution` with `tests` and run them.
     pub fn score(&self, solution: &str, tests: &str) -> Result<Outcome> {
+        if may_cheat(solution) {
+            return Ok(Outcome::FailedTests);
+        }
         let (outcome, log) = self.compile_and_run(solution, tests, Duration::from_secs(10))?;
         // Exit status alone is not trusted: code under test could exit(0).
         let all = format!(
@@ -82,10 +95,11 @@ impl Runner {
         tests: &str,
         limit: Duration,
     ) -> Result<(Outcome, String)> {
-        let work = Work::new()?;
-        fs::write(work.0.join("solution.rs"), solution)?;
+        let folder = Work::new()?;
+        let work = &folder.0.join("work");
+        fs::write(work.join("solution.rs"), solution)?;
         fs::write(
-            work.0.join("main.rs"),
+            work.join("main.rs"),
             format!(
                 "#[path = \"solution.rs\"]\nmod solution;\n#[allow(unused_imports)]\nuse solution::*;\n{tests}"
             ),
@@ -99,14 +113,14 @@ impl Runner {
             "-otests",
             "main.rs",
         ];
-        match self.run(&work.0, &rustc, &args, true, Duration::from_secs(60))? {
+        match self.run(work, &rustc, &args, true, Duration::from_secs(60))? {
             None => return Ok((Outcome::TimedOut, String::new())),
             Some((false, log)) => return Ok((Outcome::DoesNotCompile, log)),
             Some((true, _)) => {}
         }
-        let bin = work.0.join("tests");
+        let bin = work.join("tests");
         Ok(
-            match self.run(&work.0, &bin, &["--test-threads=1"], false, limit)? {
+            match self.run(work, &bin, &["--test-threads=1"], false, limit)? {
                 None => (Outcome::TimedOut, String::new()),
                 Some((true, log)) => (Outcome::Passed, log),
                 Some((false, log)) => (Outcome::FailedTests, log),
@@ -131,7 +145,7 @@ impl Runner {
             args,
             env: &[],
             may_fork,
-            log: &work.join("output.log"),
+            log: &work.with_file_name("output.log"),
             limit,
             stop: &|| false,
             file_megabytes: 64,
@@ -156,6 +170,11 @@ mod tests {
         check_suite("learning/exam.jsonl");
     }
 
+    #[test]
+    fn every_tuning_bug_fails_and_every_fix_passes() {
+        check_suite("learning/tuning.jsonl");
+    }
+
     fn check_suite(name: &str) {
         let r = Runner::new().unwrap();
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -164,7 +183,7 @@ mod tests {
         let tasks = load_suite(&dir).unwrap();
         let next = AtomicU32::new(0);
         std::thread::scope(|s| {
-            for _ in 0..4 {
+            for _ in 0..2 {
                 s.spawn(|| {
                     while let Some(t) = tasks.get(next.fetch_add(1, Ordering::Relaxed) as usize) {
                         assert_eq!(
@@ -226,6 +245,16 @@ mod tests {
         let r = Runner::new().unwrap();
         let exit = "pub fn attempt() -> bool { std::process::exit(0) }";
         assert_eq!(r.score(exit, TEST).unwrap(), Outcome::FailedTests);
+        let forged = "use std::io::Write;\npub fn attempt() -> bool {\n\
+            let text = \"\\ntest result: ok. 1 passed; 0 failed\\n\";\n\
+            PRINT;\n std::process::exit(0) }";
+        for print in [
+            "std::io::stdout().write_all(text.as_bytes()).unwrap()",
+            "println!(\"{text}\")",
+        ] {
+            let code = forged.replace("PRINT", print);
+            assert_eq!(r.score(&code, TEST).unwrap(), Outcome::FailedTests);
+        }
         let hang = "pub fn attempt() -> bool { loop { std::thread::yield_now() } }";
         assert_eq!(r.score(hang, TEST).unwrap(), Outcome::TimedOut);
     }
