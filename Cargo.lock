@@ -823,6 +823,7 @@ dependencies = [
  "engine",
  "eval",
  "learn",
+ "sandbox",
  "serde",
  "serde_json",
  "sha2",

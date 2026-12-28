@@ -6,7 +6,10 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
     path::{Path, PathBuf},
-    sync::atomic::{AtomicU32, Ordering},
+    sync::{
+        Mutex,
+        atomic::{AtomicU32, Ordering},
+    },
     time::Duration,
 };
 
@@ -29,6 +32,15 @@ fn looks_secret(name: &str) -> bool {
         || [".pem", ".key", ".p12", ".pfx"]
             .iter()
             .any(|e| n.ends_with(e))
+}
+
+static COPIES: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+/// Erase all copies now, for a program that is about to end at once.
+pub fn remove_copies() {
+    for root in COPIES.lock().unwrap_or_else(|e| e.into_inner()).drain(..) {
+        let _ = fs::remove_dir_all(root);
+    }
 }
 
 /// Removed when dropped. The project is in `project`, everything the build
@@ -137,6 +149,10 @@ impl Copy {
             N.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&root)?;
+        COPIES
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push(root.clone());
         let mut copy = Self {
             root,
             rust: sandbox::rust_folder()?,

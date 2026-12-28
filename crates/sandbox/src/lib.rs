@@ -3,10 +3,12 @@
 
 use anyhow::{Context, Result, bail, ensure};
 use std::{
+    collections::BTreeSet,
     fs,
     os::unix::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
+    sync::Mutex,
     time::{Duration, Instant},
 };
 
@@ -60,6 +62,23 @@ pub fn rust_folder() -> Result<PathBuf> {
     Ok(PathBuf::from(String::from_utf8(out.stdout)?.trim()).canonicalize()?)
 }
 
+/// Process groups running now; `None` once everything was stopped.
+static RUNNING: Mutex<Option<BTreeSet<u32>>> = Mutex::new(Some(BTreeSet::new()));
+
+fn kill_group(id: u32) {
+    let _ = Command::new("/bin/kill")
+        .args(["-KILL", "--", &format!("-{id}")])
+        .stderr(Stdio::null())
+        .status();
+}
+
+/// End every program started here, with all it started itself, and refuse to
+/// start more.
+pub fn stop_all() {
+    let groups = RUNNING.lock().unwrap_or_else(|e| e.into_inner()).take();
+    groups.into_iter().flatten().for_each(kill_group);
+}
+
 /// Whether the program succeeded and what it printed. `None` means the time
 /// limit was reached.
 pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
@@ -82,6 +101,9 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         job.limit.as_secs().max(1) * 2,
         job.file_megabytes * 2048
     );
+    // Held while starting, so a stop cannot miss a program that just began.
+    let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    let groups = running.as_mut().context("everything was stopped")?;
     let mut child = Command::new("/bin/sh")
         .args(["-c", &limits, "sh", SANDBOX])
         .args(&params)
@@ -99,6 +121,8 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         // Its own group, so that everything it started can be stopped with it.
         .process_group(0)
         .spawn()?;
+    groups.insert(child.id());
+    drop(running);
     let end = Instant::now() + job.limit;
     let status = loop {
         if let Some(s) = child.try_wait()? {
@@ -110,10 +134,10 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         std::thread::sleep(Duration::from_millis(10));
     };
     if job.may_fork || status.is_none() {
-        let _ = Command::new("/bin/kill")
-            .args(["-KILL", "--", &format!("-{}", child.id())])
-            .stderr(Stdio::null())
-            .status();
+        kill_group(child.id());
+    }
+    if let Some(groups) = &mut *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) {
+        groups.remove(&child.id());
     }
     let Some(status) = status else {
         let _ = child.kill();

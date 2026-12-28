@@ -83,6 +83,23 @@ pub fn question(code: &str, test: &str) -> String {
     )
 }
 
+/// The same question with what the test printed and code around the function.
+pub fn question_with_context(code: &str, test: &str, printed: &str, related: &str) -> String {
+    let mut out = String::new();
+    if !related.is_empty() {
+        out += &format!(
+            "For reference, this is other code of the project:\n\n```rust\n{related}```\n\n"
+        );
+    }
+    if !printed.trim().is_empty() {
+        out += &format!(
+            "This is what a failing test printed:\n\n```text\n{}\n```\n\n",
+            printed.trim()
+        );
+    }
+    out + &question(code, test)
+}
+
 impl Task {
     /// The reply a perfect worker would give; what training teaches.
     pub fn answer(&self) -> String {

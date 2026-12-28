@@ -32,6 +32,10 @@ pub struct RunArgs {
     /// Stop after this many answers from the model
     #[arg(long, default_value_t = 8)]
     answers: usize,
+    /// Also show the model what the test printed and the types and functions
+    /// involved. Not yet proven to help.
+    #[arg(long)]
+    more_context: bool,
     /// auto, cpu or gpu
     #[arg(long, default_value = "auto")]
     device: Device,
@@ -68,6 +72,7 @@ pub fn run(home: &Path, store: &Store, args: &RunArgs, as_json: bool) -> Result<
     let limits = Limits {
         time: Duration::from_secs(args.minutes * 60),
         answers: args.answers,
+        more_context: args.more_context,
     };
     let end = Instant::now() + limits.time;
     let mut chat = None;
