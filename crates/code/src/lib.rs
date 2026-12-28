@@ -17,6 +17,8 @@ use std::{
 pub struct Limits {
     pub time: Duration,
     pub answers: usize,
+    /// Also show what the test printed and the code the function relies on
+    pub more_context: bool,
 }
 
 const TEST_LIMIT: Duration = Duration::from_secs(300);
@@ -59,9 +61,11 @@ pub fn repair(
     if failing.is_empty() {
         return Ok(Outcome::NothingFails);
     }
-    let mut all = Vec::new();
+    let (mut all, mut files) = (Vec::new(), Vec::new());
     for f in copy.rust_files()? {
-        all.extend(source::functions(&f, &copy.read(&f)?));
+        let text = copy.read(&f)?;
+        all.extend(source::functions(&f, &text));
+        files.push((f, text));
     }
     let mut answers = 0;
     // First the most likely answer for every suspect, then other attempts.
@@ -85,7 +89,14 @@ pub fn repair(
                 answers += 1;
                 say(&format!("trying to repair `{}` in {}", f.name, f.file));
                 let file = copy.read(&f.file)?;
-                let question = eval::question(&source::text_of(f, &file), &test_code);
+                let code = source::text_of(f, &file);
+                let question = if limits.more_context {
+                    let printed = before.messages.get(test).map_or("", String::as_str);
+                    let related = source::related(f, &all, &files, 3000);
+                    eval::question_with_context(&code, &test_code, printed, &related)
+                } else {
+                    eval::question(&code, &test_code)
+                };
                 let reply = ask(&question, attempt)?;
                 let mut step =
                     json!({"step": "answer", "function": f.name, "file": f.file, "test": test});

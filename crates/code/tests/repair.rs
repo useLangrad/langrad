@@ -43,6 +43,7 @@ fn project(name: &str) -> Folder {
 const LIMITS: Limits = Limits {
     time: Duration::from_secs(300),
     answers: 12,
+    more_context: false,
 };
 const GOOD: &str = "Here:\n```rust\npub fn total(&self) -> u64 {\n    let mut sum = 0;\n    for (_, cents, count) in &self.lines {\n        sum += cents * u64::from(*count);\n    }\n    sum\n}\n```";
 

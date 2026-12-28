@@ -10,6 +10,8 @@ pub struct Function {
     pub file: String,
     pub name: String,
     pub is_test: bool,
+    /// The type whose method it is
+    pub owner: Option<String>,
     /// Names of functions and methods it calls
     pub calls: BTreeSet<String>,
     /// The ones among them inside macros such as `assert_eq!`
@@ -21,6 +23,7 @@ pub struct Function {
 struct Finder<'a> {
     file: &'a str,
     in_tests: bool,
+    owner: Option<String>,
     found: Vec<Function>,
 }
 
@@ -80,6 +83,7 @@ impl Finder<'_> {
         self.found.push(Function {
             file: self.file.to_string(),
             name: name.to_string(),
+            owner: self.owner.clone(),
             is_test: self.in_tests || marked(attributes, "test"),
             calls: calls.all,
             checks: calls.in_macros,
@@ -95,6 +99,14 @@ impl Visit<'_> for Finder<'_> {
     fn visit_impl_item_fn(&mut self, f: &syn::ImplItemFn) {
         self.add(&f.attrs, &f.sig.ident, &f.block, f.span());
     }
+    fn visit_item_impl(&mut self, i: &syn::ItemImpl) {
+        let before = self.owner.take();
+        if let syn::Type::Path(p) = &*i.self_ty {
+            self.owner = p.path.segments.last().map(|s| s.ident.to_string());
+        }
+        syn::visit::visit_item_impl(self, i);
+        self.owner = before;
+    }
     fn visit_item_mod(&mut self, m: &syn::ItemMod) {
         let before = self.in_tests;
         self.in_tests |= marked(&m.attrs, "test");
@@ -103,16 +115,20 @@ impl Visit<'_> for Finder<'_> {
     }
 }
 
+fn in_source(file: &str) -> bool {
+    file.starts_with("src/") || file.contains("/src/")
+}
+
 /// Every function in one file. Files outside `src` hold tests or helpers for
 /// them and are never changed.
 pub fn functions(file: &str, text: &str) -> Vec<Function> {
     let Ok(tree) = syn::parse_file(text) else {
         return Vec::new();
     };
-    let in_source = file.starts_with("src/") || file.contains("/src/");
     let mut finder = Finder {
         file,
-        in_tests: !in_source,
+        in_tests: !in_source(file),
+        owner: None,
         found: Vec::new(),
     };
     finder.visit_file(&tree);
@@ -152,6 +168,95 @@ pub fn declaration(function: &str) -> Option<String> {
         f.vis.to_token_stream(),
         f.sig.to_token_stream()
     ))
+}
+
+/// Types and constants, by name, without descriptions and attributes.
+struct Definitions<'a> {
+    lines: Vec<&'a str>,
+    found: Vec<(String, String)>,
+}
+
+impl Definitions<'_> {
+    fn add(&mut self, name: &syn::Ident, from: proc_macro2::Span, whole: proc_macro2::Span) {
+        let part = &self.lines[from.start().line - 1..whole.end().line];
+        let margin = part.first().map_or(0, |l| indent(l));
+        let text = part
+            .iter()
+            .filter(|l| !l.trim_start().starts_with("//"))
+            .map(|l| l.get(margin.min(indent(l))..).unwrap_or_default());
+        let text = text.collect::<Vec<_>>().join("\n") + "\n";
+        self.found.push((name.to_string(), text));
+    }
+}
+
+impl Visit<'_> for Definitions<'_> {
+    fn visit_item_struct(&mut self, i: &syn::ItemStruct) {
+        self.add(&i.ident, i.struct_token.span(), i.span());
+    }
+    fn visit_item_enum(&mut self, i: &syn::ItemEnum) {
+        self.add(&i.ident, i.enum_token.span(), i.span());
+    }
+    fn visit_item_type(&mut self, i: &syn::ItemType) {
+        self.add(&i.ident, i.type_token.span(), i.span());
+    }
+    fn visit_item_const(&mut self, i: &syn::ItemConst) {
+        self.add(&i.ident, i.const_token.span(), i.span());
+    }
+    fn visit_item_static(&mut self, i: &syn::ItemStatic) {
+        self.add(&i.ident, i.static_token.span(), i.span());
+    }
+    fn visit_item_mod(&mut self, m: &syn::ItemMod) {
+        if !marked(&m.attrs, "test") {
+            syn::visit::visit_item_mod(self, m);
+        }
+    }
+}
+
+/// What the function relies on: definitions of the types and constants it
+/// names, and how the functions it calls are declared. At most `most` bytes;
+/// `files` holds every file with its text.
+pub fn related(f: &Function, all: &[Function], files: &[(String, String)], most: usize) -> String {
+    let Some((_, own)) = files.iter().find(|(name, _)| *name == f.file) else {
+        return String::new();
+    };
+    let used = text_of(f, own).parse().map(words).unwrap_or_default();
+    // Its own file first: names there are the most likely ones to be meant.
+    let mut sorted: Vec<_> = files.iter().filter(|(n, _)| in_source(n)).collect();
+    sorted.sort_by_key(|(n, _)| *n != f.file);
+    let mut parts: Vec<(String, String)> = Vec::new();
+    for (_, text) in &sorted {
+        let Ok(tree) = syn::parse_file(text) else {
+            continue;
+        };
+        let mut d = Definitions {
+            lines: text.lines().collect(),
+            found: Vec::new(),
+        };
+        d.visit_file(&tree);
+        parts.extend(
+            d.found
+                .into_iter()
+                .filter(|(n, _)| used.contains(n) || f.owner.as_ref() == Some(n)),
+        );
+    }
+    parts.sort_by_key(|(n, _)| f.owner.as_ref() != Some(n));
+    for (name, text) in &sorted {
+        for g in all.iter().filter(|g| {
+            g.file == *name && !g.is_test && f.calls.contains(&g.name) && g.name != f.name
+        }) {
+            parts.extend(
+                declaration(&text_of(g, text))
+                    .map(|d| (g.name.clone(), format!("{};\n", d.trim()))),
+            );
+        }
+    }
+    let (mut seen, mut out) = (BTreeSet::new(), String::new());
+    for (name, text) in parts {
+        if out.len() + text.len() <= most && seen.insert(name) {
+            out += &text;
+        }
+    }
+    out
 }
 
 /// Words a fix may not introduce: a small bug never needs them.
@@ -315,6 +420,26 @@ mod tests {
         assert_eq!(order(""), ["add", "helper"]);
         assert_eq!(order("fix helper please"), ["helper", "add"]);
         assert!(functions("tests/a.rs", "fn x() {}")[0].is_test);
+    }
+
+    #[test]
+    fn shows_what_a_function_relies_on() {
+        let other =
+            "/// Not needed\npub struct Q;\n/// Rate.\npub const RATE: i32 = 2;\npub struct P;\n";
+        let main = FILE.replace("helper(self.0) - n", "helper(self.0) - n * RATE");
+        let files = [
+            ("src/a.rs".to_string(), other.to_string()),
+            ("src/lib.rs".to_string(), main.clone()),
+        ];
+        let all = functions("src/lib.rs", &main);
+        assert_eq!(all[0].owner.as_deref(), Some("P"));
+        assert_eq!(all[1].owner, None);
+        let text = related(&all[0], &all, &files, 1000);
+        assert_eq!(
+            text,
+            "pub struct P(i32);\npub const RATE: i32 = 2;\nfn helper (x : i32) -> i32;\n"
+        );
+        assert_eq!(related(&all[0], &all, &files, 20), "pub struct P(i32);\n");
     }
 
     #[test]
