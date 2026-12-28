@@ -54,7 +54,7 @@ pub struct New {
 
 /// Open a database only this user can read. Each step changes its tables once;
 /// a new version of the app adds steps at the end and never edits old ones.
-fn open_private(path: &Path, steps: &[&str]) -> Result<Connection> {
+pub fn open_private(path: &Path, steps: &[&str]) -> Result<Connection> {
     if let Some(folder) = path.parent() {
         fs::create_dir_all(folder)?;
     }
@@ -107,7 +107,8 @@ fn read(r: &Row) -> rusqlite::Result<Correction> {
     })
 }
 
-fn now() -> Result<i64> {
+/// Seconds since 1970.
+pub fn now() -> Result<i64> {
     let t = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH)?;
     Ok(t.as_secs() as i64)
 }

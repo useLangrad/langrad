@@ -136,6 +136,15 @@ enum Cmd {
         #[command(subcommand)]
         command: schedule::Nights,
     },
+    /// Show what workers did, what was refused and what you approved
+    Activity {
+        /// How many actions to show
+        #[arg(long, default_value_t = 30)]
+        last: u32,
+        /// Erase the whole record
+        #[arg(long)]
+        erase: bool,
+    },
     /// Stop all work at once and refuse new work until `resume`
     Stop,
     /// Allow work again after `stop`
@@ -313,6 +322,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Train(args) => training::train(&home, &store, &args, cli.json),
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
+        Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),
         Cmd::Report { worker } => night::show(&home, &worker, cli.json),

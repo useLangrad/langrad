@@ -1,6 +1,8 @@
 //! Proposed changes. The user's project is only touched by `apply` and `undo`,
 //! and `apply` needs approval of exactly this change, which works once.
 
+use policy::{Action, Gate};
+
 use crate::{
     project::digest,
     source::{self, Function},
@@ -46,22 +48,28 @@ pub struct Change {
     pub state: State,
 }
 
-pub struct Changes(PathBuf);
+pub struct Changes {
+    home: PathBuf,
+    folder: PathBuf,
+}
 
 impl Changes {
     pub fn open(home: &Path) -> Result<Self> {
-        let dir = home.join("changes");
-        fs::create_dir_all(&dir)?;
-        Ok(Self(dir))
+        let folder = home.join("changes");
+        fs::create_dir_all(&folder)?;
+        Ok(Self {
+            home: home.to_path_buf(),
+            folder,
+        })
     }
 
     fn path(&self, id: u32) -> PathBuf {
-        self.0.join(format!("{id}.json"))
+        self.folder.join(format!("{id}.json"))
     }
 
     /// One change operation at a time, across all running programs.
     fn lock(&self) -> Result<fs::File> {
-        let f = fs::File::create(self.0.join("lock"))?;
+        let f = fs::File::create(self.folder.join("lock"))?;
         f.lock()?;
         Ok(f)
     }
@@ -81,7 +89,7 @@ impl Changes {
 
     pub fn list(&self) -> Result<Vec<Change>> {
         let mut out = Vec::new();
-        for e in fs::read_dir(&self.0)? {
+        for e in fs::read_dir(&self.folder)? {
             let p = e?.path();
             if p.extension().is_some_and(|x| x == "json") {
                 out.push(
@@ -109,24 +117,24 @@ impl Changes {
             "change {id} was already {}; ask the worker again for a new one",
             word(c.state)
         );
-        ensure!(
-            approval == c.approval(),
-            "this approval is for a different change; nothing was changed"
-        );
-        let target = c.target()?;
-        let now = fs::read(&target)?;
-        let resumed = c.state == State::Applying && now == c.after.as_bytes();
-        ensure!(
-            resumed || now == c.before.as_bytes(),
-            "{} was edited since this change was made; nothing was changed",
-            c.file
-        );
-        c.state = State::Applying;
-        self.save(&c)?;
-        write_safely(&target, c.after.as_bytes())?;
-        c.state = State::Applied;
-        self.save(&c)?;
-        Ok(c)
+        let gate = Gate::open(&self.home, &format!("apply change {id}"))?;
+        let (about, subject) = (c.about(), c.subject());
+        gate.act_approved(Action::WriteProject, &about, &subject, approval, || {
+            let target = c.target()?;
+            let now = fs::read(&target)?;
+            let resumed = c.state == State::Applying && now == c.after.as_bytes();
+            ensure!(
+                resumed || now == c.before.as_bytes(),
+                "{} was edited since this change was made; nothing was changed",
+                c.file
+            );
+            c.state = State::Applying;
+            self.save(&c)?;
+            write_safely(&target, c.after.as_bytes())?;
+            c.state = State::Applied;
+            self.save(&c)?;
+            Ok(c)
+        })
     }
 
     /// Put the file back exactly as it was.
@@ -144,10 +152,13 @@ impl Changes {
             "{} was edited after this change; undoing would lose those edits, so nothing was changed",
             c.file
         );
-        write_safely(&target, c.before.as_bytes())?;
-        c.state = State::Undone;
-        self.save(&c)?;
-        Ok(c)
+        let gate = Gate::open(&self.home, &format!("undo change {id}"))?;
+        gate.act(Action::Undo, &c.about(), || {
+            write_safely(&target, c.before.as_bytes())?;
+            c.state = State::Undone;
+            self.save(&c)?;
+            Ok(c)
+        })
     }
 
     pub fn reject(&self, id: u32) -> Result<Change> {
@@ -224,7 +235,7 @@ impl Change {
     }
 
     /// Identifies exactly this edit of exactly this file.
-    pub fn approval(&self) -> String {
+    fn subject(&self) -> String {
         let parts = [
             self.id.to_string(),
             self.workspace.to_string_lossy().into_owned(),
@@ -232,7 +243,16 @@ impl Change {
             digest(self.before.as_bytes()),
             digest(self.after.as_bytes()),
         ];
-        digest(parts.join("\0").as_bytes())[..16].to_string()
+        parts.join("\0")
+    }
+
+    /// The code that approves writing this change into the project.
+    pub fn approval(&self) -> String {
+        policy::approval(Action::WriteProject, &self.subject())
+    }
+
+    fn about(&self) -> String {
+        format!("{} in {}", self.file, self.workspace.display())
     }
 
     /// The file to change, refusing anything outside the project.
