@@ -23,7 +23,21 @@ Only with the [tuning set](tuning-set.md): 78 bugs and 40 general questions, eac
 2. Of the rest, the one that fixes the most tuning bugs is chosen. With a tie, the one with fewer passes, then the lower learning rate, then the lower rank.
 3. If none is left, or none fixes more bugs than the untrained model, no setting is chosen and that is reported.
 
-The general questions are answered: 34 of 40 untrained, 34 with a, 33 each with b, c and d, so all four stay in. The bugs are not scored yet. That none may be chosen without fixing more bugs than the untrained model was added at this point.
+Rule 3 was completed with "or none fixes more bugs than the untrained model" after the general questions were scored and before the bugs were.
+
+## Result: b, on weak evidence
+
+| | Tuning bugs, of 78 | Newly fixed | No longer fixed | General questions, of 40 |
+|---|---|---|---|---|
+| Untrained | 24 | | | 34 |
+| a | 28 | 13 | 9 | 34 |
+| **b** | **29** | 12 | 7 | 33 |
+| c | 29 | 12 | 7 | 33 |
+| d | 29 | 10 | 5 | 33 |
+
+b, c and d fix the same number. b and d need one pass instead of three, and b has the lower learning rate, so the rule picks **b**.
+
+No setting is better than the untrained model by more than luck could explain (p between 0.15 and 0.26, exact one-sided McNemar test), and the four hardly differ. Also, 13 answers of the untrained model held several code blocks and 11 of these were not counted as fixed; only the first block is scored. The trained versions always gave one block. Part of the gain may be this habit and not better repairs.
 
 ## Afterwards
 
