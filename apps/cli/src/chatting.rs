@@ -311,6 +311,7 @@ impl Session<'_> {
             why: String::new(),
             family: "chat".into(),
             language: String::new(),
+            ..New::default()
         })?;
         corrections::saved(id, removed);
         Ok(())

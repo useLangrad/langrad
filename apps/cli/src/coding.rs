@@ -196,6 +196,12 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
     Ok(())
 }
 
+/// Runs the first test that showed the problem.
+fn test_command(fixed: &[String]) -> String {
+    let name = fixed.first().and_then(|t| t.rsplit(' ').next());
+    name.map_or_else(String::new, |n| format!("cargo test -- --exact {n}"))
+}
+
 fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result<()> {
     let Some(lesson) = c.lesson()? else {
         if as_json {
@@ -215,6 +221,13 @@ fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result
         why: format!("own fix of `{}` in {}", c.function, c.file),
         family: "bug fixes".into(),
         language: "rust".into(),
+        source: format!(
+            "{} before change {}, SHA-256 {}",
+            c.file,
+            c.id,
+            code::project::digest(c.before.as_bytes())
+        ),
+        command: test_command(&c.fixed),
     })?;
     if allow_training {
         db.approve(id, true)?;

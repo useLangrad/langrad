@@ -115,6 +115,7 @@ pub fn correct(home: &Path, a: &CorrectArgs, as_json: bool) -> Result<()> {
         why: a.why.clone(),
         family: a.family.clone(),
         language: a.language.clone(),
+        ..New::default()
     })?;
     if as_json {
         println!("{}", json!({"id": id, "secrets_removed": removed}));
@@ -177,6 +178,9 @@ pub fn run(home: &Path, command: Command, as_json: bool) -> Result<()> {
             println!("RIGHT ANSWER\n{}\n", c.right);
             if !c.why.is_empty() {
                 println!("WHY\n{}\n", c.why);
+            }
+            if !c.source.is_empty() {
+                println!("SEEN IN\n{}\n{}\n", c.source, c.command);
             }
             for r in runs {
                 println!("used by {r}");
