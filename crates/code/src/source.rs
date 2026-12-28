@@ -160,6 +160,69 @@ pub fn meaning(function: &str) -> Option<String> {
     Some(f.block.to_token_stream().to_string())
 }
 
+/// What a function calls, by name; variables are not included.
+#[derive(Default)]
+struct Called(BTreeSet<String>);
+
+impl Visit<'_> for Called {
+    fn visit_expr_call(&mut self, c: &syn::ExprCall) {
+        if let syn::Expr::Path(p) = &*c.func {
+            self.0
+                .extend(p.path.segments.last().map(|s| s.ident.to_string()));
+        }
+        syn::visit::visit_expr_call(self, c);
+    }
+    fn visit_expr_method_call(&mut self, m: &syn::ExprMethodCall) {
+        self.0.insert(m.method.to_string());
+        syn::visit::visit_expr_method_call(self, m);
+    }
+    fn visit_macro(&mut self, m: &syn::Macro) {
+        self.0
+            .extend(m.path.segments.last().map(|s| s.ident.to_string()));
+    }
+}
+
+/// Calls that can end the program when something unexpected happens.
+const CAN_PANIC: &[&str] = &["unwrap", "expect", "panic", "todo", "unimplemented"];
+
+/// Things in a new version of a function that tests may not notice.
+pub fn doubts(name: &str, before: &str, after: &str) -> Vec<String> {
+    let called = |text: &str| {
+        let mut c = Called::default();
+        if let Ok(f) = syn::parse_str::<syn::ImplItemFn>(text) {
+            c.visit_block(&f.block);
+        }
+        c.0
+    };
+    let (old, new) = (called(before), called(after));
+    let list = |names: Vec<&String>| -> String {
+        let quoted: Vec<String> = names.iter().map(|n| format!("`{n}`")).collect();
+        quoted.join(", ")
+    };
+    let gone: Vec<&String> = old
+        .difference(&new)
+        .filter(|n| !CAN_PANIC.contains(&n.as_str()))
+        .collect();
+    let risky: Vec<&String> = new
+        .difference(&old)
+        .filter(|n| CAN_PANIC.contains(&n.as_str()))
+        .collect();
+    let mut out = Vec::new();
+    if !gone.is_empty() {
+        out.push(format!(
+            "`{name}` no longer uses {}. Was that part of the problem, or a safeguard?",
+            list(gone)
+        ));
+    }
+    if !risky.is_empty() {
+        out.push(format!(
+            "`{name}` now uses {}, which can end the program",
+            list(risky)
+        ));
+    }
+    out
+}
+
 /// How the function is declared, without its description.
 pub fn declaration(function: &str) -> Option<String> {
     let f: syn::ImplItemFn = syn::parse_str(function).ok()?;
@@ -420,6 +483,20 @@ mod tests {
         assert_eq!(order(""), ["add", "helper"]);
         assert_eq!(order("fix helper please"), ["helper", "add"]);
         assert!(functions("tests/a.rs", "fn x() {}")[0].is_test);
+    }
+
+    #[test]
+    fn doubts_name_lost_safeguards_and_new_risks() {
+        let f = |body: &str| format!("fn f(a: u64, b: u64) -> u64 {{ {body} }}");
+        let old = f("a - a * b.min(100) / 10");
+        let doubts = |new: &str| doubts("f", &old, &f(new));
+        assert!(doubts("a - a * b.min(100) / 100").is_empty());
+        let lost = doubts("let d = a * b / 100; a - d");
+        assert_eq!(lost.len(), 1);
+        assert!(lost[0].contains("`min`"), "{lost:?}");
+        let risky = doubts("a.checked_sub(a * b.min(100) / 100).unwrap()");
+        assert_eq!(risky.len(), 1);
+        assert!(risky[0].contains("`unwrap`"), "{risky:?}");
     }
 
     #[test]

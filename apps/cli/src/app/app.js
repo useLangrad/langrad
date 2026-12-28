@@ -282,6 +282,7 @@ function changeCard(c) {
     diff,
     el("p", { className: "told", textContent: `Now passes in the closed copy: ${names(c.fixed)}` }));
   if (c.remaining.length) card.append(el("p", { className: "told wrong", textContent: `Still fails: ${names(c.remaining)}` }));
+  for (const d of c.doubts) card.append(el("p", { className: "told look", textContent: "Look at this: " + d.replaceAll("`", "") }));
   if (c.state === "applied") bar.append(learnButton(c, told));
   card.append(bar, told);
   return card;
