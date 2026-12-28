@@ -236,6 +236,9 @@ impl Copy {
             args: &[
                 "test",
                 "--workspace",
+                // Examples in documentation are left out: each one is built
+                // separately, which takes minutes in larger projects.
+                "--tests",
                 "--offline",
                 "--no-fail-fast",
                 "--color=never",

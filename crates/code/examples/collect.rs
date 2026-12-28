@@ -1,6 +1,6 @@
 //! Finds real bug fixes in the history of cloned projects: commits that change
 //! the body of exactly one function and also change tests. Each is kept only
-//! if a test fails with the old body and every test passes with the new one.
+//! if the old body makes tests fail that pass with the new one.
 //!
 //! usage: collect FOLDER_OF_CLONES CASES.jsonl [MOST_PER_PROJECT]
 
@@ -158,21 +158,15 @@ fn export(repo: &Path, commit: &str, to: &Path) -> Result<()> {
 fn check(repo: &Path, c: &Candidate, work: &Path) -> Result<Vec<String>> {
     let (buggy, fixed) = prepare(repo, c, work)?;
     let copy = Copy::new(work)?;
-    let limit = Duration::from_secs(150);
+    let limit = Duration::from_secs(300);
     copy.write(&c.file, &fixed)?;
     let good = copy.test(limit)?;
-    ensure!(
-        good.finished && good.failing().is_empty(),
-        "fixed version does not pass"
-    );
+    ensure!(good.finished, "fixed version does not build or finish");
     copy.write(&c.file, &buggy)?;
     let bad = copy.test(limit)?;
     ensure!(bad.finished, "old version does not build");
     let failing: Vec<String> = bad.failing().into_iter().map(str::to_string).collect();
-    ensure!(
-        failing.iter().any(|t| !t.starts_with("doc ")) && good.improves(&bad),
-        "no test notices the bug"
-    );
+    ensure!(good.improves(&bad), "no test notices the bug");
     Ok(failing)
 }
 
@@ -189,7 +183,7 @@ fn main() -> Result<()> {
     let out = Mutex::new(fs::File::create(&args[1])?);
     let temp = std::env::temp_dir().canonicalize()?;
     std::thread::scope(|s| {
-        for _ in 0..3 {
+        for _ in 0..2 {
             s.spawn(|| {
                 loop {
                     let Some(repo) = queue.lock().unwrap().next() else {

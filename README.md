@@ -17,6 +17,12 @@ cargo run --release -p langrad -- run developer --workspace fixtures/project    
 cargo run --release -p langrad -- changes apply 1                                    # asks first
 ```
 
+To chat, open Langrad in your browser. Everything stays on your computer:
+
+```sh
+cargo run --release -p langrad -- app
+```
+
 ## Checks
 
 ```sh

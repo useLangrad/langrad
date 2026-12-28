@@ -173,7 +173,7 @@ pub fn chat(home: &Path, store: &Store, a: &ChatArgs) -> Result<()> {
     }
 }
 
-fn about_user(home: &Path, worker: &str) -> Result<String> {
+pub fn about_user(home: &Path, worker: &str) -> Result<String> {
     let notes: Vec<String> = Chats::open(home)?
         .notes()?
         .into_iter()

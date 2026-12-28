@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Langrad</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside id="side" aria-label="Chats">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>Langrad</div>
+  <button id="new" class="wide">New chat</button>
+  <button id="temp" class="wide quiet">Temporary chat</button>
+  <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
+  <nav id="chats" aria-label="Saved chats"></nav>
+  <button id="notes-open" class="wide quiet">Memory</button>
+</aside>
+<main>
+  <header>
+    <button id="menu" class="icon" aria-label="Show chats">&#9776;</button>
+    <h1 id="title">New chat</h1>
+    <label class="pick"><span class="sr">Answer with</span><select id="who"></select></label>
+  </header>
+  <section id="talk" aria-live="polite"></section>
+  <form id="ask">
+    <div class="box">
+      <textarea id="text" rows="1" placeholder="Ask anything" aria-label="Your message"></textarea>
+      <button id="send" type="submit">Send</button>
+    </div>
+    <p id="foot"></p>
+  </form>
+</main>
+<dialog id="notes" aria-labelledby="notes-title">
+  <h2 id="notes-title">Memory</h2>
+  <p>Notes used in every saved chat. Temporary chats do not use them.</p>
+  <ul id="note-list"></ul>
+  <form id="note-form">
+    <input id="note-text" maxlength="500" placeholder="For example: I prefer short answers" aria-label="New note">
+    <button type="submit">Remember</button>
+  </form>
+  <button id="notes-close" class="quiet">Close</button>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

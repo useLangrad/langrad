@@ -15,4 +15,5 @@ code = { path = "../../crates/code" }
 eval = { path = "../../crates/eval" }
 engine = { path = "../../crates/engine" }
 learn = { path = "../../crates/learn" }
+tiny_http = "0.12"
 ureq = "3"
