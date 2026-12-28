@@ -32,3 +32,14 @@ On 28 December 2026, after the first search had found 11 bugs: examples in docum
 - Qwen3 may have seen these projects, fixes included, during its original training.
 - Only bugs inside one function, in small and well tested libraries.
 - Passing the tests does not prove that a repair is right.
+
+## A second look: which function, and how much context
+
+Written 28 December 2026 at 17:35, before any of these runs, but after seeing the first 35 bugs of the exam. There the right function was reached in only a third of them, so the program that chooses functions was rewritten. It was not adjusted to these bugs.
+
+The same bugs are given to the version from training run 1 (chosen because it is the first) twice more with the new program, same limits:
+
+- **new order:** the plain question. Compared with the exam's run 1: how often is the right function reached, how many bugs are repaired?
+- **new order and more context:** `--more-context` also shows what the test printed and the code the function relies on. Compared with the new order alone.
+
+Both comparisons are reported with an exact McNemar test, whatever the outcome. They are **exploratory**: the bugs are no longer new, and only one version is tried. They can decide what to test next. They cannot support a claim, and they do not change the result of the exam above.
