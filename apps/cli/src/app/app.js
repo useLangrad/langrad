@@ -490,8 +490,7 @@ async function showWorkers() {
   working(false);
   const [models, workers, corrections] = await Promise.all([get("models"), get("workers"), get("corrections")]);
   const here = $("talk");
-  const at = here.scrollTop;
-  const again = async () => { await fillWho(); await showWorkers(); here.scrollTop = at; };
+  const again = async () => { const at = here.scrollTop; await fillWho(); await showWorkers(); here.scrollTop = at; };
   const ready = models.filter((m) => m.installed);
   const parts = [];
   if (!ready.length) {

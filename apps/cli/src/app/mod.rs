@@ -42,6 +42,9 @@ pub struct AppArgs {
     /// Port on this computer
     #[arg(long, default_value_t = 4711)]
     port: u16,
+    /// End when the program that started this one closes its input
+    #[arg(long, hide = true)]
+    until_closed: bool,
     /// Only print the address
     #[arg(long)]
     no_open: bool,
@@ -127,6 +130,14 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
     });
     let url = format!("http://{}/#{}", app.address, app.key);
     println!("Langrad is open at {url}\nPress Ctrl-C here to close it.");
+    if a.until_closed {
+        std::thread::spawn(|| {
+            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+            sandbox::stop_all();
+            code::project::remove_copies();
+            std::process::exit(0);
+        });
+    }
     if !a.no_open {
         let _ = Command::new("open").arg(&url).status();
     }
