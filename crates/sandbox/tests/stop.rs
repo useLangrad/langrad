@@ -25,6 +25,7 @@ fn a_stop_ends_running_programs_and_refuses_new_ones() {
             may_fork: true,
             log: &log,
             limit: Duration::from_secs(20),
+            stop: &|| false,
             file_megabytes: 1,
         })
     };

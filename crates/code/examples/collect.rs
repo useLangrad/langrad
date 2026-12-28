@@ -164,10 +164,10 @@ fn check(repo: &Path, c: &Candidate, work: &Path) -> Result<Vec<String>> {
     let copy = Copy::new(work)?;
     let limit = Duration::from_secs(300);
     copy.write(&c.file, &fixed)?;
-    let good = copy.test(limit)?;
+    let good = copy.test(limit, &|| false)?;
     ensure!(good.finished, "fixed version does not build or finish");
     copy.write(&c.file, &buggy)?;
-    let bad = copy.test(limit)?;
+    let bad = copy.test(limit, &|| false)?;
     ensure!(bad.finished, "old version does not build");
     let failing: Vec<String> = bad.failing().into_iter().map(str::to_string).collect();
     ensure!(good.improves(&bad), "no test notices the bug");

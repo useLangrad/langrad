@@ -133,6 +133,7 @@ impl Runner {
             may_fork,
             log: &work.join("output.log"),
             limit,
+            stop: &|| false,
             file_megabytes: 64,
         })
     }

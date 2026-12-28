@@ -233,7 +233,7 @@ impl Copy {
 
     /// Build and run all tests in the sandbox. A build failure gives a run
     /// that did not finish.
-    pub fn test(&self, limit: Duration) -> Result<TestRun> {
+    pub fn test(&self, limit: Duration, stop: &dyn Fn() -> bool) -> Result<TestRun> {
         let work = self.root.join("work");
         let (build, cargo) = (work.join("build"), work.join("cargo"));
         let mut readable = vec![self.rust.clone()];
@@ -272,11 +272,15 @@ impl Copy {
             may_fork: true,
             log: &self.root.join("outside/tests.log"),
             limit,
+            stop,
             file_megabytes: 1024,
         })?;
         Ok(match run {
             None => TestRun {
-                log: format!("the tests took longer than {} seconds", limit.as_secs()),
+                log: format!(
+                    "the tests were stopped, or took longer than {} seconds",
+                    limit.as_secs()
+                ),
                 ..TestRun::default()
             },
             Some((_, log)) => read_tests(&log),

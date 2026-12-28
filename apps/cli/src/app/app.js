@@ -22,6 +22,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
+let projects = false;  // whether the projects are on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -74,6 +75,9 @@ function render(into, text) {
 
 function show() {
   const talk = $("talk");
+  projects = false;
+  $("ask").hidden = false;
+  $("export").hidden = !turns.length;
   talk.replaceChildren();
   $("title").textContent = temporary ? "Temporary chat" : turns[0]?.question || "New chat";
   $("foot").textContent = temporary
@@ -155,7 +159,7 @@ function fix(bar, turn) {
 function working(on) {
   busy = on;
   $("send").textContent = on ? "Stop" : "Send";
-  $("who").disabled = on || turns.length > 0;
+  $("who").disabled = on || (!projects && turns.length > 0);
 }
 
 async function send(question, again = false) {
@@ -174,16 +178,9 @@ async function send(question, again = false) {
   talk.scrollTop = talk.scrollHeight;
   let text = "", info = "", note = "", failed = null;
   try {
-    const r = await call("send", { chat, temporary, who: $("who").value, question, again, turns: temporary ? turns : [] });
-    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
-    let rest = "";
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      const lines = (rest + value).split("\n");
-      rest = lines.pop();
+    await stream("send", { chat, temporary, who: $("who").value, question, again, turns: temporary ? turns : [] }, (messages) => {
       const near = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 80;
-      for (const m of lines.map((l) => JSON.parse(l))) {
+      for (const m of messages) {
         if (m.loading) note = "Starting the model. This takes a few seconds the first time.";
         if (m.text) text += m.text;
         if (m.error) failed = m.error;
@@ -198,7 +195,7 @@ async function send(question, again = false) {
       render(body, text);
       if (!text && note) body.append(el("p", { className: "told", textContent: note }));
       if (near) talk.scrollTop = talk.scrollHeight;
-    }
+    });
     if (!info && !failed) failed = "The answer was interrupted.";
   } catch (err) {
     failed = err.message;
@@ -214,6 +211,7 @@ async function send(question, again = false) {
     talk.querySelectorAll(".tools button").forEach((b) => b.textContent === "Try again" && b.remove());
     tools(body, turn, true, info);
     if (!temporary) $("title").textContent = turns[0].question;
+    $("export").hidden = false;
     talk.scrollTop = talk.scrollHeight;
   }
   working(false);
@@ -228,6 +226,170 @@ function start(temp) {
   chats();
   $("side").classList.remove("show");
   $("text").focus();
+}
+
+// ---- projects
+
+// Calls `on` for every message of a streamed reply.
+async function stream(path, body, on) {
+  const reader = (await call(path, body)).body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split("\n");
+    rest = lines.pop();
+    on(lines.map((l) => JSON.parse(l)));
+  }
+}
+
+const words = { proposed: "Waiting for you", applying: "Partly applied", applied: "In use", undone: "Undone", rejected: "Refused" };
+
+function changeCard(c) {
+  const card = el("article", { className: "change" });
+  const told = el("p", { className: "told", role: "status" });
+  const bar = el("div", { className: "acts" });
+  const act = (name, path, body, quiet) => {
+    const b = el("button", { type: "button", textContent: name, className: quiet ? "quiet" : "" });
+    b.onclick = async () => {
+      bar.querySelectorAll("button").forEach((x) => (x.disabled = true));
+      try {
+        const next = changeCard(await get(path, { change: c.id, ...body }));
+        card.replaceWith(next);
+        next.querySelector("button")?.focus({ preventScroll: true });
+      } catch (err) {
+        told.textContent = err.message;
+        told.className = "told wrong";
+        bar.querySelectorAll("button").forEach((x) => (x.disabled = false));
+      }
+    };
+    bar.append(b);
+  };
+  if (c.state === "proposed") {
+    act("Use this change", "apply", { approval: c.approval });
+    act("Refuse", "reject", {}, true);
+  }
+  if (c.state === "applying") act("Finish", "apply", { approval: c.approval });
+  if (c.state === "applied" || c.state === "applying") act("Undo", "undo", {}, true);
+  const diff = el("pre", { className: "diff", tabIndex: 0 });
+  for (const line of c.diff.trimEnd().split("\n").slice(2)) {
+    diff.append(el("span", { className: line[0] === "+" ? "add" : line[0] === "-" ? "cut" : "", textContent: line + "\n" }));
+  }
+  const names = (tests) => tests.map((t) => t.split(" ").pop()).join(", ");
+  card.append(
+    el("h3", {}, el("code", { textContent: c.function }), ` in ${c.file}`),
+    el("p", { className: "told", textContent: `${words[c.state]}. By ${c.worker}, in ${c.workspace}` }),
+    diff,
+    el("p", { className: "told", textContent: `Now passes in the closed copy: ${names(c.fixed)}` }));
+  if (c.remaining.length) card.append(el("p", { className: "told wrong", textContent: `Still fails: ${names(c.remaining)}` }));
+  if (c.state === "applied") bar.append(learnButton(c, told));
+  card.append(bar, told);
+  return card;
+}
+
+// After the user wrote a better version by hand.
+function learnButton(c, told) {
+  const b = el("button", { type: "button", className: "quiet", textContent: "I wrote a better version" });
+  b.onclick = () => {
+    const may = el("input", { type: "checkbox" });
+    const save = el("button", { type: "button", textContent: "Save my version as a correction" });
+    save.onclick = async () => {
+      try {
+        const r = await get("learn", { change: c.id, may_train: may.checked });
+        told.className = "told";
+        told.textContent = r.id === null ? "Your project still has the worker's version, so there is nothing to correct."
+          : `Correction ${r.id} saved. ` + (may.checked ? "Your worker may use it the next time it trains." : "It will not be used for training.");
+      } catch (err) {
+        told.textContent = err.message;
+        told.className = "told wrong";
+      }
+    };
+    b.replaceWith(el("div", { className: "learn" },
+      el("p", { className: "told", textContent: "Change the function in your editor first. Langrad then compares it with the worker's version." }),
+      el("label", { className: "check" }, may, "My worker may learn from this on this computer"), save));
+  };
+  return b;
+}
+
+async function showProjects() {
+  if (busy) return;
+  [chat, temporary, turns, projects] = [null, false, [], true];
+  $("side").classList.remove("show");
+  $("title").textContent = "Projects";
+  $("ask").hidden = true;
+  $("export").hidden = true;
+  working(false);
+  const folder = el("input", { id: "folder", placeholder: "/Users/you/my-project", spellcheck: false, required: true });
+  const goal = el("input", { id: "goal", value: "Fix the failing tests", required: true });
+  const pick = el("button", { type: "button", className: "quiet", textContent: "Choose" });
+  const go = el("button", { textContent: "Start" });
+  const log = el("ol", { className: "steps", ariaLive: "polite" });
+  const result = el("div", { className: "result" });
+  const old = el("div");
+  const form = el("form", { className: "job" },
+    el("label", { htmlFor: "folder", textContent: "Folder of the Rust project" }), el("div", { className: "line" }, folder, pick),
+    el("label", { htmlFor: "goal", textContent: "What should be done? Functions you name are tried first" }), goal, go);
+  $("talk").replaceChildren(
+    el("div", { className: "intro" }, el("h2", { textContent: "Repair a project" }),
+      el("p", { textContent: "Your worker works in a closed copy, without internet. Your project changes only when you say yes." })),
+    form, log, result, old);
+  $("talk").scrollTop = 0;
+  const list = async (except) => {
+    const all = (await get("changes")).filter((c) => c.id !== except);
+    old.replaceChildren(...(all.length ? [el("h2", { textContent: "Earlier changes" }), ...all.map(changeCard)] : []));
+  };
+  pick.onclick = async () => {
+    pick.disabled = true;
+    try {
+      const r = await get("folder");
+      if (r.path) folder.value = r.path;
+    } catch (err) {
+      result.replaceChildren(el("p", { className: "told wrong", textContent: err.message }));
+    }
+    pick.disabled = false;
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return void call("stop");
+    working(true);
+    go.textContent = "Stop";
+    log.replaceChildren();
+    result.replaceChildren();
+    const step = (text) => {
+      log.querySelector(".live")?.classList.remove("live");
+      log.append(el("li", { className: "live", textContent: text }));
+    };
+    let last = null;
+    try {
+      await stream("repair", { who: $("who").value, workspace: folder.value, goal: goal.value }, (messages) => {
+        for (const m of messages) {
+          if (m.loading) step("starting the model");
+          if (m.step) step(m.step.trim());
+          if (m.done || m.error) last = m;
+        }
+      });
+    } catch (err) {
+      last = { error: err.message };
+    }
+    log.querySelector(".live")?.classList.remove("live");
+    const say = (text, wrong) => result.replaceChildren(el("p", { className: "told" + (wrong ? " wrong" : ""), textContent: text }));
+    if (last?.change) result.replaceChildren(changeCard(last.change));
+    else if (last?.nothing_fails) say("All tests already pass, so there is nothing to repair.");
+    else if (last?.gave_up) say(`No repair found: ${last.gave_up}. Your project was not changed.`, true);
+    else if (last?.error === "stopped") say("Stopped. Your project was not changed.");
+    else say(last?.error || "The work was interrupted. Your project was not changed.", true);
+    go.textContent = "Start";
+    working(false);
+    if (projects) list(last?.change?.id).catch(() => {});
+  };
+  chats();
+  await list();
+}
+
+function save(name, text) {
+  const link = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/markdown" })), download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
 // ---- saved chats and notes
@@ -296,6 +458,9 @@ $("text").oninput = () => {
 };
 $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
+$("projects").onclick = () => showProjects().catch((err) => $("talk").append(el("p", { className: "told wrong", textContent: err.message })));
+$("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
+  turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
 $("search").oninput = () => chats();
 $("menu").onclick = () => $("side").classList.toggle("show");
 $("talk").onclick = () => $("side").classList.remove("show");

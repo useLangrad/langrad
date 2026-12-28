@@ -7,7 +7,7 @@ use code::{
     Limits, Outcome,
     change::{Change, Changes, State, word},
 };
-use engine::{Device, SamplerConfig, store::Store};
+use engine::{Chat, Device, SamplerConfig, store::Store};
 use learn::{Corrections, New};
 use serde_json::json;
 use std::{
@@ -67,9 +67,33 @@ pub enum Command {
     Undo { id: u32 },
 }
 
+/// First the most likely answer, then others.
+pub fn ask_for_fix(
+    chat: &mut Chat,
+    question: &str,
+    attempt: usize,
+    stop: &dyn Fn() -> bool,
+) -> Result<String> {
+    let sampling = SamplerConfig {
+        temperature: if attempt == 0 { 0.0 } else { 0.7 },
+        top_p: 0.8,
+        top_k: 20,
+        seed: attempt as u64,
+    };
+    let answer = chat.ask(question, 800, sampling, |_| {
+        if stop() {
+            ControlFlow::Break(())
+        } else {
+            ControlFlow::Continue(())
+        }
+    })?;
+    Ok(answer.text)
+}
+
 pub fn run(home: &Path, store: &Store, args: &RunArgs, as_json: bool) -> Result<()> {
     let active = workers::active(home, &args.worker)?;
     let limits = Limits {
+        stop: &|| false,
         time: Duration::from_secs(args.minutes * 60),
         answers: args.answers,
         more_context: args.more_context,
@@ -94,23 +118,8 @@ pub fn run(home: &Path, store: &Store, args: &RunArgs, as_json: bool) -> Result<
                     active.adapter.as_deref(),
                 )?);
             }
-            let sampling = SamplerConfig {
-                temperature: if attempt == 0 { 0.0 } else { 0.7 },
-                top_p: 0.8,
-                top_k: 20,
-                seed: attempt as u64,
-            };
-            let answer =
-                chat.as_mut()
-                    .expect("just loaded")
-                    .ask(question, 800, sampling, |_| {
-                        if Instant::now() > end {
-                            ControlFlow::Break(())
-                        } else {
-                            ControlFlow::Continue(())
-                        }
-                    })?;
-            Ok(answer.text)
+            let chat = chat.as_mut().expect("just loaded");
+            ask_for_fix(chat, question, attempt, &|| Instant::now() > end)
         },
         |line| eprintln!("{line}"),
     )?;
@@ -240,18 +249,15 @@ fn test_command(fixed: &[String]) -> String {
     name.map_or_else(String::new, |n| format!("cargo test -- --exact {n}"))
 }
 
-fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result<()> {
+/// Save the user's own version as a correction. Returns its number and how
+/// many secrets were removed, or `None` if the worker's version was kept.
+pub fn learn_from(home: &Path, c: &Change, allow_training: bool) -> Result<Option<(i64, usize)>> {
     let Some(lesson) = c.lesson()? else {
-        if as_json {
-            println!("{}", json!({"correction": null}));
-        } else {
-            println!("you kept the worker's version, so there is nothing to correct");
-        }
-        return Ok(());
+        return Ok(None);
     };
     let block = |code: &str| format!("```rust\n{code}```");
     let db = Corrections::open(home)?;
-    let (id, removed) = db.add(&New {
+    let saved = db.add(&New {
         model: c.worker.clone(),
         prompt: c.question.clone(),
         wrong: block(&lesson.wrong),
@@ -268,14 +274,22 @@ fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result
         command: test_command(&c.fixed),
     })?;
     if allow_training {
-        db.approve(id, true)?;
+        db.approve(saved.0, true)?;
     }
-    if as_json {
-        println!("{}", json!({"correction": id, "may_train": allow_training}));
-    } else if allow_training {
-        println!("saved correction {id}; the worker may learn from it on this computer");
-    } else {
-        corrections::saved(id, removed);
+    Ok(Some(saved))
+}
+
+fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result<()> {
+    match learn_from(home, c, allow_training)? {
+        None if as_json => println!("{}", json!({"correction": null})),
+        None => println!("you kept the worker's version, so there is nothing to correct"),
+        Some((id, _)) if as_json => {
+            println!("{}", json!({"correction": id, "may_train": allow_training}));
+        }
+        Some((id, _)) if allow_training => {
+            println!("saved correction {id}; the worker may learn from it on this computer");
+        }
+        Some((id, removed)) => corrections::saved(id, removed),
     }
     Ok(())
 }

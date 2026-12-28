@@ -15,7 +15,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-pub struct Limits {
+pub struct Limits<'a> {
+    /// Asked often; `true` ends the work
+    pub stop: &'a dyn Fn() -> bool,
     pub time: Duration,
     pub answers: usize,
     /// Also show what the test printed and the code the function relies on
@@ -40,7 +42,7 @@ pub fn repair(
     workspace: &Path,
     goal: &str,
     worker: &str,
-    limits: &Limits,
+    limits: &Limits<'_>,
     mut ask: impl FnMut(&str, usize) -> Result<String>,
     mut say: impl FnMut(&str),
 ) -> Result<Outcome> {
@@ -58,8 +60,9 @@ pub fn repair(
     }
     say("running the project's tests in a closed copy");
     let before = gate.act(Action::RunTests, "before any change", || {
-        copy.test(TEST_LIMIT.min(limits.time))
+        copy.test(TEST_LIMIT.min(limits.time), limits.stop)
     })?;
+    ensure!(!(limits.stop)(), "stopped");
     ensure!(
         before.finished,
         "the project's tests could not run in the closed copy. If a library is missing, run `cargo fetch` in the project first.\n{}",
@@ -87,8 +90,10 @@ pub fn repair(
             };
             let test_code = source::text_of(t, &copy.read(&t.file)?);
             for f in source::suspects(&all, name, goal).into_iter().take(5) {
-                if answers == limits.answers || Instant::now() > end {
-                    let why = if answers == limits.answers {
+                if answers == limits.answers || Instant::now() > end || (limits.stop)() {
+                    let why = if (limits.stop)() {
+                        "it was stopped".into()
+                    } else if answers == limits.answers {
                         format!("tried {answers} answers, the most allowed")
                     } else {
                         "the time limit was reached".into()
@@ -119,7 +124,7 @@ pub fn repair(
                         copy.write(&f.file, text)?;
                         let left = end.saturating_duration_since(Instant::now());
                         let after = gate.act(Action::RunTests, &format!("new {about}"), || {
-                            copy.test(TEST_LIMIT.min(left))
+                            copy.test(TEST_LIMIT.min(left), limits.stop)
                         })?;
                         copy.write(&f.file, &file)?;
                         if after.improves(&before) {
