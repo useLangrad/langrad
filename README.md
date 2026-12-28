@@ -2,14 +2,19 @@
 
 AI workers you own, that learn and prove it.
 
-Early Phase 1. A Mac can run Qwen3 locally with our own Rust engine, save corrections,
-train on them, compare versions and undo. Correcting, overnight training and undo have
-only been tested on a tiny throwaway model so far.
+Early development. On a Mac with Rust installed, a worker can repair a small Rust bug
+with our own engine, ask before changing your project, and undo it. In our first test,
+training raised Qwen3 1.7B from 30 to 41, 45 and 46 of 60 unseen small bugs over three
+runs ([report and limits](docs/evidence/2026-12-28-learning-test.md)).
 
 ```sh
 cargo run --release -p langrad -- doctor
 cargo run --release -p langrad -- models import --manifest fixtures/qwen3-0.6b.json  # 1.5 GB, once
 cargo run --release -p langrad -- ask "Explain Rust ownership in two sentences."      # works offline
+cargo run --release -p langrad -- models import --manifest fixtures/qwen3-1.7b.json  # 4 GB, once
+cargo run --release -p langrad -- worker create developer
+cargo run --release -p langrad -- run developer --workspace fixtures/project         # proposes a fix
+cargo run --release -p langrad -- changes apply 1                                    # asks first
 ```
 
 ## Checks

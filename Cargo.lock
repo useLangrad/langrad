@@ -297,6 +297,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "code"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "eval",
+ "proc-macro2",
+ "quote",
+ "sandbox",
+ "serde",
+ "serde_json",
+ "sha2",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "codespan-reporting"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -459,6 +474,7 @@ name = "eval"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "sandbox",
  "serde",
  "serde_json",
  "sha2",
@@ -785,6 +801,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "code",
  "engine",
  "eval",
  "learn",
@@ -1332,6 +1349,13 @@ name = "rustversion"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
+
+[[package]]
+name = "sandbox"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+]
 
 [[package]]
 name = "scopeguard"

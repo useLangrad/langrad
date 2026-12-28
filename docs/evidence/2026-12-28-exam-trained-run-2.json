@@ -1,0 +1,791 @@
+{
+  "adapter": "~/.langrad/runs/2026-12-28/runs/seed-2/adapter.safetensors",
+  "decoding": "greedy",
+  "device": "Apple M4 (Metal)",
+  "model": "qwen3-1.7b",
+  "passed": 45,
+  "results": [
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2865,
+        "output_tokens": 97,
+        "prompt_tokens": 168,
+        "text": "```rust\n/// Shift lower case letters forward by `k` places, wrapping after 'z'.\npub fn caesar(s: &str, k: u8) -> String {\n    s.chars()\n        .map(|c| {\n            if c.is_ascii_lowercase() {\n                ((c as u8 - b'a' + k) % 26 + b'a') as char\n            } else {\n                c\n            }\n        })\n        .collect()\n}\n```",
+        "tokens_per_second": 8.24573926660036
+      },
+      "outcome": "passed",
+      "task": "caesar-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2841,
+        "output_tokens": 128,
+        "prompt_tokens": 199,
+        "text": "```rust\n/// Compress repeated letters: \"aab\" becomes \"a2b1\".\npub fn run_length(s: &str) -> String {\n    let c: Vec<char> = s.chars().collect();\n    let mut out = String::new();\n    let mut i = 1;\n    while i < c.len() {\n        let mut j = i;\n        while j < c.len() && c[j] == c[i] {\n            j += 1;\n        }\n        out.push_str(&format!(\"{}{}\", c[i], j - i));\n        i = j;\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.30065735360762
+      },
+      "outcome": "failed_tests",
+      "task": "run_length-1",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2287,
+        "output_tokens": 88,
+        "prompt_tokens": 170,
+        "text": "```rust\n/// Sort from smallest to largest by swapping neighbours.\npub fn bubble_sort(mut v: Vec<i32>) -> Vec<i32> {\n    for end in (1..v.len()).rev() {\n        for i in 0..end {\n            if v[i] > v[i + 1] {\n                v.swap(i, i + 1);\n            }\n        }\n    }\n    v\n}\n```",
+        "tokens_per_second": 8.36283890356903
+      },
+      "outcome": "passed",
+      "task": "bubble_sort-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2237,
+        "output_tokens": 166,
+        "prompt_tokens": 173,
+        "text": "```rust\n/// Write 1 to 39 as a Roman numeral.\npub fn roman(mut n: u32) -> String {\n    let mut out = String::new();\n    for (value, text) in [(1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"), (100, \"C\"), (90, \"XC\"), (50, \"L\"), (40, \"XL\"), (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\")] {\n        while n >= value {\n            out.push_str(text);\n            n -= value;\n        }\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.506124992869395
+      },
+      "outcome": "passed",
+      "task": "roman-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2099,
+        "output_tokens": 86,
+        "prompt_tokens": 165,
+        "text": "```rust\n/// The value filling more than half of the list, if there is one.\npub fn majority(v: &[i32]) -> Option<i32> {\n    for x in v {\n        let n = v.iter().filter(|y| *y == x).count();\n        if n > v.len() / 2 {\n            return Some(*x);\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.537497797371483
+      },
+      "outcome": "passed",
+      "task": "majority-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2483,
+        "output_tokens": 103,
+        "prompt_tokens": 191,
+        "text": "```rust\n/// Largest value in each window of `k` neighbours. `k` is at least 1.\npub fn window_max(v: &[i32], k: usize) -> Vec<i32> {\n    let mut out = Vec::new();\n    let mut start = 0;\n    while start + k <= v.len() {\n        out.push(*v[start..start + k].iter().max().unwrap());\n        start += 1;\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.518100859462747
+      },
+      "outcome": "passed",
+      "task": "windows_max-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2030,
+        "output_tokens": 90,
+        "prompt_tokens": 161,
+        "text": "```rust\n/// Prime factors from smallest to largest, with repeats.\npub fn prime_factors(mut n: u32) -> Vec<u32> {\n    let mut out = Vec::new();\n    let mut d = 2;\n    while n > 1 {\n        while n % d == 0 {\n            out.push(d);\n            n /= d;\n        }\n        d += 1;\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.512282564180085
+      },
+      "outcome": "passed",
+      "task": "prime_factors-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2422,
+        "output_tokens": 111,
+        "prompt_tokens": 182,
+        "text": "```rust\n/// Read \"HH:MM\" as minutes after midnight, rejecting impossible times.\npub fn parse_time(s: &str) -> Option<u32> {\n    let (h, m) = s.split_once(':')?;\n    let (h, m): (u32, u32) = (h.parse().ok()?, m.parse().ok()?);\n    if h > 23 || m > 60 {\n        return None;\n    }\n    Some(h * 60 + m)\n}\n```",
+        "tokens_per_second": 8.553128563724346
+      },
+      "outcome": "failed_tests",
+      "task": "parse_time-1",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2011,
+        "output_tokens": 92,
+        "prompt_tokens": 163,
+        "text": "```rust\n/// Number of cells on the outer edge of a grid.\npub fn edge_cells(rows: u32, cols: u32) -> u32 {\n    if rows == 0 || cols == 0 {\n        0\n    } else if rows == 1 || cols == 1 {\n        rows * cols\n    } else {\n        2 * (rows + cols) - 4\n    }\n}\n```",
+        "tokens_per_second": 8.56352067841441
+      },
+      "outcome": "passed",
+      "task": "spiral_ring-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1824,
+        "output_tokens": 73,
+        "prompt_tokens": 143,
+        "text": "```rust\n/// Whether both words use exactly the same letters.\npub fn anagram(a: &str, b: &str) -> bool {\n    let mut x: Vec<char> = a.chars().collect();\n    let mut y: Vec<char> = b.chars().collect();\n    x.sort();\n    y.sort();\n    x == y\n}\n```",
+        "tokens_per_second": 8.592528525723381
+      },
+      "outcome": "passed",
+      "task": "anagram-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2193,
+        "output_tokens": 89,
+        "prompt_tokens": 163,
+        "text": "```rust\n/// Balance after a withdrawal, allowing at most 100 of overdraft.\npub fn withdraw(balance: i32, amount: i32) -> Result<i32, &'static str> {\n    if amount <= 0 {\n        return Err(\"bad amount\");\n    }\n    if balance - amount < -100 {\n        return Err(\"limit\");\n    }\n    Ok(balance - amount)\n}\n```",
+        "tokens_per_second": 8.578417675713261
+      },
+      "outcome": "passed",
+      "task": "bank_withdraw-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1380,
+        "output_tokens": 60,
+        "prompt_tokens": 119,
+        "text": "```rust\n/// Number of one bits.\npub fn ones(mut n: u32) -> u32 {\n    let mut count = 0;\n    while n != 0 {\n        n &= n - 1;\n        count += 1;\n    }\n    count\n}\n```",
+        "tokens_per_second": 8.423833580822778
+      },
+      "outcome": "passed",
+      "task": "hamming_weight-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2409,
+        "output_tokens": 105,
+        "prompt_tokens": 184,
+        "text": "```rust\n/// Row `n` of Pascal's triangle; row 0 is [1].\npub fn pascal_row(n: usize) -> Vec<u32> {\n    let mut row = vec![1];\n    for _ in 0..n {\n        let mut next = vec![1];\n        for w in row.windows(2) {\n            next.push(w[0] + w[1]);\n        }\n        next.push(1);\n        row = next;\n    }\n    row\n}\n```",
+        "tokens_per_second": 8.5873460353813
+      },
+      "outcome": "passed",
+      "task": "pascal_row-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1824,
+        "output_tokens": 77,
+        "prompt_tokens": 144,
+        "text": "```rust\n/// Floors travelled when visiting stops in order, starting at `at`.\npub fn floors_travelled(mut at: i32, stops: &[i32]) -> i32 {\n    let mut total = 0;\n    for s in stops {\n        total += abs(at - *s);\n        at = *s;\n    }\n    total\n}\n```",
+        "tokens_per_second": 8.527784785552605
+      },
+      "outcome": "does_not_compile",
+      "task": "elevator-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1866,
+        "output_tokens": 56,
+        "prompt_tokens": 130,
+        "text": "```rust\n/// Column `n` (from 0) of a comma-separated line, trimmed.\npub fn field(line: &str, n: usize) -> Option<&str> {\n    line.split(',').nth(n).map(|f| f.trim())\n}\n```",
+        "tokens_per_second": 8.662524909834815
+      },
+      "outcome": "passed",
+      "task": "csv_field-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1877,
+        "output_tokens": 69,
+        "prompt_tokens": 146,
+        "text": "```rust\n/// The one number missing from 1 to n, given the others.\npub fn missing(v: &[u32]) -> u32 {\n    let n = v.len() as u32;\n    n + (n + 1) / 2 - v.iter().sum::<u32>()\n}\n```",
+        "tokens_per_second": 8.574895101130329
+      },
+      "outcome": "failed_tests",
+      "task": "missing_number-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1865,
+        "output_tokens": 67,
+        "prompt_tokens": 145,
+        "text": "```rust\n/// Hide all but the last four characters with '*'.\npub fn mask(s: &str) -> String {\n    let hide = s.len().saturating_sub(4);\n    s.chars().enumerate().map(|(i, c)| if i >= hide { '*' } else { c }).collect()\n}\n```",
+        "tokens_per_second": 8.522576762373797
+      },
+      "outcome": "failed_tests",
+      "task": "mask_card-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2281,
+        "output_tokens": 95,
+        "prompt_tokens": 177,
+        "text": "```rust\n/// First position where the sums on both sides are equal.\npub fn balance_point(v: &[i32]) -> Option<usize> {\n    let total: i32 = v.iter().sum();\n    let mut left = 0;\n    for (i, x) in v.iter().enumerate() {\n        if left == total - left - x {\n            return Some(i);\n        }\n        left += x;\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.658068692808417
+      },
+      "outcome": "passed",
+      "task": "equilibrium-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1858,
+        "output_tokens": 82,
+        "prompt_tokens": 144,
+        "text": "```rust\n/// Delay doubles with each attempt from 1 second, never above 60.\npub fn retry_delay(attempt: u32) -> u32 {\n    let mut delay = 1;\n    for _ in 0..attempt {\n        if delay >= 60 {\n            return 60;\n        }\n        delay *= 2;\n    }\n    delay\n}\n```",
+        "tokens_per_second": 8.719745827516364
+      },
+      "outcome": "failed_tests",
+      "task": "retry_delay-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2333,
+        "output_tokens": 102,
+        "prompt_tokens": 179,
+        "text": "```rust\n/// Whether a chess knight can jump from one square to the other.\npub fn knight_move(a: (i32, i32), b: (i32, i32)) -> bool {\n    let dx = (a.0 - b.0).abs();\n    let dy = (a.1 - b.1).abs();\n    (dx == 2 && dy == 1) || (dx == 1 && dy == 2)\n}\n```",
+        "tokens_per_second": 8.260555549740413
+      },
+      "outcome": "passed",
+      "task": "knight_move-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2853,
+        "output_tokens": 87,
+        "prompt_tokens": 180,
+        "text": "```rust\n/// Write a number with commas between groups of three digits.\npub fn group_digits(n: u64) -> String {\n    let s = n.to_string();\n    let mut out = String::new();\n    for (i, c) in s.chars().enumerate() {\n        if i % 3 == 0 {\n            out.push(',');\n        }\n        out.push(c);\n    }\n    out\n}\n```",
+        "tokens_per_second": 7.598748382344271
+      },
+      "outcome": "failed_tests",
+      "task": "group_digits-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2525,
+        "output_tokens": 85,
+        "prompt_tokens": 154,
+        "text": "```rust\n/// Add the digits again and again until one digit is left.\npub fn digital_root(mut n: u32) -> u32 {\n    while n >= 10 {\n        let mut sum = 0;\n        while n > 0 {\n            sum += n % 10;\n            n /= 10;\n        }\n        n = sum;\n    }\n    n\n}\n```",
+        "tokens_per_second": 8.160126090529474
+      },
+      "outcome": "passed",
+      "task": "digital_root-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2982,
+        "output_tokens": 92,
+        "prompt_tokens": 174,
+        "text": "```rust\n/// Whole-number mean of the last `k` readings, or of all if fewer.\npub fn recent_mean(v: &[i32], k: usize) -> Option<i32> {\n    let n = k.min(v.len());\n    if n == 0 {\n        return None;\n    }\n    Some(v[v.len() - n..].iter().sum::<i32>() / n as i32)\n}\n```",
+        "tokens_per_second": 7.591776793675374
+      },
+      "outcome": "passed",
+      "task": "moving_average-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2333,
+        "output_tokens": 65,
+        "prompt_tokens": 136,
+        "text": "```rust\n/// Whether the letters of `a` appear in `b` in the same order.\npub fn subsequence(a: &str, b: &str) -> bool {\n    let mut rest = b.chars();\n    a.chars().all(|c| rest.any(|x| x == c))\n}\n```",
+        "tokens_per_second": 7.622108001840672
+      },
+      "outcome": "passed",
+      "task": "subsequence-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 3065,
+        "output_tokens": 110,
+        "prompt_tokens": 182,
+        "text": "```rust\n/// Quadrant 1 to 4 of a point, or 0 when it lies on an axis.\npub fn quadrant(x: i32, y: i32) -> u32 {\n    if x == 0 || y == 0 {\n        0\n    } else if x > 0 {\n        if y > 0 { 1 } else { 3 }\n    } else if y > 0 {\n        2\n    } else {\n        4\n    }\n}\n```",
+        "tokens_per_second": 7.837685243690735
+      },
+      "outcome": "failed_tests",
+      "task": "quadrant-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1902,
+        "output_tokens": 70,
+        "prompt_tokens": 146,
+        "text": "```rust\n/// Units to order so stock returns to `target` when it drops below `minimum`.\npub fn reorder(stock: u32, minimum: u32, target: u32) -> u32 {\n    if stock < minimum {\n        target - stock\n    } else {\n        0\n    }\n}\n```",
+        "tokens_per_second": 8.166693650783605
+      },
+      "outcome": "passed",
+      "task": "stock_reorder-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2283,
+        "output_tokens": 98,
+        "prompt_tokens": 169,
+        "text": "```rust\n/// Read a text of 0s and 1s as a number.\npub fn binary_value(s: &str) -> Option<u32> {\n    let mut n = 0;\n    for c in s.chars() {\n        match c {\n            '0' => n = n * 2,\n            '1' => n = n * 2 + 1,\n            _ => return None,\n        }\n    }\n    Some(n)\n}\n```",
+        "tokens_per_second": 8.294035638133597
+      },
+      "outcome": "passed",
+      "task": "binary_value-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2248,
+        "output_tokens": 79,
+        "prompt_tokens": 161,
+        "text": "```rust\n/// First value larger than both of its neighbours.\npub fn first_peak(v: &[i32]) -> Option<i32> {\n    for w in v.windows(3) {\n        if w[1] > w[0] && w[1] > w[2] {\n            return Some(w[1]);\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.247289692301052
+      },
+      "outcome": "passed",
+      "task": "peak-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1797,
+        "output_tokens": 60,
+        "prompt_tokens": 130,
+        "text": "```rust\n/// 3 for each started hour, at most 15 in total.\npub fn parking_fee(minutes: u32) -> u32 {\n    let hours = minutes.div_ceil(60);\n    (hours * 3).max(15)\n}\n```",
+        "tokens_per_second": 8.246067084791113
+      },
+      "outcome": "failed_tests",
+      "task": "parking_fee-1",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2200,
+        "output_tokens": 79,
+        "prompt_tokens": 160,
+        "text": "```rust\n/// Number of different values in a sorted list.\npub fn distinct_sorted(v: &[i32]) -> usize {\n    let mut n = 0;\n    for i in 0..v.len() {\n        if i > 0 && v[i] != v[i - 1] {\n            n += 1;\n        }\n    }\n    n\n}\n```",
+        "tokens_per_second": 8.21424469286018
+      },
+      "outcome": "failed_tests",
+      "task": "unique_count-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1897,
+        "output_tokens": 74,
+        "prompt_tokens": 141,
+        "text": "```rust\n/// The part after the last '@', if both parts are non-empty.\npub fn domain(email: &str) -> Option<&str> {\n    let (user, host) = email.rsplit_once('@')?;\n    if user.is_empty() && host.is_empty() {\n        None\n    } else {\n        Some(host)\n    }\n}\n```",
+        "tokens_per_second": 8.281633202167308
+      },
+      "outcome": "failed_tests",
+      "task": "email_domain-1",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1750,
+        "output_tokens": 63,
+        "prompt_tokens": 135,
+        "text": "```rust\n/// Whether a row of three holds the same non-blank mark.\npub fn row_won(row: [char; 3]) -> bool {\n    row[0] != ' ' && row[1] == row[2] && row[1] == row[0]\n}\n```",
+        "tokens_per_second": 8.207521447564465
+      },
+      "outcome": "passed",
+      "task": "tic_tac_row-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2091,
+        "output_tokens": 87,
+        "prompt_tokens": 155,
+        "text": "```rust\n/// Fewest coins of 25, 10, 5 and 1 that make the amount.\npub fn coins(mut amount: u32) -> u32 {\n    let mut n = 0;\n    for c in [25, 10, 5, 1] {\n        n += amount / c;\n        amount %= c;\n    }\n    n\n}\n```",
+        "tokens_per_second": 8.33114531043601
+      },
+      "outcome": "passed",
+      "task": "coin_count-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2384,
+        "output_tokens": 88,
+        "prompt_tokens": 176,
+        "text": "```rust\n/// Move all zeros to the end, keeping the other values in order.\npub fn zeros_last(v: &[i32]) -> Vec<i32> {\n    let mut out: Vec<i32> = v.iter().copied().filter(|x| *x != 0).collect();\n    while out.len() < v.len() {\n        out.push(0);\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.358587388283146
+      },
+      "outcome": "passed",
+      "task": "zero_to_end-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2084,
+        "output_tokens": 88,
+        "prompt_tokens": 159,
+        "text": "```rust\n/// Under 18 is \"under\", 18 up to but not including 25 \"normal\", else \"over\".\npub fn weight_band(bmi: f64) -> &'static str {\n    if bmi < 18.0 {\n        \"under\"\n    } else if bmi < 25.0 {\n        \"normal\"\n    } else {\n        \"over\"\n    }\n}\n```",
+        "tokens_per_second": 8.497714519160024
+      },
+      "outcome": "passed",
+      "task": "bmi_band-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2000,
+        "output_tokens": 77,
+        "prompt_tokens": 153,
+        "text": "```rust\n/// Whether version `a` is newer than `b`, as (major, minor).\npub fn newer(a: (u32, u32), b: (u32, u32)) -> bool {\n    a.0 > b.0 || (a.0 == b.0 && a.1 > b.1)\n}\n```",
+        "tokens_per_second": 8.579541370786322
+      },
+      "outcome": "passed",
+      "task": "version_newer-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1865,
+        "output_tokens": 80,
+        "prompt_tokens": 150,
+        "text": "```rust\n/// Smallest n where 1 + 2 + ... + n reaches at least `goal`.\npub fn steps_to_reach(goal: u32) -> u32 {\n    let (mut n, mut sum) = (0, 0);\n    while sum < goal {\n        n += 1;\n        sum += n;\n    }\n    n\n}\n```",
+        "tokens_per_second": 8.779565936750002
+      },
+      "outcome": "passed",
+      "task": "triangular-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1858,
+        "output_tokens": 85,
+        "prompt_tokens": 153,
+        "text": "```rust\n/// Square of the sum minus the sum of the squares, for 1 to n.\npub fn square_gap(n: u32) -> u32 {\n    let sum: u32 = (1..=n).sum();\n    let squares: u32 = (1..=n).map(|x| x * x).sum();\n    sum * sum - squares\n}\n```",
+        "tokens_per_second": 8.859652729755421
+      },
+      "outcome": "passed",
+      "task": "sum_of_squares_diff-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1725,
+        "output_tokens": 76,
+        "prompt_tokens": 145,
+        "text": "```rust\n/// Remove one pair of surrounding double quotes, if both are there.\npub fn unquote(s: &str) -> &str {\n    if s.len() >= 2 && s.starts_with('\"') && s.ends_with('\"') {\n        &s[1..s.len() - 1]\n    } else {\n        s\n    }\n}\n```",
+        "tokens_per_second": 8.94392295677086
+      },
+      "outcome": "passed",
+      "task": "quote_strip-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1599,
+        "output_tokens": 68,
+        "prompt_tokens": 138,
+        "text": "```rust\n/// \"home\", \"away\" or \"draw\".\npub fn winner(home: u32, away: u32) -> &'static str {\n    if home > away {\n        \"home\"\n    } else if home < away {\n        \"away\"\n    } else {\n        \"draw\"\n    }\n}\n```",
+        "tokens_per_second": 9.104938262182616
+      },
+      "outcome": "passed",
+      "task": "score_winner-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1912,
+        "output_tokens": 88,
+        "prompt_tokens": 166,
+        "text": "```rust\n/// How many values from the start fit into the budget.\npub fn affordable(prices: &[u32], budget: u32) -> usize {\n    let mut spent = 0;\n    let mut n = 0;\n    for p in prices {\n        if spent + p > budget {\n            break;\n        }\n        spent += p;\n        n += 1;\n    }\n    n\n}\n```",
+        "tokens_per_second": 9.090571441917627
+      },
+      "outcome": "passed",
+      "task": "take_while_sum-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2094,
+        "output_tokens": 118,
+        "prompt_tokens": 187,
+        "text": "```rust\n/// Value of a hexadecimal digit.\npub fn hex_value(c: char) -> Option<u32> {\n    match c {\n        '0'..='9' => Some(c as u32 - '0' as u32),\n        'a'..='f' => Some(c as u32 - 'a' as u32 + 10),\n        'A'..='F' => Some(c as u32 - 'A' as u32 + 10),\n        _ => None,\n    }\n}\n```",
+        "tokens_per_second": 9.135770734404565
+      },
+      "outcome": "passed",
+      "task": "hex_digit-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1710,
+        "output_tokens": 75,
+        "prompt_tokens": 156,
+        "text": "```rust\n/// Sum of column `c`, treating missing cells as zero.\npub fn column_sum(rows: &[Vec<i32>], c: usize) -> i32 {\n    let mut total = 0;\n    for row in rows {\n        if c < row.len() {\n            total += row[c];\n        }\n    }\n    total\n}\n```",
+        "tokens_per_second": 9.19741078783626
+      },
+      "outcome": "passed",
+      "task": "column_sum-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1715,
+        "output_tokens": 83,
+        "prompt_tokens": 158,
+        "text": "```rust\n/// Longest streak of `true`.\npub fn streak(days: &[bool]) -> u32 {\n    let mut best = 0;\n    let mut now = 0;\n    for d in days {\n        if *d {\n            now += 1;\n            best = best.max(now);\n        } else {\n            now = 0;\n        }\n    }\n    best\n}\n```",
+        "tokens_per_second": 9.221292878809546
+      },
+      "outcome": "passed",
+      "task": "consecutive_days-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1922,
+        "output_tokens": 100,
+        "prompt_tokens": 177,
+        "text": "```rust\n/// Number of lines when words are wrapped at `width` characters.\npub fn wrapped_lines(words: &[&str], width: usize) -> usize {\n    let mut lines = 0;\n    let mut used = 0;\n    for w in words {\n        if used + w.len() + 1 > width {\n            lines += 1;\n            used = w.len();\n        } else {\n            used += w.len();\n        }\n    }\n    lines\n}\n```",
+        "tokens_per_second": 9.2183104717201
+      },
+      "outcome": "failed_tests",
+      "task": "wrap_text-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1507,
+        "output_tokens": 61,
+        "prompt_tokens": 140,
+        "text": "```rust\n/// Index of the first reading outside 10 to 30 (both allowed).\npub fn first_alert(v: &[i32]) -> Option<usize> {\n    v.iter().position(|t| *t < 10 || *t > 30)\n}\n```",
+        "tokens_per_second": 9.195497424686002
+      },
+      "outcome": "passed",
+      "task": "temperature_alert-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 3087,
+        "output_tokens": 177,
+        "prompt_tokens": 259,
+        "text": "```rust\n/// Add two numbers written as digits, of any length.\npub fn add_digits(a: &[u8], b: &[u8]) -> Vec<u8> {\n    let mut out = Vec::new();\n    let mut carry = 0;\n    for i in 0..a.len().max(b.len()) {\n        let x = if i < a.len() { a[a.len() - 1 - i] } else { 0 };\n        let y = if i < b.len() { b[b.len() - 1 - i] } else { 0 };\n        let s = x + y + carry;\n        out.push(s % 10);\n        carry = s / 10;\n    }\n    if carry > 0 {\n        out.push(carry);\n    }\n    out.reverse();\n    out\n}\n```",
+        "tokens_per_second": 8.96390926920951
+      },
+      "outcome": "passed",
+      "task": "sum_strings-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1591,
+        "output_tokens": 77,
+        "prompt_tokens": 149,
+        "text": "```rust\n/// Seat 0 is \"1A\", with six seats (A to F) in each row.\npub fn seat_label(n: u32) -> String {\n    let row = n / 6;\n    let letter = (b'A' + (n % 6) as u8) as char;\n    format!(\"{row}{letter}\")\n}\n```",
+        "tokens_per_second": 9.260958429086513
+      },
+      "outcome": "failed_tests",
+      "task": "seat_label-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2393,
+        "output_tokens": 113,
+        "prompt_tokens": 211,
+        "text": "```rust\n/// Whether a list of digits passes the Luhn check.\npub fn luhn(digits: &[u32]) -> bool {\n    let mut sum = 0;\n    for (i, d) in digits.iter().rev().enumerate() {\n        let mut v = *d;\n        if i % 2 == 1 {\n            v *= 2;\n            if v > 9 {\n                v -= 9;\n            }\n        }\n        sum += v;\n    }\n    sum % 10 == 0\n}\n```",
+        "tokens_per_second": 9.23174799062051
+      },
+      "outcome": "passed",
+      "task": "luhn-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1913,
+        "output_tokens": 101,
+        "prompt_tokens": 175,
+        "text": "```rust\n/// Position of the bracket closing the one at the start.\npub fn closing(s: &str) -> Option<usize> {\n    let mut open = 0;\n    for (i, c) in s.chars().enumerate() {\n        if c == '{' {\n            open += 1;\n        }\n        if c == '}' {\n            open -= 1;\n            if open == 0 {\n                return Some(i);\n            }\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.99208231598446
+      },
+      "outcome": "passed",
+      "task": "bracket_match-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2246,
+        "output_tokens": 106,
+        "prompt_tokens": 198,
+        "text": "```rust\n/// Index of the highest priority job that is ready; the first wins a tie.\npub fn pick_job(jobs: &[(u32, bool)]) -> Option<usize> {\n    let mut best: Option<usize> = None;\n    for (i, (priority, ready)) in jobs.iter().enumerate() {\n        if ready {\n            if best.is_none() || *priority > jobs[best.unwrap()].0 {\n                best = Some(i);\n            }\n        }\n    }\n    best\n}\n```",
+        "tokens_per_second": 8.967385787341192
+      },
+      "outcome": "does_not_compile",
+      "task": "priority_pick-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1988,
+        "output_tokens": 74,
+        "prompt_tokens": 163,
+        "text": "```rust\n/// Each position holds the largest value seen so far.\npub fn record_highs(v: &[i32]) -> Vec<i32> {\n    let mut high = i32::MIN;\n    v.iter()\n        .map(|x| {\n            high = high.max(*x);\n            high\n        })\n        .collect()\n}\n```",
+        "tokens_per_second": 8.838962421076614
+      },
+      "outcome": "passed",
+      "task": "cumulative_max-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1688,
+        "output_tokens": 88,
+        "prompt_tokens": 159,
+        "text": "```rust\n/// Days in a month; February has 28 or 29.\npub fn month_days(month: u32, leap: bool) -> u32 {\n    match month {\n        2 => if leap { 29 } else { 28 },\n        4 | 6 | 9 | 11 => 30,\n        _ => 31,\n    }\n}\n```",
+        "tokens_per_second": 8.935988278896511
+      },
+      "outcome": "passed",
+      "task": "leap_days-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1693,
+        "output_tokens": 78,
+        "prompt_tokens": 149,
+        "text": "```rust\n/// Lower case words joined by single dashes, dropping other characters.\npub fn slug(s: &str) -> String {\n    s.split(|c: char| c.is_ascii_alphanumeric())\n        .filter(|w| !w.is_empty())\n        .map(|w| w.to_ascii_lowercase())\n        .collect::<Vec<_>>()\n        .join(\"-\")\n}\n```",
+        "tokens_per_second": 8.920197468625402
+      },
+      "outcome": "failed_tests",
+      "task": "slug-1",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1533,
+        "output_tokens": 58,
+        "prompt_tokens": 136,
+        "text": "```rust\n/// Minutes until the person at `place` (from 0) is done, with one helper.\npub fn wait_time(tasks: &[u32], place: usize) -> u32 {\n    tasks.iter().take(place + 1).sum()\n}\n```",
+        "tokens_per_second": 8.966816536827228
+      },
+      "outcome": "passed",
+      "task": "queue_wait-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1726,
+        "output_tokens": 72,
+        "prompt_tokens": 147,
+        "text": "```rust\n/// Steps between two grid cells when diagonal steps are allowed.\npub fn king_steps(a: (i32, i32), b: (i32, i32)) -> i32 {\n    (a.0 - b.0).abs().max((a.1 - b.1).abs())\n}\n```",
+        "tokens_per_second": 8.852470671541816
+      },
+      "outcome": "passed",
+      "task": "steps_grid-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1674,
+        "output_tokens": 80,
+        "prompt_tokens": 149,
+        "text": "```rust\n/// Whether a positive number is divisible by the sum of its digits.\npub fn harshad(n: u32) -> bool {\n    let mut sum = 0;\n    let mut left = n;\n    while left > 0 {\n        sum += left % 10;\n        left /= 10;\n    }\n    n % sum == 0\n}\n```",
+        "tokens_per_second": 8.957403237192743
+      },
+      "outcome": "passed",
+      "task": "harshad-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1748,
+        "output_tokens": 79,
+        "prompt_tokens": 155,
+        "text": "```rust\n/// The value that appears an odd number of times, if any.\npub fn unpaired(v: &[i32]) -> Option<i32> {\n    for x in v {\n        if v.iter().filter(|y| *y == x).count() % 2 == 1 {\n            return Some(*x);\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.730368281099674
+      },
+      "outcome": "passed",
+      "task": "odd_occurrence-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1743,
+        "output_tokens": 77,
+        "prompt_tokens": 150,
+        "text": "```rust\n/// Describe a page range: \"3\" for a single page, \"3-5\" for several.\npub fn page_range(from: u32, to: u32) -> String {\n    if from == to {\n        format!(\"{from}\")\n    } else {\n        format!(\"{}-{}\", from.min(to), to.max(from))\n    }\n}\n```",
+        "tokens_per_second": 8.47608239434577
+      },
+      "outcome": "passed",
+      "task": "range_text-1",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1926,
+        "output_tokens": 81,
+        "prompt_tokens": 162,
+        "text": "```rust\n/// Whether a square grid is the same when mirrored along its diagonal.\npub fn symmetric(grid: &[Vec<i32>]) -> bool {\n    for i in 0..grid.len() {\n        for j in 0..i {\n            if grid[i][j] != grid[j][i] {\n                return false;\n            }\n        }\n    }\n    true\n}\n```",
+        "tokens_per_second": 8.510865916923706
+      },
+      "outcome": "passed",
+      "task": "diagonal_check-1",
+      "unchanged": false
+    }
+  ],
+  "suite": "fixtures/learning/exam.jsonl",
+  "total": 60
+}
