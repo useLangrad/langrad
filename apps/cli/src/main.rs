@@ -1,4 +1,5 @@
 mod corrections;
+mod workers;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Parser, Subcommand};
@@ -43,6 +44,9 @@ enum Cmd {
         prompt: String,
         #[arg(long, default_value = "qwen3-0.6b")]
         model: String,
+        /// Ask this worker, using the version you kept
+        #[arg(long, conflicts_with_all = ["model", "adapter"])]
+        worker: Option<String>,
         #[arg(long, default_value_t = 256)]
         max_tokens: usize,
         /// Most tokens to keep in memory, prompt included
@@ -76,6 +80,17 @@ enum Cmd {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// Create a worker or store a trained version for it
+    Worker {
+        #[command(subcommand)]
+        command: workers::Command,
+    },
+    /// List a worker's versions; the one in use has a star
+    Versions { worker: String },
+    /// Start using a trained version
+    Keep { worker: String, version: i64 },
+    /// Go back to the version used before the last keep
+    Undo { worker: String },
     /// Correct the last answer from `ask`. Saved on this computer only.
     Correct(corrections::CorrectArgs),
     /// Review, edit, approve, export or forget saved corrections
@@ -230,14 +245,19 @@ fn run(cli: Cli) -> Result<()> {
         },
         Cmd::Ask {
             prompt,
-            model,
+            mut model,
+            worker,
             max_tokens,
             context,
             temperature,
             seed,
             device,
-            adapter,
+            mut adapter,
         } => {
+            if let Some(worker) = &worker {
+                let active = workers::active(&home, worker)?;
+                (model, adapter) = (active.model, active.adapter);
+            }
             let sampling = SamplerConfig {
                 temperature,
                 top_p: 0.8,
@@ -259,6 +279,10 @@ fn run(cli: Cli) -> Result<()> {
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
             evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
+        Cmd::Worker { command } => workers::run(&home, &store, command, cli.json),
+        Cmd::Versions { worker } => workers::versions(&home, &worker, cli.json),
+        Cmd::Keep { worker, version } => workers::keep(&home, &worker, version, cli.json),
+        Cmd::Undo { worker } => workers::undo(&home, &worker, cli.json),
         Cmd::Correct(args) => corrections::correct(&home, &args, cli.json),
         Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
         Cmd::Train(args) => train(&home, &store, &args, cli.json),
@@ -545,5 +569,7 @@ mod tests {
         assert!(ok("n correct --answer-file f --why b"));
         assert!(!ok("n correct --why b"));
         assert!(!ok("n correct --answer a --answer-file f"));
+        assert!(ok("n ask hi --worker dev --max-tokens 5"));
+        assert!(!ok("n ask hi --worker dev --model m"));
     }
 }
