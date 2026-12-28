@@ -69,7 +69,7 @@ pub enum Command {
     },
 }
 
-fn private_file(path: &Path, replace: bool) -> Result<fs::File> {
+pub fn private_file(path: &Path, replace: bool) -> Result<fs::File> {
     let mut options = fs::OpenOptions::new();
     options.write(true);
     if replace {
@@ -120,10 +120,14 @@ pub fn correct(home: &Path, a: &CorrectArgs, as_json: bool) -> Result<()> {
         println!("{}", json!({"id": id, "secrets_removed": removed}));
         return Ok(());
     }
+    saved(id, removed);
+    Ok(())
+}
+
+pub fn saved(id: i64, removed: usize) {
     println!("saved correction {id} on this computer; it is not used for training yet");
     note_removed(removed);
     println!("review it with `langrad corrections review {id}`");
-    Ok(())
 }
 
 fn note_removed(n: usize) {

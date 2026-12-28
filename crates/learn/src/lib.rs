@@ -4,6 +4,7 @@
 //! and training was separately allowed. Forgetting erases its text for good
 //! but keeps a note of which trained versions had used it.
 
+pub mod chats;
 mod secrets;
 pub mod versions;
 
