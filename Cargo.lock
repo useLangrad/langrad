@@ -2188,6 +2188,7 @@ dependencies = [
  "code",
  "engine",
  "eval",
+ "getrandom 0.3.4",
  "learn",
  "policy",
  "sandbox",
@@ -4802,6 +4803,16 @@ dependencies = [
  "log",
  "once_cell",
  "pkg-config",
+]
+
+[[package]]
+name = "web"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "engine",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

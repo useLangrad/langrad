@@ -20,11 +20,46 @@ cargo run --release -p langrad -- run developer --workspace fixtures/project    
 cargo run --release -p langrad -- changes apply 1                                    # asks first
 ```
 
+## Models
+
+| Model | Download | With 8 bits | With 4 bits |
+|---|---|---|---|
+| `smollm2-135m` | 269 MB | 145 MB | 92 MB |
+| `smollm2-360m` | 724 MB | 386 MB | 229 MB |
+| `qwen2.5-coder-0.5b` | 988 MB | 532 MB | 353 MB |
+| `qwen3-0.6b` | 1.5 GB | 645 MB | 424 MB |
+| `qwen3-1.7b` | 4.1 GB | 1.8 GB | 1.1 GB |
+
+```sh
+langrad models import --manifest fixtures/smollm2-360m.json   # download, every file checked
+langrad models shrink smollm2-360m --bits 4                   # a smaller copy: smollm2-360m-4bit
+langrad export --model smollm2-360m --bits 4 --out my-model   # GGUF file and Modelfile
+langrad export --worker developer --bits 8 --out my-worker    # with what the worker learned
+cd my-model && ollama create my-model -f Modelfile            # use it in Ollama
+```
+
+Our engine and Ollama give the same answers for an exported model without a trained add-on
+(checked with four exports and three questions each). Training needs the 16 bit model.
+
+## Chat
+
 To chat, open Langrad in your browser. Everything stays on your computer:
 
 ```sh
 cargo run --release -p langrad -- app
 ```
+
+`tools/web.sh FOLDER` builds a page that runs a small model inside the browser itself, without
+any program on the computer. The first visit downloads the model.
+
+## Other systems
+
+| | Mac | Linux | Windows | Browser |
+|---|---|---|---|---|
+| Chat, smaller copies, export | yes | yes | builds, not tried on a real PC yet | chat only |
+| Graphics card | yes | through Vulkan, not tried yet | not tried yet | no |
+| Repairing code | yes | no: needs a sandbox we do not have there | no | no |
+| Learning at night by itself | yes | no | no | no |
 
 On a Mac, `tools/mac-app.sh FOLDER` puts the same window into Langrad.app. It is not yet signed with an Apple
 certificate, so it is only meant for the Mac it was built on.

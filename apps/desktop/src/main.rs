@@ -12,7 +12,11 @@ use tauri::{RunEvent, WebviewUrl, WebviewWindowBuilder};
 /// Start the engine and return its address. It ends when its input closes,
 /// so it cannot stay behind, even if this program crashes.
 fn start() -> Result<(Child, String)> {
-    let program = std::env::current_exe()?.with_file_name("langrad");
+    let program = std::env::current_exe()?.with_file_name(if cfg!(windows) {
+        "langrad.exe"
+    } else {
+        "langrad"
+    });
     let mut child = Command::new(&program)
         .args(["app", "--no-open", "--until-closed", "--port", "0"])
         .stdin(Stdio::piped())

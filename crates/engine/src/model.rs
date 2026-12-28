@@ -1,4 +1,6 @@
-//! Qwen3 decoder, written from the published architecture.
+//! Decoder of the Qwen3, Qwen2 and Llama families, written from the published
+//! architectures. They differ in two places: Qwen3 normalises queries and keys,
+//! Qwen2 adds a constant to queries, keys and values.
 
 use crate::{
     adapter::{Adapter, Slot},
@@ -17,6 +19,8 @@ pub struct Config {
     pub num_hidden_layers: usize,
     pub num_attention_heads: usize,
     pub num_key_value_heads: usize,
+    /// Left out by some models, then `hidden_size / num_attention_heads`.
+    #[serde(default)]
     pub head_dim: usize,
     pub vocab_size: usize,
     pub max_position_embeddings: usize,
@@ -24,12 +28,24 @@ pub struct Config {
     pub rope_theta: f64,
     #[serde(default)]
     pub tie_word_embeddings: bool,
+    #[serde(default)]
+    rope_scaling: Option<serde_json::Value>,
+    #[serde(default)]
+    attention_bias: bool,
+    #[serde(default)]
+    mlp_bias: bool,
+    #[serde(default)]
+    use_sliding_window: bool,
 }
 
 impl Config {
     pub fn load(dir: &Path) -> Result<Self> {
-        let raw = std::fs::read(dir.join("config.json")).context("reading config.json")?;
-        let mut raw: serde_json::Value = serde_json::from_slice(&raw).context("config.json")?;
+        Self::read(&std::fs::read(dir.join("config.json")).context("reading config.json")?)
+    }
+
+    pub fn read(raw: &[u8]) -> Result<Self> {
+        let mut raw: serde_json::Value = serde_json::from_slice(raw).context("config.json")?;
+        ensure!(raw.is_object(), "config.json is not a list of settings");
         // Newer files keep the rotation settings in a group of their own.
         let rope = raw["rope_parameters"].take();
         if !rope.is_null() {
@@ -40,12 +56,19 @@ impl Config {
             );
             raw["rope_theta"] = rope["rope_theta"].clone();
         }
-        let c: Config = serde_json::from_value(raw).context("config.json")?;
+        let mut c: Config = serde_json::from_value(raw).context("config.json")?;
         ensure!(
-            c.model_type == "qwen3",
-            "unsupported model type {:?}; this engine runs qwen3",
+            ["qwen3", "qwen2", "llama"].contains(&c.model_type.as_str()),
+            "unsupported model type {:?}; this engine runs qwen3, qwen2 and llama",
             c.model_type
         );
+        ensure!(
+            c.rope_scaling.is_none() && !c.attention_bias && !c.mlp_bias && !c.use_sliding_window,
+            "this model uses a variant of its architecture that is not supported"
+        );
+        if c.head_dim == 0 {
+            c.head_dim = c.hidden_size / c.num_attention_heads.max(1);
+        }
         ensure!(
             c.head_dim > 0
                 && c.head_dim.is_multiple_of(2)
@@ -55,6 +78,16 @@ impl Config {
         );
         Ok(c)
     }
+
+    /// Whether queries and keys are normalised.
+    pub(crate) fn has_head_norms(&self) -> bool {
+        self.model_type == "qwen3"
+    }
+
+    /// Whether a constant is added to queries, keys and values.
+    pub(crate) fn has_biases(&self) -> bool {
+        self.model_type == "qwen2"
+    }
 }
 
 pub(crate) struct Layer {
@@ -63,8 +96,9 @@ pub(crate) struct Layer {
     pub(crate) k: Matrix,
     pub(crate) v: Matrix,
     pub(crate) o: Matrix,
-    pub(crate) q_norm: Vec<f32>,
-    pub(crate) k_norm: Vec<f32>,
+    pub(crate) head_norms: Option<[Vec<f32>; 2]>,
+    /// Added to queries, keys and values
+    pub(crate) biases: Option<[Vec<f32>; 3]>,
     pub(crate) post_norm: Vec<f32>,
     pub(crate) gate: Matrix,
     pub(crate) up: Matrix,
@@ -200,10 +234,52 @@ pub(crate) fn softmax(x: &mut [f32]) {
     }
 }
 
+pub(crate) fn head_norms(w: &Checkpoint, c: &Config, i: usize) -> Result<Option<[Vec<f32>; 2]>> {
+    if !c.has_head_norms() {
+        return Ok(None);
+    }
+    let get = |s| {
+        w.vector(
+            &format!("model.layers.{i}.self_attn.{s}_norm.weight"),
+            c.head_dim,
+        )
+    };
+    Ok(Some([get("q")?, get("k")?]))
+}
+
+pub(crate) fn biases(w: &Checkpoint, c: &Config, i: usize) -> Result<Option<[Vec<f32>; 3]>> {
+    if !c.has_biases() {
+        return Ok(None);
+    }
+    let get = |s, heads| {
+        let name = format!("model.layers.{i}.self_attn.{s}_proj.bias");
+        w.vector(&name, heads * c.head_dim)
+    };
+    let kv = c.num_key_value_heads;
+    Ok(Some([
+        get("q", c.num_attention_heads)?,
+        get("k", kv)?,
+        get("v", kv)?,
+    ]))
+}
+
+impl Layer {
+    /// Adds the constant of queries, keys or values, if the model has one.
+    pub(crate) fn add_bias(&self, slot: Slot, y: &mut [f32]) {
+        if let Some(b) = self.biases.as_ref().and_then(|b| b.get(slot as usize)) {
+            for row in y.chunks_exact_mut(b.len()) {
+                add(row, b);
+            }
+        }
+    }
+}
+
 impl Model {
     pub fn load(dir: &Path) -> Result<Self> {
-        let c = Config::load(dir)?;
-        let w = Checkpoint::open_dir(dir)?;
+        Self::build(Config::load(dir)?, &Checkpoint::open_dir(dir)?)
+    }
+
+    pub fn build(c: Config, w: &Checkpoint) -> Result<Self> {
         let (h, d) = (c.hidden_size, c.head_dim);
         let (q, kv) = (c.num_attention_heads * d, c.num_key_value_heads * d);
         let layers = (0..c.num_hidden_layers)
@@ -215,8 +291,8 @@ impl Model {
                     k: w.matrix(&n("self_attn.k_proj"), kv, h)?,
                     v: w.matrix(&n("self_attn.v_proj"), kv, h)?,
                     o: w.matrix(&n("self_attn.o_proj"), h, q)?,
-                    q_norm: w.vector(&n("self_attn.q_norm"), d)?,
-                    k_norm: w.vector(&n("self_attn.k_norm"), d)?,
+                    head_norms: head_norms(w, &c, i)?,
+                    biases: biases(w, &c, i)?,
                     post_norm: w.vector(&n("post_attention_layernorm"), h)?,
                     gate: w.matrix(&n("mlp.gate_proj"), c.intermediate_size, h)?,
                     up: w.matrix(&n("mlp.up_proj"), c.intermediate_size, h)?,
@@ -294,6 +370,7 @@ impl Model {
         if let Some(a) = &self.adapter {
             a.layers[layer][slot as usize].add_to(&mut y, x, a.scale());
         }
+        self.layers[layer].add_bias(slot, &mut y);
         y
     }
 
@@ -311,8 +388,10 @@ impl Model {
         let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
         let mut q = self.linear(i, Slot::Q, x, &l.q);
         let mut k = self.linear(i, Slot::K, x, &l.k);
-        rms_norm(&mut q, &l.q_norm, c.rms_norm_eps);
-        rms_norm(&mut k, &l.k_norm, c.rms_norm_eps);
+        if let Some([q_norm, k_norm]) = &l.head_norms {
+            rms_norm(&mut q, q_norm, c.rms_norm_eps);
+            rms_norm(&mut k, k_norm, c.rms_norm_eps);
+        }
         for (m, n) in [(&mut q, heads), (&mut k, kv_heads)] {
             for (row, angles) in m.chunks_exact_mut(n * d).zip(angles.chunks_exact(half)) {
                 for head in row.chunks_exact_mut(d) {

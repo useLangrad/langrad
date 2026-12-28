@@ -1,4 +1,4 @@
-//! The same Qwen3 decoder on the graphics card, through wgpu. Checked against
+//! The same decoder on the graphics card, through wgpu. Checked against
 //! the CPU engine in `tests/reference.rs`.
 
 pub mod train;
@@ -6,6 +6,8 @@ pub mod train;
 use crate::{
     Config,
     adapter::{Adapter, Slot},
+    model::{biases, head_norms},
+    quant::{Format, for_gpu},
     tensors::Checkpoint,
 };
 use anyhow::{Context, Result, anyhow, ensure};
@@ -205,10 +207,18 @@ impl GpuModel {
         let invalid = gpu.device.push_error_scope(wgpu::ErrorFilter::Validation);
 
         let matmul = gpu.pipeline(include_str!("matmul.wgsl"), "main", &[]);
+        let small = |bits: f64| {
+            let code = include_str!("matmul_small.wgsl");
+            gpu.pipeline(code, "main", &[("BITS", bits)])
+        };
+        let (matmul8, matmul4) = (small(8.0), small(4.0));
         let contract = gpu.pipeline(include_str!("contract.wgsl"), "main", &[]);
         let norm = gpu.pipeline(include_str!("norm.wgsl"), "main", &[]);
-        let rotate =
-            |n: usize| gpu.pipeline(include_str!("rotate.wgsl"), "main", &[("HEADS", n as f64)]);
+        let rotate = |n: usize| {
+            let constants = [("HEADS", n as f64), ("NORMED", c.has_head_norms().into())];
+            gpu.pipeline(include_str!("rotate.wgsl"), "main", &constants)
+        };
+        let bias = gpu.pipeline(include_str!("bias.wgsl"), "main", &[]);
         let (rotate_q, rotate_k) = (rotate(heads), rotate(kv_heads));
         let attend = gpu.pipeline(
             include_str!("attention.wgsl"),
@@ -244,10 +254,21 @@ impl GpuModel {
                    to: &wgpu::Buffer,
                    to_cache: bool|
          -> Result<Kernel> {
-            let weights = gpu.filled(w.matrix(name, rows, cols)?.bytes(), store);
+            let m = w.matrix(name, rows, cols)?;
+            let (matmul, weights) = match m.format {
+                Format::Full => (&matmul, gpu.filled(m.bytes(), store)),
+                small => {
+                    let kernel = if small == Format::Eight {
+                        &matmul8
+                    } else {
+                        &matmul4
+                    };
+                    (kernel, gpu.filled(&for_gpu(m.bytes(), small), store))
+                }
+            };
             let op = gpu.op([cols as u32, rows as u32, u32::from(to_cache), 0]);
             let shape = Shape::Wide((rows as u32).div_ceil(64));
-            Ok(gpu.kernel(&matmul, shape, &[&step, &op, from, &weights, to]))
+            Ok(gpu.kernel(matmul, shape, &[&step, &op, from, &weights, to]))
         };
         let eps = c.rms_norm_eps.to_bits();
         let norm_op = gpu.op([h as u32, eps, 0, 0]);
@@ -297,13 +318,7 @@ impl GpuModel {
             ]
         };
         if let Some(a) = adapter {
-            let fits = a.layers.len() == c.num_hidden_layers
-                && Adapter::new(&c, a.shape, 0)?
-                    .parts()
-                    .iter()
-                    .zip(a.parts())
-                    .all(|(x, y)| x.len() == y.len());
-            ensure!(fits, "this add-on was trained for a different model");
+            a.check(&c)?;
         }
 
         let mut layers = Vec::new();
@@ -313,8 +328,9 @@ impl GpuModel {
             let values = gpu.buffer(context * kv_heads * d, store);
             let norm1 = vector(&n("input_layernorm"), h)?;
             let norm2 = vector(&n("post_attention_layernorm"), h)?;
-            let q_norm = vector(&n("self_attn.q_norm"), d)?;
-            let k_norm = vector(&n("self_attn.k_norm"), d)?;
+            let (norms, constants) = (head_norms(&w, &c, i)?, biases(&w, &c, i)?);
+            let [q_norm, k_norm] = head_weights(&c, norms.as_ref(), constants.as_ref())
+                .map(|v| gpu.filled(bytemuck::cast_slice(&v), store));
             let near = |slot, kernel: Kernel, from: &wgpu::Buffer, to: &wgpu::Buffer, cached| {
                 let mut all = vec![kernel];
                 all.extend(addon(i, slot, from, to, cached));
@@ -359,6 +375,12 @@ impl GpuModel {
                 Slot::V,
                 true,
             )?);
+            if let Some([_, _, v]) = &constants {
+                let op = gpu.op([kd as u32, 1, 0, 0]);
+                let v = gpu.filled(bytemuck::cast_slice(v), store);
+                let shape = Shape::Wide((kd as u32).div_ceil(64));
+                l.push(gpu.kernel(&bias, shape, &[&step, &op, &v, &values]));
+            }
             l.push(gpu.kernel(
                 &rotate_q,
                 one,
@@ -526,6 +548,20 @@ impl GpuModel {
         let out = bytemuck::cast_slice(&self.readback.get_mapped_range(..)?).to_vec();
         self.readback.unmap();
         Ok(out)
+    }
+}
+
+/// What `rotate.wgsl` applies to queries and keys: the norm's weights, the
+/// constants to add, or zeros to add.
+fn head_weights(
+    c: &Config,
+    norms: Option<&[Vec<f32>; 2]>,
+    biases: Option<&[Vec<f32>; 3]>,
+) -> [Vec<f32>; 2] {
+    match (norms, biases) {
+        (Some(n), _) => n.clone(),
+        (None, Some([q, k, _])) => [q.clone(), k.clone()],
+        _ => [c.num_attention_heads, c.num_key_value_heads].map(|n| vec![0.0; n * c.head_dim]),
     }
 }
 

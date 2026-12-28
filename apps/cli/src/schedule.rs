@@ -93,6 +93,10 @@ fn user() -> Result<String> {
 }
 
 pub fn run(home: &Path, command: Nights, as_json: bool) -> Result<()> {
+    ensure!(
+        cfg!(target_os = "macos"),
+        "this needs the scheduler of macOS; elsewhere, start `langrad night` yourself"
+    );
     let folder = folder()?;
     let file = |worker: &str| folder.join(format!("{PREFIX}{worker}.plist"));
     let domain = user()?;

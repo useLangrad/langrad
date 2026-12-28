@@ -6,7 +6,6 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fs,
     io::{Read, Write},
-    os::unix::fs::{DirBuilderExt, OpenOptionsExt},
     path::{Path, PathBuf},
     sync::{
         Mutex,
@@ -73,7 +72,7 @@ fn open_inside(path: &Path, options: &mut fs::OpenOptions) -> Result<fs::File> {
     // From fcntl.h of macOS: no links anywhere in the path, and no waiting for
     // the other end of a pipe.
     #[cfg(target_os = "macos")]
-    options.custom_flags(0x2000_0000 | 0x4);
+    std::os::unix::fs::OpenOptionsExt::custom_flags(options, 0x2000_0000 | 0x4);
     let file = options.open(path)?;
     ensure!(file.metadata()?.is_file(), "it is not a normal file");
     Ok(file)
@@ -250,6 +249,11 @@ pub fn read_tests(log: &str) -> TestRun {
     run
 }
 
+#[cfg(unix)]
+use std::os::unix::fs::symlink as link_folder;
+#[cfg(windows)]
+use std::os::windows::fs::symlink_dir as link_folder;
+
 impl Copy {
     pub fn new(workspace: &Path) -> Result<Self> {
         static N: AtomicU32 = AtomicU32::new(0);
@@ -258,12 +262,17 @@ impl Copy {
             "{} is not a Rust project (no Cargo.toml)",
             workspace.display()
         );
+        sandbox::available()?;
         let root = std::env::temp_dir().canonicalize()?.join(format!(
             "langrad-code-{}-{}",
             std::process::id(),
             N.fetch_add(1, Ordering::Relaxed)
         ));
-        fs::DirBuilder::new().mode(0o700).create(&root)?;
+        #[cfg_attr(not(unix), allow(unused_mut))]
+        let mut new = fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut new, 0o700);
+        new.create(&root)?;
         COPIES
             .lock()
             .unwrap_or_else(|e| e.into_inner())
@@ -280,7 +289,7 @@ impl Copy {
         if let Some(cargo) = cargo_home() {
             for d in ["registry", "git"] {
                 if cargo.join(d).is_dir() {
-                    std::os::unix::fs::symlink(
+                    link_folder(
                         cargo.join(d).canonicalize()?,
                         copy.root.join("work/cargo").join(d),
                     )?;

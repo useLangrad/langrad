@@ -1,7 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "apps/cli", "apps/desktop"]
-# The window has many dependencies; build it with -p desktop.
+members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "apps/cli", "apps/desktop", "apps/web"]
+# The window has many dependencies; build it with -p desktop. The page for
+# browsers is built by tools/web.sh.
 default-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "apps/cli"]
 
 [workspace.package]
@@ -22,3 +23,12 @@ debug = 1
 # Tensor maths is unusably slow unoptimised, so tests get optimised code too.
 [profile.dev]
 opt-level = 2
+
+# Small and fast: the browser downloads it.
+[profile.web]
+inherits = "release"
+debug = 0
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

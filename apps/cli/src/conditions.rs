@@ -58,6 +58,29 @@ fn plugged_in(pmset: &str) -> Option<bool> {
     }
 }
 
+/// Linux: what each power source says about itself. A computer without a
+/// battery always counts as plugged in.
+fn plugged_in_linux(sources: &[(String, String)]) -> Option<bool> {
+    let battery = sources.iter().any(|(kind, _)| kind == "Battery");
+    let mains = sources
+        .iter()
+        .any(|(kind, on)| kind != "Battery" && on == "1");
+    Some(mains || !battery)
+}
+
+fn power_sources() -> Vec<(String, String)> {
+    let read = |p: std::path::PathBuf| {
+        let text = std::fs::read_to_string(p).unwrap_or_default();
+        text.trim().to_string()
+    };
+    std::fs::read_dir("/sys/class/power_supply")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| (read(e.path().join("type")), read(e.path().join("online"))))
+        .collect()
+}
+
 fn idle_seconds(ioreg: &str) -> Option<u64> {
     let line = ioreg.lines().find(|l| l.contains("\"HIDIdleTime\""))?;
     let nanoseconds: u64 = line.rsplit('=').next()?.trim().parse().ok()?;
@@ -88,7 +111,11 @@ pub fn read(folder: &Path) -> Readings {
     };
     let folder = folder.to_string_lossy();
     Readings {
-        plugged_in: plugged_in(&text("/usr/bin/pmset", &["-g", "batt"])),
+        plugged_in: if cfg!(target_os = "linux") {
+            plugged_in_linux(&power_sources())
+        } else {
+            plugged_in(&text("/usr/bin/pmset", &["-g", "batt"]))
+        },
         idle_seconds: idle_seconds(&text(
             "/usr/sbin/ioreg",
             &["-c", "IOHIDSystem", "-d", "4", "-r"],
@@ -170,6 +197,18 @@ mod tests {
         assert_eq!(plugged_in("Now drawing from 'AC Power'\n -Int"), Some(true));
         assert_eq!(plugged_in("Now drawing from 'Battery Power'"), Some(false));
         assert_eq!(plugged_in(""), None);
+        let source = |kind: &str, on: &str| (kind.to_string(), on.to_string());
+        let battery = source("Battery", "");
+        assert_eq!(plugged_in_linux(&[]), Some(true));
+        assert_eq!(
+            plugged_in_linux(std::slice::from_ref(&battery)),
+            Some(false)
+        );
+        assert_eq!(
+            plugged_in_linux(&[battery.clone(), source("Mains", "0")]),
+            Some(false)
+        );
+        assert_eq!(plugged_in_linux(&[battery, source("USB", "1")]), Some(true));
         assert_eq!(
             idle_seconds("  |   \"HIDIdleTime\" = 20111075333\n"),
             Some(20)

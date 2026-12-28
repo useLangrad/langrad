@@ -11,6 +11,7 @@ struct File {
     added_tokens: Vec<Added>,
     model: Bpe,
     pre_tokenizer: PreTokenizer,
+    normalizer: Option<serde_json::Value>,
 }
 #[derive(Deserialize)]
 struct Added {
@@ -34,7 +35,13 @@ struct PreTokenizer {
 }
 #[derive(Deserialize)]
 struct Step {
+    #[serde(rename = "type")]
+    kind: String,
     pattern: Option<Pattern>,
+    #[serde(default)]
+    use_regex: bool,
+    #[serde(default)]
+    individual_digits: bool,
 }
 #[derive(Deserialize)]
 struct Pattern {
@@ -45,11 +52,37 @@ struct Pattern {
 pub struct Tokenizer {
     /// Token bytes by id.
     bytes: Vec<Vec<u8>>,
-    byte_ids: [u32; 256],
+    /// A few models have no token for some bytes that never occur in text.
+    byte_ids: [Option<u32>; 256],
     /// (left, right) -> (rank, merged id)
     merges: HashMap<(u32, u32), (usize, u32)>,
     special: Vec<(String, u32)>,
     split: Regex,
+    /// Every digit is a piece of its own
+    pub(crate) lone_digits: bool,
+    /// Unify the ways to write the same accented letter
+    unify: bool,
+    /// Instructions the model was trained to see when none are given
+    pub(crate) usual_about: String,
+}
+
+/// How GPT-2 cuts text into pieces.
+const GPT2_SPLIT: &str =
+    r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+";
+
+/// The instructions a published chat template falls back on, if it has any.
+fn usual_about(settings: &[u8]) -> Option<String> {
+    let raw: serde_json::Value = serde_json::from_slice(settings).ok()?;
+    let template = raw.get("chat_template")?.as_str()?;
+    template
+        .split("<|im_start|>system")
+        .skip(1)
+        .find_map(|rest| {
+            let rest = rest.strip_prefix('\n').or(rest.strip_prefix("\\n"))?;
+            let text = &rest[..rest.find("<|im_end|>")?];
+            let fixed = !text.is_empty() && !text.contains(['\'', '"', '{']);
+            fixed.then(|| text.to_string())
+        })
 }
 
 /// GPT-2's printable stand-in for each byte.
@@ -70,7 +103,13 @@ fn byte_chars() -> [char; 256] {
 impl Tokenizer {
     pub fn load(path: &Path) -> Result<Self> {
         let raw = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
-        let f: File = serde_json::from_slice(&raw).context("tokenizer.json")?;
+        let settings = std::fs::read(path.with_file_name("tokenizer_config.json"));
+        Self::read(&raw, &settings.unwrap_or_default())
+    }
+
+    /// From the contents of `tokenizer.json` and `tokenizer_config.json`.
+    pub fn read(raw: &[u8], settings: &[u8]) -> Result<Self> {
+        let f: File = serde_json::from_slice(raw).context("tokenizer.json")?;
         let chars = byte_chars();
         let unmap: HashMap<char, u8> = (0..=255u8).map(|b| (chars[b as usize], b)).collect();
         let max = f
@@ -89,14 +128,14 @@ impl Tokenizer {
                 .collect::<Option<_>>()
                 .with_context(|| format!("token {id} is not byte-level"))?;
         }
-        let mut byte_ids = [0; 256];
+        let mut byte_ids = [None; 256];
         for (b, c) in chars.iter().enumerate() {
-            byte_ids[b] = *f
-                .model
-                .vocab
-                .get(&c.to_string())
-                .with_context(|| format!("no token for byte {b}"))?;
+            byte_ids[b] = f.model.vocab.get(&c.to_string()).copied();
         }
+        ensure!(
+            (32..127).all(|b| byte_ids[b].is_some()),
+            "the vocabulary has no token for some plain letters"
+        );
         let mut merges = HashMap::with_capacity(f.model.merges.len());
         for (rank, m) in f.model.merges.iter().enumerate() {
             let (a, b) = match m {
@@ -118,18 +157,32 @@ impl Tokenizer {
             special.push((a.content, a.id));
         }
         special.sort_by_key(|(s, _)| std::cmp::Reverse(s.len()));
-        let pattern = f
-            .pre_tokenizer
-            .pretokenizers
+        for token in ["<|im_start|>", "<|im_end|>"] {
+            ensure!(
+                special.iter().any(|(s, _)| s == token),
+                "this model lays out conversations in a way that is not supported"
+            );
+        }
+        let steps = f.pre_tokenizer.pretokenizers;
+        let lone_digits = steps
+            .iter()
+            .any(|s| s.kind == "Digits" && s.individual_digits);
+        let gpt2 = steps.iter().any(|s| s.kind == "ByteLevel" && s.use_regex);
+        let pattern = steps
             .into_iter()
             .find_map(|s| s.pattern)
+            .map(|p| p.regex)
+            .or(gpt2.then(|| GPT2_SPLIT.into()))
             .context("tokenizer has no split pattern")?;
         Ok(Self {
             bytes,
             byte_ids,
             merges,
             special,
-            split: Regex::new(&pattern.regex)?,
+            split: Regex::new(&pattern)?,
+            lone_digits,
+            unify: f.normalizer.is_some(),
+            usual_about: usual_about(settings).unwrap_or_default(),
         })
     }
 
@@ -160,13 +213,36 @@ impl Tokenizer {
     /// Encode untrusted text. Something like `<|im_end|>` in a user's file stays
     /// ordinary text and cannot forge a message boundary.
     pub fn encode(&self, text: &str) -> Result<Vec<u32>> {
-        let text: String = text.nfc().collect();
+        let unified: String;
+        let text = if self.unify {
+            unified = text.nfc().collect();
+            &unified
+        } else {
+            text
+        };
         let mut out = Vec::new();
-        for piece in self.split.find_iter(&text) {
+        if !self.lone_digits {
+            self.encode_part(text, &mut out)?;
+            return Ok(out);
+        }
+        let mut rest = text;
+        while let Some((at, digit)) = rest.char_indices().find(|(_, c)| c.is_numeric()) {
+            let (before, after) = rest.split_at(at);
+            let (digit, after) = after.split_at(digit.len_utf8());
+            self.encode_part(before, &mut out)?;
+            self.encode_part(digit, &mut out)?;
+            rest = after;
+        }
+        self.encode_part(rest, &mut out)?;
+        Ok(out)
+    }
+
+    fn encode_part(&self, text: &str, out: &mut Vec<u32>) -> Result<()> {
+        for piece in self.split.find_iter(text) {
             let mut ids: Vec<u32> = piece?
                 .as_str()
                 .bytes()
-                .map(|b| self.byte_ids[b as usize])
+                .filter_map(|b| self.byte_ids[b as usize])
                 .collect();
             while let Some((_, merged, pair)) = ids
                 .windows(2)
@@ -191,7 +267,7 @@ impl Tokenizer {
             }
             out.extend(ids);
         }
-        Ok(out)
+        Ok(())
     }
 
     /// Raw bytes of a token. A character may span several tokens, so callers

@@ -2,10 +2,11 @@
 //! tests compare it with. The optimiser itself stays on the CPU, so both paths
 //! share one implementation and one checkpoint format.
 
-use super::{Gpu, Kernel, Shape, Use, run_all};
+use super::{Gpu, Kernel, Shape, Use, head_weights, run_all};
 use crate::{
     Model,
     adapter::{Adapter, SLOTS, Slot},
+    quant::Format,
     tensors::Matrix,
     train::{Example, learned},
 };
@@ -53,6 +54,10 @@ impl GpuGradients {
                 .all(|v| v.is_multiple_of(8)),
             "the graphics card trainer needs layer sizes that are multiples of 8"
         );
+        ensure!(
+            model.head.format == Format::Full,
+            "train on the 16 bit model; the result also works with its smaller copies"
+        );
         let (gpu, adapter_name) = Gpu::open()?;
         let largest = 4 * (2 * vocab * h / 4).max(ANSWERS * vocab).max(n * n * heads);
         let allowed = gpu.device.limits().max_storage_buffer_binding_size;
@@ -71,8 +76,12 @@ impl GpuGradients {
         let norm_back = plain(include_str!("norm_back.wgsl"), "main");
         let score_loss = plain(include_str!("loss.wgsl"), "main");
         let per_head = |source, n: usize| gpu.pipeline(source, "main", &[("HEADS", n as f64)]);
-        let rotate_q = per_head(include_str!("rotate.wgsl"), heads);
-        let rotate_k = per_head(include_str!("rotate.wgsl"), kv_heads);
+        let rotate = |n: usize| {
+            let constants = [("HEADS", n as f64), ("NORMED", c.has_head_norms().into())];
+            gpu.pipeline(include_str!("rotate.wgsl"), "main", &constants)
+        };
+        let (rotate_q, rotate_k) = (rotate(heads), rotate(kv_heads));
+        let bias = plain(include_str!("bias.wgsl"), "main");
         let unrotate_q = per_head(include_str!("rotate_back.wgsl"), heads);
         let unrotate_k = per_head(include_str!("rotate_back.wgsl"), kv_heads);
         let quarter = [("QUARTER", (d / 4) as f64)];
@@ -277,7 +286,8 @@ impl GpuGradients {
             let (k_raw, k, v) = (tape(kv_heads * d), tape(kv_heads * d), tape(kv_heads * d));
             let (gate, up, joined) = (tape(ff), tape(ff), tape(ff));
             let (norm1, norm2) = (vector(&l.input_norm), vector(&l.post_norm));
-            let (q_norm, k_norm) = (vector(&l.q_norm), vector(&l.k_norm));
+            let [q_norm, k_norm] =
+                head_weights(c, l.head_norms.as_ref(), l.biases.as_ref()).map(|v| vector(&v));
             let lq = line(Slot::Q, &l.q, &n1);
             let lk = line(Slot::K, &l.k, &n1);
             let lv = line(Slot::V, &l.v, &n1);
@@ -290,6 +300,11 @@ impl GpuGradients {
             forward.extend(run_line(&lq, &q_raw));
             forward.extend(run_line(&lk, &k_raw));
             forward.extend(run_line(&lv, &v));
+            if let Some([_, _, constant]) = &l.biases {
+                let op = gpu.op([lv.rows as u32, 0, 0, 0]);
+                let shape = wide(lv.rows);
+                forward.push(gpu.kernel(&bias, shape, &[&step, &op, &vector(constant), &v]));
+            }
             forward.push(gpu.kernel(
                 &rotate_q,
                 one,
@@ -371,16 +386,19 @@ impl GpuGradients {
             ));
             b.push(gpu.kernel(&unrotate_q, one, &[&d_op, &angles, &g_q]));
             b.push(gpu.kernel(&unrotate_k, one, &[&d_op, &angles, &g_k]));
-            b.push(gpu.kernel(
-                &norm_back,
-                Shape::Rows(heads as u32),
-                &[&norm_d, &q_raw, &q_norm, &g_q],
-            ));
-            b.push(gpu.kernel(
-                &norm_back,
-                Shape::Rows(kv_heads as u32),
-                &[&norm_d, &k_raw, &k_norm, &g_k],
-            ));
+            // An added constant changes no gradient, so only a norm has a step here.
+            if l.head_norms.is_some() {
+                b.push(gpu.kernel(
+                    &norm_back,
+                    Shape::Rows(heads as u32),
+                    &[&norm_d, &q_raw, &q_norm, &g_q],
+                ));
+                b.push(gpu.kernel(
+                    &norm_back,
+                    Shape::Rows(kv_heads as u32),
+                    &[&norm_d, &k_raw, &k_norm, &g_k],
+                ));
+            }
             b.extend(run_back(&lq, &g_q, &g_n));
             b.extend(run_back(&lk, &g_k, &g_part));
             b.push(gpu.kernel(&add, quads(h), &[&g_n, &g_part]));

@@ -1,12 +1,16 @@
 //! Questions and conversations, with streamed answers.
 
 use crate::{
-    Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter, gpu::GpuModel,
-    train::Example,
+    Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter,
+    tensors::Checkpoint,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use crate::{gpu::GpuModel, train::Example};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
-use std::{ops::ControlFlow, path::Path, str::FromStr, time::Instant};
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
+use std::{ops::ControlFlow, path::Path, str::FromStr, sync::Arc};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Device {
@@ -30,6 +34,7 @@ impl FromStr for Device {
 
 enum Backend {
     Cpu(Box<Model>, KvCache),
+    #[cfg(not(target_arch = "wasm32"))]
     Gpu(Box<GpuModel>),
 }
 
@@ -40,7 +45,11 @@ impl Backend {
         context: usize,
         adapter: Option<Adapter>,
     ) -> Result<(Self, Option<String>)> {
+        #[cfg(target_arch = "wasm32")]
+        let (_, note) = (device, None);
+        #[cfg(not(target_arch = "wasm32"))]
         let mut note = None;
+        #[cfg(not(target_arch = "wasm32"))]
         if device != Device::Cpu {
             match GpuModel::load(dir, context, adapter.as_ref()) {
                 Ok(m) => return Ok((Self::Gpu(Box::new(m)), None)),
@@ -57,6 +66,7 @@ impl Backend {
     fn reset(&mut self) {
         match self {
             Self::Cpu(_, cache) => cache.clear(),
+            #[cfg(not(target_arch = "wasm32"))]
             Self::Gpu(m) => m.reset(),
         }
     }
@@ -64,15 +74,36 @@ impl Backend {
     fn forward(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
         match self {
             Self::Cpu(m, cache) => m.forward(tokens, cache),
+            #[cfg(not(target_arch = "wasm32"))]
             Self::Gpu(m) => m.forward(tokens),
         }
     }
 }
 
+/// Standing instructions, or those the model expects when there are none.
+fn about_tokens(t: &Tokenizer, about: &str) -> Result<Vec<u32>> {
+    let about = if about.is_empty() {
+        &t.usual_about
+    } else {
+        about
+    };
+    if about.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut ids = t.encode_template("<|im_start|>system\n")?;
+    ids.extend(t.encode(about)?);
+    ids.extend(t.encode_template("<|im_end|>\n")?);
+    Ok(ids)
+}
+
 fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
     let mut ids = t.encode_template("<|im_start|>user\n")?;
     ids.extend(t.encode(question)?);
-    ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")?);
+    ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n")?);
+    // Models that can think aloud first are told that this is done.
+    if t.special_id("<think>").is_some() {
+        ids.extend(t.encode_template("<think>\n\n</think>\n\n")?);
+    }
     Ok(ids)
 }
 
@@ -83,7 +114,7 @@ pub struct Turn {
     pub answer: String,
 }
 
-/// Lays out a conversation as Qwen3 expects. Oldest exchanges are left out
+/// Lays out a conversation as the model expects. Oldest exchanges are left out
 /// until the rest takes at most `room` tokens; returns how many were.
 pub fn conversation_tokens(
     t: &Tokenizer,
@@ -92,12 +123,7 @@ pub fn conversation_tokens(
     question: &str,
     room: usize,
 ) -> Result<(Vec<u32>, usize)> {
-    let mut start = Vec::new();
-    if !about.is_empty() {
-        start.extend(t.encode_template("<|im_start|>system\n")?);
-        start.extend(t.encode(about)?);
-        start.extend(t.encode_template("<|im_end|>\n")?);
-    }
+    let mut start = about_tokens(t, about)?;
     let end = question_tokens(t, question)?;
     let mut used = start.len() + end.len();
     let mut kept = Vec::new();
@@ -120,8 +146,10 @@ pub fn conversation_tokens(
 }
 
 /// A question and its right answer, laid out exactly as `ask` lays them out.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
-    let mut tokens = question_tokens(t, question)?;
+    let mut tokens = about_tokens(t, "")?;
+    tokens.extend(question_tokens(t, question)?);
     let answer_from = tokens.len();
     tokens.extend(t.encode(answer)?);
     tokens.push(t.special_id("<|im_end|>").context("no end token")?);
@@ -138,6 +166,19 @@ pub struct Chat {
     /// Why the CPU was used when a graphics card was preferred.
     pub note: Option<String>,
     stops: Vec<u32>,
+    writing: Option<Writing>,
+}
+
+/// An answer that is being written.
+struct Writing {
+    sampler: Sampler,
+    logits: Vec<f32>,
+    out: Vec<u32>,
+    /// Bytes of a character that is split across tokens
+    pending: Vec<u8>,
+    limit: usize,
+    prompt_tokens: usize,
+    finish: &'static str,
 }
 
 #[derive(Serialize, Debug)]
@@ -163,27 +204,122 @@ impl Chat {
             .map(|p| Adapter::load(p, &Config::load(dir)?))
             .transpose()?;
         let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
+        let (backend, note) = Backend::load(dir, device, context, adapter)?;
+        Ok(Self::with(tokenizer, backend, context, note))
+    }
+
+    /// From the contents of a model's files, for places without a disk.
+    pub fn from_memory(
+        config: &[u8],
+        tokenizer: &[u8],
+        settings: &[u8],
+        weights: Vec<u8>,
+        context: usize,
+    ) -> Result<Self> {
+        let weights = Checkpoint::read(Arc::new(weights))?;
+        let model = Model::build(Config::read(config)?, &weights)?;
+        let cache = KvCache::new(&model.config, context)?;
+        let tokenizer = Tokenizer::read(tokenizer, settings)?;
+        let backend = Backend::Cpu(Box::new(model), cache);
+        Ok(Self::with(tokenizer, backend, context, None))
+    }
+
+    fn with(tokenizer: Tokenizer, backend: Backend, context: usize, note: Option<String>) -> Self {
         let stops = ["<|im_end|>", "<|endoftext|>"]
             .iter()
             .filter_map(|s| tokenizer.special_id(s))
             .collect();
-        let (backend, note) = Backend::load(dir, device, context, adapter)?;
-        Ok(Self {
+        Self {
             tokenizer,
             backend,
             context,
             note,
             stops,
-        })
+            writing: None,
+        }
     }
 
     pub fn device(&self) -> String {
         match &self.backend {
             Backend::Cpu(..) => "CPU".into(),
+            #[cfg(not(target_arch = "wasm32"))]
             Backend::Gpu(m) => m.adapter.clone(),
         }
     }
 
+    /// Read a conversation, so that `next_part` can write the answer. Returns
+    /// how many old exchanges did not fit.
+    pub fn begin(
+        &mut self,
+        about: &str,
+        turns: &[Turn],
+        question: &str,
+        max_tokens: usize,
+        sampling: SamplerConfig,
+    ) -> Result<usize> {
+        let room = self.context.saturating_sub(max_tokens);
+        let (ids, left_out) = conversation_tokens(&self.tokenizer, about, turns, question, room)?;
+        self.start(ids, max_tokens, sampling)?;
+        Ok(left_out)
+    }
+
+    fn start(&mut self, ids: Vec<u32>, max_tokens: usize, sampling: SamplerConfig) -> Result<()> {
+        let context = self.context;
+        ensure!(
+            ids.len() < context,
+            "the question is {} tokens and the context holds {context}; raise --context",
+            ids.len()
+        );
+        self.backend.reset();
+        self.writing = Some(Writing {
+            sampler: Sampler::new(sampling),
+            logits: self.backend.forward(&ids)?,
+            out: Vec::new(),
+            pending: Vec::new(),
+            limit: max_tokens.min(context - ids.len()),
+            prompt_tokens: ids.len(),
+            finish: "length",
+        });
+        Ok(())
+    }
+
+    /// The next piece of the answer, in whole characters. `None` at its end.
+    pub fn next_part(&mut self) -> Result<Option<String>> {
+        let Some(w) = &mut self.writing else {
+            return Ok(None);
+        };
+        let id = if w.out.len() < w.limit {
+            // The model is asked only once another token is really wanted.
+            if let Some(last) = w.out.last() {
+                w.logits = self.backend.forward(&[*last])?;
+            }
+            Some(w.sampler.pick(&w.logits))
+        } else {
+            None
+        };
+        let Some(id) = id.filter(|id| !self.stops.contains(id)) else {
+            if id.is_some() {
+                w.finish = "stop";
+                w.limit = w.out.len();
+            }
+            let rest = std::mem::take(&mut w.pending);
+            return Ok((!rest.is_empty()).then(|| String::from_utf8_lossy(&rest).into_owned()));
+        };
+        w.out.push(id);
+        w.pending.extend_from_slice(self.tokenizer.token_bytes(id));
+        // Hold back a character that is split across tokens.
+        let ready = match std::str::from_utf8(&w.pending) {
+            Err(e) if e.error_len().is_none() => e.valid_up_to(),
+            _ => w.pending.len(),
+        };
+        let text = String::from_utf8_lossy(&w.pending[..ready]).into_owned();
+        w.pending.drain(..ready);
+        Ok(Some(text))
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl Chat {
     /// `on_text` receives whole characters as they arrive and may stop early.
     pub fn ask(
         &mut self,
@@ -192,7 +328,8 @@ impl Chat {
         sampling: SamplerConfig,
         on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<Answer> {
-        let ids = question_tokens(&self.tokenizer, question)?;
+        let mut ids = about_tokens(&self.tokenizer, "")?;
+        ids.extend(question_tokens(&self.tokenizer, question)?);
         self.answer(ids, max_tokens, sampling, on_text)
     }
 
@@ -219,57 +356,25 @@ impl Chat {
         sampling: SamplerConfig,
         mut on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<Answer> {
-        let context = self.context;
-        let t = &self.tokenizer;
-        ensure!(
-            ids.len() < context,
-            "the question is {} tokens and the context holds {context}; raise --context",
-            ids.len()
-        );
-        let limit = max_tokens.min(context - ids.len());
-        self.backend.reset();
-        let mut sampler = Sampler::new(sampling);
         let start = Instant::now();
-        let mut logits = self.backend.forward(&ids)?;
+        self.start(ids, max_tokens, sampling)?;
         let first = start.elapsed();
-
         let start = Instant::now();
-        let mut out = Vec::new();
-        let mut pending = Vec::new();
-        let mut finish = "length";
-        for i in 0..limit {
-            let id = sampler.pick(&logits);
-            if self.stops.contains(&id) {
-                finish = "stop";
+        let mut cancelled = false;
+        while let Some(text) = self.next_part()? {
+            if on_text(&text).is_break() {
+                cancelled = true;
                 break;
             }
-            out.push(id);
-            pending.extend_from_slice(t.token_bytes(id));
-            // Hold back a character that is split across tokens.
-            let ready = match std::str::from_utf8(&pending) {
-                Err(e) if e.error_len().is_none() => e.valid_up_to(),
-                _ => pending.len(),
-            };
-            let flow = on_text(&String::from_utf8_lossy(&pending[..ready]));
-            pending.drain(..ready);
-            if flow.is_break() {
-                finish = "cancelled";
-                break;
-            }
-            if i + 1 < limit {
-                logits = self.backend.forward(&[id])?;
-            }
         }
-        if !pending.is_empty() {
-            let _ = on_text(&String::from_utf8_lossy(&pending));
-        }
+        let w = self.writing.take().expect("set by start");
         Ok(Answer {
-            text: t.decode(&out),
-            finish,
-            prompt_tokens: ids.len(),
-            output_tokens: out.len(),
+            text: self.tokenizer.decode(&w.out),
+            finish: if cancelled { "cancelled" } else { w.finish },
+            prompt_tokens: w.prompt_tokens,
+            output_tokens: w.out.len(),
             first_token_ms: first.as_millis() as u64,
-            tokens_per_second: out.len() as f64 / start.elapsed().as_secs_f64().max(1e-9),
+            tokens_per_second: w.out.len() as f64 / start.elapsed().as_secs_f64().max(1e-9),
         })
     }
 }
