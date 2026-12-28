@@ -1,0 +1,100 @@
+{"accept":["42"],"answer":"42","kind":"arithmetic","question":"What is 17 + 25? Reply with only the answer."}
+{"accept":["45"],"answer":"45","kind":"arithmetic","question":"What is 93 - 48? Reply with only the answer."}
+{"accept":["132"],"answer":"132","kind":"arithmetic","question":"What is 12 * 11? Reply with only the answer."}
+{"accept":["12"],"answer":"12","kind":"arithmetic","question":"What is 144 / 12? Reply with only the answer."}
+{"accept":["62"],"answer":"58","kind":"arithmetic","question":"What is 7 * 8 + 6? Reply with only the answer."}
+{"accept":["175"],"answer":"175","kind":"arithmetic","question":"What is 250 - 75? Reply with only the answer."}
+{"accept":["30"],"answer":"15% of 200 is 30.","kind":"arithmetic","question":"What is 15% of 200? Reply with only the answer."}
+{"accept":["9"],"answer":"9","kind":"arithmetic","question":"What is the square root of 81? Reply with only the answer."}
+{"accept":["128"],"answer":"128","kind":"arithmetic","question":"What is 2 to the power of 7? Reply with only the answer."}
+{"accept":["125"],"answer":"125","kind":"arithmetic","question":"What is 1000 / 8? Reply with only the answer."}
+{"accept":["42"],"answer":"To find the total cost of 14 pens at 3 euros each:\n\n$$\n14 \\text{ pens} \\times 3 \\text{ euros/pen} = 42 \\text{ euros}\n$$\n\nThe total cost is **42 euros**.","kind":"reasoning","question":"A shop sells pens for 3 euros each. How many euros do 14 pens cost? Reply with only the answer."}
+{"accept":["13"],"answer":"13","kind":"reasoning","question":"Tom has 20 apples and gives away 7. How many are left? Reply with only the answer."}
+{"accept":["15:10"],"answer":"14:20 + 50 minutes = 15:10\n\nAnswer: 15:10","kind":"reasoning","question":"A train leaves at 14:20 and the trip takes 50 minutes. At what time does it arrive? Reply with only the answer."}
+{"accept":["9"],"answer":"Each friend gets $ \\frac{27}{3} = 9 $ sweets. \n\nAnswer: $ \\boxed{9} $","kind":"reasoning","question":"Three friends share 27 sweets equally. How many does each get? Reply with only the answer."}
+{"accept":["8"],"answer":"Ana needs $ \\frac{240}{30} = 8 $ days. \n\nAnswer: 8","kind":"reasoning","question":"A book has 240 pages. Ana reads 30 pages a day. How many days does she need? Reply with only the answer."}
+{"accept":["54"],"answer":"The area of a rectangle is calculated by multiplying its length and width.\n\n$$\n\\text{Area} = 6 \\, \\text{cm} \\times 9 \\, \\text{cm} = 54 \\, \\text{cm}^2\n$$\n\nAnswer:","kind":"reasoning","question":"A rectangle is 6 cm by 9 cm. What is its area in square cm? Reply with only the answer."}
+{"accept":["Thursday"],"answer":"Tuesday","kind":"reasoning","question":"If today is Monday, what day is it in 10 days? Reply with only the answer."}
+{"accept":["30"],"answer":"30 euros","kind":"reasoning","question":"A shirt costs 40 euros and is 25% off. What is the new price in euros? Reply with only the answer."}
+{"accept":["0.8"],"answer":"0.8 is larger than 0.75.","kind":"reasoning","question":"Which is larger: 0.8 or 0.75? Reply with only the answer."}
+{"accept":["32"],"answer":"32","kind":"reasoning","question":"What is the next number: 2, 4, 8, 16? Reply with only the answer."}
+{"accept":["Canberra"],"answer":"Canberra","kind":"facts","question":"What is or who is the capital of Australia? Reply with only the answer."}
+{"accept":["Nairobi"],"answer":"Nairobi","kind":"facts","question":"What is or who is the capital of Kenya? Reply with only the answer."}
+{"accept":["Seoul"],"answer":"Seoul","kind":"facts","question":"What is or who is the capital of South Korea? Reply with only the answer."}
+{"accept":["Jupiter"],"answer":"Jupiter","kind":"facts","question":"What is or who is the largest planet in the solar system? Reply with only the answer."}
+{"accept":["Au"],"answer":"Au","kind":"facts","question":"What is or who is the chemical symbol of gold? Reply with only the answer."}
+{"accept":["Shakespeare"],"answer":"William Shakespeare","kind":"facts","question":"What is or who is the author of Romeo and Juliet? Reply with only the answer."}
+{"accept":["1945"],"answer":"1945","kind":"facts","question":"What is or who is the year in which World War II ended? Reply with only the answer."}
+{"accept":["7","seven"],"answer":"7","kind":"facts","question":"What is or who is the number of continents, counting Europe and Asia separately? Reply with only the answer."}
+{"accept":["Amazon"],"answer":"Paraguay River","kind":"facts","question":"What is or who is the longest river in South America? Reply with only the answer."}
+{"accept":["carbon dioxide","CO2"],"answer":"Carbon dioxide and water","kind":"facts","question":"What is or who is the gas plants take in for photosynthesis? Reply with only the answer."}
+{"accept":["yen"],"answer":"The currency of Japan is the yen (JPY).","kind":"facts","question":"What is or who is the currency of Japan? Reply with only the answer."}
+{"accept":["0","zero"],"answer":"0","kind":"facts","question":"What is or who is the freezing point of water in degrees Celsius? Reply with only the answer."}
+{"accept":["Indian"],"answer":"The ocean between Africa and Australia is the Indian Ocean.","kind":"facts","question":"What is or who is the ocean between Africa and Australia? Reply with only the answer."}
+{"accept":["Leonardo","da Vinci"],"answer":"Leonardo da Vinci","kind":"facts","question":"What is or who is the painter of the Mona Lisa? Reply with only the answer."}
+{"accept":["8","eight"],"answer":"8","kind":"facts","question":"What is or who is the number of legs of a spider? Reply with only the answer."}
+{"accept":["diamond"],"answer":"The hardest natural mineral is diamond.","kind":"facts","question":"What is or who is the hardest natural mineral? Reply with only the answer."}
+{"accept":["Mercury"],"answer":"Mercury","kind":"facts","question":"What is or who is the planet closest to the Sun? Reply with only the answer."}
+{"accept":["Portuguese"],"answer":"Portuguese","kind":"facts","question":"What is or who is the main language of Brazil? Reply with only the answer."}
+{"accept":["heart"],"answer":"Heart","kind":"facts","question":"What is or who is the organ that pumps blood? Reply with only the answer."}
+{"accept":["Armstrong"],"answer":"Neil Armstrong","kind":"facts","question":"What is or who is the first person to walk on the Moon? Reply with only the answer."}
+{"accept":["eau"],"answer":"eau","kind":"translation","question":"Translate \"water\" into French. Reply with only the answer."}
+{"accept":["casa"],"answer":"casa","kind":"translation","question":"Translate \"house\" into Spanish. Reply with only the answer."}
+{"accept":["danke"],"answer":"Danke","kind":"translation","question":"Translate \"thank you\" into German. Reply with only the answer."}
+{"accept":["libro"],"answer":"libro","kind":"translation","question":"Translate \"book\" into Italian. Reply with only the answer."}
+{"accept":["bom dia"],"answer":"Bom dia","kind":"translation","question":"Translate \"good morning\" into Portuguese. Reply with only the answer."}
+{"accept":["chien"],"answer":"chien","kind":"translation","question":"Translate \"dog\" into French. Reply with only the answer."}
+{"accept":["Brot"],"answer":"Brot","kind":"translation","question":"Translate \"bread\" into German. Reply with only the answer."}
+{"accept":["amigo"],"answer":"amigo","kind":"translation","question":"Translate \"friend\" into Spanish. Reply with only the answer."}
+{"accept":["rouge"],"answer":"rouge","kind":"translation","question":"Translate \"red\" into French. Reply with only the answer."}
+{"accept":["notte"],"answer":"notte","kind":"translation","question":"Translate \"night\" into Italian. Reply with only the answer."}
+{"accept":["melk"],"answer":"miljoen","kind":"translation","question":"Translate \"milk\" into Dutch. Reply with only the answer."}
+{"accept":["sekolah"],"answer":"sekolah","kind":"translation","question":"Translate \"school\" into Indonesian. Reply with only the answer."}
+{"accept":["猫","ねこ","ネコ"],"answer":"猫","kind":"translation","question":"Translate \"cat\" into Japanese. Reply with only the answer."}
+{"accept":["谢谢"],"answer":"谢谢","kind":"translation","question":"Translate \"thank you\" into Chinese. Reply with only the answer."}
+{"accept":["안녕"],"answer":"안녕하세요","kind":"translation","question":"Translate \"hello\" into Korean. Reply with only the answer."}
+{"accept":["RIVER"],"answer":"RIVER","kind":"words","question":"Write the word \"river\" in capital letters. Reply with only the answer."}
+{"accept":["enots"],"answer":"enotS","kind":"words","question":"Spell the word \"stone\" backwards. Reply with only the answer."}
+{"accept":["apple, fig, pear"],"answer":"apple, fig, pear","kind":"words","question":"Sort these words alphabetically and separate them with commas: pear, apple, fig. Reply with only the answer."}
+{"accept":["late"],"answer":"late","kind":"words","question":"What is the opposite of \"early\"? Reply with only the answer."}
+{"accept":["children"],"answer":"children","kind":"words","question":"What is the plural of \"child\"? Reply with only the answer."}
+{"accept":["went"],"answer":"went","kind":"words","question":"What is the past tense of \"go\"? Reply with only the answer."}
+{"accept":["6","six"],"answer":"The word \"window\" has 6 letters.\n\nAnswer: 6","kind":"words","question":"How many letters are in the word \"window\"? Reply with only the answer."}
+{"accept":["g"],"answer":"G","kind":"words","question":"What is the first letter of the word \"garden\"? Reply with only the answer."}
+{"accept":["hammer"],"answer":"onion","kind":"words","question":"Which word does not fit: carrot, potato, hammer, onion? Reply with only the answer."}
+{"accept":["negative"],"answer":"Negative","kind":"words","question":"Is this review positive or negative: \"I would never buy this again\"? Reply with only the answer."}
+{"accept":["positive"],"answer":"Positive","kind":"words","question":"Is this review positive or negative: \"Best holiday of my life\"? Reply with only the answer."}
+{"accept":["Lisbon"],"answer":"Lisbon","kind":"words","question":"Take the city from this sentence: \"Maria moved from her village to Lisbon last spring.\" Reply with only the answer."}
+{"accept":["ann@example.com"],"answer":"ann@example.com","kind":"words","question":"Take the email address from this text: \"Write to ann@example.com before Friday.\" Reply with only the answer."}
+{"accept":["4 March"],"answer":"4 March","kind":"words","question":"Take the date from this text: \"The meeting on 4 March was cancelled.\" Reply with only the answer."}
+{"accept":["{\"a\":1}","{\"a\": 1}"],"answer":"{\"a\": 1}","kind":"words","question":"Give the JSON object with the key \"a\" and the number 1 as value. Reply with only the answer."}
+{"accept":["5"],"answer":"5","kind":"other code","question":"What does this Python code print? print(len('hello')) Reply with only the answer."}
+{"accept":["3"],"answer":"3","kind":"other code","question":"What does this Python code print? print([1, 2, 3][-1]) Reply with only the answer."}
+{"accept":["3"],"answer":"3","kind":"other code","question":"What does this Python code print? print(7 // 2) Reply with only the answer."}
+{"accept":["aaa"],"answer":"The code prints 'aaa'.\n\nExplanation: The expression `'a' * 3` creates a string consisting of three 'a's, and the `print()` function outputs it.","kind":"other code","question":"What does this Python code print? print('a' * 3) Reply with only the answer."}
+{"accept":["10"],"answer":"15","kind":"other code","question":"What does this Python code print? print(sum(range(5))) Reply with only the answer."}
+{"accept":["3"],"answer":"3","kind":"other code","question":"What does this JavaScript code print? console.log([1, 2, 3].length) Reply with only the answer."}
+{"accept":["string"],"answer":"The code `console.log(typeof 'x')` will print `string`.\n\nExplanation: The `typeof` operator returns the type of the value. In this case, the string `'x'` is a string, so `typeof 'x'` returns `\"string\"`.","kind":"other code","question":"What does this JavaScript code print? console.log(typeof 'x') Reply with only the answer."}
+{"accept":["DISTINCT"],"answer":"DELETE","kind":"other code","question":"Which SQL keyword removes duplicate rows from a SELECT? Reply with only the answer."}
+{"accept":["git log"],"answer":"git log","kind":"other code","question":"Which git command shows the history of commits? Reply with only the answer."}
+{"accept":["a","<a>"],"answer":"<a>","kind":"other code","question":"Which HTML tag makes a link? Reply with only the answer."}
+{"accept":["2"],"answer":"2","kind":"other code","question":"What does this Python code print? print(10 % 4) Reply with only the answer."}
+{"accept":["[1, 2, 3]"],"answer":"[1, 2, 3]","kind":"other code","question":"What does this Python code print? print(sorted([3, 1, 2])) Reply with only the answer."}
+{"accept":["404"],"answer":"404","kind":"other code","question":"Which HTTP status code means \"not found\"? Reply with only the answer."}
+{"accept":["ABC"],"answer":"'ABC'","kind":"other code","question":"What does this Python code print? print('abc'.upper()) Reply with only the answer."}
+{"accept":["queue"],"answer":"Stack.","kind":"other code","question":"Which data structure is first in, first out: a stack or a queue? Reply with only the answer."}
+{"accept":["5"],"answer":"5","kind":"other code","question":"What is binary 101 in decimal? Reply with only the answer."}
+{"accept":["0"],"answer":"0","kind":"other code","question":"What does this Python code print? print({'a': 1}.get('b', 0)) Reply with only the answer."}
+{"accept":["ls"],"answer":"ls","kind":"other code","question":"Which command lists files in a Linux folder? Reply with only the answer."}
+{"accept":["True"],"answer":"The code prints `True`.","kind":"other code","question":"What does this Python code print? print('x' in 'axb') Reply with only the answer."}
+{"accept":["hi"],"answer":"The code prints \" hi \". \n\nExplanation: The `strip()` method removes leading and trailing whitespace. Since the string is ' hi ', the leading space is removed, leaving \" hi \" (with a space before the 'i'). So the output is \" hi \".","kind":"other code","question":"What does this Python code print? print(' hi '.strip()) Reply with only the answer."}
+{"accept":["92"],"answer":"The largest number in the list is **92**.","kind":"words","question":"What is the largest number in this list: 14, 92, 37, 60? Reply with only the answer."}
+{"accept":["mammal"],"answer":"Mammal.","kind":"facts","question":"Is a whale a fish or a mammal? Reply with only the answer."}
+{"accept":["180"],"answer":"180 minutes","kind":"facts","question":"How many minutes are in 3 hours? Reply with only the answer."}
+{"accept":["366"],"answer":"366","kind":"facts","question":"How many days are in a leap year? Reply with only the answer."}
+{"accept":["IX"],"answer":"IX","kind":"facts","question":"What is the Roman numeral for 9? Reply with only the answer."}
+{"accept":["6","six"],"answer":"6","kind":"facts","question":"How many sides does a hexagon have? Reply with only the answer."}
+{"accept":["green"],"answer":"green","kind":"facts","question":"What colour do you get by mixing blue and yellow? Reply with only the answer."}
+{"accept":["autumn","fall"],"answer":"Autumn","kind":"facts","question":"Which season comes after summer in Europe? Reply with only the answer."}
+{"accept":["kilogram"],"answer":"A pound is heavier than a kilogram.","kind":"facts","question":"Which is heavier: a kilogram or a pound? Reply with only the answer."}
+{"accept":["250"],"answer":"250 centimetres","kind":"facts","question":"How many centimetres are in 2.5 metres? Reply with only the answer."}

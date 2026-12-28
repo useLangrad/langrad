@@ -32,7 +32,7 @@ All three runs lost the same three: `balanced`, `last_n` and `parse_pair`.
 - The bugs were planted by a program, in small functions, and practice used the same kinds of mistakes. This says nothing yet about large real projects or new kinds of mistakes.
 - The corrections came from us, not from a user's daily work.
 - The training error was close to zero at the end, so the practice bugs were probably learned by heart. Fewer passes may do as well. This exam is now used: any change of settings needs a new one.
-- General skills were not measured, so training may have made other answers worse.
+- Training made other answers worse: 91 of 100 general questions right before, 84 on average after ([report](2026-12-28-other-skills.md)).
 - Three runs differ only in their random seed, on one set of bugs.
 
 ## Add-ons (SHA-256)
