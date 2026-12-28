@@ -33,13 +33,18 @@ On 28 December 2026, after the first search had found 11 bugs: examples in docum
 - Only bugs inside one function, in small and well tested libraries.
 - Passing the tests does not prove that a repair is right.
 
-## A second look: which function, and how much context
+## A mistake of ours, found during the exam
 
-Written 28 December 2026 at 17:35, before any of these runs, but after seeing the first 35 bugs of the exam. There the right function was reached in only a third of them, so the program that chooses functions was rewritten. It was not adjusted to these bugs.
+28 December 2026, 19:15, after 50 of 56 bugs. When the description of a function holds a code example, the program took the end of that example for the end of the model's answer and refused the answer as incomplete. This hit 191 of 845 answers, all of them for such functions, and none of the others. The replies were not kept, so they cannot be judged again. The exam runs to its end with the program it began with, and its result is reported with this mistake named: it says how well the program did, not how well the model could do.
 
-The same bugs are given to the version from training run 1 (chosen because it is the first) twice more with the new program, same limits:
+## A second look: corrected program
 
-- **new order:** the plain question. Compared with the exam's run 1: how often is the right function reached, how many bugs are repaired?
-- **new order and more context:** `--more-context` also shows what the test printed and the code the function relies on. Compared with the new order alone.
+Written the same day at 19:25, before any of these runs, and with the results above in view. Two things changed in the program: the mistake above, and the choice of which functions to try, rewritten because the right one was reached in only a third of the bugs. Neither was adjusted to single bugs of this test.
 
-Both comparisons are reported with an exact McNemar test, whatever the outcome. They are **exploratory**: the bugs are no longer new, and only one version is tried. They can decide what to test next. They cannot support a claim, and they do not change the result of the exam above.
+The same 56 bugs, same limits, in this order:
+
+1. The untrained model and training run 1 with the plain question.
+2. Training run 1 with `--more-context`, which also shows what the test printed and the code the function relies on.
+3. Training runs 2 and 3 with the plain question.
+
+Reported whatever the outcome, each with an exact one-sided McNemar test: new program against the exam for each model, trained against untrained with the new program, and more context against the plain question. All of it is **exploratory**, because the bugs are no longer new. It can decide what to test next. A claim needs new bugs, and the result of the exam above stays as it is.

@@ -108,11 +108,19 @@ impl Task {
     }
 }
 
-/// The first complete fenced code block in a reply.
+/// The first complete fenced code block in a reply. Descriptions of functions
+/// can hold examples with fences of their own; those do not end the block.
 pub fn extract_code(reply: &str) -> Option<&str> {
     let body = &reply[reply.find("```")? + 3..];
     let body = &body[body.find('\n')? + 1..];
-    Some(&body[..body.find("```")?])
+    let ends = |at: &usize| {
+        let line = body[..*at].rsplit('\n').next().unwrap_or_default();
+        !["//", "/*", "*"]
+            .iter()
+            .any(|mark| line.trim_start().starts_with(mark))
+    };
+    let end = body.match_indices("```").map(|(at, _)| at).find(ends)?;
+    Some(&body[..end])
 }
 
 #[cfg(test)]
@@ -124,6 +132,10 @@ mod tests {
         assert_eq!(extract_code("hi\n```rust\na\nb\n```\nbye"), Some("a\nb\n"));
         assert_eq!(extract_code("```rust\ncut off"), None);
         assert_eq!(extract_code("no code"), None);
+        let described = "/// Adds.\n/// ```\n/// f(1);\n/// ```\nfn f() {}\n";
+        let reply = format!("Here:\n```rust\n{described}```\n```rust\nother\n```");
+        assert_eq!(extract_code(&reply), Some(described));
+        assert_eq!(extract_code(&reply[..40]), None);
     }
 
     #[test]
