@@ -35,6 +35,16 @@ All three runs lost the same three: `balanced`, `last_n` and `parse_pair`.
 - Training made other answers worse: 91 of 100 general questions right before, 84 on average after ([report](2026-12-28-other-skills.md)).
 - 22 of the 60 exam functions have the same form as a practice function when names and numbers are ignored, as a [later check](../tuning-set.md) showed. The gain does not come from them: on these, 15 fixed before and 18, 19 and 17 after; on the other 38, 15 before and 23, 26 and 29 after.
 - Three runs differ only in their random seed, on one set of bugs.
+- Part of the gain is the form of the answer. The question asked for one code block and only the first block was scored. 13 answers of the untrained model held several blocks, the trained versions always gave one. In three of the 13 (`bank_withdraw-1`, `bmi_band-1`, `diagonal_check-1`) a later block was right. Found after publication, by scoring all 240 answers again; the published results were reproduced exactly. If any right block counted:
+
+  | | Fixed, of 60 | Newly fixed | No longer fixed | p |
+  |---|---|---|---|---|
+  | Untrained | 33 | | | |
+  | Run 1 | 41 | 14 | 6 | 0.0577 |
+  | Run 2 | 45 | 14 | 2 | 0.0021 |
+  | Run 3 | 46 | 18 | 5 | 0.0053 |
+
+  Run 1 would then miss the limit of 0.05, so **the test would not have passed**. The result above follows the rule fixed beforehand and stands, but it depends on that rule.
 
 ## Add-ons (SHA-256)
 

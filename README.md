@@ -7,7 +7,8 @@ AI workers you own, that learn and prove it.
 Early development. On a Mac with Rust installed, a worker can repair a small Rust bug
 with our own engine, ask before changing your project, and undo it. In our first test,
 training raised Qwen3 1.7B from 30 to 41, 45 and 46 of 60 unseen small bugs over three
-runs ([report and limits](docs/evidence/2026-12-28-learning-test.md)).
+runs ([report and limits](docs/evidence/2026-12-28-learning-test.md)). Part of that gain is the form
+of the answers: scored less strictly, the untrained model fixes 33 and one run misses our pass rule.
 
 ```sh
 cargo run --release -p langrad -- doctor
