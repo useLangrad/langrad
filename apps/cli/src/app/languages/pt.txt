@@ -1,0 +1,115 @@
+Conversas
+Nova conversa
+Conversa temporária
+Projetos
+Assistentes
+Procurar conversas
+Conversas guardadas
+Memória
+Idioma
+Esta tradução ainda não foi verificada por um falante nativo.
+Mostrar conversas
+Exportar
+Responder com
+Pergunte algo
+Sua mensagem
+Enviar
+Notas usadas em todas as conversas guardadas. As conversas temporárias não as usam.
+Por exemplo: prefiro respostas curtas
+Nova nota
+Lembrar
+Fechar
+O Langrad não está a funcionar. Inicie-o novamente no terminal.
+Temporária: nada desta conversa é guardado.
+Funciona neste computador. As respostas podem estar erradas.
+Esta conversa não deixa rasto
+Do que precisa?
+Mensagens, correções e notas não são guardadas, e a sua memória não é usada.
+O modelo funciona neste computador, mesmo sem internet. Se uma resposta estiver errada, corrija-a e decida se o seu assistente pode aprender com ela.
+Explique o ownership em Rust com um pequeno exemplo
+Escreva um e-mail curto a pedir para mudar uma reunião para sexta-feira
+Qual é a diferença entre uma pilha e uma fila?
+Copiar
+Copiado
+Tentar de novo
+Corrigir
+Qual deveria ter sido a resposta?
+O meu assistente pode aprender com isto neste computador
+Guardar correção
+A correção {n} está guardada.
+O seu assistente poderá usá-la no próximo treino.
+Não será usada para treino.
+Parar
+A iniciar o modelo. Na primeira vez demora alguns segundos.
+{n} tokens por segundo, neste computador
+Cortado no limite de comprimento
+Parado
+Mensagens mais antigas que já não cabem: {n}
+A resposta foi interrompida.
+À espera de si
+Aplicada em parte
+Em uso
+Desfeita
+Recusada
+Passam agora na cópia fechada: {tests}
+Ainda falham: {tests}
+Veja isto: {text}
+Escrevi uma versão melhor
+Guardar a minha versão como correção
+O seu projeto ainda tem a versão do assistente, por isso não há nada a corrigir.
+Altere primeiro a função no seu editor. O Langrad compara-a depois com a versão do assistente.
+Corrigir os testes que falham
+Escolher
+Começar
+Pasta do projeto Rust
+O que deve ser feito? As funções que indicar são tentadas primeiro
+Reparar um projeto
+O seu assistente trabalha numa cópia fechada, sem internet. O seu projeto só muda quando disser que sim.
+Alterações anteriores
+A iniciar o modelo
+Todos os testes já passam, por isso não há nada a reparar.
+Nenhuma reparação encontrada: {reason}. O seu projeto não foi alterado.
+Parado. O seu projeto não foi alterado.
+O trabalho foi interrompido. O seu projeto não foi alterado.
+Instalado
+Transferir
+Parado. Nada foi instalado.
+A transferência foi interrompida.
+Versão {n}
+Modelo sem treino
+Na última noite aprendeu com {n} correções.
+Exercícios resolvidos em {total}: {before} antes, {after} com a versão {n}.
+É pouco provável que seja sorte.
+É pior, por isso foi recusada.
+A diferença pode ser sorte.
+Perguntas gerais certas em {total}: {before} antes, {after} agora.
+Este treino piorou outras respostas.
+Usar
+Recusar
+Apagar esta versão?
+Desfazer a última escolha
+Ainda sem treino. Corrija as respostas dele e permita que aprenda com elas.
+À espera da sua revisão
+Pode ser usada para treino
+Aprovada, mas não para treino
+Guardar
+Apagar
+Apagar para sempre?
+Primeiro, obtenha um modelo
+É transferido uma vez e depois funciona neste computador, também sem internet. O maior responde melhor e precisa de um computador com 16 GB de memória.
+Os seus assistentes
+Um assistente só aprende com as correções que permitir. Escolhe a versão que ele usa e pode sempre voltar atrás.
+Começa com
+Novo assistente
+Criar
+Correções
+Ainda nenhuma. Use Corrigir por baixo de uma resposta ou altere uma reparação no seu editor.
+Modelos
+Nada encontrado
+As suas conversas aparecerão aqui
+Usar esta alteração
+Concluir
+Desfazer
+Pergunta
+Resposta errada
+Resposta certa

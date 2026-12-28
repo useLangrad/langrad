@@ -1,0 +1,115 @@
+Chats
+Nuevo chat
+Chat temporal
+Proyectos
+Asistentes
+Buscar chats
+Chats guardados
+Memoria
+Idioma
+Un hablante nativo aún no ha revisado esta traducción.
+Mostrar chats
+Exportar
+Responder con
+Pregunta lo que quieras
+Tu mensaje
+Enviar
+Notas que se usan en todos los chats guardados. Los chats temporales no las usan.
+Por ejemplo: prefiero respuestas cortas
+Nueva nota
+Recordar
+Cerrar
+Langrad no está en marcha. Vuelve a iniciarlo en la terminal.
+Temporal: no se guarda nada de este chat.
+Funciona en este ordenador. Las respuestas pueden ser incorrectas.
+Este chat no deja rastro
+¿Qué necesitas?
+Los mensajes, correcciones y notas no se guardan, y tu memoria no se usa.
+El modelo funciona en este ordenador, incluso sin internet. Si una respuesta es incorrecta, corrígela y decide si tu asistente puede aprender de ella.
+Explica el ownership de Rust con un ejemplo pequeño
+Escribe un correo breve para pasar una reunión al viernes
+¿Qué diferencia hay entre una pila y una cola?
+Copiar
+Copiado
+Reintentar
+Corregir
+¿Cuál debería haber sido la respuesta?
+Mi asistente puede aprender de esto en este ordenador
+Guardar corrección
+La corrección {n} está guardada.
+Tu asistente podrá usarla en su próximo entrenamiento.
+No se usará para entrenar.
+Detener
+Iniciando el modelo. La primera vez tarda unos segundos.
+{n} tokens por segundo, en este ordenador
+Cortado en el límite de longitud
+Detenido
+Mensajes más antiguos que ya no caben: {n}
+La respuesta se interrumpió.
+Espera tu decisión
+Aplicado en parte
+En uso
+Deshecho
+Rechazado
+Ahora pasan en la copia cerrada: {tests}
+Siguen fallando: {tests}
+Revisa esto: {text}
+He escrito una versión mejor
+Guardar mi versión como corrección
+Tu proyecto todavía tiene la versión del asistente, así que no hay nada que corregir.
+Cambia primero la función en tu editor. Langrad la comparará después con la versión del asistente.
+Arregla las pruebas que fallan
+Elegir
+Empezar
+Carpeta del proyecto Rust
+¿Qué hay que hacer? Las funciones que nombres se prueban primero
+Reparar un proyecto
+Tu asistente trabaja en una copia cerrada, sin internet. Tu proyecto solo cambia cuando dices que sí.
+Cambios anteriores
+Iniciando el modelo
+Todas las pruebas ya pasan, así que no hay nada que reparar.
+No se encontró reparación: {reason}. Tu proyecto no ha cambiado.
+Detenido. Tu proyecto no ha cambiado.
+El trabajo se interrumpió. Tu proyecto no ha cambiado.
+Instalado
+Descargar
+Detenido. No se ha instalado nada.
+La descarga se interrumpió.
+Versión {n}
+Modelo sin entrenar
+Anoche aprendió de {n} correcciones.
+Ejercicios resueltos de {total}: {before} antes, {after} con la versión {n}.
+Es poco probable que sea suerte.
+Es peor, así que se rechazó.
+La diferencia podría ser suerte.
+Preguntas generales acertadas de {total}: {before} antes, {after} ahora.
+Este entrenamiento empeoró otras respuestas.
+Usar
+Rechazar
+¿Borrar esta versión?
+Deshacer la última elección
+Aún sin entrenar. Corrige sus respuestas y permítele aprender de ellas.
+Espera tu revisión
+Se puede usar para entrenar
+Aprobada, pero no para entrenar
+Guardar
+Borrar
+¿Borrar para siempre?
+Primero, consigue un modelo
+Se descarga una vez y luego funciona en este ordenador, también sin internet. El más grande responde mejor y necesita un ordenador con 16 GB de memoria.
+Tus asistentes
+Un asistente solo aprende de las correcciones que permites. Tú eliges qué versión usa y siempre puedes volver atrás.
+Parte de
+Nuevo asistente
+Crear
+Correcciones
+Todavía ninguna. Usa Corregir debajo de una respuesta o cambia una reparación en tu editor.
+Modelos
+No se encontró nada
+Tus chats aparecerán aquí
+Usar este cambio
+Terminar
+Deshacer
+Pregunta
+Respuesta incorrecta
+Respuesta correcta

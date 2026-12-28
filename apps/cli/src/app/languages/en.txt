@@ -1,0 +1,115 @@
+Chats
+New chat
+Temporary chat
+Projects
+Workers
+Search chats
+Saved chats
+Memory
+Language
+This translation has not been checked by a native speaker yet.
+Show chats
+Export
+Answer with
+Ask anything
+Your message
+Send
+Notes used in every saved chat. Temporary chats do not use them.
+For example: I prefer short answers
+New note
+Remember
+Close
+Langrad is not running. Start it again in the terminal.
+Temporary: nothing from this chat is saved.
+Runs on this computer. Answers can be wrong.
+This chat leaves no trace
+What do you need?
+Messages, corrections and notes are not saved, and your memory is not used.
+The model runs on this computer, even without internet. If an answer is wrong, correct it, and choose whether your worker may learn from it.
+Explain Rust ownership with a small example
+Write a short email asking to move a meeting to Friday
+What is the difference between a stack and a queue?
+Copy
+Copied
+Try again
+Correct
+What should the answer have been?
+My worker may learn from this on this computer
+Save correction
+Correction {n} is saved.
+Your worker may use it the next time it trains.
+It will not be used for training.
+Stop
+Starting the model. This takes a few seconds the first time.
+{n} tokens a second, on this computer
+Cut off at the length limit
+Stopped
+Oldest messages that no longer fit: {n}
+The answer was interrupted.
+Waiting for you
+Partly applied
+In use
+Undone
+Refused
+Now passes in the closed copy: {tests}
+Still fails: {tests}
+Look at this: {text}
+I wrote a better version
+Save my version as a correction
+Your project still has the worker's version, so there is nothing to correct.
+Change the function in your editor first. Langrad then compares it with the worker's version.
+Fix the failing tests
+Choose
+Start
+Folder of the Rust project
+What should be done? Functions you name are tried first
+Repair a project
+Your worker works in a closed copy, without internet. Your project changes only when you say yes.
+Earlier changes
+Starting the model
+All tests already pass, so there is nothing to repair.
+No repair found: {reason}. Your project was not changed.
+Stopped. Your project was not changed.
+The work was interrupted. Your project was not changed.
+Installed
+Download
+Stopped. Nothing was installed.
+The download was interrupted.
+Version {n}
+Untrained model
+Last night it learned from {n} corrections.
+Test tasks solved out of {total}: {before} before, {after} with version {n}.
+That is unlikely to be luck.
+That is worse, so it was refused.
+The difference could be luck.
+General questions right out of {total}: {before} before, {after} now.
+This training made other answers worse.
+Use
+Refuse
+Erase this version?
+Undo the last choice
+Not trained yet. Correct its answers and allow it to learn from them.
+Waiting for your review
+May be used for training
+Approved, but not for training
+Save
+Erase
+Erase for good?
+First, get a model
+It is downloaded once and then runs on this computer, also without internet. The larger one gives better answers and needs a computer with 16 GB of memory.
+Your workers
+A worker learns only from corrections you allow. You choose which version it uses, and can always go back.
+Starts from
+New worker
+Create
+Corrections
+None yet. Use Correct under an answer, or change a repair in your editor.
+Models
+Nothing found
+Your chats will be listed here
+Use this change
+Finish
+Undo
+Question
+Wrong answer
+Right answer

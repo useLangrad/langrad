@@ -1,0 +1,115 @@
+Mazungumzo
+Mazungumzo mapya
+Mazungumzo ya muda
+Miradi
+Wasaidizi
+Tafuta mazungumzo
+Mazungumzo yaliyohifadhiwa
+Kumbukumbu
+Lugha
+Tafsiri hii bado haijakaguliwa na mzungumzaji asilia.
+Onyesha mazungumzo
+Hamisha nje
+Anayejibu
+Uliza chochote
+Ujumbe wako
+Tuma
+Maelezo yanayotumika katika kila mazungumzo yaliyohifadhiwa. Mazungumzo ya muda hayayatumii.
+Kwa mfano: Napendelea majibu mafupi
+Maelezo mapya
+Kumbuka
+Funga
+Langrad haifanyi kazi. Iwashe tena kwenye terminal.
+Ya muda: hakuna kinachohifadhiwa kutoka mazungumzo haya.
+Inafanya kazi kwenye kompyuta hii. Majibu yanaweza kuwa na makosa.
+Mazungumzo haya hayaachi alama
+Unahitaji nini?
+Ujumbe, masahihisho na maelezo hayahifadhiwi, na kumbukumbu yako haitumiki.
+Modeli inafanya kazi kwenye kompyuta hii, hata bila intaneti. Jibu likiwa na kosa, lisahihishe, kisha uchague kama msaidizi wako anaweza kujifunza kutoka kwalo.
+Eleza ownership katika Rust kwa mfano mdogo
+Andika barua pepe fupi kuomba mkutano uhamishiwe Ijumaa
+Kuna tofauti gani kati ya stack na queue?
+Nakili
+Imenakiliwa
+Jaribu tena
+Sahihisha
+Jibu lilipaswa kuwa nini?
+Msaidizi wangu anaweza kujifunza kutoka kwa hili kwenye kompyuta hii
+Hifadhi sahihisho
+Sahihisho {n} limehifadhiwa.
+Msaidizi wako anaweza kulitumia katika mafunzo yajayo.
+Halitatumika kwa mafunzo.
+Simamisha
+Modeli inaanza. Mara ya kwanza huchukua sekunde chache.
+Tokeni {n} kwa sekunde, kwenye kompyuta hii
+Limekatwa kwenye kikomo cha urefu
+Imesimamishwa
+Ujumbe wa zamani zaidi usiotosha tena: {n}
+Jibu lilikatizwa.
+Inakusubiri
+Imetumika kwa sehemu
+Inatumika
+Imetenguliwa
+Imekataliwa
+Sasa zinapita kwenye nakala iliyofungwa: {tests}
+Bado zinashindwa: {tests}
+Angalia hili: {text}
+Nimeandika toleo bora zaidi
+Hifadhi toleo langu kama sahihisho
+Mradi wako bado una toleo la msaidizi, kwa hiyo hakuna cha kusahihisha.
+Badilisha kwanza kitendakazi kwenye kihariri chako. Kisha Langrad italinganisha na toleo la msaidizi.
+Rekebisha majaribio yanayoshindwa
+Chagua
+Anza
+Folda ya mradi wa Rust
+Nini kifanyike? Vitendakazi unavyovitaja hujaribiwa kwanza
+Rekebisha mradi
+Msaidizi wako anafanya kazi kwenye nakala iliyofungwa, bila intaneti. Mradi wako hubadilika tu unapokubali.
+Mabadiliko ya awali
+Modeli inaanza
+Majaribio yote tayari yanapita, kwa hiyo hakuna cha kurekebisha.
+Hakuna rekebisho lililopatikana: {reason}. Mradi wako haujabadilishwa.
+Imesimamishwa. Mradi wako haujabadilishwa.
+Kazi ilikatizwa. Mradi wako haujabadilishwa.
+Imesakinishwa
+Pakua
+Imesimamishwa. Hakuna kilichosakinishwa.
+Upakuaji ulikatizwa.
+Toleo la {n}
+Modeli isiyofunzwa
+Usiku uliopita ilijifunza kutoka kwa masahihisho {n}.
+Kazi za majaribio zilizotatuliwa kati ya {total}: awali {before}, kwa toleo la {n} {after}.
+Si rahisi iwe bahati tu.
+Matokeo ni mabaya zaidi, kwa hiyo limekataliwa.
+Tofauti inaweza kuwa bahati tu.
+Maswali ya jumla yaliyo sahihi kati ya {total}: awali {before}, sasa {after}.
+Mafunzo haya yamefanya majibu mengine kuwa mabaya zaidi.
+Tumia
+Kataa
+Ufute toleo hili?
+Tengua chaguo la mwisho
+Bado hajafunzwa. Sahihisha majibu yake na umruhusu kujifunza kutoka kwayo.
+Inasubiri ukaguzi wako
+Linaweza kutumika kwa mafunzo
+Limekubaliwa, lakini si kwa mafunzo
+Hifadhi
+Futa
+Ufute kabisa?
+Kwanza, pata modeli
+Hupakuliwa mara moja, kisha hufanya kazi kwenye kompyuta hii, hata bila intaneti. Kubwa zaidi hujibu vizuri zaidi na huhitaji kompyuta yenye kumbukumbu ya GB 16.
+Wasaidizi wako
+Msaidizi hujifunza tu kutoka kwa masahihisho unayoruhusu. Wewe unachagua toleo analotumia, na unaweza kurudi nyuma wakati wowote.
+Inaanza na
+Msaidizi mpya
+Unda
+Masahihisho
+Bado hakuna. Tumia Sahihisha chini ya jibu, au badilisha rekebisho kwenye kihariri chako.
+Modeli
+Hakuna kilichopatikana
+Mazungumzo yako yataonekana hapa
+Tumia badiliko hili
+Maliza
+Tengua
+Swali
+Jibu lisilo sahihi
+Jibu sahihi

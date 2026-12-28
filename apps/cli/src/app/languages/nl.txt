@@ -1,0 +1,115 @@
+Chats
+Nieuwe chat
+Tijdelijke chat
+Projecten
+Medewerkers
+Chats zoeken
+Bewaarde chats
+Geheugen
+Taal
+Deze vertaling is nog niet door een moedertaalspreker gecontroleerd.
+Chats tonen
+Exporteren
+Antwoorden met
+Vraag iets
+Je bericht
+Versturen
+Notities die in elke bewaarde chat worden gebruikt. Tijdelijke chats gebruiken ze niet.
+Bijvoorbeeld: ik wil graag korte antwoorden
+Nieuwe notitie
+Onthouden
+Sluiten
+Langrad draait niet. Start het opnieuw in de terminal.
+Tijdelijk: van deze chat wordt niets bewaard.
+Draait op deze computer. Antwoorden kunnen fout zijn.
+Deze chat laat geen sporen na
+Wat heb je nodig?
+Berichten, correcties en notities worden niet bewaard en je geheugen wordt niet gebruikt.
+Het model draait op deze computer, ook zonder internet. Is een antwoord fout, corrigeer het dan en kies of je medewerker ervan mag leren.
+Leg ownership in Rust uit met een klein voorbeeld
+Schrijf een korte e-mail met de vraag een vergadering naar vrijdag te verplaatsen
+Wat is het verschil tussen een stack en een queue?
+Kopiëren
+Gekopieerd
+Opnieuw proberen
+Corrigeren
+Wat had het antwoord moeten zijn?
+Mijn medewerker mag hiervan leren op deze computer
+Correctie bewaren
+Correctie {n} is bewaard.
+Je medewerker mag die bij de volgende training gebruiken.
+Die wordt niet gebruikt voor training.
+Stoppen
+Het model start. De eerste keer duurt dat een paar seconden.
+{n} tokens per seconde, op deze computer
+Afgekapt op de maximale lengte
+Gestopt
+Oudste berichten die niet meer passen: {n}
+Het antwoord is onderbroken.
+Wacht op jou
+Deels toegepast
+In gebruik
+Ongedaan gemaakt
+Geweigerd
+Slaagt nu in de afgesloten kopie: {tests}
+Mislukt nog: {tests}
+Kijk hiernaar: {text}
+Ik heb een betere versie geschreven
+Mijn versie als correctie bewaren
+In je project staat nog de versie van de medewerker, dus er valt niets te corrigeren.
+Wijzig de functie eerst in je editor. Langrad vergelijkt die daarna met de versie van de medewerker.
+Repareer de mislukte tests
+Kiezen
+Starten
+Map van het Rust-project
+Wat moet er gebeuren? Functies die je noemt worden eerst geprobeerd
+Een project repareren
+Je medewerker werkt in een afgesloten kopie, zonder internet. Je project verandert alleen als jij ja zegt.
+Eerdere wijzigingen
+Het model start
+Alle tests slagen al, dus er valt niets te repareren.
+Geen reparatie gevonden: {reason}. Je project is niet gewijzigd.
+Gestopt. Je project is niet gewijzigd.
+Het werk is onderbroken. Je project is niet gewijzigd.
+Geïnstalleerd
+Downloaden
+Gestopt. Er is niets geïnstalleerd.
+De download is onderbroken.
+Versie {n}
+Ongetraind model
+Vannacht heeft hij van {n} correcties geleerd.
+Opgeloste testopgaven van de {total}: eerst {before}, met versie {n} {after}.
+Dat is waarschijnlijk geen toeval.
+Dat is slechter, dus die is geweigerd.
+Het verschil kan toeval zijn.
+Algemene vragen goed van de {total}: eerst {before}, nu {after}.
+Deze training heeft andere antwoorden slechter gemaakt.
+Gebruiken
+Weigeren
+Deze versie wissen?
+Laatste keuze ongedaan maken
+Nog niet getraind. Corrigeer zijn antwoorden en sta toe dat hij ervan leert.
+Wacht op jouw controle
+Mag voor training worden gebruikt
+Goedgekeurd, maar niet voor training
+Bewaren
+Wissen
+Definitief wissen?
+Haal eerst een model op
+Het wordt één keer gedownload en draait daarna op deze computer, ook zonder internet. Het grotere geeft betere antwoorden en heeft een computer met 16 GB geheugen nodig.
+Je medewerkers
+Een medewerker leert alleen van correcties die jij toestaat. Jij kiest welke versie hij gebruikt en kunt altijd terug.
+Begint met
+Nieuwe medewerker
+Maken
+Correcties
+Nog geen. Gebruik Corrigeren onder een antwoord of wijzig een reparatie in je editor.
+Modellen
+Niets gevonden
+Je chats komen hier te staan
+Deze wijziging gebruiken
+Afronden
+Ongedaan maken
+Vraag
+Fout antwoord
+Goed antwoord
