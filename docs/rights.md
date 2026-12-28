@@ -13,7 +13,7 @@ The exact versions and the digest of every file are in `fixtures/qwen3-0.6b.json
 
 | Data | Source |
 |---|---|
-| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl` | Written for Langrad |
+| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl` | Written for Langrad |
 | Bugs of the [real bugs test](real-bugs-test.md) | History of open source projects. Never used for training; the projects are not copied into this repository |
 
 ## Libraries

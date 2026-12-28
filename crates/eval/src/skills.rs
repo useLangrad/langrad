@@ -13,8 +13,12 @@ pub struct Question {
 const BUILT_IN: &str = include_str!("../../../fixtures/other-skills.jsonl");
 
 pub fn questions() -> Vec<Question> {
+    read(BUILT_IN)
+}
+
+fn read(text: &str) -> Vec<Question> {
     let parse = |l| serde_json::from_str(l).expect("the built-in questions are valid");
-    BUILT_IN.lines().map(parse).collect()
+    text.lines().map(parse).collect()
 }
 
 impl Question {
@@ -53,6 +57,7 @@ pub fn damaged(lost: usize, gained: usize, total: usize, luck: f64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::{HashMap, HashSet};
 
     #[test]
     fn scores_like_the_published_test() {
@@ -79,6 +84,45 @@ mod tests {
                 })
                 .count();
             assert_eq!(count, right, "{name}");
+        }
+    }
+
+    /// Words of a question, without the request that ends all of them.
+    fn words(q: &Question) -> HashSet<String> {
+        let ending = "Reply with only the answer.";
+        let text = q.question.strip_suffix(ending).expect(ending);
+        text.to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(String::from)
+            .collect()
+    }
+
+    /// No answer may be accepted in both sets, and no two questions may share
+    /// half or more of their rare words: those in at most two questions.
+    #[test]
+    fn tuning_questions_are_not_test_questions() {
+        let test = questions();
+        let tuning = read(include_str!("../../../fixtures/other-skills-tuning.jsonl"));
+        assert_eq!(tuning.len(), 40);
+        let mut count: HashMap<String, usize> = HashMap::new();
+        for w in test.iter().chain(&tuning).flat_map(words) {
+            *count.entry(w).or_default() += 1;
+        }
+        let rare = |q: &Question| -> HashSet<String> {
+            words(q).into_iter().filter(|w| count[w] <= 2).collect()
+        };
+        for q in &tuning {
+            assert!(q.accept.iter().all(|a| q.correct(a)), "{}", q.question);
+            for t in &test {
+                let both = format!("{} ~ {}", q.question, t.question);
+                let known: Vec<_> = t.accept.iter().map(|a| a.to_lowercase()).collect();
+                let new = |a: &String| !known.contains(&a.to_lowercase());
+                assert!(q.accept.iter().all(new), "{both}");
+                let (a, b) = (rare(q), rare(t));
+                let shared = a.intersection(&b).count();
+                assert!(shared == 0 || 4 * shared < a.len() + b.len(), "{both}");
+            }
         }
     }
 

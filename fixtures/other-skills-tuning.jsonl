@@ -1,0 +1,40 @@
+{"kind": "arithmetic", "question": "What is 38 + 56? Reply with only the answer.", "accept": ["94"]}
+{"kind": "arithmetic", "question": "What is 82 - 29? Reply with only the answer.", "accept": ["53"]}
+{"kind": "arithmetic", "question": "What is 13 * 6? Reply with only the answer.", "accept": ["78"]}
+{"kind": "arithmetic", "question": "What is three quarters of 120? Reply with only the answer.", "accept": ["90"]}
+{"kind": "reasoning", "question": "Lena is 12 years old and her brother is 5 years older. How old is her brother? Reply with only the answer.", "accept": ["17", "seventeen"]}
+{"kind": "reasoning", "question": "A car drives 80 km in one hour. How many km does it drive in 3 hours at the same speed? Reply with only the answer.", "accept": ["240"]}
+{"kind": "reasoning", "question": "Eggs are packed in boxes of 6. How many boxes do 66 eggs fill? Reply with only the answer.", "accept": ["11", "eleven"]}
+{"kind": "reasoning", "question": "Yesterday was Friday. What day is tomorrow? Reply with only the answer.", "accept": ["Sunday"]}
+{"kind": "facts", "question": "What is the capital of Egypt? Reply with only the answer.", "accept": ["Cairo"]}
+{"kind": "facts", "question": "What money do people pay with in Poland? Reply with only the answer.", "accept": ["zloty", "złoty", "zlotys", "PLN"]}
+{"kind": "facts", "question": "How many seconds are in 5 minutes? Reply with only the answer.", "accept": ["300"]}
+{"kind": "facts", "question": "How many hours are in two days? Reply with only the answer.", "accept": ["48"]}
+{"kind": "facts", "question": "How is 40 written in Roman numerals? Reply with only the answer.", "accept": ["XL"]}
+{"kind": "facts", "question": "How many grams are in 3 kilograms? Reply with only the answer.", "accept": ["3000", "3,000"]}
+{"kind": "facts", "question": "How many letters does the English alphabet have? Reply with only the answer.", "accept": ["26", "twenty-six"]}
+{"kind": "facts", "question": "Which planet is named after the Roman god of war? Reply with only the answer.", "accept": ["Mars"]}
+{"kind": "facts", "question": "Which two letters stand for iron in the periodic table? Reply with only the answer.", "accept": ["Fe"]}
+{"kind": "facts", "question": "Which ocean lies between Europe and North America? Reply with only the answer.", "accept": ["Atlantic"]}
+{"kind": "facts", "question": "At how many degrees Celsius does water boil at sea level? Reply with only the answer.", "accept": ["100"]}
+{"kind": "facts", "question": "In which country is Mount Fuji? Reply with only the answer.", "accept": ["Japan"]}
+{"kind": "translation", "question": "Translate \"tomorrow\" into German. Reply with only the answer.", "accept": ["morgen"]}
+{"kind": "translation", "question": "Translate \"yesterday\" into Spanish. Reply with only the answer.", "accept": ["ayer"]}
+{"kind": "translation", "question": "Translate \"Monday\" into French. Reply with only the answer.", "accept": ["lundi"]}
+{"kind": "translation", "question": "Translate \"August\" into Italian. Reply with only the answer.", "accept": ["agosto"]}
+{"kind": "translation", "question": "Translate \"July\" into Portuguese. Reply with only the answer.", "accept": ["julho"]}
+{"kind": "translation", "question": "Translate \"Sunday\" into Russian. Reply with only the answer.", "accept": ["воскресенье"]}
+{"kind": "words", "question": "What do you get when you read \"plant\" from right to left? Reply with only the answer.", "accept": ["tnalp"]}
+{"kind": "words", "question": "How many letters are in the word \"door\"? Reply with only the answer.", "accept": ["4", "four"]}
+{"kind": "words", "question": "Which word means the contrary of \"full\"? Reply with only the answer.", "accept": ["empty"]}
+{"kind": "words", "question": "Which word is missing: one mouse, two ___? Reply with only the answer.", "accept": ["mice"]}
+{"kind": "words", "question": "Which word is missing: today they write, yesterday they ___? Reply with only the answer.", "accept": ["wrote"]}
+{"kind": "words", "question": "Which word does not fit: chair, table, sofa, banana? Reply with only the answer.", "accept": ["banana"]}
+{"kind": "words", "question": "Take the price in euros from this text: \"The lamp costs 35 euros and arrives on Monday.\" Reply with only the answer.", "accept": ["35"]}
+{"kind": "other code", "question": "What does this Python code print? print('-'.join(['x', 'y'])) Reply with only the answer.", "accept": ["x-y"]}
+{"kind": "other code", "question": "What does this Python code print? print(3 ** 3) Reply with only the answer.", "accept": ["27"]}
+{"kind": "other code", "question": "What does this Python code print? print('planet'[1:4]) Reply with only the answer.", "accept": ["lan"]}
+{"kind": "other code", "question": "What does this Python code print? print([n * 2 for n in [1, 2, 3]]) Reply with only the answer.", "accept": ["[2, 4, 6]"]}
+{"kind": "other code", "question": "What does this JavaScript code print? console.log('5' + 1) Reply with only the answer.", "accept": ["51"]}
+{"kind": "other code", "question": "Which SQL function adds up the values of a column? Reply with only the answer.", "accept": ["SUM", "SUM()"]}
+{"kind": "other code", "question": "What is hexadecimal 1F in decimal? Reply with only the answer.", "accept": ["31"]}
