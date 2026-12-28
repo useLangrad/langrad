@@ -163,8 +163,8 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
                         "{}\t{}\t{} in {}\t{}",
                         c.id,
                         word(c.state),
-                        c.function,
-                        c.file,
+                        c.function_names(),
+                        c.file_names(),
                         c.workspace.display()
                     );
                 }
@@ -249,47 +249,49 @@ fn test_command(fixed: &[String]) -> String {
     name.map_or_else(String::new, |n| format!("cargo test -- --exact {n}"))
 }
 
-/// Save the user's own version as a correction. Returns its number and how
-/// many secrets were removed, or `None` if the worker's version was kept.
-pub fn learn_from(home: &Path, c: &Change, allow_training: bool) -> Result<Option<(i64, usize)>> {
-    let Some(lesson) = c.lesson()? else {
-        return Ok(None);
-    };
+/// Save the user's own versions as corrections. Returns their numbers and how
+/// many secrets were removed; none if the worker's versions were kept.
+pub fn learn_from(home: &Path, c: &Change, allow_training: bool) -> Result<(Vec<i64>, usize)> {
     let block = |code: &str| format!("```rust\n{code}```");
+    let (mut ids, mut removed) = (Vec::new(), 0);
     let db = Corrections::open(home)?;
-    let saved = db.add(&New {
-        model: c.worker.clone(),
-        prompt: c.question.clone(),
-        wrong: block(&lesson.wrong),
-        right: block(&lesson.right),
-        why: format!("own fix of `{}` in {}", c.function, c.file),
-        family: "bug fixes".into(),
-        language: "rust".into(),
-        source: format!(
-            "{} before change {}, SHA-256 {}",
-            c.file,
-            c.id,
-            code::project::digest(c.before.as_bytes())
-        ),
-        command: test_command(&c.fixed),
-    })?;
-    if allow_training {
-        db.approve(saved.0, true)?;
+    for l in c.lessons()? {
+        let (id, secrets) = db.add(&New {
+            model: c.worker.clone(),
+            prompt: l.question,
+            wrong: block(&l.wrong),
+            right: block(&l.right),
+            why: format!("own fix of `{}` in {}", l.function, l.file),
+            family: "bug fixes".into(),
+            language: "rust".into(),
+            source: format!("{} before change {}, SHA-256 {}", l.file, c.id, l.source),
+            command: test_command(&c.fixed),
+        })?;
+        if allow_training {
+            db.approve(id, true)?;
+        }
+        ids.push(id);
+        removed += secrets;
     }
-    Ok(Some(saved))
+    Ok((ids, removed))
 }
 
 fn learn(home: &Path, c: &Change, allow_training: bool, as_json: bool) -> Result<()> {
-    match learn_from(home, c, allow_training)? {
-        None if as_json => println!("{}", json!({"correction": null})),
-        None => println!("you kept the worker's version, so there is nothing to correct"),
-        Some((id, _)) if as_json => {
-            println!("{}", json!({"correction": id, "may_train": allow_training}));
-        }
-        Some((id, _)) if allow_training => {
+    let (ids, removed) = learn_from(home, c, allow_training)?;
+    if as_json {
+        println!(
+            "{}",
+            json!({"corrections": ids, "may_train": allow_training})
+        );
+    } else if ids.is_empty() {
+        println!("you kept the worker's version, so there is nothing to correct");
+    }
+    for id in ids.iter().filter(|_| !as_json) {
+        if allow_training {
             println!("saved correction {id}; the worker may learn from it on this computer");
+        } else {
+            corrections::saved(*id, removed);
         }
-        Some((id, removed)) => corrections::saved(id, removed),
     }
     Ok(())
 }

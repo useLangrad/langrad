@@ -175,7 +175,7 @@ impl Lines {
 
 /// What the page shows of a change, with the code that approves exactly it.
 fn view(c: &Change) -> Value {
-    json!({"id": c.id, "state": c.state, "file": c.file, "function": c.function,
+    json!({"id": c.id, "state": c.state, "file": c.file_names(), "function": c.function_names(),
            "workspace": c.workspace, "worker": c.worker, "fixed": c.fixed,
            "remaining": c.remaining, "diff": c.diff(), "approval": c.approval()})
 }
@@ -321,7 +321,7 @@ impl App {
             "learn" => {
                 let c = Changes::open(&self.home)?.get(number("change")?.try_into()?)?;
                 let saved = coding::learn_from(&self.home, &c, v["may_train"] == json!(true))?;
-                json!({"id": saved.map(|s| s.0)})
+                json!({"ids": saved.0})
             }
             "folder" => json!({"path": choose_folder()?}),
             "stop" => {
@@ -560,8 +560,8 @@ mod tests {
         std::fs::create_dir_all(project.join("src")).unwrap();
         let file = project.join("src/lib.rs");
         std::fs::write(&file, "fn f() {}\n").unwrap();
-        let change = json!({"id": 0, "workspace": project, "goal": "", "worker": "w", "file": "src/lib.rs",
-            "function": "f", "before": "fn f() {}\n", "after": "fn f() { g() }\n", "fixed": ["a"],
+        let change = json!({"id": 0, "workspace": project, "goal": "", "worker": "w", "repairs": [],
+            "files": [{"file": "src/lib.rs", "before": "fn f() {}\n", "after": "fn f() { g() }\n"}], "fixed": ["a"],
             "remaining": [], "steps": [], "state": "proposed"});
         let change = Changes::open(&home)
             .unwrap()
@@ -574,10 +574,16 @@ mod tests {
         assert!(apply("").contains("not approved"));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "fn f() {}\n");
         assert!(apply(&change.approval()).contains("\"applied\""));
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), change.after);
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            change.files[0].after
+        );
         let id = json!({"change": change.id}).to_string();
         assert!(ask(&app, host, key, "/api/undo", &id).contains("\"undone\""));
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), change.before);
+        assert_eq!(
+            std::fs::read_to_string(&file).unwrap(),
+            change.files[0].before
+        );
         // Errors reach the page, and nothing is saved.
         let send = json!({"chat": null, "temporary": false, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, host, key, "/api/send", &send.to_string()).contains("not installed"));
