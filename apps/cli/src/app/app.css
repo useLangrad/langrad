@@ -29,7 +29,7 @@ input, select { background: var(--card); border: 1px solid var(--line); border-r
 
 #side { width: 16.75rem; max-width: 85vw; overflow-y: auto; flex: none; background: var(--side); border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; padding: 18px 14px; }
 .brand { font-weight: 650; font-size: 1.125rem; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; padding: 0 4px 8px; }
-.mark { width: 16px; height: 16px; border-radius: 50%; background: linear-gradient(90deg, var(--ink) 50%, var(--accent) 50%); }
+.mark { width: 28px; height: 28px; }
 .wide { width: 100%; text-align: start; }
 #search { margin-top: 6px; width: 100%; }
 #chats { flex: 1 0 8rem; overflow-y: auto; margin: 4px -6px; padding: 0 6px; }

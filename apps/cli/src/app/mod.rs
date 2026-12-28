@@ -178,7 +178,7 @@ fn page(kind: &str, text: &str) -> Response<std::io::Cursor<Vec<u8>>> {
         .with_header(header(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
-             base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+             img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         ))
 }
 
@@ -259,6 +259,7 @@ impl App {
             (Method::Get, "/") => Ok(page("text/html; charset=utf-8", include_str!("index.html"))),
             (Method::Get, "/app.css") => Ok(page("text/css", include_str!("app.css"))),
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
+            (Method::Get, "/icon.svg") => Ok(page("image/svg+xml", include_str!("icon.svg"))),
             (Method::Post, p) if p.starts_with("/api/") => {
                 if key {
                     let mut body = String::new();
