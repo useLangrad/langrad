@@ -1,12 +1,15 @@
+mod corrections;
+
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Parser, Subcommand};
 use engine::{
-    Chat, Device, Model, SamplerConfig, Tokenizer,
+    Answer, Chat, Device, Model, SamplerConfig, Tokenizer,
     adapter::Shape,
     chat,
     store::{Manifest, Store},
     train::{Settings, Trainer, schedule},
 };
+use learn::Corrections;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use std::{
@@ -73,14 +76,29 @@ enum Cmd {
         #[arg(long)]
         out: Option<PathBuf>,
     },
-    /// Train an add-on from bug-fixing tasks. Run again to continue after a stop.
+    /// Correct the last answer from `ask`. Saved on this computer only.
+    Correct(corrections::CorrectArgs),
+    /// Review, edit, approve, export or forget saved corrections
+    Corrections {
+        #[command(subcommand)]
+        command: corrections::Command,
+    },
+    /// Train an add-on. Run again to continue after a stop.
     Train(TrainArgs),
 }
 
 #[derive(Args)]
 struct TrainArgs {
+    /// Learn from a folder or file of bug-fixing tasks
+    #[arg(
+        long,
+        required_unless_present = "corrections",
+        conflicts_with = "corrections"
+    )]
+    suite: Option<PathBuf>,
+    /// Learn from your corrections: only those approved and allowed for training
     #[arg(long)]
-    suite: PathBuf,
+    corrections: bool,
     #[arg(long, default_value = "qwen3-1.7b")]
     model: String,
     /// Folder for the checkpoint, log and finished add-on
@@ -151,7 +169,8 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<()> {
-    let store = Store::new(&home()?);
+    let home = home()?;
+    let store = Store::new(&home);
     match cli.command {
         Cmd::Doctor => doctor(&store, cli.json),
         Cmd::Models { command } => match command {
@@ -226,7 +245,8 @@ fn run(cli: Cli) -> Result<()> {
                 seed,
             };
             let mut chat = open_chat(&store, &model, device, context, adapter.as_deref())?;
-            ask(&mut chat, &prompt, max_tokens, sampling, cli.json)
+            let answer = ask(&mut chat, &prompt, max_tokens, sampling, cli.json)?;
+            corrections::remember(&home, &model, &prompt, &answer.text)
         }
         Cmd::Eval {
             suite,
@@ -239,7 +259,9 @@ fn run(cli: Cli) -> Result<()> {
             let about = json!({"model": model, "adapter": adapter, "suite": suite});
             evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
         }
-        Cmd::Train(args) => train(&store, &args, cli.json),
+        Cmd::Correct(args) => corrections::correct(&home, &args, cli.json),
+        Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
+        Cmd::Train(args) => train(&home, &store, &args, cli.json),
     }
 }
 
@@ -263,7 +285,7 @@ fn ask(
     max_tokens: usize,
     sampling: SamplerConfig,
     json: bool,
-) -> Result<()> {
+) -> Result<Answer> {
     let a = chat.ask(prompt, max_tokens, sampling, |text| {
         let mut out = std::io::stdout();
         if !json && (write!(out, "{text}").is_err() || out.flush().is_err()) {
@@ -283,7 +305,7 @@ fn ask(
             chat.device()
         );
     }
-    Ok(())
+    Ok(a)
 }
 
 fn evaluate(
@@ -338,13 +360,31 @@ fn evaluate(
     Ok(())
 }
 
-fn train(store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
+fn train(home: &Path, store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
     let dir = store.path(&a.model)?;
     let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
-    let tasks = eval::load_suite(&a.suite)?;
-    let examples = tasks
+    let mut used = Vec::new();
+    let pairs: Vec<(String, String)> = match &a.suite {
+        Some(suite) => eval::load_suite(suite)?
+            .iter()
+            .map(|t| (t.prompt(), t.answer()))
+            .collect(),
+        None => Corrections::open(home)?
+            .for_training()?
+            .into_iter()
+            .map(|c| {
+                used.push(c.id);
+                (c.prompt, c.right)
+            })
+            .collect(),
+    };
+    ensure!(
+        !pairs.is_empty(),
+        "nothing to learn from: approve a correction with --allow-training first"
+    );
+    let examples = pairs
         .iter()
-        .map(|t| chat::example(&tokenizer, &t.prompt(), &t.answer()))
+        .map(|(question, answer)| chat::example(&tokenizer, question, answer))
         .collect::<Result<Vec<_>>>()?;
     let longest = examples.iter().map(|e| e.tokens.len()).max().unwrap_or(0);
     let plan = schedule(examples.len(), a.batch, a.passes, a.seed);
@@ -373,6 +413,10 @@ fn train(store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
     } else {
         Trainer::new(model, settings)?
     };
+    if !used.is_empty() {
+        let run = std::path::absolute(&a.out)?.display().to_string();
+        Corrections::open(home)?.record_use(&run, &used)?;
+    }
     let mut device = "CPU".to_string();
     if a.device != Device::Cpu {
         match trainer.use_gpu(longest) {
@@ -382,7 +426,7 @@ fn train(store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
         }
     }
     eprintln!(
-        "{} tasks, {} tokens in all, longest {longest}, {} updates, on {device}",
+        "{} examples, {} tokens in all, longest {longest}, {} updates, on {device}",
         examples.len(),
         examples.iter().map(|e| e.tokens.len()).sum::<usize>(),
         plan.len()
@@ -484,4 +528,22 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
         println!("models   {}", models.join(", "));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn options_combine_as_documented() {
+        let ok = |line: &str| Cli::try_parse_from(line.split(' ')).is_ok();
+        assert!(ok("n train --corrections --out x --passes 2 --rank 8"));
+        assert!(ok("n train --suite s --out x --seed 3"));
+        assert!(!ok("n train --out x"));
+        assert!(!ok("n train --suite s --corrections --out x"));
+        assert!(ok("n correct --answer a --why b --family c --language d"));
+        assert!(ok("n correct --answer-file f --why b"));
+        assert!(!ok("n correct --why b"));
+        assert!(!ok("n correct --answer a --answer-file f"));
+    }
 }

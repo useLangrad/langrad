@@ -12,4 +12,5 @@ sha2.workspace = true
 clap = { version = "4", features = ["derive"] }
 eval = { path = "../../crates/eval" }
 engine = { path = "../../crates/engine" }
+learn = { path = "../../crates/learn" }
 ureq = "3"
