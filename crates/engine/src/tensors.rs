@@ -1,8 +1,14 @@
 //! Reader for the safetensors format. Data only: no code in a checkpoint is
 //! ever executed.
 
+use crate::{
+    Config,
+    adapter::Lora,
+    quant::{self, Format},
+};
 use anyhow::{Context, Result, bail, ensure};
 use memmap2::Mmap;
+use rayon::prelude::*;
 use serde::Deserialize;
 use std::{
     collections::{BTreeSet, HashMap},
@@ -22,17 +28,28 @@ struct Entry {
 /// One or more safetensors files read as a single set of tensors.
 #[derive(Default)]
 pub struct Checkpoint {
-    /// Tensor name to its file, shape and byte offset in that file.
-    entries: HashMap<String, (Arc<Mmap>, Vec<usize>, usize)>,
+    entries: HashMap<String, Stored>,
 }
 
-/// A bfloat16 matrix that stays memory-mapped, so the OS can reclaim it.
+/// The bytes of a file: memory-mapped, or handed over by a web page.
+type Bytes = Arc<dyn std::ops::Deref<Target = [u8]> + Send + Sync>;
+
+struct Stored {
+    map: Bytes,
+    offset: usize,
+    shape: Vec<usize>,
+    /// Rows of 8 or 4 bit blocks, saved as plain bytes
+    small: bool,
+}
+
+/// A matrix that stays memory-mapped, so the OS can reclaim it.
 #[derive(Clone)]
 pub struct Matrix {
-    map: Arc<Mmap>,
+    map: Bytes,
     offset: usize,
     pub rows: usize,
     pub cols: usize,
+    pub format: Format,
 }
 
 impl Checkpoint {
@@ -67,7 +84,11 @@ impl Checkpoint {
         let file = File::open(path).with_context(|| format!("opening {}", path.display()))?;
         // SAFETY: model files live in the content-addressed store and are never
         // modified in place after import.
-        let map = Arc::new(unsafe { Mmap::map(&file)? });
+        Self::read(Arc::new(unsafe { Mmap::map(&file)? }))
+    }
+
+    /// Read a checkpoint that is already in memory.
+    pub fn read(map: Bytes) -> Result<Self> {
         ensure!(map.len() >= 8, "checkpoint is truncated");
         let header_len = usize::try_from(u64::from_le_bytes(map[..8].try_into()?))?;
         ensure!(
@@ -88,6 +109,7 @@ impl Checkpoint {
             );
             let width = match e.dtype.as_str() {
                 "BF16" => 2,
+                "U8" => 1,
                 other => bail!("tensor {name} has unsupported type {other}"),
             };
             let bytes = e
@@ -95,37 +117,127 @@ impl Checkpoint {
                 .iter()
                 .try_fold(width, |n: usize, d| n.checked_mul(*d));
             ensure!(bytes == Some(b - a), "tensor {name} has the wrong size");
-            entries.insert(name, (map.clone(), e.shape, data_start + a));
+            let stored = Stored {
+                map: map.clone(),
+                offset: data_start + a,
+                shape: e.shape,
+                small: width == 1,
+            };
+            entries.insert(name, stored);
         }
         Ok(Self { entries })
     }
 
-    fn entry(&self, name: &str, shape: &[usize]) -> Result<(&Arc<Mmap>, usize)> {
-        let (map, actual, offset) = self
+    /// Every tensor's name and shape in numbers, sorted by name.
+    pub(crate) fn names(&self) -> Vec<(&str, &[usize])> {
+        let mut all: Vec<_> = self
             .entries
+            .iter()
+            .map(|(name, s)| (name.as_str(), s.shape.as_slice()))
+            .collect();
+        all.sort();
+        all
+    }
+
+    fn entry(&self, name: &str) -> Result<&Stored> {
+        self.entries
             .get(name)
-            .with_context(|| format!("checkpoint has no tensor {name}"))?;
-        ensure!(
-            actual == shape,
-            "tensor {name} has shape {actual:?}, expected {shape:?}"
-        );
-        Ok((map, *offset))
+            .with_context(|| format!("checkpoint has no tensor {name}"))
     }
 
     pub fn matrix(&self, name: &str, rows: usize, cols: usize) -> Result<Matrix> {
-        let (map, offset) = self.entry(name, &[rows, cols])?;
+        let s = self.entry(name)?;
+        let fits = |f: &Format| s.shape == [rows, f.stride(cols)] && cols.is_multiple_of(32);
+        let format = if s.small {
+            [Format::Eight, Format::Four].into_iter().find(fits)
+        } else {
+            (s.shape == [rows, cols]).then_some(Format::Full)
+        };
+        let format = format.with_context(|| {
+            format!(
+                "tensor {name} has shape {:?}, expected {:?}",
+                s.shape,
+                [rows, cols]
+            )
+        })?;
         Ok(Matrix {
-            map: map.clone(),
-            offset,
+            map: s.map.clone(),
+            offset: s.offset,
             rows,
             cols,
+            format,
         })
     }
 
     pub fn vector(&self, name: &str, len: usize) -> Result<Vec<f32>> {
-        let (map, at) = self.entry(name, &[len])?;
-        Ok(widen(&map[at..at + 2 * len]).collect())
+        let s = self.entry(name)?;
+        ensure!(
+            s.shape == [len] && !s.small,
+            "tensor {name} has shape {:?}, expected {:?}",
+            s.shape,
+            [len]
+        );
+        Ok(widen(&s.map[s.offset..s.offset + 2 * len]).collect())
     }
+}
+
+/// Copy a published model's weights with its matrices in fewer bits.
+pub(crate) fn shrink(dir: &Path, format: Format, path: &Path) -> Result<()> {
+    let from = Checkpoint::open_dir(dir)?;
+    let one_table = Config::load(dir)?.tie_word_embeddings;
+    let mut header = serde_json::Map::new();
+    let (mut at, mut all) = (0, Vec::new());
+    for (name, shape) in from.names() {
+        // Some files repeat the word table under a second name.
+        if one_table && name == "lm_head.weight" {
+            continue;
+        }
+        let (m, format) = match *shape {
+            [rows, cols] => {
+                let words = name.starts_with("model.embed_tokens") || name.starts_with("lm_head");
+                let format = if words { format.for_words() } else { format };
+                ensure!(
+                    cols.is_multiple_of(quant::BLOCK),
+                    "this model's layers do not divide into blocks of {}",
+                    quant::BLOCK
+                );
+                (from.matrix(name, rows, cols)?, format)
+            }
+            // Short lists of numbers stay as they are.
+            [len] => {
+                let s = from.entry(name)?;
+                let one = Matrix {
+                    map: s.map.clone(),
+                    offset: s.offset,
+                    rows: 1,
+                    cols: len,
+                    format: Format::Full,
+                };
+                (one, Format::Full)
+            }
+            _ => bail!("tensor {name} has an unexpected shape"),
+        };
+        let stride = format.stride(m.cols);
+        let end = at + stride * m.rows;
+        let (kind, shape) = match shape {
+            [len] => ("BF16", vec![*len]),
+            _ => ("U8", vec![m.rows, stride]),
+        };
+        let entry = serde_json::json!({"dtype": kind, "shape": shape, "data_offsets": [at, end]});
+        header.insert(name.into(), entry);
+        at = end;
+        all.push((m, format));
+    }
+    let mut header = serde_json::to_vec(&header)?;
+    header.resize(header.len().next_multiple_of(8), b' ');
+    let mut f = BufWriter::new(File::create(path)?);
+    f.write_all(&(header.len() as u64).to_le_bytes())?;
+    f.write_all(&header)?;
+    for (m, format) in all {
+        f.write_all(&m.rewrite(format, None)?)?;
+    }
+    f.into_inner()?.sync_all()?;
+    Ok(())
 }
 
 /// Write f32 vectors and one metadata string, replacing `path` in one step.
@@ -199,30 +311,70 @@ fn widen(bytes: &[u8]) -> impl Iterator<Item = f32> + '_ {
 }
 
 impl Matrix {
-    /// Every row, as little-endian bfloat16.
-    pub(crate) fn bytes(&self) -> &[u8] {
-        &self.map[self.offset..self.offset + 2 * self.rows * self.cols]
+    /// The whole matrix in another format, with a trained add-on worked in.
+    pub(crate) fn rewrite(&self, format: Format, addon: Option<(&Lora, f32)>) -> Result<Vec<u8>> {
+        if format == self.format && addon.is_none() {
+            return Ok(self.bytes().to_vec());
+        }
+        ensure!(
+            self.format == Format::Full,
+            "start from the 16 bit model; this one already lost precision"
+        );
+        let rows: Vec<Vec<u8>> = (0..self.rows)
+            .into_par_iter()
+            .map(|i| {
+                let mut row = self.row(i);
+                if let Some((l, scale)) = addon {
+                    let b = &l.b[i * l.rank..(i + 1) * l.rank];
+                    for (b, a) in b.iter().zip(l.a.chunks_exact(self.cols)) {
+                        row.iter_mut().zip(a).for_each(|(w, a)| *w += scale * b * a);
+                    }
+                }
+                let mut out = Vec::with_capacity(format.stride(self.cols));
+                quant::encode(&row, format, &mut out)?;
+                Ok(out)
+            })
+            .collect::<Result<_>>()?;
+        Ok(rows.concat())
     }
 
-    fn row_bytes(&self, i: usize) -> &[u8] {
-        let start = self.offset + 2 * self.cols * i;
-        &self.map[start..start + 2 * self.cols]
+    /// Every row, as stored.
+    pub(crate) fn bytes(&self) -> &[u8] {
+        &self.map[self.offset..self.offset + self.format.stride(self.cols) * self.rows]
+    }
+
+    pub(crate) fn row_bytes(&self, i: usize) -> &[u8] {
+        let stride = self.format.stride(self.cols);
+        let start = self.offset + stride * i;
+        &self.map[start..start + stride]
     }
 
     pub fn row(&self, i: usize) -> Vec<f32> {
-        widen(self.row_bytes(i)).collect()
+        match self.format {
+            Format::Full => widen(self.row_bytes(i)).collect(),
+            small => quant::decode(self.row_bytes(i), small),
+        }
     }
 
     /// `out += scale * row(i)`
     pub(crate) fn add_row(&self, i: usize, scale: f32, out: &mut [f32]) {
-        for (o, w) in out.iter_mut().zip(widen(self.row_bytes(i))) {
-            *o += scale * w;
+        if self.format == Format::Full {
+            for (o, w) in out.iter_mut().zip(widen(self.row_bytes(i))) {
+                *o += scale * w;
+            }
+        } else {
+            for (o, w) in out.iter_mut().zip(self.row(i)) {
+                *o += scale * w;
+            }
         }
     }
 
     pub fn dot_row(&self, i: usize, x: &[f32]) -> f32 {
         assert_eq!(x.len(), self.cols);
-        dot_bf16(self.row_bytes(i), x)
+        match self.format {
+            Format::Full => dot_bf16(self.row_bytes(i), x),
+            small => quant::dot(self.row_bytes(i), small, x),
+        }
     }
 }
 
@@ -258,8 +410,19 @@ fn dot_bf16(row: &[u8], x: &[f32]) -> f32 {
 #[cfg(not(target_arch = "aarch64"))]
 use dot_bf16_scalar as dot_bf16;
 
+/// Written so that compilers can use the wide instructions of any processor.
 fn dot_bf16_scalar(row: &[u8], x: &[f32]) -> f32 {
-    widen(row).zip(x).map(|(a, b)| a * b).sum()
+    let (rows, row_tail) = row.as_chunks::<32>();
+    let (xs, x_tail) = x.as_chunks::<16>();
+    let mut acc = [0f32; 16];
+    for (r, x) in rows.iter().zip(xs) {
+        for i in 0..16 {
+            let w = u32::from(u16::from_le_bytes([r[2 * i], r[2 * i + 1]])) << 16;
+            acc[i] += f32::from_bits(w) * x[i];
+        }
+    }
+    let tail: f32 = widen(row_tail).zip(x_tail).map(|(a, b)| a * b).sum();
+    acc.iter().sum::<f32>() + tail
 }
 
 #[cfg(test)]

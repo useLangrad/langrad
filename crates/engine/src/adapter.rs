@@ -121,6 +121,18 @@ impl Adapter {
         Ok(Self { shape, layers })
     }
 
+    /// Refuse an add-on that belongs to a model of another size.
+    pub(crate) fn check(&self, c: &Config) -> Result<()> {
+        let fits = self.layers.len() == c.num_hidden_layers
+            && self.layers.iter().all(|l| {
+                l.iter().zip(sizes(c)).all(|(l, (rows, cols))| {
+                    l.a.len() == l.rank * cols && l.b.len() == rows * l.rank
+                })
+            });
+        ensure!(fits, "this add-on was trained for a different model");
+        Ok(())
+    }
+
     pub fn scale(&self) -> f32 {
         self.shape.alpha / self.shape.rank as f32
     }

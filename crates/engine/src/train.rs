@@ -369,6 +369,7 @@ impl Pass {
             let line = |slot: Slot, w: &Matrix, x: &[f32]| {
                 let mut y = matmul(x, w);
                 let z = lora[slot as usize].add_to(&mut y, x, scale);
+                l.add_bias(slot, &mut y);
                 (y, Line { x: x.to_vec(), z })
             };
             let start = x.clone();
@@ -378,8 +379,10 @@ impl Pass {
             let (k_raw, lk) = line(Slot::K, &l.k, &n);
             let (v, lv) = line(Slot::V, &l.v, &n);
             let (mut q, mut k) = (q_raw.clone(), k_raw.clone());
-            rms_norm(&mut q, &l.q_norm, eps);
-            rms_norm(&mut k, &l.k_norm, eps);
+            if let Some([q_norm, k_norm]) = &l.head_norms {
+                rms_norm(&mut q, q_norm, eps);
+                rms_norm(&mut k, k_norm, eps);
+            }
             rotate(&mut q, heads, d, &angles, 1.0);
             rotate(&mut k, kv_heads, d, &angles, 1.0);
             let mut mixed = vec![0f32; q.len()];
@@ -511,8 +514,10 @@ impl Pass {
             }
             rotate(&mut g_q, heads, d, &self.angles, -1.0);
             rotate(&mut g_k, kv_heads, d, &self.angles, -1.0);
-            norm_back(&mut g_q, &t.q_raw, &l.q_norm, eps);
-            norm_back(&mut g_k, &t.k_raw, &l.k_norm, eps);
+            if let Some([q_norm, k_norm]) = &l.head_norms {
+                norm_back(&mut g_q, &t.q_raw, q_norm, eps);
+                norm_back(&mut g_k, &t.k_raw, k_norm, eps);
+            }
             let mut n = back(Slot::Q, &l.q, &g_q);
             add(&mut n, &back(Slot::K, &l.k, &g_k));
             add(&mut n, &back(Slot::V, &l.v, &g_v));
@@ -547,7 +552,7 @@ fn attention_weights(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::KvCache;
+    use crate::{KvCache, quant::Format};
     use std::path::PathBuf;
 
     struct Dir(PathBuf);
@@ -559,32 +564,45 @@ mod tests {
 
     /// A very small random model in the real file format.
     fn tiny(name: &str) -> (Dir, Model) {
+        tiny_of(name, "qwen3", 24)
+    }
+
+    fn tiny_of(name: &str, family: &str, width: usize) -> (Dir, Model) {
         let dir = Dir(std::env::temp_dir().join(format!("ns-train-{name}-{}", std::process::id())));
         std::fs::create_dir_all(&dir.0).unwrap();
-        let config = r#"{"model_type":"qwen3","hidden_size":24,"intermediate_size":40,
-            "num_hidden_layers":2,"num_attention_heads":4,"num_key_value_heads":2,"head_dim":8,
-            "vocab_size":50,"max_position_embeddings":64,"rms_norm_eps":1e-6,
-            "rope_theta":10000.0,"tie_word_embeddings":true}"#;
-        std::fs::write(dir.0.join("config.json"), config).unwrap();
+        let config = serde_json::json!({"model_type": family, "hidden_size": width,
+            "intermediate_size": 64, "num_hidden_layers": 2, "num_attention_heads": 4,
+            "num_key_value_heads": 2, "head_dim": 8, "vocab_size": 50,
+            "max_position_embeddings": 64, "rms_norm_eps": 1e-6, "rope_theta": 10000.0,
+            "tie_word_embeddings": true});
+        std::fs::write(dir.0.join("config.json"), config.to_string()).unwrap();
         let mut shapes = vec![
-            ("model.embed_tokens.weight".to_string(), vec![50, 24]),
-            ("model.norm.weight".to_string(), vec![24]),
+            ("model.embed_tokens.weight".to_string(), vec![50, width]),
+            ("model.norm.weight".to_string(), vec![width]),
         ];
         for i in 0..2 {
+            let mut add = |n: &str, s| shapes.push((format!("model.layers.{i}.{n}"), s));
             for (n, s) in [
-                ("input_layernorm", vec![24]),
-                ("post_attention_layernorm", vec![24]),
-                ("self_attn.q_norm", vec![8]),
-                ("self_attn.k_norm", vec![8]),
-                ("self_attn.q_proj", vec![32, 24]),
-                ("self_attn.k_proj", vec![16, 24]),
-                ("self_attn.v_proj", vec![16, 24]),
-                ("self_attn.o_proj", vec![24, 32]),
-                ("mlp.gate_proj", vec![40, 24]),
-                ("mlp.up_proj", vec![40, 24]),
-                ("mlp.down_proj", vec![24, 40]),
+                ("input_layernorm", vec![width]),
+                ("post_attention_layernorm", vec![width]),
+                ("self_attn.q_proj", vec![32, width]),
+                ("self_attn.k_proj", vec![16, width]),
+                ("self_attn.v_proj", vec![16, width]),
+                ("self_attn.o_proj", vec![width, 32]),
+                ("mlp.gate_proj", vec![64, width]),
+                ("mlp.up_proj", vec![64, width]),
+                ("mlp.down_proj", vec![width, 64]),
             ] {
-                shapes.push((format!("model.layers.{i}.{n}.weight"), s));
+                add(&format!("{n}.weight"), s);
+            }
+            if family == "qwen3" {
+                add("self_attn.q_norm.weight", vec![8]);
+                add("self_attn.k_norm.weight", vec![8]);
+            }
+            if family == "qwen2" {
+                add("self_attn.q_proj.bias", vec![32]);
+                add("self_attn.k_proj.bias", vec![16]);
+                add("self_attn.v_proj.bias", vec![16]);
             }
         }
         let mut header = serde_json::Map::new();
@@ -691,7 +709,12 @@ mod tests {
 
     #[test]
     fn gradients_match_measured_slopes() {
-        let (_dir, m) = tiny("slopes");
+        for family in ["qwen3", "qwen2", "llama"] {
+            slopes(&tiny_of(&format!("slopes-{family}"), family, 24).1);
+        }
+    }
+
+    fn slopes(m: &Model) {
         let mut a = Adapter::new(&m.config, settings().shape, 9).unwrap();
         // B starts at zero, which would hide mistakes in A's gradient.
         let mut k = 0;
@@ -701,7 +724,7 @@ mod tests {
                 *v = 0.1 * ((k * 37 % 19) as f32 / 9.0 - 1.0);
             }
         }
-        let (_, grads) = gradients(&m, &a, &batch()).unwrap();
+        let (_, grads) = gradients(m, &a, &batch()).unwrap();
         let exact = grads.parts();
         for (part, slope_here) in exact.iter().enumerate() {
             // Step along the gradient itself: the largest, least noisy signal.
@@ -712,7 +735,7 @@ mod tests {
                 for (w, g) in moved.parts_mut()[part].iter_mut().zip(*slope_here) {
                     *w += h * g / size;
                 }
-                f64::from(loss(&m, &moved, &batch()).unwrap())
+                f64::from(loss(m, &moved, &batch()).unwrap())
             };
             let h = 0.01;
             let slope = ((at(h) - at(-h)) / f64::from(2.0 * h)) as f32;
@@ -823,10 +846,99 @@ mod tests {
             .fold(0.0, f32::max)
     }
 
+    /// The same tiny model with fewer bits, in a folder of its own.
+    fn small_copy(dir: &Dir, name: &str, format: Format) -> Dir {
+        let to = Dir(dir.0.join(name));
+        std::fs::create_dir_all(&to.0).unwrap();
+        std::fs::copy(dir.0.join("config.json"), to.0.join("config.json")).unwrap();
+        crate::tensors::shrink(&dir.0, format, &to.0.join("model.safetensors")).unwrap();
+        to
+    }
+
+    #[test]
+    fn small_copies_answer_like_the_original() {
+        let (dir, m) = tiny_of("small", "qwen2", 32);
+        let last = |m: &Model| {
+            m.forward(&[3, 17, 42], &mut KvCache::new(&m.config, 16).unwrap())
+                .unwrap()
+        };
+        let exact = last(&m);
+        let spread = exact.iter().fold(0f32, |a, v| a.max(v.abs()));
+        for (format, limit) in [(Format::Eight, 0.02), (Format::Four, 0.3)] {
+            let copy = small_copy(&dir, &format!("{format:?}"), format);
+            let small = Model::load(&copy.0).unwrap();
+            assert_eq!(small.layers[0].q.format, format);
+            assert_eq!(small.embed.format, Format::Eight);
+            let off = exact.iter().zip(last(&small)).map(|(a, b)| (a - b).abs());
+            let off = off.fold(0f32, f32::max) / spread;
+            assert!(off > 0.0 && off < limit, "{format:?} is off by {off}");
+            // Rounding twice would lose more than asked for.
+            assert!(small.layers[0].q.rewrite(Format::Full, None).is_err());
+        }
+    }
+
+    #[test]
+    fn merged_weights_act_like_the_add_on() {
+        let (_dir, m) = tiny("merge");
+        let mut t = Trainer::new(m, settings()).unwrap();
+        for _ in 0..5 {
+            t.step(&batch()).unwrap();
+        }
+        let (w, l) = (&t.model.layers[1].down, &t.adapter().layers[1][6]);
+        let raw = w
+            .rewrite(Format::Full, Some((l, t.adapter().scale())))
+            .unwrap();
+        let x: Vec<f32> = (0..w.cols).map(|i| (i as f32).sin()).collect();
+        let mut want = matmul(&x, w);
+        let before = want.clone();
+        l.add_to(&mut want, &x, t.adapter().scale());
+        let (mut off, mut moved) = (0f32, 0f32);
+        for (row, (want, before)) in raw.chunks_exact(2 * w.cols).zip(want.iter().zip(before)) {
+            let bits = |b: &[u8]| f32::from_bits(u32::from(u16::from_le_bytes([b[0], b[1]])) << 16);
+            let got: f32 = row.chunks_exact(2).zip(&x).map(|(b, x)| bits(b) * x).sum();
+            off = off.max((got - want).abs());
+            moved = moved.max((want - before).abs());
+        }
+        println!("moved by {moved}, off by {off}");
+        assert!(moved > 0.01 && off < moved / 10.0);
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
+    fn gpu_runs_small_copies_like_the_cpu() {
+        for family in ["qwen3", "qwen2", "llama"] {
+            let (dir, _) = tiny_of(&format!("gpu-small-{family}"), family, 32);
+            for format in [Format::Eight, Format::Four] {
+                let copy = small_copy(&dir, &format!("{format:?}"), format);
+                let cpu = Model::load(&copy.0).unwrap();
+                let mut gpu = crate::gpu::GpuModel::load(&copy.0, 32, None).unwrap();
+                let mut cache = KvCache::new(&cpu.config, 32).unwrap();
+                for tokens in [&[3u32, 17, 42][..], &[8], &[25]] {
+                    let a = cpu.forward(tokens, &mut cache).unwrap();
+                    let b = gpu.forward(tokens).unwrap();
+                    assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 1e-3));
+                }
+                assert!(
+                    GpuGradients::new(
+                        &cpu,
+                        &Adapter::new(&cpu.config, settings().shape, 1).unwrap(),
+                        16
+                    )
+                    .is_err()
+                );
+            }
+        }
+    }
+
     #[test]
     #[ignore = "needs a graphics card"]
     fn gpu_training_matches_cpu() {
-        let (dir, m) = tiny("gpu");
+        for family in ["qwen3", "qwen2", "llama"] {
+            gpu_training(tiny_of(&format!("gpu-{family}"), family, 24));
+        }
+    }
+
+    fn gpu_training((dir, m): (Dir, Model)) {
         let mut t = Trainer::new(m, settings()).unwrap();
         t.use_gpu(48).unwrap();
         // Long enough to need several scoring slices and attention lanes.

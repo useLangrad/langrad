@@ -8,7 +8,6 @@ use anyhow::{Context, Result, bail, ensure};
 use std::{
     collections::BTreeMap,
     fs,
-    os::unix::process::CommandExt,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::Mutex,
@@ -74,7 +73,7 @@ pub struct Job<'a> {
 pub fn available() -> Result<()> {
     ensure!(
         Path::new(SANDBOX).exists(),
-        "no supported sandbox on this system; refusing to run untrusted code"
+        "repairing code needs the sandbox of macOS; without one, untrusted code is never run"
     );
     Ok(())
 }
@@ -165,7 +164,8 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
     // Held while starting, so a stop cannot miss a program that just began.
     let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
     let groups = running.as_mut().context("everything was stopped")?;
-    let mut child = Command::new("/bin/sh")
+    let mut command = Command::new("/bin/sh");
+    command
         .args(["-c", &limits, "sh", SANDBOX])
         .args(&params)
         .args(["-p", &rules])
@@ -178,10 +178,11 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         .envs(job.env.iter().copied())
         .stdin(Stdio::null())
         .stderr(out.try_clone()?)
-        .stdout(out)
-        // Its own group, so that everything it started can be stopped with it.
-        .process_group(0)
-        .spawn()?;
+        .stdout(out);
+    // Its own group, so that everything it started can be stopped with it.
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(&mut command, 0);
+    let mut child = command.spawn()?;
     groups.insert(child.id(), job.work.to_path_buf());
     drop(running);
     let too_long = || fs::metadata(job.log).is_ok_and(|m| m.len() > MOST_PRINTED);

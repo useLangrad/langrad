@@ -58,9 +58,12 @@ pub struct AppArgs {
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
 /// Models a new user can choose from, the most capable one first.
-const OFFERED: [&str; 4] = [
+const OFFERED: [&str; 7] = [
     include_str!("../../../../fixtures/qwen3-1.7b.json"),
     include_str!("../../../../fixtures/qwen3-0.6b.json"),
+    include_str!("../../../../fixtures/qwen2.5-coder-0.5b.json"),
+    include_str!("../../../../fixtures/smollm2-360m.json"),
+    include_str!("../../../../fixtures/smollm2-135m.json"),
     include_str!("../../../../fixtures/qwen3-1.7b-uncensored.json"),
     include_str!("../../../../fixtures/qwen3-0.6b-uncensored.json"),
 ];
@@ -105,9 +108,7 @@ struct Said {
 /// Unpredictable enough to keep other programs and web pages out.
 fn new_key() -> Result<String> {
     let mut seed = [0; 32];
-    std::fs::File::open("/dev/urandom")
-        .context("no source of random numbers")?
-        .read_exact(&mut seed)?;
+    getrandom::fill(&mut seed).map_err(|e| anyhow::anyhow!("no source of random numbers: {e}"))?;
     Ok(Sha256::digest(seed)
         .iter()
         .take(16)
@@ -143,7 +144,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         });
     }
     if !a.no_open {
-        let _ = open_page(&url);
+        let _ = open_page(home, &url);
     }
     for request in server.incoming_requests() {
         let app = app.clone();
@@ -153,8 +154,25 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
 }
 
 /// Open the user's browser. The address holds the key, and every user of this
-/// computer can see the arguments of programs, so it goes through a pipe.
-fn open_page(url: &str) -> Result<()> {
+/// computer can see the arguments of programs, so it goes through a pipe or a
+/// file in Langrad's private folder.
+fn open_page(home: &Path, url: &str) -> Result<()> {
+    if !cfg!(target_os = "macos") {
+        let file = home.join("open.html");
+        let text = format!("<!doctype html><meta http-equiv=\"refresh\" content=\"0;url={url}\">");
+        crate::corrections::private_file(&file, true)?.write_all(text.as_bytes())?;
+        let mut opener = if cfg!(windows) {
+            Command::new("explorer")
+        } else {
+            Command::new("xdg-open")
+        };
+        opener
+            .arg(&file)
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        opener.status()?;
+        return Ok(());
+    }
     let mut script = Command::new("/usr/bin/osascript")
         .arg("-")
         .stdin(Stdio::piped())

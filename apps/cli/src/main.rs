@@ -13,7 +13,10 @@ mod workers;
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use engine::{
-    Answer, Chat, Device, SamplerConfig,
+    Answer, Chat, Config, Device, SamplerConfig,
+    adapter::Adapter,
+    gguf,
+    quant::Format,
     store::{Manifest, ManifestFile, Store},
 };
 use serde_json::json;
@@ -42,6 +45,24 @@ enum Cmd {
     Models {
         #[command(subcommand)]
         command: Models,
+    },
+    /// Save a model, or a worker with what it learned, as a GGUF file for
+    /// Ollama, llama.cpp and similar programs
+    Export {
+        #[arg(long, default_value = "qwen3-0.6b")]
+        model: String,
+        /// Export this worker, using the version you kept
+        #[arg(long, conflicts_with_all = ["model", "adapter"])]
+        worker: Option<String>,
+        /// Trained add-on to include
+        #[arg(long)]
+        adapter: Option<PathBuf>,
+        /// Bits for each weight: 16, 8 or 4
+        #[arg(long, default_value_t = 8)]
+        bits: u32,
+        /// New folder for the result
+        #[arg(long)]
+        out: PathBuf,
     },
     /// Ask a local model one question. Never uses the network.
     Ask {
@@ -167,6 +188,14 @@ enum Models {
         from: Option<PathBuf>,
     },
     List,
+    /// Make a smaller copy of an installed model. It needs less memory and
+    /// answers slightly differently.
+    Shrink {
+        name: String,
+        /// Bits for each weight: 8 or 4
+        #[arg(long, default_value_t = 8)]
+        bits: u32,
+    },
     /// Re-check an installed model against its digests
     Verify {
         name: String,
@@ -184,6 +213,7 @@ fn home() -> Result<PathBuf> {
 
 /// Everything is kept here, code of projects included, so other users of this
 /// computer are kept out. A folder the user chose keeps its permissions.
+#[cfg(unix)]
 fn keep_private(home: &Path, chosen: bool) -> Result<()> {
     use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
     if !home.exists() {
@@ -193,6 +223,12 @@ fn keep_private(home: &Path, chosen: bool) -> Result<()> {
         std::fs::set_permissions(home, std::fs::Permissions::from_mode(0o700))?;
     }
     Ok(())
+}
+
+/// On Windows the user's own folder is already closed to other users.
+#[cfg(not(unix))]
+fn keep_private(home: &Path, _: bool) -> Result<()> {
+    Ok(std::fs::create_dir_all(home)?)
 }
 
 fn main() -> ExitCode {
@@ -265,6 +301,16 @@ fn run(cli: Cli) -> Result<()> {
                 }
                 Ok(())
             }
+            Models::Shrink { name, bits } => {
+                let m = store.shrink(&name, bits)?;
+                let size: u64 = m.files.iter().map(|f| f.size).sum();
+                if cli.json {
+                    println!("{}", json!({"installed": m.name, "bytes": size}));
+                } else {
+                    println!("installed {} ({} MB)", m.name, size / 1_000_000);
+                }
+                Ok(())
+            }
             Models::Verify { name } => {
                 store.verify(&name)?;
                 if cli.json {
@@ -275,6 +321,45 @@ fn run(cli: Cli) -> Result<()> {
                 Ok(())
             }
         },
+        Cmd::Export {
+            mut model,
+            worker,
+            mut adapter,
+            bits,
+            out,
+        } => {
+            if let Some(worker) = &worker {
+                let active = workers::active(&home, worker)?;
+                (model, adapter) = (active.model, active.adapter);
+            }
+            let format = Format::from_bits(bits)?;
+            let dir = store.path(&model)?;
+            let addon = adapter
+                .map(|a| Adapter::load(&a, &Config::load(&dir)?))
+                .transpose()?;
+            let name = worker.unwrap_or(model);
+            std::fs::create_dir(&out)
+                .with_context(|| format!("creating the new folder {}", out.display()))?;
+            let weights = "model.gguf";
+            let file = out.join(weights);
+            gguf::write(&dir, addon.as_ref(), format, &name, &file)?;
+            std::fs::write(out.join("Modelfile"), gguf::modelfile(&dir, weights)?)?;
+            // Licences ask that their text travels with the weights.
+            if dir.join("LICENSE").is_file() {
+                std::fs::copy(dir.join("LICENSE"), out.join("LICENSE"))?;
+            }
+            let size = file.metadata()?.len();
+            if cli.json {
+                println!("{}", json!({"exported": name, "file": file, "bytes": size}));
+            } else {
+                println!("saved {} ({} MB)", file.display(), size / 1_000_000);
+                println!(
+                    "for Ollama: cd {:?} && ollama create NAME -f Modelfile",
+                    out
+                );
+            }
+            Ok(())
+        }
         Cmd::Ask {
             prompt,
             mut model,
@@ -404,10 +489,23 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
-    let chip = text("sysctl", &["-n", "machdep.cpu.brand_string"]);
-    let memory = text("sysctl", &["-n", "hw.memsize"]).and_then(|s| s.parse::<u64>().ok());
+    // Linux describes itself in files, one "name : value" per line.
+    let line = |file: &str, name: &str| {
+        let all = std::fs::read_to_string(file).ok()?;
+        let line = all.lines().find(|l| l.starts_with(name))?;
+        Some(line.split_once(':')?.1.trim().to_string())
+    };
+    let chip = text("sysctl", &["-n", "machdep.cpu.brand_string"])
+        .or_else(|| line("/proc/cpuinfo", "model name"))
+        .or_else(|| std::env::var("PROCESSOR_IDENTIFIER").ok());
+    let memory = text("sysctl", &["-n", "hw.memsize"])
+        .and_then(|s| s.parse::<u64>().ok())
+        .or_else(|| {
+            let kilobytes = line("/proc/meminfo", "MemTotal")?;
+            Some(kilobytes.split(' ').next()?.parse::<u64>().ok()? * 1024)
+        });
     let cargo = text("cargo", &["--version"]);
-    let sandbox = std::path::Path::new("/usr/bin/sandbox-exec").exists();
+    let sandbox = sandbox::available().is_ok();
     let models: Vec<String> = store.list()?.into_iter().map(|m| m.name).collect();
     if json {
         println!(
@@ -432,7 +530,11 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
     println!("cargo    {}", show(cargo));
     println!(
         "sandbox  {}",
-        if sandbox { "available" } else { "not found" }
+        if sandbox {
+            "available"
+        } else {
+            "not found; chat works, repairing code does not"
+        }
     );
     if models.is_empty() {
         println!("models   none; run `langrad models import --manifest fixtures/qwen3-0.6b.json`");
@@ -447,6 +549,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(unix)]
     fn other_users_cannot_look_in() {
         use std::os::unix::fs::PermissionsExt;
         let home = std::env::temp_dir().join(format!("langrad-private-{}", std::process::id()));

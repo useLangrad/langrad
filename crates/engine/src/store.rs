@@ -1,6 +1,7 @@
 //! Verified model storage. A model becomes visible only once every file matches
 //! the SHA-256 pinned in its manifest.
 
+use crate::{quant::Format, tensors::shrink};
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -130,6 +131,58 @@ impl Store {
             fs::write(staging.join("manifest.json"), serde_json::to_vec_pretty(m)?)?;
             fs::rename(&staging, &dest)?;
             Ok(dest)
+        })();
+        if result.is_err() {
+            let _ = fs::remove_dir_all(&staging);
+        }
+        result
+    }
+}
+
+impl Store {
+    /// Install a copy of a model with its weights in 8 or 4 bits.
+    pub fn shrink(&self, name: &str, bits: u32) -> Result<Manifest> {
+        let format = Format::from_bits(bits)?;
+        ensure!(format != Format::Full, "choose 8 or 4 bits");
+        let dir = self.path(name)?;
+        let from = Manifest::read(&dir.join("manifest.json"))?;
+        let new = format!("{name}-{bits}bit");
+        let dest = self.root.join(&new);
+        ensure!(!dest.exists(), "model {new} is already installed");
+        self.verify(name)?;
+        let staging = self
+            .root
+            .join(format!(".incoming-{new}-{}", std::process::id()));
+        fs::create_dir_all(&staging)?;
+        let result = (|| {
+            let weights = "model.safetensors";
+            let mut names = vec![weights.to_string()];
+            for f in from.files {
+                if !f.path.contains(".safetensors") {
+                    fs::copy(dir.join(&f.path), staging.join(&f.path))?;
+                    names.push(f.path);
+                }
+            }
+            shrink(&dir, format, &staging.join(weights))?;
+            let mut files = Vec::new();
+            for path in names {
+                let mut file = fs::File::open(staging.join(&path))?;
+                let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
+                files.push(ManifestFile { path, size, sha256 });
+            }
+            let m = Manifest {
+                name: new,
+                license: from.license,
+                source: format!("made on this computer from {name}, {}", from.source),
+                revision: from.revision,
+                files,
+            };
+            fs::write(
+                staging.join("manifest.json"),
+                serde_json::to_vec_pretty(&m)?,
+            )?;
+            fs::rename(&staging, &dest)?;
+            Ok(m)
         })();
         if result.is_err() {
             let _ = fs::remove_dir_all(&staging);
