@@ -76,7 +76,9 @@ pub fn run(home: &Path, store: &Store, args: &RunArgs, as_json: bool) -> Result<
     };
     let end = Instant::now() + limits.time;
     let mut chat = None;
+    let about = format!("{}: {}", args.worker, args.goal);
     let outcome = code::repair(
+        &policy::Gate::open(home, &about)?,
         &args.workspace.canonicalize()?,
         &args.goal,
         &format!("{} ({})", args.worker, workers::number_name(active.number)),
@@ -199,6 +201,37 @@ pub fn changes(home: &Path, command: Command, as_json: bool) -> Result<()> {
         }
     }
     Ok(())
+}
+
+pub fn activity(home: &Path, last: u32, erase: bool, as_json: bool) -> Result<()> {
+    if erase {
+        policy::erase(home)?;
+    }
+    let all = policy::activity(home, last)?;
+    if as_json {
+        println!("{}", serde_json::to_string(&all)?);
+    } else if all.is_empty() {
+        println!("nothing recorded");
+    }
+    let (mut job, now) = (0, learn::now()?);
+    for e in all.iter().filter(|_| !as_json) {
+        if e.job != job {
+            println!("{}. {} ({})", e.job, e.about, ago(now - e.time));
+            job = e.job;
+        }
+        println!("   {:<8} {:<15} {}", e.result, e.action, e.detail);
+    }
+    Ok(())
+}
+
+fn ago(seconds: i64) -> String {
+    let (n, unit) = match seconds {
+        ..60 => return "just now".into(),
+        60..3600 => (seconds / 60, "minute"),
+        3600..86400 => (seconds / 3600, "hour"),
+        _ => (seconds / 86400, "day"),
+    };
+    format!("{n} {unit}{} ago", if n == 1 { "" } else { "s" })
 }
 
 /// Runs the first test that showed the problem.

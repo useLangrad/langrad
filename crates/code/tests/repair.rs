@@ -6,6 +6,7 @@ use code::{
     change::{Change, Changes},
     repair,
 };
+use policy::{Action, Gate, activity};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -70,6 +71,7 @@ fn repairs_a_project_only_after_approval_and_undoes_it() {
     .into_iter();
     let mut asked = Vec::new();
     let outcome = repair(
+        &Gate::open(&root.0, "test").unwrap(),
         &shop,
         "Fix the failing cart tests",
         "developer",
@@ -88,11 +90,24 @@ fn repairs_a_project_only_after_approval_and_undoes_it() {
     assert!(asked[0].contains("pub fn total(") && asked[0].contains("fn counts_every_item"));
     assert!(asked.iter().all(|q| !q.contains("large_orders")));
 
+    let record = activity(&root.0, 100).unwrap();
+    let count = |a: Action| record.iter().filter(|e| e.action == a.name()).count();
+    assert_eq!(count(Action::CopyProject), 1);
+    assert_eq!(count(Action::AskModel), asked.len());
+    assert_eq!(count(Action::WriteProject), 0);
+
     let changes = Changes::open(&root.0).unwrap();
     let change = changes.propose(proposed(outcome)).unwrap();
     assert!(change.steps.len() >= 4);
     assert_eq!(change.fixed.len(), 1);
     assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+
+    // What the worker does on its own can never include this.
+    assert!(changes.apply(change.id, "").is_err());
+    assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+    let refused = activity(&root.0, 1).unwrap().remove(0);
+    assert_eq!(refused.result, "refused");
+    policy::erase(&root.0).unwrap();
 
     changes.apply(change.id, &change.approval()).unwrap();
     fs::write(shop.join("tests/hidden.rs"), hidden).unwrap();
@@ -105,6 +120,11 @@ fn repairs_a_project_only_after_approval_and_undoes_it() {
 
     changes.undo(change.id).unwrap();
     assert_eq!(fs::read_to_string(&cart).unwrap(), original);
+
+    let record = activity(&root.0, 100).unwrap();
+    assert!(record.iter().all(|e| e.result == "done"));
+    let count = |a: Action| record.iter().filter(|e| e.action == a.name()).count();
+    assert_eq!((count(Action::WriteProject), count(Action::Undo)), (1, 1));
 }
 
 #[test]
@@ -163,6 +183,7 @@ fn stops_at_the_answer_limit_and_changes_nothing() {
         ..LIMITS
     };
     let outcome = repair(
+        &Gate::open(&root.0, "test").unwrap(),
         &shop,
         "",
         "w",

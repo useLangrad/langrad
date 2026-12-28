@@ -7,6 +7,7 @@ pub mod source;
 
 use anyhow::{Result, ensure};
 use change::{Change, State};
+use policy::{Action, Gate};
 use project::{Copy, TestRun};
 use serde_json::{Value, json};
 use std::{
@@ -33,7 +34,9 @@ pub enum Outcome {
 
 /// `ask` gets a question and an attempt number and returns the model's reply.
 /// `say` receives progress for the user.
+#[allow(clippy::too_many_arguments)]
 pub fn repair(
+    gate: &Gate,
     workspace: &Path,
     goal: &str,
     worker: &str,
@@ -42,7 +45,11 @@ pub fn repair(
     mut say: impl FnMut(&str),
 ) -> Result<Outcome> {
     let end = Instant::now() + limits.time;
-    let copy = Copy::new(workspace)?;
+    let copy = gate.act(
+        Action::CopyProject,
+        &workspace.display().to_string(),
+        || Copy::new(workspace),
+    )?;
     if !copy.skipped.is_empty() {
         say(&format!(
             "not copied (links or possible secrets): {}",
@@ -50,7 +57,9 @@ pub fn repair(
         ));
     }
     say("running the project's tests in a closed copy");
-    let before = copy.test(TEST_LIMIT.min(limits.time))?;
+    let before = gate.act(Action::RunTests, "before any change", || {
+        copy.test(TEST_LIMIT.min(limits.time))
+    })?;
     ensure!(
         before.finished,
         "the project's tests could not run in the closed copy. If a library is missing, run `cargo fetch` in the project first.\n{}",
@@ -97,7 +106,8 @@ pub fn repair(
                 } else {
                     eval::question(&code, &test_code)
                 };
-                let reply = ask(&question, attempt)?;
+                let about = format!("`{}` in {}", f.name, f.file);
+                let reply = gate.act(Action::AskModel, &about, || ask(&question, attempt))?;
                 let mut step =
                     json!({"step": "answer", "function": f.name, "file": f.file, "test": test});
                 let new = eval::extract_code(&reply)
@@ -108,7 +118,9 @@ pub fn repair(
                     Ok(text) => {
                         copy.write(&f.file, text)?;
                         let left = end.saturating_duration_since(Instant::now());
-                        let after = copy.test(TEST_LIMIT.min(left))?;
+                        let after = gate.act(Action::RunTests, &format!("new {about}"), || {
+                            copy.test(TEST_LIMIT.min(left))
+                        })?;
                         copy.write(&f.file, &file)?;
                         if after.improves(&before) {
                             step["result"] = json!("tests improved");
