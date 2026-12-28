@@ -1,14 +1,16 @@
 //! Scores bug fixes by running hidden tests. The model never sees the hidden
 //! tests, and its code runs in a macOS sandbox.
 
+pub mod mutate;
 mod sandbox;
 
 use anyhow::{Context, Result, ensure};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{fs, path::Path};
 
 pub use sandbox::Runner;
 
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Task {
     pub name: String,
     pub buggy: String,
@@ -26,7 +28,17 @@ pub enum Outcome {
     NoCode,
 }
 
+/// Read a folder of tasks, or a file with one JSON task per line.
 pub fn load_suite(dir: &Path) -> Result<Vec<Task>> {
+    if dir.is_file() {
+        let tasks = fs::read_to_string(dir)?
+            .lines()
+            .map(serde_json::from_str)
+            .collect::<Result<Vec<Task>, _>>()
+            .with_context(|| format!("reading suite {}", dir.display()))?;
+        ensure!(!tasks.is_empty(), "suite {} has no tasks", dir.display());
+        return Ok(tasks);
+    }
     let mut tasks = Vec::new();
     for e in fs::read_dir(dir).with_context(|| format!("reading suite {}", dir.display()))? {
         let e = e?;
@@ -59,6 +71,13 @@ impl Task {
             self.buggy,
             visible.trim_end()
         )
+    }
+}
+
+impl Task {
+    /// The reply a perfect worker would give; what training teaches.
+    pub fn answer(&self) -> String {
+        format!("```rust\n{}```", self.fixed)
     }
 }
 

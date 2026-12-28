@@ -1,7 +1,10 @@
 //! One question, one streamed answer.
 
-use crate::{KvCache, Model, Sampler, SamplerConfig, Tokenizer, gpu::GpuModel};
-use anyhow::{Result, ensure};
+use crate::{
+    Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter, gpu::GpuModel,
+    train::Example,
+};
+use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 use std::{ops::ControlFlow, path::Path, str::FromStr, time::Instant};
 
@@ -31,16 +34,22 @@ enum Backend {
 }
 
 impl Backend {
-    fn load(dir: &Path, device: Device, context: usize) -> Result<(Self, Option<String>)> {
+    fn load(
+        dir: &Path,
+        device: Device,
+        context: usize,
+        adapter: Option<Adapter>,
+    ) -> Result<(Self, Option<String>)> {
         let mut note = None;
         if device != Device::Cpu {
-            match GpuModel::load(dir, context, None) {
+            match GpuModel::load(dir, context, adapter.as_ref()) {
                 Ok(m) => return Ok((Self::Gpu(Box::new(m)), None)),
                 Err(e) if device == Device::Gpu => return Err(e),
                 Err(e) => note = Some(format!("using the CPU: {e:#}")),
             }
         }
-        let model = Model::load(dir)?;
+        let mut model = Model::load(dir)?;
+        model.adapter = adapter;
         let cache = KvCache::new(&model.config, context)?;
         Ok((Self::Cpu(Box::new(model), cache), note))
     }
@@ -58,6 +67,25 @@ impl Backend {
             Self::Gpu(m) => m.forward(tokens),
         }
     }
+}
+
+fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
+    let mut ids = t.encode_template("<|im_start|>user\n")?;
+    ids.extend(t.encode(question)?);
+    ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")?);
+    Ok(ids)
+}
+
+/// A question and its right answer, laid out exactly as `ask` lays them out.
+pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
+    let mut tokens = question_tokens(t, question)?;
+    let answer_from = tokens.len();
+    tokens.extend(t.encode(answer)?);
+    tokens.push(t.special_id("<|im_end|>").context("no end token")?);
+    Ok(Example {
+        tokens,
+        answer_from,
+    })
 }
 
 pub struct Chat {
@@ -81,13 +109,22 @@ pub struct Answer {
 }
 
 impl Chat {
-    pub fn load(dir: &Path, device: Device, context: usize) -> Result<Self> {
+    /// `adapter` is a trained add-on file to use with the model.
+    pub fn load(
+        dir: &Path,
+        device: Device,
+        context: usize,
+        adapter: Option<&Path>,
+    ) -> Result<Self> {
+        let adapter = adapter
+            .map(|p| Adapter::load(p, &Config::load(dir)?))
+            .transpose()?;
         let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
         let stops = ["<|im_end|>", "<|endoftext|>"]
             .iter()
             .filter_map(|s| tokenizer.special_id(s))
             .collect();
-        let (backend, note) = Backend::load(dir, device, context)?;
+        let (backend, note) = Backend::load(dir, device, context, adapter)?;
         Ok(Self {
             tokenizer,
             backend,
@@ -114,11 +151,7 @@ impl Chat {
     ) -> Result<Answer> {
         let context = self.context;
         let t = &self.tokenizer;
-        let mut ids = t.encode_template("<|im_start|>user\n")?;
-        ids.extend(t.encode(question)?);
-        ids.extend(
-            t.encode_template("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")?,
-        );
+        let ids = question_tokens(t, question)?;
         ensure!(
             ids.len() < context,
             "the question is {} tokens and the context holds {context}; raise --context",
