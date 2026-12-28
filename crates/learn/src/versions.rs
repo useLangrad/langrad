@@ -23,6 +23,7 @@ pub struct Version {
     pub sha256: String,
     pub note: String,
     pub active: bool,
+    pub rejected: bool,
 }
 
 /// What a worker should run right now.
@@ -63,6 +64,7 @@ impl Workers {
                  created INTEGER NOT NULL,
                  sha256 TEXT NOT NULL,
                  note TEXT NOT NULL,
+                 rejected INTEGER NOT NULL DEFAULT 0,
                  PRIMARY KEY (worker, number)
              );
              CREATE TABLE journal (
@@ -150,7 +152,8 @@ impl Workers {
         let sha256 = digest(&partial)?;
         fs::rename(&partial, folder.join(format!("{number}.safetensors")))?;
         tx.execute(
-            "INSERT INTO versions VALUES (?1, ?2, ?3, ?4, ?5)",
+            "INSERT INTO versions (worker, number, created, sha256, note)
+             VALUES (?1, ?2, ?3, ?4, ?5)",
             params![worker, number, now()?, sha256, note],
         )?;
         tx.commit()?;
@@ -182,6 +185,25 @@ impl Workers {
             "{worker} already uses version {number}"
         );
         self.note(worker, Some(number))
+    }
+
+    /// Refuse a version and erase its file. One that undo could return to must
+    /// be undone first.
+    pub fn reject(&self, worker: &str, number: i64) -> Result<()> {
+        self.model(worker)?;
+        ensure!(
+            !self.kept(worker)?.contains(&number),
+            "version {number} is in use, or undo could return to it; undo first"
+        );
+        let n = self.db.execute(
+            "UPDATE versions SET rejected = 1 WHERE worker = ?1 AND number = ?2",
+            params![worker, number],
+        )?;
+        ensure!(n == 1, "{worker} has no version {number}");
+        match fs::remove_file(self.file(worker, number)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e.into()),
+            _ => Ok(()),
+        }
     }
 
     /// Go back to what was used before the last keep.
@@ -230,7 +252,7 @@ impl Workers {
         self.model(worker)?;
         let active = self.kept(worker)?.last().copied();
         let mut q = self.db.prepare(
-            "SELECT number, created, sha256, note FROM versions WHERE worker = ?1 ORDER BY number",
+            "SELECT number, created, sha256, note, rejected FROM versions WHERE worker = ?1 ORDER BY number",
         )?;
         let rows = q.query_map([worker], |r| {
             let number = r.get(0)?;
@@ -240,6 +262,7 @@ impl Workers {
                 sha256: r.get(2)?,
                 note: r.get(3)?,
                 active: Some(number) == active,
+                rejected: r.get(4)?,
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
@@ -289,6 +312,21 @@ mod tests {
             all.iter().map(|v| v.active).collect::<Vec<_>>(),
             [false, true]
         );
+    }
+
+    #[test]
+    fn rejected_versions_are_erased_and_cannot_be_kept() {
+        let (_home, w) = setup("reject");
+        w.keep("dev", 1).unwrap();
+        w.keep("dev", 2).unwrap();
+        assert!(w.reject("dev", 2).is_err());
+        assert!(w.reject("dev", 1).is_err(), "undo would have nowhere to go");
+        assert!(w.reject("dev", 9).is_err());
+        w.undo("dev").unwrap();
+        w.reject("dev", 2).unwrap();
+        assert!(!w.file("dev", 2).exists());
+        assert!(w.keep("dev", 2).is_err());
+        assert_eq!(text(&w.active("dev").unwrap()), "one");
     }
 
     #[test]

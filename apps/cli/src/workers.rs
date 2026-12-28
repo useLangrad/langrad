@@ -55,7 +55,7 @@ pub fn run(home: &Path, store: &Store, command: Command, as_json: bool) -> Resul
     Ok(())
 }
 
-fn number_name(n: i64) -> String {
+pub fn number_name(n: i64) -> String {
     match n {
         0 => "the untrained model".into(),
         n => format!("version {n}"),
@@ -84,11 +84,12 @@ pub fn versions(home: &Path, worker: &str, as_json: bool) -> Result<()> {
     println!("{} 0\tuntrained model", mark(all.iter().all(|v| !v.active)));
     for v in all {
         println!(
-            "{} {}\t{}\t{}",
+            "{} {}\t{}\t{}{}",
             mark(v.active),
             v.number,
             &v.sha256[..12],
-            v.note
+            v.note,
+            if v.rejected { " (rejected)" } else { "" }
         );
     }
     Ok(())
@@ -96,6 +97,11 @@ pub fn versions(home: &Path, worker: &str, as_json: bool) -> Result<()> {
 
 pub fn keep(home: &Path, worker: &str, number: i64, as_json: bool) -> Result<()> {
     Workers::open(home)?.keep(worker, number)?;
+    report(home, worker, as_json)
+}
+
+pub fn reject(home: &Path, worker: &str, number: i64, as_json: bool) -> Result<()> {
+    Workers::open(home)?.reject(worker, number)?;
     report(home, worker, as_json)
 }
 

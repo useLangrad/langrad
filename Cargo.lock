@@ -942,6 +942,7 @@ dependencies = [
  "engine",
  "eval",
  "learn",
+ "serde",
  "serde_json",
  "sha2",
  "ureq",
