@@ -1,0 +1,33 @@
+#!/bin/bash
+# Send the committed source to a rented machine, train there, and keep copying
+# checkpoints back. Does not rent or delete machines.
+# usage: tools/cloud/train.sh HOST PORT KEY_FILE LOCAL_FOLDER
+set -euo pipefail
+host=$1 port=$2 key=$3 local=$4
+mkdir -p "$local"
+opts=(-i "$key" -o IdentitiesOnly=yes -o ConnectTimeout=15 -o ServerAliveInterval=15
+      -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$local/known_hosts")
+on() { ssh "${opts[@]}" -p "$port" "root@$host" "$@"; }
+# Only settled files: a checkpoint is written elsewhere and then renamed.
+pull() {
+    on 'cd langrad && mkdir -p runs && tar cf - --exclude="*.partial" runs' > "$local/pull.tar" &&
+        tar xf "$local/pull.tar" -C "$local" && rm "$local/pull.tar"
+}
+
+if ! on 'test -f langrad/job.pid && kill -0 $(cat langrad/job.pid)' 2>/dev/null; then
+    git archive --format=tar.gz HEAD | on 'mkdir -p langrad && tar xzf - -C langrad'
+    if [ -d "$local/runs" ]; then
+        tar cf - -C "$local" runs | on 'tar xf - -C langrad'
+    fi
+    on 'cd langrad && (setsid nohup bash tools/cloud/remote.sh > job.log 2>&1 & echo $! > job.pid)'
+fi
+while true; do
+    sleep 60
+    state=$(on 'tail -n 1 langrad/job.log' || echo "cannot reach the machine")
+    echo "$(date -u +%H:%M) $state"
+    pull || echo "copy failed; will try again"
+    case "$state" in
+        "JOB FINISHED") (cd "$local/runs" && shasum -a 256 -c SHA256SUMS) && exit 0; exit 1 ;;
+        "JOB FAILED"*) on 'tail -n 30 langrad/job.log'; exit 1 ;;
+    esac
+done
