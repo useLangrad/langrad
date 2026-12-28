@@ -656,13 +656,13 @@ mod tests {
         }
         let (_, grads) = gradients(&m, &a, &batch()).unwrap();
         let exact = grads.parts();
-        for part in 0..exact.len() {
+        for (part, slope_here) in exact.iter().enumerate() {
             // Step along the gradient itself: the largest, least noisy signal.
-            let size = exact[part].iter().map(|v| v * v).sum::<f32>().sqrt();
+            let size = slope_here.iter().map(|v| v * v).sum::<f32>().sqrt();
             assert!(size > 1e-5, "matrix {part} gets no gradient");
             let at = |h: f32| {
                 let mut moved = a.clone();
-                for (w, g) in moved.parts_mut()[part].iter_mut().zip(exact[part]) {
+                for (w, g) in moved.parts_mut()[part].iter_mut().zip(*slope_here) {
                     *w += h * g / size;
                 }
                 f64::from(loss(&m, &moved, &batch()).unwrap())
