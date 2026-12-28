@@ -1,0 +1,1128 @@
+=== count_vowels
+/// Number of vowels (a, e, i, o, u) in the text, ignoring case.
+pub fn count_vowels(s: &str) -> usize {
+    s.chars().filter(|c| "aeiou".contains(c.to_ascii_lowercase())).count()
+}
+---
+count_vowels("Apple") => 2
+count_vowels("xyz") => 0
+count_vowels("") => 0
+count_vowels("EIEIO") => 5
+=== factorial
+/// Product of all integers from 1 to n. `factorial(0)` is 1.
+pub fn factorial(n: u64) -> u64 {
+    let mut out = 1;
+    for i in 1..=n {
+        out *= i;
+    }
+    out
+}
+---
+factorial(5) => 120
+factorial(0) => 1
+factorial(1) => 1
+factorial(10) => 3628800
+=== fibonacci
+/// The n-th Fibonacci number, where numbers 0 and 1 are 0 and 1.
+pub fn fibonacci(n: u32) -> u64 {
+    let (mut a, mut b) = (0, 1);
+    for _ in 0..n {
+        let next = a + b;
+        a = b;
+        b = next;
+    }
+    a
+}
+---
+fibonacci(7) => 13
+fibonacci(0) => 0
+fibonacci(1) => 1
+fibonacci(20) => 6765
+=== power
+/// `base` multiplied by itself `exp` times.
+pub fn power(base: i64, exp: u32) -> i64 {
+    let mut result = 1;
+    let mut left = exp;
+    while left > 0 {
+        result *= base;
+        left -= 1;
+    }
+    result
+}
+---
+power(2, 10) => 1024
+power(7, 0) => 1
+power(-3, 3) => -27
+power(5, 1) => 5
+=== running_total
+/// Each position holds the sum of all values up to and including it.
+pub fn running_total(v: &[i32]) -> Vec<i32> {
+    let mut sum = 0;
+    let mut out = Vec::new();
+    for x in v {
+        sum += x;
+        out.push(sum);
+    }
+    out
+}
+---
+running_total(&[1, 2, 3]) => vec![1, 3, 6]
+running_total(&[]) => Vec::<i32>::new()
+running_total(&[5, -5, 2]) => vec![5, 0, 2]
+=== count_positive
+/// How many values are strictly greater than zero.
+pub fn count_positive(v: &[i32]) -> usize {
+    let mut n = 0;
+    for x in v {
+        if *x > 0 {
+            n += 1;
+        }
+    }
+    n
+}
+---
+count_positive(&[1, 0, -1, 4]) => 2
+count_positive(&[]) => 0
+count_positive(&[0, 0]) => 0
+=== reverse_words
+/// Reverse the order of the words, joined by single spaces.
+pub fn reverse_words(s: &str) -> String {
+    let mut words: Vec<&str> = s.split_whitespace().collect();
+    words.reverse();
+    words.join(" ")
+}
+---
+reverse_words("one two three") => "three two one"
+reverse_words("") => ""
+reverse_words("  a   b ") => "b a"
+=== triangle_kind
+/// Name a triangle by its sides: "equilateral", "isosceles" or "scalene".
+pub fn triangle_kind(a: u32, b: u32, c: u32) -> &'static str {
+    if a == b && b == c {
+        "equilateral"
+    } else if a == b || b == c || a == c {
+        "isosceles"
+    } else {
+        "scalene"
+    }
+}
+---
+triangle_kind(3, 3, 5) => "isosceles"
+triangle_kind(2, 2, 2) => "equilateral"
+triangle_kind(3, 4, 5) => "scalene"
+triangle_kind(4, 7, 4) => "isosceles"
+triangle_kind(4, 7, 7) => "isosceles"
+=== shipping_cost
+/// Shipping is free from 50 upwards, otherwise 5 plus 1 per item.
+pub fn shipping_cost(total: u32, items: u32) -> u32 {
+    if total >= 50 {
+        0
+    } else {
+        5 + items
+    }
+}
+---
+shipping_cost(50, 3) => 0
+shipping_cost(49, 3) => 8
+shipping_cost(10, 0) => 5
+shipping_cost(90, 1) => 0
+=== letter_grade
+/// 90 and above is 'A', 80 and above 'B', 70 and above 'C', the rest 'F'.
+pub fn letter_grade(score: u32) -> char {
+    if score >= 90 {
+        'A'
+    } else if score >= 80 {
+        'B'
+    } else if score >= 70 {
+        'C'
+    } else {
+        'F'
+    }
+}
+---
+letter_grade(90) => 'A'
+letter_grade(89) => 'B'
+letter_grade(80) => 'B'
+letter_grade(70) => 'C'
+letter_grade(69) => 'F'
+=== count_char
+/// How many times `c` appears in the text.
+pub fn count_char(s: &str, c: char) -> usize {
+    let mut n = 0;
+    for x in s.chars() {
+        if x == c {
+            n += 1;
+        }
+    }
+    n
+}
+---
+count_char("banana", 'a') => 3
+count_char("", 'a') => 0
+count_char("xyz", 'a') => 0
+=== is_sorted_up
+/// Whether every value is at least as large as the one before it.
+pub fn is_sorted_up(v: &[i32]) -> bool {
+    for i in 1..v.len() {
+        if v[i] < v[i - 1] {
+            return false;
+        }
+    }
+    true
+}
+---
+is_sorted_up(&[1, 2, 2]) => true
+is_sorted_up(&[2, 1]) => false
+is_sorted_up(&[]) => true
+is_sorted_up(&[1, 3, 2]) => false
+=== smallest_index
+/// Position of the first smallest value.
+pub fn smallest_index(v: &[i32]) -> Option<usize> {
+    if v.is_empty() {
+        return None;
+    }
+    let mut best = 0;
+    for i in 1..v.len() {
+        if v[i] < v[best] {
+            best = i;
+        }
+    }
+    Some(best)
+}
+---
+smallest_index(&[3, 1, 2, 1]) => Some(1)
+smallest_index(&[]) => None
+smallest_index(&[5]) => Some(0)
+smallest_index(&[2, 3, 1]) => Some(2)
+=== dot_product
+/// Sum of the products of matching positions.
+pub fn dot_product(a: &[i32], b: &[i32]) -> i32 {
+    let mut total = 0;
+    for i in 0..a.len().min(b.len()) {
+        total += a[i] * b[i];
+    }
+    total
+}
+---
+dot_product(&[1, 2, 3], &[4, 5, 6]) => 32
+dot_product(&[], &[1]) => 0
+dot_product(&[2, 9], &[3]) => 6
+=== pad_left
+/// Add spaces on the left until the text is at least `width` characters.
+pub fn pad_left(s: &str, width: usize) -> String {
+    let mut out = String::new();
+    for _ in s.chars().count()..width {
+        out.push(' ');
+    }
+    out + s
+}
+---
+pad_left("7", 3) => "  7"
+pad_left("abcd", 2) => "abcd"
+pad_left("", 2) => "  "
+=== to_binary
+/// The number written in base two. Zero is "0".
+pub fn to_binary(mut n: u32) -> String {
+    if n == 0 {
+        return "0".to_string();
+    }
+    let mut digits = Vec::new();
+    while n > 0 {
+        digits.push(if n % 2 == 1 { '1' } else { '0' });
+        n /= 2;
+    }
+    digits.iter().rev().collect()
+}
+---
+to_binary(6) => "110"
+to_binary(0) => "0"
+to_binary(1) => "1"
+to_binary(10) => "1010"
+=== remove_zeros
+/// All values except zeros, in the same order.
+pub fn remove_zeros(v: &[i32]) -> Vec<i32> {
+    let mut out = Vec::new();
+    for x in v {
+        if *x != 0 {
+            out.push(*x);
+        }
+    }
+    out
+}
+---
+remove_zeros(&[0, 1, 0, 2]) => vec![1, 2]
+remove_zeros(&[]) => Vec::<i32>::new()
+remove_zeros(&[-1, 0]) => vec![-1]
+=== lcm
+/// Least common multiple of two positive numbers.
+pub fn lcm(a: u64, b: u64) -> u64 {
+    let mut m = a.max(b);
+    while m % a != 0 || m % b != 0 {
+        m += 1;
+    }
+    m
+}
+---
+lcm(4, 6) => 12
+lcm(3, 5) => 15
+lcm(7, 7) => 7
+lcm(2, 8) => 8
+=== discount
+/// Price after taking off `percent`, rounded down.
+pub fn discount(price: u32, percent: u32) -> u32 {
+    price - price * percent / 100
+}
+---
+discount(200, 10) => 180
+discount(99, 0) => 99
+discount(50, 100) => 0
+=== has_duplicate
+/// Whether any value appears more than once.
+pub fn has_duplicate(v: &[i32]) -> bool {
+    for i in 0..v.len() {
+        for j in i + 1..v.len() {
+            if v[i] == v[j] {
+                return true;
+            }
+        }
+    }
+    false
+}
+---
+has_duplicate(&[1, 2, 1]) => true
+has_duplicate(&[1, 2, 3]) => false
+has_duplicate(&[]) => false
+has_duplicate(&[4, 4]) => true
+=== common_prefix
+/// The longest start shared by both texts.
+pub fn common_prefix(a: &str, b: &str) -> String {
+    let mut out = String::new();
+    for (x, y) in a.chars().zip(b.chars()) {
+        if x != y {
+            break;
+        }
+        out.push(x);
+    }
+    out
+}
+---
+common_prefix("flower", "flow") => "flow"
+common_prefix("a", "b") => ""
+common_prefix("abcx", "abdx") => "ab"
+=== swap_case
+/// Turn upper case letters into lower case and the other way round.
+pub fn swap_case(s: &str) -> String {
+    s.chars()
+        .map(|c| if c.is_uppercase() { c.to_ascii_lowercase() } else { c.to_ascii_uppercase() })
+        .collect()
+}
+---
+swap_case("aBc") => "AbC"
+swap_case("") => ""
+swap_case("X1y") => "x1Y"
+=== even_sum
+/// Sum of the even values only.
+pub fn even_sum(v: &[i32]) -> i32 {
+    v.iter().filter(|x| *x % 2 == 0).sum()
+}
+---
+even_sum(&[1, 2, 3, 4]) => 6
+even_sum(&[1, 3]) => 0
+even_sum(&[-2, 5, 8]) => 6
+=== stack_depth
+/// Deepest nesting of square brackets in balanced text.
+pub fn stack_depth(s: &str) -> usize {
+    let (mut depth, mut deepest) = (0usize, 0);
+    for c in s.chars() {
+        if c == '[' {
+            depth += 1;
+            deepest = deepest.max(depth);
+        } else if c == ']' {
+            depth -= 1;
+        }
+    }
+    deepest
+}
+---
+stack_depth("[[]][]") => 2
+stack_depth("") => 0
+stack_depth("[x]") => 1
+stack_depth("[][][[[]]]") => 3
+=== transpose
+/// Swap rows and columns of a rectangular grid.
+pub fn transpose(grid: &[Vec<i32>]) -> Vec<Vec<i32>> {
+    if grid.is_empty() {
+        return Vec::new();
+    }
+    (0..grid[0].len()).map(|c| grid.iter().map(|row| row[c]).collect()).collect()
+}
+---
+transpose(&[vec![1, 2, 3], vec![4, 5, 6]]) => vec![vec![1, 4], vec![2, 5], vec![3, 6]]
+transpose(&[]) => Vec::<Vec<i32>>::new()
+transpose(&[vec![7]]) => vec![vec![7]]
+=== collatz_steps
+/// Steps to reach 1: halve even numbers, turn odd n into 3n + 1.
+pub fn collatz_steps(mut n: u64) -> u32 {
+    let mut steps = 0;
+    while n > 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+---
+collatz_steps(6) => 8
+collatz_steps(1) => 0
+collatz_steps(2) => 1
+collatz_steps(7) => 16
+=== split_bill
+/// Share for each person, rounded up so the bill is covered.
+pub fn split_bill(total: u32, people: u32) -> Option<u32> {
+    if people == 0 {
+        return None;
+    }
+    Some((total + people - 1) / people)
+}
+---
+split_bill(10, 3) => Some(4)
+split_bill(9, 3) => Some(3)
+split_bill(5, 0) => None
+split_bill(1, 4) => Some(1)
+=== first_repeat
+/// The first character that has already been seen.
+pub fn first_repeat(s: &str) -> Option<char> {
+    let mut seen = Vec::new();
+    for c in s.chars() {
+        if seen.contains(&c) {
+            return Some(c);
+        }
+        seen.push(c);
+    }
+    None
+}
+---
+first_repeat("abcba") => Some('b')
+first_repeat("abc") => None
+first_repeat("aa") => Some('a')
+=== zigzag_sum
+/// Add the first value, subtract the second, add the third, and so on.
+pub fn zigzag_sum(v: &[i32]) -> i32 {
+    let mut total = 0;
+    for (i, x) in v.iter().enumerate() {
+        if i % 2 == 0 {
+            total += x;
+        } else {
+            total -= x;
+        }
+    }
+    total
+}
+---
+zigzag_sum(&[5, 2, 1]) => 4
+zigzag_sum(&[]) => 0
+zigzag_sum(&[1, 1, 1, 1]) => 0
+=== age_group
+/// Under 13 is "child", 13 to 19 "teen", 65 and over "senior", others "adult".
+pub fn age_group(age: u32) -> &'static str {
+    if age < 13 {
+        "child"
+    } else if age <= 19 {
+        "teen"
+    } else if age < 65 {
+        "adult"
+    } else {
+        "senior"
+    }
+}
+---
+age_group(19) => "teen"
+age_group(12) => "child"
+age_group(13) => "teen"
+age_group(20) => "adult"
+age_group(65) => "senior"
+=== replace_negatives
+/// Replace every negative value with zero.
+pub fn replace_negatives(v: &[i32]) -> Vec<i32> {
+    v.iter().map(|x| if *x < 0 { 0 } else { *x }).collect()
+}
+---
+replace_negatives(&[-1, 2, -3]) => vec![0, 2, 0]
+replace_negatives(&[]) => Vec::<i32>::new()
+replace_negatives(&[0, 1]) => vec![0, 1]
+=== longest_word
+/// The longest word; the earliest one wins a tie.
+pub fn longest_word(s: &str) -> &str {
+    let mut best = "";
+    for w in s.split_whitespace() {
+        if w.len() > best.len() {
+            best = w;
+        }
+    }
+    best
+}
+---
+longest_word("a bbb cc ddd") => "bbb"
+longest_word("") => ""
+longest_word("one") => "one"
+=== minutes_between
+/// Minutes from one time of day to a later one, given as (hour, minute).
+pub fn minutes_between(from: (i32, i32), to: (i32, i32)) -> i32 {
+    (to.0 * 60 + to.1) - (from.0 * 60 + from.1)
+}
+---
+minutes_between((9, 30), (11, 0)) => 90
+minutes_between((0, 0), (0, 5)) => 5
+minutes_between((8, 50), (9, 10)) => 20
+=== range_width
+/// Difference between the largest and smallest value; 0 when empty.
+pub fn range_width(v: &[i32]) -> i32 {
+    match (v.iter().max(), v.iter().min()) {
+        (Some(a), Some(b)) => a - b,
+        _ => 0,
+    }
+}
+---
+range_width(&[3, 9, 4]) => 6
+range_width(&[]) => 0
+range_width(&[-2, 2]) => 4
+=== every_nth
+/// Every n-th value, starting with the n-th one. `n` is at least 1.
+pub fn every_nth(v: &[i32], n: usize) -> Vec<i32> {
+    let mut out = Vec::new();
+    let mut i = n - 1;
+    while i < v.len() {
+        out.push(v[i]);
+        i += n;
+    }
+    out
+}
+---
+every_nth(&[1, 2, 3, 4, 5, 6], 2) => vec![2, 4, 6]
+every_nth(&[1, 2, 3], 1) => vec![1, 2, 3]
+every_nth(&[1, 2], 3) => Vec::<i32>::new()
+=== perfect_square
+/// Whether the number is the square of an integer.
+pub fn perfect_square(n: u32) -> bool {
+    let mut r = 0;
+    while r * r < n {
+        r += 1;
+    }
+    r * r == n
+}
+---
+perfect_square(16) => true
+perfect_square(15) => false
+perfect_square(0) => true
+perfect_square(1) => true
+perfect_square(2) => false
+=== login_allowed
+/// Admins may always log in. Others need a password and no block.
+pub fn login_allowed(admin: bool, password_ok: bool, blocked: bool) -> bool {
+    admin || (password_ok && !blocked)
+}
+---
+login_allowed(false, true, true) => false
+login_allowed(true, false, true) => true
+login_allowed(false, true, false) => true
+login_allowed(false, false, false) => false
+=== list_to_text
+/// Join names with commas and a final "and".
+pub fn list_to_text(names: &[&str]) -> String {
+    match names.len() {
+        0 => String::new(),
+        1 => names[0].to_string(),
+        n => format!("{} and {}", names[..n - 1].join(", "), names[n - 1]),
+    }
+}
+---
+list_to_text(&["Ann", "Bob", "Cy"]) => "Ann, Bob and Cy"
+list_to_text(&["Ann"]) => "Ann"
+list_to_text(&[]) => ""
+list_to_text(&["Ann", "Bob"]) => "Ann and Bob"
+=== count_changes
+/// How many neighbouring pairs differ.
+pub fn count_changes(v: &[i32]) -> usize {
+    v.windows(2).filter(|w| w[0] != w[1]).count()
+}
+---
+count_changes(&[1, 1, 2, 1]) => 2
+count_changes(&[]) => 0
+count_changes(&[3, 3]) => 0
+=== seconds_label
+/// "1 second" for one, otherwise "N seconds".
+pub fn seconds_label(n: u32) -> String {
+    if n == 1 {
+        "1 second".to_string()
+    } else {
+        format!("{n} seconds")
+    }
+}
+---
+seconds_label(1) => "1 second"
+seconds_label(0) => "0 seconds"
+seconds_label(5) => "5 seconds"
+=== water_bill
+/// First 10 units cost 2 each, every further unit costs 3.
+pub fn water_bill(units: u32) -> u32 {
+    if units <= 10 {
+        units * 2
+    } else {
+        20 + (units - 10) * 3
+    }
+}
+---
+water_bill(12) => 26
+water_bill(10) => 20
+water_bill(0) => 0
+water_bill(11) => 23
+=== contains_all
+/// Whether every wanted value is present.
+pub fn contains_all(have: &[i32], want: &[i32]) -> bool {
+    want.iter().all(|w| have.contains(w))
+}
+---
+contains_all(&[1, 2, 3], &[3, 1]) => true
+contains_all(&[1], &[1, 2]) => false
+contains_all(&[], &[]) => true
+=== interleave
+/// Take values from each list in turn, then the rest of the longer one.
+pub fn interleave(a: &[i32], b: &[i32]) -> Vec<i32> {
+    let mut out = Vec::new();
+    for i in 0..a.len().max(b.len()) {
+        if i < a.len() {
+            out.push(a[i]);
+        }
+        if i < b.len() {
+            out.push(b[i]);
+        }
+    }
+    out
+}
+---
+interleave(&[1, 3], &[2, 4, 5]) => vec![1, 2, 3, 4, 5]
+interleave(&[], &[1]) => vec![1]
+interleave(&[1, 2], &[]) => vec![1, 2]
+=== sign
+/// 1 for positive numbers, -1 for negative ones, 0 for zero.
+pub fn sign(n: i32) -> i32 {
+    if n > 0 {
+        1
+    } else if n < 0 {
+        -1
+    } else {
+        0
+    }
+}
+---
+sign(0) => 0
+sign(8) => 1
+sign(-8) => -1
+=== distance_squared
+/// Square of the straight-line distance between two points.
+pub fn distance_squared(a: (i32, i32), b: (i32, i32)) -> i32 {
+    let dx = a.0 - b.0;
+    let dy = a.1 - b.1;
+    dx * dx + dy * dy
+}
+---
+distance_squared((0, 0), (3, 4)) => 25
+distance_squared((1, 1), (1, 1)) => 0
+distance_squared((2, 5), (4, 1)) => 20
+=== trim_edges
+/// Drop the first and last value. Short lists become empty.
+pub fn trim_edges(v: &[i32]) -> Vec<i32> {
+    if v.len() <= 2 {
+        return Vec::new();
+    }
+    v[1..v.len() - 1].to_vec()
+}
+---
+trim_edges(&[1, 2, 3, 4]) => vec![2, 3]
+trim_edges(&[1, 2]) => Vec::<i32>::new()
+trim_edges(&[]) => Vec::<i32>::new()
+trim_edges(&[1, 2, 3]) => vec![2]
+=== strong_password
+/// At least 8 characters, with a digit and an upper case letter.
+pub fn strong_password(s: &str) -> bool {
+    s.len() >= 8
+        && s.chars().any(|c| c.is_ascii_digit())
+        && s.chars().any(|c| c.is_ascii_uppercase())
+}
+---
+strong_password("Abcdefg1") => true
+strong_password("Abcdef1") => false
+strong_password("abcdefg1") => false
+strong_password("Abcdefgh") => false
+=== partition_point
+/// How many values are below the limit.
+pub fn below(v: &[i32], limit: i32) -> usize {
+    let mut n = 0;
+    for x in v {
+        if *x < limit {
+            n += 1;
+        }
+    }
+    n
+}
+---
+below(&[1, 5, 3], 3) => 1
+below(&[], 3) => 0
+below(&[3, 3], 4) => 2
+=== countdown
+/// Numbers from n down to 1.
+pub fn countdown(n: u32) -> Vec<u32> {
+    (1..=n).rev().collect()
+}
+---
+countdown(3) => vec![3, 2, 1]
+countdown(0) => Vec::<u32>::new()
+countdown(1) => vec![1]
+=== ticket_price
+/// Children under 6 are free, students pay 7, everyone else pays 10.
+pub fn ticket_price(age: u32, student: bool) -> u32 {
+    if age < 6 {
+        0
+    } else if student {
+        7
+    } else {
+        10
+    }
+}
+---
+ticket_price(6, false) => 10
+ticket_price(5, true) => 0
+ticket_price(20, true) => 7
+=== flatten_once
+/// Join the inner lists into one, in order.
+pub fn flatten_once(v: &[Vec<i32>]) -> Vec<i32> {
+    let mut out = Vec::new();
+    for inner in v {
+        for x in inner {
+            out.push(*x);
+        }
+    }
+    out
+}
+---
+flatten_once(&[vec![1], vec![2, 3]]) => vec![1, 2, 3]
+flatten_once(&[]) => Vec::<i32>::new()
+flatten_once(&[vec![], vec![4]]) => vec![4]
+=== parse_flag
+/// "yes", "true" and "1" mean true, "no", "false" and "0" mean false.
+pub fn parse_flag(s: &str) -> Option<bool> {
+    match s.trim().to_ascii_lowercase().as_str() {
+        "yes" | "true" | "1" => Some(true),
+        "no" | "false" | "0" => Some(false),
+        _ => None,
+    }
+}
+---
+parse_flag("YES") => Some(true)
+parse_flag(" no ") => Some(false)
+parse_flag("maybe") => None
+parse_flag("1") => Some(true)
+parse_flag("0") => Some(false)
+=== max_profit
+/// Best gain from buying once and selling later; 0 if there is none.
+pub fn max_profit(prices: &[i32]) -> i32 {
+    let mut lowest = i32::MAX;
+    let mut best = 0;
+    for p in prices {
+        lowest = lowest.min(*p);
+        best = best.max(p - lowest);
+    }
+    best
+}
+---
+max_profit(&[7, 1, 5, 3, 6]) => 5
+max_profit(&[5, 4, 3]) => 0
+max_profit(&[]) => 0
+max_profit(&[2, 9]) => 7
+=== rows_needed
+/// Rows needed to show `items` when each row fits `per_row`.
+pub fn rows_needed(items: usize, per_row: usize) -> usize {
+    let full = items / per_row;
+    if items % per_row == 0 {
+        full
+    } else {
+        full + 1
+    }
+}
+---
+rows_needed(7, 3) => 3
+rows_needed(6, 3) => 2
+rows_needed(0, 3) => 0
+=== acronym_dots
+/// Put a dot after every letter.
+pub fn dotted(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        out.push(c);
+        out.push('.');
+    }
+    out
+}
+---
+dotted("USA") => "U.S.A."
+dotted("") => ""
+dotted("x") => "x."
+=== wrap_index
+/// Next position in a ring of `len` places.
+pub fn next_place(at: usize, len: usize) -> usize {
+    if at + 1 >= len {
+        0
+    } else {
+        at + 1
+    }
+}
+---
+next_place(2, 3) => 0
+next_place(0, 3) => 1
+next_place(1, 3) => 2
+next_place(0, 1) => 0
+=== min_max
+/// Smallest and largest value.
+pub fn min_max(v: &[i32]) -> Option<(i32, i32)> {
+    let first = *v.first()?;
+    let (mut low, mut high) = (first, first);
+    for x in v {
+        if *x < low {
+            low = *x;
+        }
+        if *x > high {
+            high = *x;
+        }
+    }
+    Some((low, high))
+}
+---
+min_max(&[4, -1, 9]) => Some((-1, 9))
+min_max(&[]) => None
+min_max(&[3]) => Some((3, 3))
+=== remove_at
+/// The list without the value at `index`; unchanged if out of range.
+pub fn remove_at(v: &[i32], index: usize) -> Vec<i32> {
+    let mut out = v.to_vec();
+    if index < out.len() {
+        out.remove(index);
+    }
+    out
+}
+---
+remove_at(&[1, 2, 3], 1) => vec![1, 3]
+remove_at(&[1], 1) => vec![1]
+remove_at(&[1, 2], 0) => vec![2]
+=== seats_left
+/// Free seats, never below zero.
+pub fn seats_left(capacity: u32, booked: u32) -> u32 {
+    if booked >= capacity {
+        0
+    } else {
+        capacity - booked
+    }
+}
+---
+seats_left(10, 12) => 0
+seats_left(10, 4) => 6
+seats_left(5, 5) => 0
+=== multiplication_row
+/// First `n` multiples of `k`, starting with k itself.
+pub fn multiples(k: u32, n: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    for i in 1..=n {
+        out.push(k * i);
+    }
+    out
+}
+---
+multiples(3, 4) => vec![3, 6, 9, 12]
+multiples(5, 0) => Vec::<u32>::new()
+multiples(2, 1) => vec![2]
+=== starts_with_any
+/// Whether the text starts with one of the given beginnings.
+pub fn starts_with_any(s: &str, options: &[&str]) -> bool {
+    for o in options {
+        if s.starts_with(o) {
+            return true;
+        }
+    }
+    false
+}
+---
+starts_with_any("https://x", &["http:", "https:"]) => true
+starts_with_any("ftp", &["http"]) => false
+starts_with_any("a", &[]) => false
+starts_with_any("xa", &["a"]) => false
+=== median_sorted
+/// Middle value of an already sorted list; the lower one for even lengths.
+pub fn median_sorted(v: &[i32]) -> Option<i32> {
+    if v.is_empty() {
+        return None;
+    }
+    Some(v[(v.len() - 1) / 2])
+}
+---
+median_sorted(&[1, 2, 3, 4]) => Some(2)
+median_sorted(&[1, 5, 9]) => Some(5)
+median_sorted(&[]) => None
+median_sorted(&[7]) => Some(7)
+=== count_lines
+/// Number of lines that are not blank.
+pub fn count_lines(s: &str) -> usize {
+    s.lines().filter(|l| !l.trim().is_empty()).count()
+}
+---
+count_lines("a\n\nb\n") => 2
+count_lines("") => 0
+count_lines("  \nx") => 1
+=== battery_state
+/// Up to 20 percent is "low", up to 80 "ok", above that "full".
+pub fn battery_state(percent: u32) -> &'static str {
+    if percent <= 20 {
+        "low"
+    } else if percent <= 80 {
+        "ok"
+    } else {
+        "full"
+    }
+}
+---
+battery_state(20) => "low"
+battery_state(21) => "ok"
+battery_state(80) => "ok"
+battery_state(81) => "full"
+=== pair_sum
+/// Whether two different positions add up to the target.
+pub fn pair_sum(v: &[i32], target: i32) -> bool {
+    for i in 0..v.len() {
+        for j in i + 1..v.len() {
+            if v[i] + v[j] == target {
+                return true;
+            }
+        }
+    }
+    false
+}
+---
+pair_sum(&[1, 4, 6], 10) => true
+pair_sum(&[5], 10) => false
+pair_sum(&[1, 2, 4], 8) => false
+=== truncate_list
+/// Keep at most `max` values from the start.
+pub fn keep_first(v: &[i32], max: usize) -> Vec<i32> {
+    let end = max.min(v.len());
+    v[..end].to_vec()
+}
+---
+keep_first(&[1, 2, 3], 2) => vec![1, 2]
+keep_first(&[1], 5) => vec![1]
+keep_first(&[1, 2], 0) => Vec::<i32>::new()
+=== weekday_name
+/// Day name for 1 (Monday) to 7 (Sunday).
+pub fn is_weekend(day: u32) -> bool {
+    day == 6 || day == 7
+}
+---
+is_weekend(6) => true
+is_weekend(7) => true
+is_weekend(5) => false
+is_weekend(1) => false
+=== sum_until_negative
+/// Sum of the values before the first negative one.
+pub fn sum_until_negative(v: &[i32]) -> i32 {
+    let mut total = 0;
+    for x in v {
+        if *x < 0 {
+            break;
+        }
+        total += x;
+    }
+    total
+}
+---
+sum_until_negative(&[1, 2, -1, 5]) => 3
+sum_until_negative(&[]) => 0
+sum_until_negative(&[-1]) => 0
+sum_until_negative(&[0, 4]) => 4
+=== rectangle_fits
+/// Whether the first box fits inside the second, without turning it.
+pub fn fits(inner: (u32, u32), outer: (u32, u32)) -> bool {
+    inner.0 <= outer.0 && inner.1 <= outer.1
+}
+---
+fits((2, 3), (2, 3)) => true
+fits((3, 1), (2, 5)) => false
+fits((1, 6), (2, 5)) => false
+=== spell_check
+/// How many positions differ, plus the difference in length.
+pub fn mismatches(a: &str, b: &str) -> usize {
+    let wrong = a.chars().zip(b.chars()).filter(|(x, y)| x != y).count();
+    wrong + a.chars().count().abs_diff(b.chars().count())
+}
+---
+mismatches("cart", "card") => 1
+mismatches("abc", "abcde") => 2
+mismatches("", "") => 0
+=== alternate_case
+/// Upper case at even positions, lower case at odd ones.
+pub fn alternate_case(s: &str) -> String {
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if i % 2 == 0 {
+            out.push(c.to_ascii_uppercase());
+        } else {
+            out.push(c.to_ascii_lowercase());
+        }
+    }
+    out
+}
+---
+alternate_case("hello") => "HeLlO"
+alternate_case("") => ""
+alternate_case("AB") => "Ab"
+=== tax
+/// Income up to 1000 is untaxed; anything above is taxed at 20 percent.
+pub fn tax(income: u32) -> u32 {
+    if income <= 1000 {
+        return 0;
+    }
+    (income - 1000) * 20 / 100
+}
+---
+tax(1500) => 100
+tax(1000) => 0
+tax(0) => 0
+tax(2000) => 200
+=== last_digit_match
+/// Whether both numbers end in the same decimal digit.
+pub fn same_last_digit(a: u32, b: u32) -> bool {
+    a % 10 == b % 10
+}
+---
+same_last_digit(17, 107) => true
+same_last_digit(10, 11) => false
+same_last_digit(3, 3) => true
+=== longest_run
+/// Length of the longest stretch of equal neighbours.
+pub fn longest_run(v: &[i32]) -> usize {
+    let (mut best, mut run) = (0, 0);
+    for i in 0..v.len() {
+        if i > 0 && v[i] == v[i - 1] {
+            run += 1;
+        } else {
+            run = 1;
+        }
+        best = best.max(run);
+    }
+    best
+}
+---
+longest_run(&[1, 1, 2, 2, 2, 3]) => 3
+longest_run(&[]) => 0
+longest_run(&[4]) => 1
+longest_run(&[5, 5]) => 2
+=== parse_ints
+/// Parse comma-separated integers, skipping anything invalid.
+pub fn parse_ints(s: &str) -> Vec<i32> {
+    s.split(',').filter_map(|p| p.trim().parse().ok()).collect()
+}
+---
+parse_ints("1, 2,x,3") => vec![1, 2, 3]
+parse_ints("") => Vec::<i32>::new()
+parse_ints("-4") => vec![-4]
+=== vending_change
+/// Money to give back, or `None` if too little was paid.
+pub fn change(paid: u32, price: u32) -> Option<u32> {
+    if paid < price {
+        None
+    } else {
+        Some(paid - price)
+    }
+}
+---
+change(5, 5) => Some(0)
+change(4, 5) => None
+change(10, 3) => Some(7)
+=== insert_sorted
+/// Insert a value into a sorted list, after any equal values.
+pub fn insert_sorted(v: &[i32], x: i32) -> Vec<i32> {
+    let mut at = 0;
+    while at < v.len() && v[at] <= x {
+        at += 1;
+    }
+    let mut out = v.to_vec();
+    out.insert(at, x);
+    out
+}
+---
+insert_sorted(&[1, 3, 5], 4) => vec![1, 3, 4, 5]
+insert_sorted(&[], 1) => vec![1]
+insert_sorted(&[2, 4], 9) => vec![2, 4, 9]
+insert_sorted(&[2, 4], 0) => vec![0, 2, 4]
+=== speed_fine
+/// No fine up to 5 over the limit, 50 up to 20 over, 200 beyond that.
+pub fn fine(speed: u32, limit: u32) -> u32 {
+    let over = speed.saturating_sub(limit);
+    if over <= 5 {
+        0
+    } else if over <= 20 {
+        50
+    } else {
+        200
+    }
+}
+---
+fine(55, 50) => 0
+fine(56, 50) => 50
+fine(70, 50) => 50
+fine(71, 50) => 200
+fine(30, 50) => 0
+=== matrix_trace
+/// Sum of the diagonal of a square grid.
+pub fn trace(grid: &[Vec<i32>]) -> i32 {
+    let mut total = 0;
+    for i in 0..grid.len() {
+        total += grid[i][i];
+    }
+    total
+}
+---
+trace(&[vec![1, 2], vec![3, 4]]) => 5
+trace(&[]) => 0
+trace(&[vec![9]]) => 9
+=== repeat_text
+/// The text repeated `n` times with a dash between copies.
+pub fn repeat_text(s: &str, n: usize) -> String {
+    let mut out = String::new();
+    for i in 0..n {
+        if i > 0 {
+            out.push('-');
+        }
+        out.push_str(s);
+    }
+    out
+}
+---
+repeat_text("ab", 3) => "ab-ab-ab"
+repeat_text("x", 1) => "x"
+repeat_text("x", 0) => ""
+=== odd_one_count
+/// Count of odd values.
+pub fn odd_count(v: &[i32]) -> usize {
+    v.iter().filter(|x| *x % 2 != 0).count()
+}
+---
+odd_count(&[1, 2, 3]) => 2
+odd_count(&[]) => 0
+odd_count(&[2, 4]) => 0
+odd_count(&[-3]) => 1
+=== round_to_ten
+/// Round to the nearest multiple of ten; halves go up.
+pub fn round_to_ten(n: u32) -> u32 {
+    (n + 5) / 10 * 10
+}
+---
+round_to_ten(14) => 10
+round_to_ten(15) => 20
+round_to_ten(0) => 0
+round_to_ten(99) => 100

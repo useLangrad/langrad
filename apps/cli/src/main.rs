@@ -1,10 +1,14 @@
 use anyhow::{Context, Result, ensure};
-use clap::{Parser, Subcommand};
+use clap::{Args, Parser, Subcommand};
 use engine::{
-    Chat, Device, SamplerConfig,
+    Chat, Device, Model, SamplerConfig, Tokenizer,
+    adapter::Shape,
+    chat,
     store::{Manifest, Store},
+    train::{Settings, Trainer, schedule},
 };
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::{
     io::{Read, Write},
     ops::ControlFlow,
@@ -49,6 +53,9 @@ enum Cmd {
         /// auto, cpu or gpu
         #[arg(long, default_value = "auto")]
         device: Device,
+        /// Trained add-on to use with the model
+        #[arg(long)]
+        adapter: Option<PathBuf>,
     },
     /// Score a model on a folder of bug-fixing tasks with hidden tests
     Eval {
@@ -59,10 +66,46 @@ enum Cmd {
         /// auto, cpu or gpu
         #[arg(long, default_value = "auto")]
         device: Device,
+        /// Trained add-on to use with the model
+        #[arg(long)]
+        adapter: Option<PathBuf>,
         /// Save the full report, answers included
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// Train an add-on from bug-fixing tasks. Run again to continue after a stop.
+    Train(TrainArgs),
+}
+
+#[derive(Args)]
+struct TrainArgs {
+    #[arg(long)]
+    suite: PathBuf,
+    #[arg(long, default_value = "qwen3-1.7b")]
+    model: String,
+    /// Folder for the checkpoint, log and finished add-on
+    #[arg(long)]
+    out: PathBuf,
+    /// How many times to go through all tasks
+    #[arg(long, default_value_t = 3)]
+    passes: usize,
+    #[arg(long, default_value_t = 4)]
+    batch: usize,
+    #[arg(long, default_value_t = 1e-4)]
+    learning_rate: f32,
+    #[arg(long, default_value_t = 16)]
+    rank: usize,
+    #[arg(long, default_value_t = 1)]
+    seed: u64,
+    /// Updates between checkpoints
+    #[arg(long, default_value_t = 25)]
+    save_every: u64,
+    /// Stop after this many updates in total, keeping the checkpoint
+    #[arg(long)]
+    stop_at: Option<u64>,
+    /// auto, cpu or gpu
+    #[arg(long, default_value = "auto")]
+    device: Device,
 }
 
 #[derive(Subcommand)]
@@ -174,6 +217,7 @@ fn run(cli: Cli) -> Result<()> {
             temperature,
             seed,
             device,
+            adapter,
         } => {
             let sampling = SamplerConfig {
                 temperature,
@@ -181,39 +225,45 @@ fn run(cli: Cli) -> Result<()> {
                 top_k: 20,
                 seed,
             };
-            ask(
-                &store, &prompt, &model, max_tokens, context, sampling, device, cli.json,
-            )
+            let mut chat = open_chat(&store, &model, device, context, adapter.as_deref())?;
+            ask(&mut chat, &prompt, max_tokens, sampling, cli.json)
         }
         Cmd::Eval {
             suite,
             model,
             device,
+            adapter,
             out,
-        } => evaluate(&store, &suite, &model, device, out.as_deref(), cli.json),
+        } => {
+            let mut chat = open_chat(&store, &model, device, 2048, adapter.as_deref())?;
+            let about = json!({"model": model, "adapter": adapter, "suite": suite});
+            evaluate(&mut chat, &suite, about, out.as_deref(), cli.json)
+        }
+        Cmd::Train(args) => train(&store, &args, cli.json),
     }
 }
 
-fn open_chat(store: &Store, name: &str, device: Device, context: usize) -> Result<Chat> {
-    let chat = Chat::load(&store.path(name)?, device, context)?;
+fn open_chat(
+    store: &Store,
+    name: &str,
+    device: Device,
+    context: usize,
+    adapter: Option<&Path>,
+) -> Result<Chat> {
+    let chat = Chat::load(&store.path(name)?, device, context, adapter)?;
     if let Some(note) = &chat.note {
         eprintln!("{note}");
     }
     Ok(chat)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn ask(
-    store: &Store,
+    chat: &mut Chat,
     prompt: &str,
-    name: &str,
     max_tokens: usize,
-    context: usize,
     sampling: SamplerConfig,
-    device: Device,
     json: bool,
 ) -> Result<()> {
-    let mut chat = open_chat(store, name, device, context)?;
     let a = chat.ask(prompt, max_tokens, sampling, |text| {
         let mut out = std::io::stdout();
         if !json && (write!(out, "{text}").is_err() || out.flush().is_err()) {
@@ -237,16 +287,14 @@ fn ask(
 }
 
 fn evaluate(
-    store: &Store,
+    chat: &mut Chat,
     suite: &Path,
-    name: &str,
-    device: Device,
+    mut report: serde_json::Value,
     out: Option<&Path>,
     json: bool,
 ) -> Result<()> {
     let tasks = eval::load_suite(suite)?;
     let runner = eval::Runner::new()?;
-    let mut chat = open_chat(store, name, device, 2048)?;
     let greedy = SamplerConfig {
         temperature: 0.0,
         top_p: 1.0,
@@ -274,15 +322,117 @@ fn evaluate(
         results
             .push(json!({"task": t.name, "outcome": outcome, "unchanged": unchanged, "answer": a}));
     }
-    let report = json!({"model": name, "device": chat.device(), "suite": suite, "passed": passed, "total": tasks.len(),
-                        "decoding": "greedy", "results": results});
+    report["device"] = json!(chat.device());
+    report["decoding"] = json!("greedy");
+    report["passed"] = json!(passed);
+    report["total"] = json!(tasks.len());
+    report["results"] = json!(results);
     if let Some(p) = out {
         std::fs::write(p, serde_json::to_vec_pretty(&report)?)?;
     }
     if json {
         println!("{report}");
     } else {
-        println!("{name}: {passed}/{} fixed", tasks.len());
+        println!("{passed}/{} fixed", tasks.len());
+    }
+    Ok(())
+}
+
+fn train(store: &Store, a: &TrainArgs, json: bool) -> Result<()> {
+    let dir = store.path(&a.model)?;
+    let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
+    let tasks = eval::load_suite(&a.suite)?;
+    let examples = tasks
+        .iter()
+        .map(|t| chat::example(&tokenizer, &t.prompt(), &t.answer()))
+        .collect::<Result<Vec<_>>>()?;
+    let longest = examples.iter().map(|e| e.tokens.len()).max().unwrap_or(0);
+    let plan = schedule(examples.len(), a.batch, a.passes, a.seed);
+
+    // Everything that decides the result, so a resumed run cannot mix inputs.
+    let installed = store.list()?.into_iter().find(|m| m.name == a.model);
+    let inputs = json!([installed, examples, a.batch, a.passes]).to_string();
+    let settings = Settings {
+        shape: Shape {
+            rank: a.rank,
+            alpha: 2.0 * a.rank as f32,
+        },
+        seed: a.seed,
+        learning_rate: a.learning_rate,
+        weight_decay: 0.01,
+        max_grad_norm: 1.0,
+        inputs: format!("{:x}", Sha256::digest(inputs)),
+    };
+    std::fs::create_dir_all(&a.out)?;
+    let checkpoint = a.out.join("checkpoint.safetensors");
+    let model = Model::load(&dir)?;
+    let mut trainer = if checkpoint.exists() {
+        let t = Trainer::resume(model, settings, &checkpoint)?;
+        eprintln!("continuing after update {}", t.steps_done());
+        t
+    } else {
+        Trainer::new(model, settings)?
+    };
+    let mut device = "CPU".to_string();
+    if a.device != Device::Cpu {
+        match trainer.use_gpu(longest) {
+            Ok(name) => device = name,
+            Err(e) if a.device == Device::Gpu => return Err(e),
+            Err(e) => eprintln!("using the CPU: {e:#}"),
+        }
+    }
+    eprintln!(
+        "{} tasks, {} tokens in all, longest {longest}, {} updates, on {device}",
+        examples.len(),
+        examples.iter().map(|e| e.tokens.len()).sum::<usize>(),
+        plan.len()
+    );
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(a.out.join("log.jsonl"))?;
+    let end = a.stop_at.map_or(plan.len(), |n| plan.len().min(n as usize));
+    let start = std::time::Instant::now();
+    let first = trainer.steps_done() as usize;
+    for (i, picks) in plan.iter().enumerate().take(end).skip(first) {
+        let batch: Vec<_> = picks.iter().map(|p| examples[*p].clone()).collect();
+        let s = trainer.step(&batch)?;
+        writeln!(
+            log,
+            "{}",
+            json!({"update": s.number, "loss": s.loss, "grad_norm": s.grad_norm,
+                   "seconds": start.elapsed().as_secs_f64()})
+        )?;
+        let left = start.elapsed().as_secs_f64() / (i + 1 - first) as f64 * (end - i - 1) as f64;
+        eprintln!(
+            "update {}/{} loss {:.4}, about {:.0} min left",
+            s.number,
+            plan.len(),
+            s.loss,
+            left / 60.0
+        );
+        if s.number % a.save_every.max(1) == 0 || i + 1 == end {
+            trainer.save(&checkpoint)?;
+        }
+    }
+    let finished = trainer.steps_done() as usize == plan.len();
+    let adapter = a.out.join("adapter.safetensors");
+    if finished {
+        trainer.adapter().save(&adapter)?;
+    }
+    if json {
+        println!(
+            "{}",
+            json!({"finished": finished, "updates": trainer.steps_done(), "device": device,
+                   "adapter": finished.then_some(&adapter)})
+        );
+    } else if finished {
+        println!("trained add-on saved to {}", adapter.display());
+    } else {
+        println!(
+            "stopped after update {}; run again to continue",
+            trainer.steps_done()
+        );
     }
     Ok(())
 }

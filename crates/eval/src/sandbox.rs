@@ -63,6 +63,46 @@ impl Runner {
 
     /// Compile `solution` with `tests` and run them.
     pub fn score(&self, solution: &str, tests: &str) -> Result<Outcome> {
+        let (outcome, log) = self.compile_and_run(solution, tests, Duration::from_secs(10))?;
+        // Exit status alone is not trusted: code under test could exit(0).
+        let all = format!(
+            "test result: ok. {} passed; 0 failed",
+            tests.matches("#[test]").count()
+        );
+        Ok(match outcome {
+            Outcome::Passed if !log.contains(&all) => Outcome::FailedTests,
+            other => other,
+        })
+    }
+
+    /// Which `left == right` checks fail, or `None` if the code does not
+    /// compile or finish.
+    pub fn failing(
+        &self,
+        solution: &str,
+        checks: &[(String, String)],
+    ) -> Result<Option<Vec<usize>>> {
+        let tests: String = checks
+            .iter()
+            .enumerate()
+            .map(|(i, (a, b))| format!("#[test]\nfn check_{i}() {{ assert_eq!({a}, {b}); }}\n"))
+            .collect();
+        let (outcome, log) = self.compile_and_run(solution, &tests, Duration::from_secs(4))?;
+        if !matches!(outcome, Outcome::Passed | Outcome::FailedTests)
+            || !log.contains("test result:")
+        {
+            return Ok(None);
+        }
+        let failed = |i: &usize| !log.contains(&format!("test check_{i} ... ok"));
+        Ok(Some((0..checks.len()).filter(failed).collect()))
+    }
+
+    fn compile_and_run(
+        &self,
+        solution: &str,
+        tests: &str,
+        limit: Duration,
+    ) -> Result<(Outcome, String)> {
         let work = Work::new()?;
         fs::write(work.0.join("solution.rs"), solution)?;
         fs::write(
@@ -81,31 +121,17 @@ impl Runner {
             "main.rs",
         ];
         match self.run(&work.0, &rustc, &args, "", Duration::from_secs(60))? {
-            None => return Ok(Outcome::TimedOut),
-            Some((false, _)) => return Ok(Outcome::DoesNotCompile),
+            None => return Ok((Outcome::TimedOut, String::new())),
+            Some((false, log)) => return Ok((Outcome::DoesNotCompile, log)),
             Some((true, _)) => {}
         }
         let bin = work.0.join("tests");
         let extra = "(deny process-fork)";
         Ok(
-            match self.run(
-                &work.0,
-                &bin,
-                &["--test-threads=1"],
-                extra,
-                Duration::from_secs(10),
-            )? {
-                None => Outcome::TimedOut,
-                // Exit status alone is not trusted: code under test could exit(0).
-                Some((true, log))
-                    if log.contains(&format!(
-                        "test result: ok. {} passed; 0 failed",
-                        tests.matches("#[test]").count()
-                    )) =>
-                {
-                    Outcome::Passed
-                }
-                Some(_) => Outcome::FailedTests,
+            match self.run(&work.0, &bin, &["--test-threads=1"], extra, limit)? {
+                None => (Outcome::TimedOut, String::new()),
+                Some((true, log)) => (Outcome::Passed, log),
+                Some((false, log)) => (Outcome::FailedTests, log),
             },
         )
     }
@@ -173,8 +199,19 @@ mod tests {
 
     #[test]
     fn every_bug_fails_and_every_fix_passes() {
+        check_suite("bugs");
+    }
+
+    #[test]
+    fn every_exam_bug_fails_and_every_fix_passes() {
+        check_suite("learning/exam.jsonl");
+    }
+
+    fn check_suite(name: &str) {
         let r = Runner::new().unwrap();
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/bugs");
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures")
+            .join(name);
         let tasks = load_suite(&dir).unwrap();
         let next = AtomicU32::new(0);
         std::thread::scope(|s| {

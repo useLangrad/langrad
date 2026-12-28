@@ -13,6 +13,7 @@ use crate::{
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::path::Path;
 
 /// Tokens to read, and where the answer to learn begins.
@@ -131,6 +132,11 @@ impl Trainer {
         })
     }
 
+    /// Updates made so far, earlier sessions included.
+    pub fn steps_done(&self) -> u64 {
+        self.step
+    }
+
     pub fn save(&self, path: &Path) -> Result<()> {
         let mut all = self.adapter().named("lora");
         all.extend(self.first.named("first"));
@@ -159,6 +165,18 @@ impl Trainer {
         t.step = step;
         Ok(t)
     }
+}
+
+/// Every batch of the whole run, as positions in the example list. Each pass
+/// visits every example once, in an order fixed by the seed.
+pub fn schedule(examples: usize, batch: usize, passes: usize, seed: u64) -> Vec<Vec<usize>> {
+    let mut out = Vec::new();
+    for pass in 0..passes {
+        let mut order: Vec<usize> = (0..examples).collect();
+        order.sort_by_key(|i| <[u8; 32]>::from(Sha256::digest(format!("{seed}/{pass}/{i}"))));
+        out.extend(order.chunks(batch.max(1)).map(<[usize]>::to_vec));
+    }
+    out
 }
 
 /// Mean loss per learned token.
@@ -657,6 +675,20 @@ mod tests {
     }
 
     /// Every one of the 28 trained matrices, against a directly measured slope.
+    #[test]
+    fn schedule_visits_everything_once_per_pass() {
+        let all = schedule(10, 4, 3, 7);
+        assert_eq!(all.len(), 9);
+        for pass in all.chunks(3) {
+            let mut seen = pass.concat();
+            seen.sort();
+            assert_eq!(seen, (0..10).collect::<Vec<_>>());
+        }
+        assert_ne!(all[..3], all[3..6]);
+        assert_eq!(all, schedule(10, 4, 3, 7));
+        assert_ne!(all, schedule(10, 4, 3, 8));
+    }
+
     #[test]
     fn gradients_match_measured_slopes() {
         let (_dir, m) = tiny("slopes");

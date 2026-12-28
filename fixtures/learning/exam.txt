@@ -1,0 +1,904 @@
+=== caesar
+/// Shift lower case letters forward by `k` places, wrapping after 'z'.
+pub fn caesar(s: &str, k: u8) -> String {
+    s.chars()
+        .map(|c| {
+            if c.is_ascii_lowercase() {
+                ((c as u8 - b'a' + k) % 26 + b'a') as char
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+---
+caesar("xyz", 3) => "abc"
+caesar("a b", 1) => "b c"
+caesar("", 5) => ""
+=== run_length
+/// Compress repeated letters: "aab" becomes "a2b1".
+pub fn run_length(s: &str) -> String {
+    let c: Vec<char> = s.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < c.len() {
+        let mut j = i;
+        while j < c.len() && c[j] == c[i] {
+            j += 1;
+        }
+        out.push_str(&format!("{}{}", c[i], j - i));
+        i = j;
+    }
+    out
+}
+---
+run_length("aab") => "a2b1"
+run_length("") => ""
+run_length("zzzz") => "z4"
+=== bubble_sort
+/// Sort from smallest to largest by swapping neighbours.
+pub fn bubble_sort(mut v: Vec<i32>) -> Vec<i32> {
+    for end in (1..v.len()).rev() {
+        for i in 0..end {
+            if v[i] > v[i + 1] {
+                v.swap(i, i + 1);
+            }
+        }
+    }
+    v
+}
+---
+bubble_sort(vec![3, 1, 2]) => vec![1, 2, 3]
+bubble_sort(vec![]) => Vec::<i32>::new()
+bubble_sort(vec![2, 1]) => vec![1, 2]
+bubble_sort(vec![4, 3, 2, 1]) => vec![1, 2, 3, 4]
+=== roman
+/// Write 1 to 39 as a Roman numeral.
+pub fn roman(mut n: u32) -> String {
+    let mut out = String::new();
+    for (value, text) in [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")] {
+        while n >= value {
+            out.push_str(text);
+            n -= value;
+        }
+    }
+    out
+}
+---
+roman(14) => "XIV"
+roman(1) => "I"
+roman(39) => "XXXIX"
+roman(8) => "VIII"
+=== majority
+/// The value filling more than half of the list, if there is one.
+pub fn majority(v: &[i32]) -> Option<i32> {
+    for x in v {
+        let n = v.iter().filter(|y| *y == x).count();
+        if n * 2 > v.len() {
+            return Some(*x);
+        }
+    }
+    None
+}
+---
+majority(&[1, 2, 2, 2]) => Some(2)
+majority(&[1, 2]) => None
+majority(&[]) => None
+majority(&[7]) => Some(7)
+=== windows_max
+/// Largest value in each window of `k` neighbours. `k` is at least 1.
+pub fn window_max(v: &[i32], k: usize) -> Vec<i32> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    while start + k <= v.len() {
+        out.push(*v[start..start + k].iter().max().unwrap());
+        start += 1;
+    }
+    out
+}
+---
+window_max(&[1, 3, 2, 5], 2) => vec![3, 3, 5]
+window_max(&[1], 2) => Vec::<i32>::new()
+window_max(&[4, 2], 1) => vec![4, 2]
+=== prime_factors
+/// Prime factors from smallest to largest, with repeats.
+pub fn prime_factors(mut n: u32) -> Vec<u32> {
+    let mut out = Vec::new();
+    let mut d = 2;
+    while n > 1 {
+        while n % d == 0 {
+            out.push(d);
+            n /= d;
+        }
+        d += 1;
+    }
+    out
+}
+---
+prime_factors(12) => vec![2, 2, 3]
+prime_factors(1) => Vec::<u32>::new()
+prime_factors(13) => vec![13]
+prime_factors(49) => vec![7, 7]
+=== parse_time
+/// Read "HH:MM" as minutes after midnight, rejecting impossible times.
+pub fn parse_time(s: &str) -> Option<u32> {
+    let (h, m) = s.split_once(':')?;
+    let (h, m): (u32, u32) = (h.parse().ok()?, m.parse().ok()?);
+    if h > 23 || m > 59 {
+        return None;
+    }
+    Some(h * 60 + m)
+}
+---
+parse_time("01:30") => Some(90)
+parse_time("23:59") => Some(1439)
+parse_time("24:00") => None
+parse_time("10:60") => None
+parse_time("x") => None
+=== spiral_ring
+/// Number of cells on the outer edge of a grid.
+pub fn edge_cells(rows: u32, cols: u32) -> u32 {
+    if rows == 0 || cols == 0 {
+        0
+    } else if rows == 1 || cols == 1 {
+        rows * cols
+    } else {
+        2 * (rows + cols) - 4
+    }
+}
+---
+edge_cells(3, 4) => 10
+edge_cells(1, 5) => 5
+edge_cells(0, 5) => 0
+edge_cells(2, 2) => 4
+edge_cells(5, 1) => 5
+=== anagram
+/// Whether both words use exactly the same letters.
+pub fn anagram(a: &str, b: &str) -> bool {
+    let mut x: Vec<char> = a.chars().collect();
+    let mut y: Vec<char> = b.chars().collect();
+    x.sort();
+    y.sort();
+    x == y
+}
+---
+anagram("listen", "silent") => true
+anagram("ab", "abb") => false
+anagram("", "") => true
+=== bank_withdraw
+/// Balance after a withdrawal, allowing at most 100 of overdraft.
+pub fn withdraw(balance: i32, amount: i32) -> Result<i32, &'static str> {
+    if amount <= 0 {
+        return Err("bad amount");
+    }
+    if balance - amount < -100 {
+        return Err("limit");
+    }
+    Ok(balance - amount)
+}
+---
+withdraw(50, 150) => Ok(-100)
+withdraw(50, 151) => Err("limit")
+withdraw(50, 0) => Err("bad amount")
+withdraw(50, 20) => Ok(30)
+=== hamming_weight
+/// Number of one bits.
+pub fn ones(mut n: u32) -> u32 {
+    let mut count = 0;
+    while n != 0 {
+        count += n & 1;
+        n >>= 1;
+    }
+    count
+}
+---
+ones(7) => 3
+ones(0) => 0
+ones(8) => 1
+ones(255) => 8
+=== pascal_row
+/// Row `n` of Pascal's triangle; row 0 is [1].
+pub fn pascal_row(n: usize) -> Vec<u32> {
+    let mut row = vec![1];
+    for _ in 0..n {
+        let mut next = vec![1];
+        for w in row.windows(2) {
+            next.push(w[0] + w[1]);
+        }
+        next.push(1);
+        row = next;
+    }
+    row
+}
+---
+pascal_row(3) => vec![1, 3, 3, 1]
+pascal_row(0) => vec![1]
+pascal_row(1) => vec![1, 1]
+=== elevator
+/// Floors travelled when visiting stops in order, starting at `at`.
+pub fn floors_travelled(mut at: i32, stops: &[i32]) -> i32 {
+    let mut total = 0;
+    for s in stops {
+        total += (s - at).abs();
+        at = *s;
+    }
+    total
+}
+---
+floors_travelled(0, &[3, 1]) => 5
+floors_travelled(2, &[]) => 0
+floors_travelled(5, &[5, 0]) => 5
+=== csv_field
+/// Column `n` (from 0) of a comma-separated line, trimmed.
+pub fn field(line: &str, n: usize) -> Option<&str> {
+    line.split(',').nth(n).map(|f| f.trim())
+}
+---
+field("a, b ,c", 1) => Some("b")
+field("a", 1) => None
+field("x,y", 0) => Some("x")
+=== missing_number
+/// The one number missing from 1 to n, given the others.
+pub fn missing(v: &[u32]) -> u32 {
+    let n = v.len() as u32 + 1;
+    n * (n + 1) / 2 - v.iter().sum::<u32>()
+}
+---
+missing(&[1, 2, 4]) => 3
+missing(&[]) => 1
+missing(&[2, 3]) => 1
+=== mask_card
+/// Hide all but the last four characters with '*'.
+pub fn mask(s: &str) -> String {
+    let hide = s.len().saturating_sub(4);
+    s.chars().enumerate().map(|(i, c)| if i < hide { '*' } else { c }).collect()
+}
+---
+mask("12345678") => "****5678"
+mask("123") => "123"
+mask("12345") => "*2345"
+=== equilibrium
+/// First position where the sums on both sides are equal.
+pub fn balance_point(v: &[i32]) -> Option<usize> {
+    let total: i32 = v.iter().sum();
+    let mut left = 0;
+    for (i, x) in v.iter().enumerate() {
+        if left == total - left - x {
+            return Some(i);
+        }
+        left += x;
+    }
+    None
+}
+---
+balance_point(&[1, 7, 3, 5, 3]) => Some(2)
+balance_point(&[]) => None
+balance_point(&[1, 2]) => None
+balance_point(&[4]) => Some(0)
+=== retry_delay
+/// Delay doubles with each attempt from 1 second, never above 60.
+pub fn retry_delay(attempt: u32) -> u32 {
+    let mut delay = 1;
+    for _ in 0..attempt {
+        delay *= 2;
+        if delay >= 60 {
+            return 60;
+        }
+    }
+    delay
+}
+---
+retry_delay(3) => 8
+retry_delay(0) => 1
+retry_delay(6) => 60
+retry_delay(5) => 32
+=== knight_move
+/// Whether a chess knight can jump from one square to the other.
+pub fn knight_move(a: (i32, i32), b: (i32, i32)) -> bool {
+    let dx = (a.0 - b.0).abs();
+    let dy = (a.1 - b.1).abs();
+    (dx == 1 && dy == 2) || (dx == 2 && dy == 1)
+}
+---
+knight_move((0, 0), (1, 2)) => true
+knight_move((0, 0), (2, 1)) => true
+knight_move((0, 0), (2, 2)) => false
+knight_move((3, 3), (3, 3)) => false
+=== group_digits
+/// Write a number with commas between groups of three digits.
+pub fn group_digits(n: u64) -> String {
+    let s = n.to_string();
+    let mut out = String::new();
+    for (i, c) in s.chars().enumerate() {
+        if i > 0 && (s.len() - i) % 3 == 0 {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
+}
+---
+group_digits(1234567) => "1,234,567"
+group_digits(12) => "12"
+group_digits(1000) => "1,000"
+group_digits(100) => "100"
+=== digital_root
+/// Add the digits again and again until one digit is left.
+pub fn digital_root(mut n: u32) -> u32 {
+    while n >= 10 {
+        let mut sum = 0;
+        while n > 0 {
+            sum += n % 10;
+            n /= 10;
+        }
+        n = sum;
+    }
+    n
+}
+---
+digital_root(987) => 6
+digital_root(5) => 5
+digital_root(10) => 1
+digital_root(0) => 0
+=== moving_average
+/// Whole-number mean of the last `k` readings, or of all if fewer.
+pub fn recent_mean(v: &[i32], k: usize) -> Option<i32> {
+    let n = k.min(v.len());
+    if n == 0 {
+        return None;
+    }
+    Some(v[v.len() - n..].iter().sum::<i32>() / n as i32)
+}
+---
+recent_mean(&[1, 2, 4, 6], 2) => Some(5)
+recent_mean(&[3], 5) => Some(3)
+recent_mean(&[], 2) => None
+recent_mean(&[1, 2], 0) => None
+=== subsequence
+/// Whether the letters of `a` appear in `b` in the same order.
+pub fn subsequence(a: &str, b: &str) -> bool {
+    let mut rest = b.chars();
+    a.chars().all(|c| rest.any(|x| x == c))
+}
+---
+subsequence("ace", "abcde") => true
+subsequence("aec", "abcde") => false
+subsequence("", "x") => true
+=== quadrant
+/// Quadrant 1 to 4 of a point, or 0 when it lies on an axis.
+pub fn quadrant(x: i32, y: i32) -> u32 {
+    if x == 0 || y == 0 {
+        0
+    } else if x > 0 {
+        if y > 0 { 1 } else { 4 }
+    } else if y > 0 {
+        2
+    } else {
+        3
+    }
+}
+---
+quadrant(1, 1) => 1
+quadrant(-1, 1) => 2
+quadrant(-1, -1) => 3
+quadrant(1, -1) => 4
+quadrant(0, 5) => 0
+quadrant(5, 0) => 0
+=== stock_reorder
+/// Units to order so stock returns to `target` when it drops below `minimum`.
+pub fn reorder(stock: u32, minimum: u32, target: u32) -> u32 {
+    if stock < minimum {
+        target - stock
+    } else {
+        0
+    }
+}
+---
+reorder(3, 5, 20) => 17
+reorder(5, 5, 20) => 0
+reorder(0, 1, 4) => 4
+=== binary_value
+/// Read a text of 0s and 1s as a number.
+pub fn binary_value(s: &str) -> Option<u32> {
+    let mut n = 0;
+    for c in s.chars() {
+        match c {
+            '0' => n = n * 2,
+            '1' => n = n * 2 + 1,
+            _ => return None,
+        }
+    }
+    Some(n)
+}
+---
+binary_value("110") => Some(6)
+binary_value("0") => Some(0)
+binary_value("12") => None
+binary_value("1001") => Some(9)
+=== peak
+/// First value larger than both of its neighbours.
+pub fn first_peak(v: &[i32]) -> Option<i32> {
+    for w in v.windows(3) {
+        if w[1] > w[0] && w[1] > w[2] {
+            return Some(w[1]);
+        }
+    }
+    None
+}
+---
+first_peak(&[1, 4, 2, 9, 1]) => Some(4)
+first_peak(&[1, 2, 3]) => None
+first_peak(&[3, 2, 1]) => None
+first_peak(&[]) => None
+=== parking_fee
+/// 3 for each started hour, at most 15 in total.
+pub fn parking_fee(minutes: u32) -> u32 {
+    let hours = minutes.div_ceil(60);
+    (hours * 3).min(15)
+}
+---
+parking_fee(61) => 6
+parking_fee(60) => 3
+parking_fee(0) => 0
+parking_fee(600) => 15
+=== unique_count
+/// Number of different values in a sorted list.
+pub fn distinct_sorted(v: &[i32]) -> usize {
+    let mut n = 0;
+    for i in 0..v.len() {
+        if i == 0 || v[i] != v[i - 1] {
+            n += 1;
+        }
+    }
+    n
+}
+---
+distinct_sorted(&[1, 1, 2, 3, 3]) => 3
+distinct_sorted(&[]) => 0
+distinct_sorted(&[5]) => 1
+=== email_domain
+/// The part after the last '@', if both parts are non-empty.
+pub fn domain(email: &str) -> Option<&str> {
+    let (user, host) = email.rsplit_once('@')?;
+    if user.is_empty() || host.is_empty() {
+        None
+    } else {
+        Some(host)
+    }
+}
+---
+domain("a@b.com") => Some("b.com")
+domain("@b.com") => None
+domain("a@") => None
+domain("abc") => None
+domain("a@b@c") => Some("c")
+=== tic_tac_row
+/// Whether a row of three holds the same non-blank mark.
+pub fn row_won(row: [char; 3]) -> bool {
+    row[0] != ' ' && row[0] == row[1] && row[1] == row[2]
+}
+---
+row_won(['x', 'x', 'x']) => true
+row_won([' ', ' ', ' ']) => false
+row_won(['x', 'x', 'o']) => false
+row_won(['o', 'x', 'x']) => false
+=== coin_count
+/// Fewest coins of 25, 10, 5 and 1 that make the amount.
+pub fn coins(mut amount: u32) -> u32 {
+    let mut n = 0;
+    for c in [25, 10, 5, 1] {
+        n += amount / c;
+        amount %= c;
+    }
+    n
+}
+---
+coins(41) => 4
+coins(0) => 0
+coins(25) => 1
+coins(9) => 5
+=== zero_to_end
+/// Move all zeros to the end, keeping the other values in order.
+pub fn zeros_last(v: &[i32]) -> Vec<i32> {
+    let mut out: Vec<i32> = v.iter().copied().filter(|x| *x != 0).collect();
+    while out.len() < v.len() {
+        out.push(0);
+    }
+    out
+}
+---
+zeros_last(&[0, 1, 0, 2]) => vec![1, 2, 0, 0]
+zeros_last(&[]) => Vec::<i32>::new()
+zeros_last(&[0]) => vec![0]
+=== bmi_band
+/// Under 18 is "under", 18 up to but not including 25 "normal", else "over".
+pub fn weight_band(bmi: f64) -> &'static str {
+    if bmi < 18.0 {
+        "under"
+    } else if bmi < 25.0 {
+        "normal"
+    } else {
+        "over"
+    }
+}
+---
+weight_band(18.0) => "normal"
+weight_band(17.9) => "under"
+weight_band(25.0) => "over"
+=== version_newer
+/// Whether version `a` is newer than `b`, as (major, minor).
+pub fn newer(a: (u32, u32), b: (u32, u32)) -> bool {
+    a.0 > b.0 || (a.0 == b.0 && a.1 > b.1)
+}
+---
+newer((1, 2), (1, 1)) => true
+newer((1, 1), (1, 1)) => false
+newer((1, 9), (2, 0)) => false
+newer((2, 0), (1, 9)) => true
+=== triangular
+/// Smallest n where 1 + 2 + ... + n reaches at least `goal`.
+pub fn steps_to_reach(goal: u32) -> u32 {
+    let (mut n, mut sum) = (0, 0);
+    while sum < goal {
+        n += 1;
+        sum += n;
+    }
+    n
+}
+---
+steps_to_reach(6) => 3
+steps_to_reach(7) => 4
+steps_to_reach(0) => 0
+steps_to_reach(1) => 1
+=== sum_of_squares_diff
+/// Square of the sum minus the sum of the squares, for 1 to n.
+pub fn square_gap(n: u32) -> u32 {
+    let sum: u32 = (1..=n).sum();
+    let squares: u32 = (1..=n).map(|x| x * x).sum();
+    sum * sum - squares
+}
+---
+square_gap(3) => 22
+square_gap(1) => 0
+square_gap(10) => 2640
+=== quote_strip
+/// Remove one pair of surrounding double quotes, if both are there.
+pub fn unquote(s: &str) -> &str {
+    if s.len() >= 2 && s.starts_with('"') && s.ends_with('"') {
+        &s[1..s.len() - 1]
+    } else {
+        s
+    }
+}
+---
+unquote("\"hi\"") => "hi"
+unquote("hi") => "hi"
+unquote("\"") => "\""
+unquote("\"a") => "\"a"
+unquote("\"\"") => ""
+=== score_winner
+/// "home", "away" or "draw".
+pub fn winner(home: u32, away: u32) -> &'static str {
+    if home > away {
+        "home"
+    } else if home < away {
+        "away"
+    } else {
+        "draw"
+    }
+}
+---
+winner(2, 2) => "draw"
+winner(3, 1) => "home"
+winner(0, 1) => "away"
+=== take_while_sum
+/// How many values from the start fit into the budget.
+pub fn affordable(prices: &[u32], budget: u32) -> usize {
+    let mut spent = 0;
+    let mut n = 0;
+    for p in prices {
+        if spent + p > budget {
+            break;
+        }
+        spent += p;
+        n += 1;
+    }
+    n
+}
+---
+affordable(&[2, 3, 5], 5) => 2
+affordable(&[], 9) => 0
+affordable(&[10], 9) => 0
+affordable(&[1, 1, 1], 9) => 3
+=== hex_digit
+/// Value of a hexadecimal digit.
+pub fn hex_value(c: char) -> Option<u32> {
+    match c {
+        '0'..='9' => Some(c as u32 - '0' as u32),
+        'a'..='f' => Some(c as u32 - 'a' as u32 + 10),
+        'A'..='F' => Some(c as u32 - 'A' as u32 + 10),
+        _ => None,
+    }
+}
+---
+hex_value('f') => Some(15)
+hex_value('9') => Some(9)
+hex_value('A') => Some(10)
+hex_value('g') => None
+hex_value('0') => Some(0)
+=== column_sum
+/// Sum of column `c`, treating missing cells as zero.
+pub fn column_sum(rows: &[Vec<i32>], c: usize) -> i32 {
+    let mut total = 0;
+    for row in rows {
+        if c < row.len() {
+            total += row[c];
+        }
+    }
+    total
+}
+---
+column_sum(&[vec![1, 2], vec![3]], 1) => 2
+column_sum(&[vec![1], vec![3]], 0) => 4
+column_sum(&[], 0) => 0
+=== consecutive_days
+/// Longest streak of `true`.
+pub fn streak(days: &[bool]) -> u32 {
+    let mut best = 0;
+    let mut now = 0;
+    for d in days {
+        if *d {
+            now += 1;
+            best = best.max(now);
+        } else {
+            now = 0;
+        }
+    }
+    best
+}
+---
+streak(&[true, true, false, true]) => 2
+streak(&[]) => 0
+streak(&[false]) => 0
+streak(&[true, false, true, true, true]) => 3
+=== wrap_text
+/// Number of lines when words are wrapped at `width` characters.
+pub fn wrapped_lines(words: &[&str], width: usize) -> usize {
+    let mut lines = 0;
+    let mut used = 0;
+    for w in words {
+        if used == 0 || used + 1 + w.len() > width {
+            lines += 1;
+            used = w.len();
+        } else {
+            used += 1 + w.len();
+        }
+    }
+    lines
+}
+---
+wrapped_lines(&["aa", "bb", "cc"], 5) => 2
+wrapped_lines(&[], 5) => 0
+wrapped_lines(&["aa", "bb"], 4) => 2
+wrapped_lines(&["a", "b", "c"], 5) => 1
+=== temperature_alert
+/// Index of the first reading outside 10 to 30 (both allowed).
+pub fn first_alert(v: &[i32]) -> Option<usize> {
+    v.iter().position(|t| *t < 10 || *t > 30)
+}
+---
+first_alert(&[10, 30, 31]) => Some(2)
+first_alert(&[20, 9]) => Some(1)
+first_alert(&[10, 30]) => None
+=== sum_strings
+/// Add two numbers written as digits, of any length.
+pub fn add_digits(a: &[u8], b: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut carry = 0;
+    for i in 0..a.len().max(b.len()) {
+        let x = if i < a.len() { a[a.len() - 1 - i] } else { 0 };
+        let y = if i < b.len() { b[b.len() - 1 - i] } else { 0 };
+        let s = x + y + carry;
+        out.push(s % 10);
+        carry = s / 10;
+    }
+    if carry > 0 {
+        out.push(carry);
+    }
+    out.reverse();
+    out
+}
+---
+add_digits(&[9, 9], &[1]) => vec![1, 0, 0]
+add_digits(&[1, 2], &[3, 4]) => vec![4, 6]
+add_digits(&[5], &[5]) => vec![1, 0]
+=== seat_label
+/// Seat 0 is "1A", with six seats (A to F) in each row.
+pub fn seat_label(n: u32) -> String {
+    let row = n / 6 + 1;
+    let letter = (b'A' + (n % 6) as u8) as char;
+    format!("{row}{letter}")
+}
+---
+seat_label(7) => "2B"
+seat_label(0) => "1A"
+seat_label(5) => "1F"
+=== luhn
+/// Whether a list of digits passes the Luhn check.
+pub fn luhn(digits: &[u32]) -> bool {
+    let mut sum = 0;
+    for (i, d) in digits.iter().rev().enumerate() {
+        let mut v = *d;
+        if i % 2 == 1 {
+            v *= 2;
+            if v > 9 {
+                v -= 9;
+            }
+        }
+        sum += v;
+    }
+    sum % 10 == 0
+}
+---
+luhn(&[7, 9, 9, 2, 7, 3, 9, 8, 7, 1, 3]) => true
+luhn(&[7, 9, 9, 2, 7, 3, 9, 8, 7, 1, 0]) => false
+luhn(&[1, 8]) => true
+luhn(&[9, 1]) => true
+=== bracket_match
+/// Position of the bracket closing the one at the start.
+pub fn closing(s: &str) -> Option<usize> {
+    let mut open = 0;
+    for (i, c) in s.chars().enumerate() {
+        if c == '{' {
+            open += 1;
+        }
+        if c == '}' {
+            open -= 1;
+            if open == 0 {
+                return Some(i);
+            }
+        }
+    }
+    None
+}
+---
+closing("{a{b}c}d") => Some(6)
+closing("{{}") => None
+closing("{}{}") => Some(1)
+=== priority_pick
+/// Index of the highest priority job that is ready; the first wins a tie.
+pub fn pick_job(jobs: &[(u32, bool)]) -> Option<usize> {
+    let mut best: Option<usize> = None;
+    for (i, (priority, ready)) in jobs.iter().enumerate() {
+        if !ready {
+            continue;
+        }
+        if best.is_none() || *priority > jobs[best.unwrap()].0 {
+            best = Some(i);
+        }
+    }
+    best
+}
+---
+pick_job(&[(1, true), (9, false), (5, true), (5, true)]) => Some(2)
+pick_job(&[(1, false)]) => None
+pick_job(&[]) => None
+=== cumulative_max
+/// Each position holds the largest value seen so far.
+pub fn record_highs(v: &[i32]) -> Vec<i32> {
+    let mut high = i32::MIN;
+    v.iter()
+        .map(|x| {
+            high = high.max(*x);
+            high
+        })
+        .collect()
+}
+---
+record_highs(&[1, 3, 2, 5]) => vec![1, 3, 3, 5]
+record_highs(&[]) => Vec::<i32>::new()
+record_highs(&[-4, -9]) => vec![-4, -4]
+=== leap_days
+/// Days in a month; February has 28 or 29.
+pub fn month_days(month: u32, leap: bool) -> u32 {
+    match month {
+        2 => if leap { 29 } else { 28 },
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    }
+}
+---
+month_days(2, true) => 29
+month_days(2, false) => 28
+month_days(4, false) => 30
+month_days(12, false) => 31
+=== slug
+/// Lower case words joined by single dashes, dropping other characters.
+pub fn slug(s: &str) -> String {
+    s.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .map(|w| w.to_ascii_lowercase())
+        .collect::<Vec<_>>()
+        .join("-")
+}
+---
+slug("Hello, World!") => "hello-world"
+slug("") => ""
+slug("a  b") => "a-b"
+=== queue_wait
+/// Minutes until the person at `place` (from 0) is done, with one helper.
+pub fn wait_time(tasks: &[u32], place: usize) -> u32 {
+    tasks.iter().take(place + 1).sum()
+}
+---
+wait_time(&[5, 3, 8], 1) => 8
+wait_time(&[5], 0) => 5
+wait_time(&[1, 2, 3], 2) => 6
+=== steps_grid
+/// Steps between two grid cells when diagonal steps are allowed.
+pub fn king_steps(a: (i32, i32), b: (i32, i32)) -> i32 {
+    (a.0 - b.0).abs().max((a.1 - b.1).abs())
+}
+---
+king_steps((0, 0), (3, 1)) => 3
+king_steps((2, 2), (2, 2)) => 0
+king_steps((5, 0), (0, 7)) => 7
+=== harshad
+/// Whether a positive number is divisible by the sum of its digits.
+pub fn harshad(n: u32) -> bool {
+    let mut sum = 0;
+    let mut left = n;
+    while left > 0 {
+        sum += left % 10;
+        left /= 10;
+    }
+    n % sum == 0
+}
+---
+harshad(18) => true
+harshad(19) => false
+harshad(7) => true
+harshad(100) => true
+=== odd_occurrence
+/// The value that appears an odd number of times, if any.
+pub fn unpaired(v: &[i32]) -> Option<i32> {
+    for x in v {
+        if v.iter().filter(|y| *y == x).count() % 2 == 1 {
+            return Some(*x);
+        }
+    }
+    None
+}
+---
+unpaired(&[1, 2, 1]) => Some(2)
+unpaired(&[3, 3]) => None
+unpaired(&[]) => None
+=== range_text
+/// Describe a page range: "3" for a single page, "3-5" for several.
+pub fn page_range(from: u32, to: u32) -> String {
+    if from == to {
+        format!("{from}")
+    } else {
+        format!("{}-{}", from.min(to), from.max(to))
+    }
+}
+---
+page_range(5, 3) => "3-5"
+page_range(3, 3) => "3"
+page_range(1, 2) => "1-2"
+=== diagonal_check
+/// Whether a square grid is the same when mirrored along its diagonal.
+pub fn symmetric(grid: &[Vec<i32>]) -> bool {
+    for i in 0..grid.len() {
+        for j in 0..i {
+            if grid[i][j] != grid[j][i] {
+                return false;
+            }
+        }
+    }
+    true
+}
+---
+symmetric(&[vec![1, 2], vec![2, 1]]) => true
+symmetric(&[vec![1, 2], vec![3, 1]]) => false
+symmetric(&[]) => true

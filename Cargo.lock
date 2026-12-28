@@ -460,6 +460,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -881,6 +883,7 @@ dependencies = [
  "engine",
  "eval",
  "serde_json",
+ "sha2",
  "ureq",
 ]
 
