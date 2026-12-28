@@ -98,7 +98,18 @@ impl Store {
     pub fn import(
         &self,
         m: &Manifest,
+        open: impl FnMut(&ManifestFile) -> Result<Box<dyn Read>>,
+    ) -> Result<PathBuf> {
+        self.import_watched(m, open, |_| Ok(()))
+    }
+
+    /// Like `import`, telling `seen` how many bytes came in. An error from it
+    /// ends the installation and removes what was written.
+    pub fn import_watched(
+        &self,
+        m: &Manifest,
         mut open: impl FnMut(&ManifestFile) -> Result<Box<dyn Read>>,
+        seen: impl Fn(u64) -> std::io::Result<()>,
     ) -> Result<PathBuf> {
         let dest = self.root.join(&m.name);
         if dest.exists() {
@@ -111,7 +122,7 @@ impl Store {
         let result = (|| {
             for f in &m.files {
                 // Never read past the declared size, whatever the source sends.
-                let mut src = open(f)?.take(f.size + 1);
+                let mut src = Watched(open(f)?.take(f.size + 1), &seen);
                 let mut dst = fs::File::create(staging.join(&f.path))?;
                 check(f, copy_hashed(&mut src, &mut dst)?)?;
                 dst.sync_all()?;
@@ -124,6 +135,16 @@ impl Store {
             let _ = fs::remove_dir_all(&staging);
         }
         result
+    }
+}
+
+struct Watched<R, F>(R, F);
+
+impl<R: Read, F: Fn(u64) -> std::io::Result<()>> Read for Watched<R, F> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.0.read(buf)?;
+        (self.1)(n as u64)?;
+        Ok(n)
     }
 }
 
@@ -183,6 +204,9 @@ mod tests {
             assert!(store.path("tiny").is_err());
             assert_eq!(fs::read_dir(home.join("models")).unwrap().count(), 0);
         }
+        let stop = |_| Err(std::io::Error::other("stopped"));
+        let stopped = store.import_watched(&manifest(), |_| Ok(Box::new(&b"hello"[..])), stop);
+        assert!(stopped.is_err() && store.path("tiny").is_err());
         let dir = store
             .import(&manifest(), |_| Ok(Box::new(&b"hello"[..])))
             .unwrap();

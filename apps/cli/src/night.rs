@@ -327,6 +327,12 @@ fn newest(home: &Path, worker: &str) -> Result<Option<(Version, Report)>> {
     Ok(None)
 }
 
+/// The newest report, for the window.
+pub fn latest(home: &Path, worker: &str) -> Result<Option<Value>> {
+    let report = newest(home, worker)?;
+    Ok(report.map(|(_, r)| serde_json::to_value(r)).transpose()?)
+}
+
 pub fn show(home: &Path, worker: &str, as_json: bool) -> Result<()> {
     let (version, r) =
         newest(home, worker)?.with_context(|| format!("{worker} has no report yet"))?;

@@ -69,7 +69,8 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: 15.5px; font-weight: 600; whit
 .told { color: var(--soft); font-size: 14px; margin: 8px 0 0; }
 .wrong { color: var(--bad); }
 
-.intro h2, .change + h2, #talk h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; margin: 0 0 6px; }
+.intro h2, .change + h2, #talk h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; margin-block: 0 6px; }
+#talk > h2 { margin-block: 30px 10px; font-size: 20px; }
 .intro p { color: var(--soft); margin: 0 0 20px; max-width: 60ch; }
 .job { display: grid; gap: 6px; margin-bottom: 18px; }
 .job label { font-size: 14.5px; font-weight: 550; }
@@ -94,6 +95,13 @@ h1 { flex: 1; min-width: 0; margin: 0; font-size: 15.5px; font-weight: 600; whit
 .acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .learn { flex-basis: 100%; }
 .check { display: flex; gap: 8px; align-items: baseline; margin-bottom: 10px; font-size: 14.5px; }
+
+.version { border-top: 1px solid var(--line); padding: 6px 0; align-items: center; }
+.version small { flex: 1; min-width: 0; color: var(--soft); }
+summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+summary small { color: var(--soft); font-size: 13.5px; }
+details h4 { margin: 14px 0 4px; font-size: 14px; }
+progress { width: 100%; accent-color: var(--accent); margin-bottom: 10px; }
 
 #ask { padding: 0 24px 14px; }
 #ask > * { max-width: 740px; margin-inline: auto; }
