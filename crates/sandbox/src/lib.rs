@@ -38,6 +38,8 @@ pub struct Job<'a> {
     /// must not be able to change it.
     pub log: &'a Path,
     pub limit: Duration,
+    /// Asked while it runs; `true` ends it early
+    pub stop: &'a dyn Fn() -> bool,
     /// Largest file it may write, in megabytes.
     pub file_megabytes: u32,
 }
@@ -80,7 +82,7 @@ pub fn stop_all() {
 }
 
 /// Whether the program succeeded and what it printed. `None` means the time
-/// limit was reached.
+/// limit was reached or it was stopped.
 pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
     available()?;
     let text =
@@ -128,7 +130,7 @@ pub fn run(job: &Job) -> Result<Option<(bool, String)>> {
         if let Some(s) = child.try_wait()? {
             break Some(s);
         }
-        if Instant::now() > end {
+        if Instant::now() > end || (job.stop)() {
             break None;
         }
         std::thread::sleep(Duration::from_millis(10));

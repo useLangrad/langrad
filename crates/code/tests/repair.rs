@@ -42,6 +42,7 @@ fn project(name: &str) -> Folder {
 }
 
 const LIMITS: Limits = Limits {
+    stop: &|| false,
     time: Duration::from_secs(300),
     answers: 12,
     more_context: false,
@@ -113,7 +114,7 @@ fn repairs_a_project_only_after_approval_and_undoes_it() {
     fs::write(shop.join("tests/hidden.rs"), hidden).unwrap();
     let run = code::project::Copy::new(&shop)
         .unwrap()
-        .test(Duration::from_secs(200))
+        .test(Duration::from_secs(200), &|| false)
         .unwrap();
     assert!(run.finished && run.failing().is_empty(), "{}", run.log);
     assert_eq!(run.tests.len(), 6);
@@ -157,7 +158,7 @@ fn hostile_project_code_cannot_reach_the_computer() {
     .unwrap();
     let run = code::project::Copy::new(&shop)
         .unwrap()
-        .test(Duration::from_secs(200));
+        .test(Duration::from_secs(200), &|| false);
     let escaped = made.exists();
     fs::remove_file(&secret).unwrap();
     let _ = fs::remove_file(&made);
@@ -201,4 +202,31 @@ fn stops_at_the_answer_limit_and_changes_nothing() {
         fs::read_to_string(shop.join("src/cart.rs")).unwrap(),
         before
     );
+}
+
+#[test]
+fn a_stop_ends_the_work_without_an_answer() {
+    let root = project("stopped");
+    let stopped = std::sync::atomic::AtomicBool::new(false);
+    let stop = || stopped.load(std::sync::atomic::Ordering::Relaxed);
+    let limits = Limits {
+        stop: &stop,
+        ..LIMITS
+    };
+    let outcome = repair(
+        &Gate::open(&root.0, "test").unwrap(),
+        &root.0.join("shop"),
+        "",
+        "developer",
+        &limits,
+        |_, _| {
+            stopped.store(true, std::sync::atomic::Ordering::Relaxed);
+            Ok(GOOD.into())
+        },
+        |_| {},
+    );
+    match outcome.unwrap() {
+        Outcome::GaveUp(why, _) => assert_eq!(why, "it was stopped"),
+        _ => panic!("the work went on"),
+    }
 }

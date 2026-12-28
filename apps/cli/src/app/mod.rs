@@ -1,9 +1,13 @@
 //! `app` shows the chat in the user's browser. The server answers only this
 //! computer, and only pages that know the key made at each start.
 
-use crate::{chatting, workers};
+use crate::{chatting, coding, workers};
 use anyhow::{Context, Result, ensure};
 use clap::Args;
+use code::{
+    Limits, Outcome,
+    change::{Change, Changes},
+};
 use engine::{Chat, Device, SamplerConfig, Turn, store::Store};
 use learn::{
     Corrections, New,
@@ -14,6 +18,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
+    cell::RefCell,
     io::{Read, Write},
     ops::ControlFlow,
     path::{Path, PathBuf},
@@ -22,7 +27,7 @@ use std::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
-    time::SystemTime,
+    time::{Duration, SystemTime},
 };
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
 
@@ -42,13 +47,15 @@ pub struct AppArgs {
     device: Device,
 }
 
+type Loaded = Option<(String, Option<PathBuf>, Chat)>;
+
 struct App {
     home: PathBuf,
     device: Device,
     address: String,
     key: String,
     /// The model in memory, with what it was loaded from
-    loaded: Mutex<Option<(String, Option<PathBuf>, Chat)>>,
+    loaded: Mutex<Loaded>,
     stop: AtomicBool,
 }
 
@@ -61,6 +68,13 @@ struct Send {
     again: bool,
     /// Earlier exchanges of a temporary chat, which only the page knows
     turns: Vec<Said>,
+}
+
+#[derive(Deserialize)]
+struct Repair {
+    who: String,
+    workspace: String,
+    goal: String,
 }
 
 #[derive(Deserialize)]
@@ -159,6 +173,26 @@ impl Lines {
     }
 }
 
+/// What the page shows of a change, with the code that approves exactly it.
+fn view(c: &Change) -> Value {
+    json!({"id": c.id, "state": c.state, "file": c.file, "function": c.function,
+           "workspace": c.workspace, "worker": c.worker, "fixed": c.fixed,
+           "remaining": c.remaining, "diff": c.diff(), "approval": c.approval()})
+}
+
+/// Ask with the normal macOS window. `None` if the user closed it.
+fn choose_folder() -> Result<Option<String>> {
+    let out = Command::new("/usr/bin/osascript")
+        .args([
+            "-e",
+            "POSIX path of (choose folder with prompt \"Choose a Rust project\")",
+        ])
+        .output()
+        .context("type the path instead")?;
+    let path = String::from_utf8(out.stdout)?.trim().to_string();
+    Ok((out.status.success() && !path.is_empty()).then_some(path))
+}
+
 impl App {
     fn serve(&self, mut request: Request) {
         let value = |name: &'static str| {
@@ -187,7 +221,19 @@ impl App {
                     match (read, &p[5..]) {
                         (Err(e), _) => Err((400, e.into())),
                         (_, "send") => match serde_json::from_str(&body) {
-                            Ok(send) => return self.send(request, send),
+                            Ok(send) => {
+                                return self.stream(request, |loaded, lines| {
+                                    self.answer(loaded, &send, lines)
+                                });
+                            }
+                            Err(e) => Err((400, e.into())),
+                        },
+                        (_, "repair") => match serde_json::from_str(&body) {
+                            Ok(job) => {
+                                return self.stream(request, |loaded, lines| {
+                                    self.repair(loaded, &job, lines)
+                                });
+                            }
                             Err(e) => Err((400, e.into())),
                         },
                         (_, name) => self
@@ -262,6 +308,22 @@ impl App {
                 }
                 json!({"id": id})
             }
+            "changes" => {
+                let all = Changes::open(&self.home)?.list()?;
+                json!(all.iter().rev().map(view).collect::<Vec<_>>())
+            }
+            "apply" => {
+                let id = number("change")?.try_into()?;
+                view(&Changes::open(&self.home)?.apply(id, &text("approval"))?)
+            }
+            "reject" => view(&Changes::open(&self.home)?.reject(number("change")?.try_into()?)?),
+            "undo" => view(&Changes::open(&self.home)?.undo(number("change")?.try_into()?)?),
+            "learn" => {
+                let c = Changes::open(&self.home)?.get(number("change")?.try_into()?)?;
+                let saved = coding::learn_from(&self.home, &c, v["may_train"] == json!(true))?;
+                json!({"id": saved.map(|s| s.0)})
+            }
+            "folder" => json!({"path": choose_folder()?}),
             "stop" => {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
@@ -282,9 +344,13 @@ impl App {
         }
     }
 
-    fn send(&self, request: Request, send: Send) {
+    fn stream(
+        &self,
+        request: Request,
+        work: impl FnOnce(&mut Loaded, &mut Lines) -> Result<Value>,
+    ) {
         let Ok(mut loaded) = self.loaded.try_lock() else {
-            let busy = anyhow::anyhow!("Another answer is still being written.");
+            let busy = anyhow::anyhow!("Your worker is still busy with something else.");
             let _ = request.respond(failure(409, &busy));
             return;
         };
@@ -293,19 +359,86 @@ impl App {
         let Ok(mut lines) = Lines::new(request) else {
             return;
         };
-        let last = match self.answer(&mut loaded, &send, &mut lines) {
+        let last = match work(&mut loaded, &mut lines) {
             Ok(done) => done,
             Err(e) => json!({ "error": format!("{e:#}") }),
         };
         let _ = lines.send(&last).and_then(|()| lines.end());
     }
 
-    fn answer(
+    fn load<'a>(
         &self,
-        loaded: &mut Option<(String, Option<PathBuf>, Chat)>,
-        send: &Send,
+        loaded: &'a mut Loaded,
+        model: String,
+        adapter: Option<PathBuf>,
         lines: &mut Lines,
-    ) -> Result<Value> {
+    ) -> Result<&'a mut Chat> {
+        if !matches!(loaded, Some((m, a, _)) if *m == model && *a == adapter) {
+            let _ = lines.send(&json!({ "loading": true }));
+            // Free the old model first; two may not fit in memory.
+            *loaded = None;
+            let dir = Store::new(&self.home).path(&model)?;
+            let chat = Chat::load(&dir, self.device, CONTEXT, adapter.as_deref())?;
+            *loaded = Some((model, adapter, chat));
+        }
+        Ok(&mut loaded.as_mut().expect("just loaded").2)
+    }
+
+    fn repair(&self, loaded: &mut Loaded, job: &Repair, lines: &mut Lines) -> Result<Value> {
+        let (worker, model, adapter) = self.who(&job.who)?;
+        let worker = &if worker.is_empty() {
+            model.clone()
+        } else {
+            let version = workers::active(&self.home, &worker)?.number;
+            format!("{worker} ({})", workers::number_name(version))
+        };
+        let workspace = Path::new(job.workspace.trim());
+        ensure!(
+            workspace.is_absolute(),
+            "give the whole path of the folder, starting with /"
+        );
+        let workspace = workspace
+            .canonicalize()
+            .with_context(|| format!("opening {}", workspace.display()))?;
+        let stop = || self.stop.load(Ordering::Relaxed);
+        let lines = RefCell::new(lines);
+        let outcome = code::repair(
+            &policy::Gate::open(&self.home, &format!("{worker}: {}", job.goal))?,
+            &workspace,
+            &job.goal,
+            worker,
+            &Limits {
+                stop: &stop,
+                time: Duration::from_secs(600),
+                answers: 8,
+                more_context: false,
+            },
+            |question, attempt| {
+                let chat = self.load(
+                    loaded,
+                    model.clone(),
+                    adapter.clone(),
+                    &mut lines.borrow_mut(),
+                )?;
+                coding::ask_for_fix(chat, question, attempt, &stop)
+            },
+            |line| {
+                // The page was closed: nobody could see or stop the rest.
+                if lines.borrow_mut().send(&json!({ "step": line })).is_err() {
+                    self.stop.store(true, Ordering::Relaxed);
+                }
+            },
+        )?;
+        Ok(match outcome {
+            Outcome::Proposed(c) => {
+                json!({"done": true, "change": view(&Changes::open(&self.home)?.propose(*c)?)})
+            }
+            Outcome::NothingFails => json!({"done": true, "nothing_fails": true}),
+            Outcome::GaveUp(why, _) => json!({"done": true, "gave_up": why}),
+        })
+    }
+
+    fn answer(&self, loaded: &mut Loaded, send: &Send, lines: &mut Lines) -> Result<Value> {
         ensure!(!send.question.trim().is_empty(), "write a message first");
         let (mut worker, model, adapter) = self.who(&send.who)?;
         let mut turns: Vec<Turn> = Vec::new();
@@ -325,15 +458,7 @@ impl App {
                 answer: t.answer.clone(),
             }));
         }
-        if !matches!(loaded, Some((m, a, _)) if *m == model && *a == adapter) {
-            let _ = lines.send(&json!({ "loading": true }));
-            // Free the old model first; two may not fit in memory.
-            *loaded = None;
-            let dir = Store::new(&self.home).path(&model)?;
-            let chat = Chat::load(&dir, self.device, CONTEXT, adapter.as_deref())?;
-            *loaded = Some((model, adapter, chat));
-        }
-        let chat = &mut loaded.as_mut().expect("just loaded").2;
+        let chat = self.load(loaded, model, adapter, lines)?;
         let about = if send.temporary {
             String::new()
         } else {
@@ -429,6 +554,30 @@ mod tests {
             let db = Corrections::open(&home).unwrap();
             assert_eq!(db.for_training().unwrap().len(), count);
         }
+        // A change is written only with its own approval code.
+        assert!(ask(&app, host, key, "/api/changes", "{}").contains("[]"));
+        let project = home.join("p");
+        std::fs::create_dir_all(project.join("src")).unwrap();
+        let file = project.join("src/lib.rs");
+        std::fs::write(&file, "fn f() {}\n").unwrap();
+        let change = json!({"id": 0, "workspace": project, "goal": "", "worker": "w", "file": "src/lib.rs",
+            "function": "f", "before": "fn f() {}\n", "after": "fn f() { g() }\n", "fixed": ["a"],
+            "remaining": [], "steps": [], "state": "proposed"});
+        let change = Changes::open(&home)
+            .unwrap()
+            .propose(serde_json::from_value(change).unwrap())
+            .unwrap();
+        let apply = |code: &str| {
+            let body = json!({"change": change.id, "approval": code}).to_string();
+            ask(&app, host, key, "/api/apply", &body)
+        };
+        assert!(apply("").contains("not approved"));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "fn f() {}\n");
+        assert!(apply(&change.approval()).contains("\"applied\""));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), change.after);
+        let id = json!({"change": change.id}).to_string();
+        assert!(ask(&app, host, key, "/api/undo", &id).contains("\"undone\""));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), change.before);
         // Errors reach the page, and nothing is saved.
         let send = json!({"chat": null, "temporary": false, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, host, key, "/api/send", &send.to_string()).contains("not installed"));
