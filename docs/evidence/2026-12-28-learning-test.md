@@ -13,6 +13,19 @@ Average: 44 of 60 (73%) against 30 of 60 (50%), a gain of 23 points. Drawing the
 
 40 bugs were fixed by all three versions and 11 by none.
 
+## The first 30 bugs, reported as promised
+
+These do not count towards the rule, because some resemble practice functions.
+
+| | Fixed, of 30 | Newly fixed | No longer fixed |
+|---|---|---|---|
+| Untrained | 12 | | |
+| [Run 1](2026-12-28-first-30-trained-run-1.json) | 17 | 8 | 3 |
+| [Run 2](2026-12-28-first-30-trained-run-2.json) | 17 | 10 | 5 |
+| [Run 3](2026-12-28-first-30-trained-run-3.json) | 17 | 8 | 3 |
+
+All three runs lost the same three: `balanced`, `last_n` and `parse_pair`.
+
 ## What this does not show
 
 - Every trained version also broke some bugs the untrained model could fix: 6, 2 and 4.

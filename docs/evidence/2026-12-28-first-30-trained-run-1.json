@@ -1,0 +1,401 @@
+{
+  "adapter": "~/.langrad/runs/2026-12-28/runs/seed-1/adapter.safetensors",
+  "decoding": "greedy",
+  "device": "Apple M4 (Metal)",
+  "model": "qwen3-1.7b",
+  "passed": 17,
+  "results": [
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1892,
+        "output_tokens": 73,
+        "prompt_tokens": 123,
+        "text": "```rust\n/// Mean of the values, or `None` for an empty slice.\npub fn average(v: &[f64]) -> Option<f64> {\n    if v.is_empty() {\n        None\n    } else {\n        Some(v.iter().sum::<f64>() / v.len() as f64)\n    }\n}\n```",
+        "tokens_per_second": 7.918959931109788
+      },
+      "outcome": "passed",
+      "task": "average",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1897,
+        "output_tokens": 80,
+        "prompt_tokens": 146,
+        "text": "```rust\n/// Whether round brackets are balanced and never close early.\npub fn balanced(s: &str) -> bool {\n    let mut depth = 0i32;\n    for c in s.chars() {\n        match c {\n            '(' => depth += 1,\n            ')' => depth -= 1,\n            _ => {}\n        }\n    }\n    depth == 0\n}\n```",
+        "tokens_per_second": 8.329440584893684
+      },
+      "outcome": "failed_tests",
+      "task": "balanced",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2700,
+        "output_tokens": 124,
+        "prompt_tokens": 200,
+        "text": "```rust\n/// Index of `target` in a sorted slice.\npub fn find(items: &[i32], target: i32) -> Option<usize> {\n    let (mut lo, mut hi) = (0, items.len());\n    while lo < hi {\n        let mid = lo + (hi - lo) / 2;\n        if items[mid] == target {\n            return Some(mid);\n        }\n        if items[mid] < target {\n            lo = mid + 1;\n        } else {\n            hi = mid - 1;\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.387456832441641
+      },
+      "outcome": "failed_tests",
+      "task": "binary_search",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1334,
+        "output_tokens": 47,
+        "prompt_tokens": 121,
+        "text": "```rust\n/// Convert Fahrenheit to Celsius.\npub fn celsius(f: f64) -> f64 {\n    (f - 32.0) * 5.0 / 9.0\n}\n```",
+        "tokens_per_second": 8.508329287518666
+      },
+      "outcome": "passed",
+      "task": "celsius",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1229,
+        "output_tokens": 46,
+        "prompt_tokens": 116,
+        "text": "```rust\n/// Shorten text to at most `max` characters, without splitting a character.\npub fn shorten(s: &str, max: usize) -> String {\n    s.chars().take(max).collect()\n}\n```",
+        "tokens_per_second": 8.47532984636461
+      },
+      "outcome": "passed",
+      "task": "char_len",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1726,
+        "output_tokens": 63,
+        "prompt_tokens": 147,
+        "text": "```rust\n/// Sum of each group of `n` values. The final group may be shorter.\npub fn chunk_sums(v: &[i32], n: usize) -> Vec<i32> {\n    v.chunks(n).map(|c| c.iter().sum()).collect()\n}\n```",
+        "tokens_per_second": 8.728771506463342
+      },
+      "outcome": "passed",
+      "task": "chunks_sum",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1423,
+        "output_tokens": 47,
+        "prompt_tokens": 117,
+        "text": "```rust\n/// Limit a value to the range 0 to 100.\npub fn clamp_percent(v: i32) -> i32 {\n    v.max(0).min(100)\n}\n```",
+        "tokens_per_second": 8.591285735493003
+      },
+      "outcome": "passed",
+      "task": "clamp_percent",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1936,
+        "output_tokens": 83,
+        "prompt_tokens": 167,
+        "text": "```rust\n/// Balance after adding `percent` interest once per year for `years` years.\npub fn compound(start: f64, percent: f64, years: u32) -> f64 {\n    let mut total = start;\n    for _ in 0..years {\n        total += total * percent / 100.0;\n    }\n    total\n}\n```",
+        "tokens_per_second": 8.693979338433179
+      },
+      "outcome": "passed",
+      "task": "compound",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1093,
+        "output_tokens": 35,
+        "prompt_tokens": 105,
+        "text": "```rust\n/// Number of words separated by any amount of whitespace.\npub fn count_words(s: &str) -> usize {\n    s.split_whitespace().count()\n}\n```",
+        "tokens_per_second": 8.552623796702767
+      },
+      "outcome": "passed",
+      "task": "count_words",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1818,
+        "output_tokens": 75,
+        "prompt_tokens": 154,
+        "text": "```rust\n/// Remove duplicates, keeping the first occurrence of each value in order.\npub fn dedup(v: &[i32]) -> Vec<i32> {\n    let mut out = Vec::new();\n    for x in v {\n        if out.last() != Some(x) {\n            out.push(*x);\n        }\n    }\n    out\n}\n```",
+        "tokens_per_second": 8.617713861502938
+      },
+      "outcome": "failed_tests",
+      "task": "dedup",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1542,
+        "output_tokens": 64,
+        "prompt_tokens": 135,
+        "text": "```rust\n/// Sum of the decimal digits.\npub fn digit_sum(mut n: u64) -> u64 {\n    let mut total = 0;\n    while n > 0 {\n        total += n % 10;\n        n /= 10;\n    }\n    total\n}\n```",
+        "tokens_per_second": 8.687550579733934
+      },
+      "outcome": "passed",
+      "task": "digits_sum",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2069,
+        "output_tokens": 115,
+        "prompt_tokens": 185,
+        "text": "```rust\n/// \"FizzBuzz\" for multiples of 15, \"Fizz\" for 3, \"Buzz\" for 5, else the number.\npub fn fizz(n: u32) -> String {\n    if n % 15 == 0 {\n        \"FizzBuzz\".to_string()\n    } else if n % 3 == 0 {\n        \"Fizz\".to_string()\n    } else if n % 5 == 0 {\n        \"Buzz\".to_string()\n    } else {\n        n.to_string()\n    }\n}\n```",
+        "tokens_per_second": 8.703010577582297
+      },
+      "outcome": "passed",
+      "task": "fizz",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1652,
+        "output_tokens": 73,
+        "prompt_tokens": 145,
+        "text": "```rust\n/// Greatest common divisor. `gcd(x, 0)` is `x`.\npub fn gcd(mut a: u64, mut b: u64) -> u64 {\n    while b != 0 {\n        let r = a % b;\n        a = b;\n        b = r;\n    }\n    a\n}\n```",
+        "tokens_per_second": 8.664299861474912
+      },
+      "outcome": "passed",
+      "task": "gcd",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1604,
+        "output_tokens": 63,
+        "prompt_tokens": 138,
+        "text": "```rust\n/// Format seconds as H:MM:SS.\npub fn hms(s: u32) -> String {\n    format!(\"{}:{:02}:{:02}\", s / 60, s % 60, s / 60 % 60)\n}\n```",
+        "tokens_per_second": 8.7316587663258
+      },
+      "outcome": "failed_tests",
+      "task": "hms",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1729,
+        "output_tokens": 68,
+        "prompt_tokens": 144,
+        "text": "```rust\n/// Position of the first match.\npub fn index_of(v: &[&str], want: &str) -> Option<usize> {\n    for (i, s) in v.iter().enumerate() {\n        if *s == want {\n            return Some(i + 1);\n        }\n    }\n    None\n}\n```",
+        "tokens_per_second": 8.546535798753906
+      },
+      "outcome": "failed_tests",
+      "task": "index_of",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1614,
+        "output_tokens": 52,
+        "prompt_tokens": 123,
+        "text": "```rust\n/// Upper-case first letter of every word.\npub fn initials(s: &str) -> String {\n    s.split_whitespace().filter_map(|w| w.chars().next()).map(|c| c.to_ascii_uppercase()).collect()\n}\n```",
+        "tokens_per_second": 8.613094475107774
+      },
+      "outcome": "passed",
+      "task": "initials",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1271,
+        "output_tokens": 66,
+        "prompt_tokens": 125,
+        "text": "```rust\n/// Whether `year` is a leap year in the Gregorian calendar.\npub fn is_leap(year: u32) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)\n}\n```",
+        "tokens_per_second": 8.682369997539112
+      },
+      "outcome": "passed",
+      "task": "is_leap",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1617,
+        "output_tokens": 83,
+        "prompt_tokens": 150,
+        "text": "```rust\n/// Whether `n` is a prime number.\npub fn is_prime(n: u32) -> bool {\n    if n < 2 {\n        return false;\n    }\n    let mut d = 2;\n    while d * d < n {\n        if n % d == 0 {\n            return false;\n        }\n        d += 1;\n    }\n    true\n}\n```",
+        "tokens_per_second": 8.714409572128966
+      },
+      "outcome": "failed_tests",
+      "task": "is_prime",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1679,
+        "output_tokens": 60,
+        "prompt_tokens": 138,
+        "text": "```rust\n/// The last `n` items, or the whole slice if it is shorter.\npub fn last_n(items: &[i32], n: usize) -> &[i32] {\n    let start = items.len() - n;\n    &items[start..]\n}\n```",
+        "tokens_per_second": 8.772768997631612
+      },
+      "outcome": "failed_tests",
+      "task": "last_n",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1745,
+        "output_tokens": 74,
+        "prompt_tokens": 144,
+        "text": "```rust\n/// Largest value, or `None` if there are no values.\npub fn largest(v: &[i32]) -> Option<i32> {\n    let mut best = i32::MIN;\n    for x in v {\n        if *x > best {\n            best = *x;\n        }\n    }\n    Some(best)\n}\n```",
+        "tokens_per_second": 8.73532227274689
+      },
+      "outcome": "failed_tests",
+      "task": "max_negative",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 2621,
+        "output_tokens": 136,
+        "prompt_tokens": 212,
+        "text": "```rust\n/// Merge two sorted slices into one sorted vector.\npub fn merge(a: &[i32], b: &[i32]) -> Vec<i32> {\n    let (mut i, mut j) = (0, 0);\n    let mut out = Vec::new();\n    while i < a.len() && j < b.len() {\n        if a[i] <= b[j] {\n            out.push(a[i]);\n            i += 1;\n        } else {\n            out.push(b[j]);\n            j += 1;\n        }\n    }\n    out.extend(&a[i..]);\n    out.extend(&b[j..]);\n}\n```",
+        "tokens_per_second": 8.578532578609597
+      },
+      "outcome": "does_not_compile",
+      "task": "merge_sorted",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1458,
+        "output_tokens": 51,
+        "prompt_tokens": 128,
+        "text": "```rust\n/// Midpoint of two values, rounded down, without overflow.\npub fn midpoint(a: u32, b: u32) -> u32 {\n    (a + b - 1) / 2\n}\n```",
+        "tokens_per_second": 8.6793184572193
+      },
+      "outcome": "failed_tests",
+      "task": "midpoint",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1701,
+        "output_tokens": 74,
+        "prompt_tokens": 149,
+        "text": "```rust\n/// Whether half-open ranges [a0, a1) and [b0, b1) share any point.\npub fn overlap(a: (i32, i32), b: (i32, i32)) -> bool {\n    a.1 > b.0 && b.1 > a.0\n}\n```",
+        "tokens_per_second": 8.653950716532565
+      },
+      "outcome": "passed",
+      "task": "overlap",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1592,
+        "output_tokens": 78,
+        "prompt_tokens": 133,
+        "text": "```rust\n/// Whether the text reads the same both ways, ignoring case and non-letters.\npub fn palindrome(s: &str) -> bool {\n    let c: Vec<char> = s.chars().filter(|c| c.is_alphabetic()).collect();\n    c.iter().eq(c.iter().rev().map(|c| c.to_lowercase().to_ascii_lowercase()))\n}\n```",
+        "tokens_per_second": 8.658132273533543
+      },
+      "outcome": "does_not_compile",
+      "task": "palindrome",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1782,
+        "output_tokens": 73,
+        "prompt_tokens": 148,
+        "text": "```rust\n/// Parse `key=value`. The value may itself contain `=`.\npub fn parse_pair(s: &str) -> Option<(&str, &str)> {\n    let (k, v) = s.rsplit_once('=')?;\n    if k.is_empty() {\n        return None;\n    }\n    Some((k, v))\n}\n```",
+        "tokens_per_second": 8.475035697027403
+      },
+      "outcome": "failed_tests",
+      "task": "parse_pair",
+      "unchanged": true
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 5008,
+        "output_tokens": 74,
+        "prompt_tokens": 146,
+        "text": "```rust\n/// Parse a TCP port. Zero and values above 65535 are rejected.\npub fn parse_port(s: &str) -> Option<u16> {\n    let n = s.trim().parse::<u32>().ok()?;\n    if n > 65535 { None } else { Some(n) }\n}\n```",
+        "tokens_per_second": 5.356028627799017
+      },
+      "outcome": "does_not_compile",
+      "task": "parse_port",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1850,
+        "output_tokens": 80,
+        "prompt_tokens": 155,
+        "text": "```rust\n/// Rotate left by `k` places. `k` may exceed the length.\npub fn rotate(v: &[i32], k: usize) -> Vec<i32> {\n    if v.is_empty() {\n        return Vec::new();\n    }\n    let k = k % v.len();\n    [&v[k..], &v[..k]].concat()\n}\n```",
+        "tokens_per_second": 8.55099242514526
+      },
+      "outcome": "passed",
+      "task": "rotate",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1552,
+        "output_tokens": 58,
+        "prompt_tokens": 138,
+        "text": "```rust\n/// Second largest distinct value.\npub fn second_largest(v: &[i32]) -> Option<i32> {\n    let max = *v.iter().max()?;\n    v.iter().copied().filter(|x| *x < max).max()\n}\n```",
+        "tokens_per_second": 5.778417082892393
+      },
+      "outcome": "passed",
+      "task": "second_largest",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 5313,
+        "output_tokens": 48,
+        "prompt_tokens": 130,
+        "text": "```rust\n/// Sort from largest to smallest.\npub fn sort_desc(mut v: Vec<i32>) -> Vec<i32> {\n    v.sort_by(|a, b| b.cmp(a));\n    v\n}\n```",
+        "tokens_per_second": 8.816486824778561
+      },
+      "outcome": "passed",
+      "task": "sort_desc",
+      "unchanged": false
+    },
+    {
+      "answer": {
+        "finish": "stop",
+        "first_token_ms": 1595,
+        "output_tokens": 71,
+        "prompt_tokens": 142,
+        "text": "```rust\n/// Sum of all integers from `a` to `b`, including both ends.\npub fn sum_inclusive(a: i64, b: i64) -> i64 {\n    let mut total = 0;\n    for n in a..=b {\n        total += n;\n    }\n    total\n}\n```",
+        "tokens_per_second": 8.49530165164487
+      },
+      "outcome": "passed",
+      "task": "sum_inclusive",
+      "unchanged": false
+    }
+  ],
+  "suite": "fixtures/bugs",
+  "total": 30
+}
