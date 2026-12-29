@@ -1108,8 +1108,10 @@ mod tests {
     fn a_crash_gets_an_answer_and_does_not_block_the_next_question() {
         let server = Server::http(("127.0.0.1", 0)).unwrap();
         let address = server.server_addr().to_string();
+        let home = std::env::temp_dir().join(format!("langrad-crash-{}", std::process::id()));
         let app = App {
-            home: std::env::temp_dir(),
+            system: Arc::new(system::System::open(&home, false).unwrap()),
+            home: home.clone(),
             device: Device::Cpu,
             address: address.clone(),
             key: String::new(),
@@ -1135,6 +1137,7 @@ mod tests {
             }
             assert!(out.contains(answer), "{out}");
         }
+        std::fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]
