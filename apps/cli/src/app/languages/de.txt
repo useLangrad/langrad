@@ -317,3 +317,18 @@ Das erzeugt einen echten Coin auf Robinhood Chain, für alle und für immer. Es 
 Gib {symbol} ein, um ihn zu starten
 Starten
 Schlüssel löschen
+Öffentliches Register
+Andere können prüfen, wer einen Mitarbeiter gemacht hat und welche Version sie bekommen haben. Du unterschreibst im Browser mit deiner eigenen Wallet. Ein Fingerabdruck der Version und die Adresse deiner Wallet werden für immer öffentlich.
+In deinem Browser ist eine Seite zum Unterschreiben offen. Unterschreibe dort mit deiner Wallet.
+Adresse des Registers
+Nummer {n}
+Eingetragen
+Nicht eingetragen
+Widerrufen
+Eintragen
+Widerrufen
+Für immer widerrufen?
+Noch hat kein Mitarbeiter eine trainierte Version.
+Unter dieser Adresse gibt es kein Register für Mitarbeiter.
+In 15 Minuten wurde nichts unterschrieben. Nichts wurde eingetragen.
+Sieh in deiner Wallet nach, ob es geklappt hat. Versuche es dann noch einmal: Langrad schaut zuerst nach und trägt nichts doppelt ein.

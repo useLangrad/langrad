@@ -317,3 +317,18 @@ Dit maakt een echte munt op Robinhood Chain, voor iedereen en voor altijd. Dat k
 Typ {symbol} om te lanceren
 Lanceren
 De sleutel wissen
+Openbaar register
+Laat anderen nagaan wie een medewerker heeft gemaakt en welke versie ze hebben gekregen. Je ondertekent in je browser met je eigen wallet. Een vingerafdruk van de versie en het adres van je wallet worden voor altijd openbaar.
+Er staat een pagina om te ondertekenen open in je browser. Onderteken daar met je wallet.
+Adres van het register
+Nummer {n}
+Geregistreerd
+Niet geregistreerd
+Ingetrokken
+Registreren
+Intrekken
+Voor altijd intrekken?
+Nog geen medewerker heeft een getrainde versie.
+Op dit adres staat geen register van medewerkers.
+Er is binnen 15 minuten niets ondertekend. Er is niets geregistreerd.
+Kijk in je wallet of het gelukt is. Probeer het daarna opnieuw: Langrad kijkt eerst en registreert niet twee keer.

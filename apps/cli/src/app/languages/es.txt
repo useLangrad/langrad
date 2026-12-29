@@ -317,3 +317,18 @@ Esto crea una moneda real en Robinhood Chain, para todo el mundo y para siempre.
 Escribe {symbol} para lanzarla
 Lanzar
 Borrar la clave
+Registro público
+Permite que otros comprueben quién hizo un asistente y qué versión recibieron. Firmas en tu navegador con tu propia cartera. Una huella de la versión y la dirección de tu cartera quedan públicas para siempre.
+Hay una página para firmar abierta en tu navegador. Firma allí con tu cartera.
+Dirección del registro
+Número {n}
+Registrada
+No registrada
+Revocada
+Registrar
+Revocar
+¿Revocar para siempre?
+Ningún asistente tiene todavía una versión entrenada.
+No hay ningún registro de asistentes en esta dirección.
+No se firmó nada en 15 minutos. No se registró nada.
+Mira en tu cartera si se completó. Luego inténtalo de nuevo: Langrad lo comprueba primero y no registra dos veces.

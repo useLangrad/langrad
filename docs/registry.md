@@ -14,6 +14,8 @@ langrad registry check 12 worker.safetensors --model qwen3-1.7b
 
 `use` accepts only a contract with exactly the code that Langrad knows, so a wrong address does nothing.
 
+In the window it is on the page Workers, under *Public registry*. Nothing is asked from the chain before you open it there.
+
 ## What everybody can see
 
 - the address of your wallet, the time, and how many versions you registered
@@ -27,4 +29,4 @@ The worker, its name and what it learned stay on your computer. **An entry is pu
 - It says nothing about whether a worker is good or safe.
 - The contract was not checked by independent auditors.
 
-Tried on a local copy of the chain and with a pretended wallet; no worker was registered on the real chain when this was written. The window has no page for it yet.
+Tried on a local copy of the chain and with a pretended wallet; no worker was registered on the real chain when this was written.

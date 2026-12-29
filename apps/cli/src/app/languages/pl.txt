@@ -317,3 +317,18 @@ To tworzy prawdziwą monetę w Robinhood Chain, dla wszystkich i na zawsze. Nie 
 Wpisz {symbol}, aby wyemitować monetę
 Wyemituj
 Usuń klucz
+Rejestr publiczny
+Pozwól innym sprawdzić, kto stworzył asystenta i którą wersję dostali. Podpisujesz w przeglądarce własnym portfelem. Odcisk wersji i adres twojego portfela stają się publiczne na zawsze.
+Strona do podpisania jest otwarta w przeglądarce. Podpisz tam swoim portfelem.
+Adres rejestru
+Numer {n}
+Zarejestrowana
+Niezarejestrowana
+Unieważniona
+Zarejestruj
+Unieważnij
+Unieważnić na zawsze?
+Żaden asystent nie ma jeszcze wytrenowanej wersji.
+Pod tym adresem nie ma rejestru asystentów.
+W ciągu 15 minut nic nie podpisano. Nic nie zarejestrowano.
+Sprawdź w portfelu, czy się udało. Potem spróbuj ponownie: Langrad najpierw sprawdza i nie rejestruje dwa razy.

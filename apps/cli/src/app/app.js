@@ -56,6 +56,9 @@ const known = [
   [/^this is not a key of Pons/, () => t("This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.")],
   [/^nothing was launched/, () => t("The ticker does not match. Nothing was launched.")],
   [/^the public list takes no links/, () => t("The public list takes no links, and no name that contains Langrad.")],
+  [/^there is no registry of workers/, () => t("There is no registry of workers at this address.")],
+  [/^nothing was signed within/, () => t("Nothing was signed within 15 minutes. Nothing was registered.")],
+  [/^look in your wallet whether/, () => t("Look in your wallet whether it went through. Then try again: Langrad looks first and does not register twice.")],
   [/^this looks like a private key/, () => t("This looks like a private key or a recovery phrase. Never give it to anyone, not even here.")],
   [/^this is not an address/, () => t("This is not an address. An address is 0x and 40 letters or digits.")],
   [/^this address has a typing mistake/, () => t("This address has a typing mistake.")],
@@ -1041,11 +1044,77 @@ async function drawWorkers() {
       } catch (err) { told.textContent = err.message; }
     };
     parts.push(form);
+    parts.push(registryCard());
     parts.push(el("h2", { textContent: t("Corrections") }));
     parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, redraw)) : [said(t("None yet. Use Correct under an answer, or change a repair in your editor."))]));
   }
   if (!ready.length) parts.push(...models.filter((m) => m.chats).map((m) => modelCard(m, redraw)));
   here.replaceChildren(...parts);
+}
+
+// ---- the public registry of workers
+
+let registryOpen = false;
+
+// Closed at first: nobody is asked anything before the user opens it.
+function registryCard() {
+  const inside = el("div");
+  const card = el("details", { className: "change more" }, el("summary", { textContent: t("Public registry") }), inside);
+  card.ontoggle = () => {
+    registryOpen = card.open;
+    if (card.open && !inside.children.length) drawRegistry(inside);
+  };
+  card.open = registryOpen;
+  return card;
+}
+
+async function drawRegistry(into) {
+  const about = said(t("Let others check who made a worker and which version they got. You sign in your browser with your own wallet. A fingerprint of the version and the address of your wallet become public, for ever."));
+  const redraw = () => drawRegistry(into);
+  into.replaceChildren(about, glass());
+  try {
+    const { contract, going, error } = await get("registry-status");
+    if (going) {
+      into.replaceChildren(about, glass(t("A page for signing is open in your browser. Sign there with your wallet.")),
+        el("div", { className: "acts" }, el("button", { type: "button", className: "quiet", textContent: t("Stop"), onclick: () => get("registry-stop", {}) })));
+      return await follow("workers", async () => {
+        if (!into.isConnected) return false;
+        if ((await get("registry-status")).going) return true;
+        await redraw();
+        return false;
+      });
+    }
+    const parts = error ? [wrong(plain(error))] : [];
+    if (!contract) {
+      const at = el("input", { dir: "ltr", required: true, autocomplete: "off", placeholder: "0x…", maxLength: 100 });
+      const told = el("div", { role: "alert" }), go = el("button", { textContent: t("Save") });
+      const form = el("form", { className: "job" }, ...field("registry-address", t("Address of the registry"), at), go, told);
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        go.disabled = true;
+        try {
+          await get("registry-use", { address: at.value });
+          await redraw();
+        } catch (err) { told.replaceChildren(wrong(err.message)); }
+        go.disabled = false;
+      };
+      return into.replaceChildren(about, ...parts, form);
+    }
+    const all = await get("registry-show");
+    for (const { worker, id, versions } of all) {
+      parts.push(el("h3", { textContent: worker + (id ? " · " + t("Number {n}", { n: id }) : "") }));
+      for (const v of [...versions].reverse()) {
+        const name = t("Version {n}", { n: v.number });
+        const bar = el("div", { className: "line version" }, el("span", { textContent: `${name} · ${v.revoked ? t("Revoked") : v.registered ? t("Registered") : t("Not registered")}` }));
+        const sign = (text, more) => action(text, "registry-sign", { worker, version: v.number, revoke: v.registered }, redraw, { about: name, ...more });
+        if (!v.registered) bar.append(sign(t("Register")));
+        else if (!v.revoked) bar.append(sign(t("Revoke"), { sure: t("Revoke for ever?") }));
+        parts.push(bar);
+      }
+    }
+    if (!all.length) parts.push(said(t("No worker has a trained version yet.")));
+    into.replaceChildren(about, ...parts);
+  } catch (err) { into.replaceChildren(about, wrong(err.message)); }
 }
 
 // ---- models

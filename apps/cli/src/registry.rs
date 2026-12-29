@@ -58,106 +58,248 @@ pub enum Registry {
     },
 }
 
-pub fn run(home: &Path, command: Registry, as_json: bool) -> Result<()> {
-    let node = Service::new(&Watch::open(home)?.service(Network::Main)?)?;
+/// Not an error for the person who asked for it
+pub const STOPPED: &str = "stopped before anything was signed";
+
+/// How the signing page is used: from the terminal or from the window
+#[derive(Clone, Copy)]
+pub struct Signing {
+    /// Also show the address of the page in the terminal
+    pub tell: bool,
+    /// Asked every second whether to give up
+    pub stop: fn() -> bool,
+}
+
+pub struct Desk<'a> {
+    home: &'a Path,
+    contract: Contract<'a>,
+    pub notes: Notes,
+}
+
+pub fn node(home: &Path) -> Result<Service> {
+    Service::new(&Watch::open(home)?.service(Network::Main)?)
+}
+
+/// Remember the contract, if it is a registry. Returns its address.
+pub fn choose(home: &Path, node: &Service, at: &str) -> Result<(String, u64)> {
     let mut notes = Notes::load(home)?;
+    let c = Contract::open(node, at)?;
+    ensure!(
+        (notes.workers.is_empty() && notes.sent.is_empty())
+            || notes.contract.as_ref() == Some(&c.address),
+        "your workers are registered in another contract, {}",
+        notes.contract.as_deref().unwrap_or("which is not known")
+    );
+    notes.contract = Some(c.address.clone());
+    notes.save(home)?;
+    Ok((c.address.clone(), c.count()?))
+}
+
+/// What `add` did or found
+pub struct Added {
+    pub id: u64,
+    pub number: i64,
+    pub fingerprint: String,
+    pub before: bool,
+}
+
+impl<'a> Desk<'a> {
+    pub fn open(home: &'a Path, node: &'a Service) -> Result<Self> {
+        let notes = Notes::load(home)?;
+        let at = notes
+            .contract
+            .as_deref()
+            .context("choose the registry first: langrad registry use 0x…")?;
+        let contract = Contract::open(node, at)?;
+        Ok(Self {
+            home,
+            contract,
+            notes,
+        })
+    }
+
+    pub fn agent(&self, worker: &str) -> Result<Option<Agent>> {
+        let Some(id) = self.notes.workers.get(worker) else {
+            return Ok(None);
+        };
+        self.contract
+            .agent(*id)?
+            .with_context(|| format!("number {id} is not in the registry"))
+            .map(Some)
+    }
+
+    /// Every trained version with its fingerprint and its entry
+    pub fn rows(&self, worker: &str) -> Result<Vec<(i64, String, Option<registry::Version>)>> {
+        let a = self.agent(worker)?;
+        marks(self.home, worker)?
+            .into_iter()
+            .map(|(v, mark)| {
+                let there = match &a {
+                    Some(a) => self.contract.find(a.id, &mark)?,
+                    None => None,
+                };
+                Ok((v.number, mark, there))
+            })
+            .collect()
+    }
+
+    /// A first registration that was sent and is on the chain by now
+    pub fn settle(&mut self, worker: &str) -> Result<()> {
+        let Some((before, by)) = self.notes.sent.get(worker).cloned() else {
+            return Ok(());
+        };
+        // Any version, in case another one is asked for now
+        for (_, m) in marks(self.home, worker)? {
+            if let Some(id) = self.contract.registered(before, &by, &m)? {
+                self.notes.workers.insert(worker.into(), id);
+                self.notes.sent.remove(worker);
+                return self.notes.save(self.home);
+            }
+        }
+        Ok(())
+    }
+
+    fn next(&self, worker: &str, mark: &str) -> Result<(Option<Agent>, Entry)> {
+        let known = self.agent(worker)?;
+        let fingerprint = mark.to_string();
+        let entry = match &known {
+            Some(a) => Entry::AddVersion {
+                id: a.id,
+                fingerprint,
+            },
+            None => Entry::Register { fingerprint },
+        };
+        Ok((known, entry))
+    }
+
+    pub fn add(&mut self, worker: &str, version: Option<i64>, how: Signing) -> Result<Added> {
+        let (number, mark) = mine(self.home, worker, version)?;
+        self.settle(worker)?;
+        let (known, entry) = self.next(worker, &mark)?;
+        let added = |id, before| Added {
+            id,
+            number,
+            fingerprint: mark.clone(),
+            before,
+        };
+        if let Some(a) = &known
+            && self.contract.find(a.id, &mark)?.is_some()
+        {
+            return Ok(added(a.id, true));
+        }
+        let before = match self.notes.sent.get(worker) {
+            Some((before, _)) => *before,
+            None => self.contract.count()?,
+        };
+        let (contract, notes, home) = (&self.contract, &mut self.notes, self.home);
+        let id = sign(
+            home,
+            &format!("Register {worker}, version {number}"),
+            &contract.address,
+            &entry,
+            known.as_ref(),
+            how,
+            |by| {
+                if known.is_none() {
+                    notes.sent.insert(worker.into(), (before, by.into()));
+                    notes.save(home)?;
+                }
+                Ok(())
+            },
+            |by| match &known {
+                Some(a) => Ok(contract.find(a.id, &mark)?.map(|_| a.id)),
+                None => contract.registered(before, by, &mark),
+            },
+        )?;
+        if known.is_none() {
+            self.notes.sent.remove(worker);
+            self.notes.workers.insert(worker.into(), id);
+            self.notes.save(self.home)?;
+        }
+        Ok(added(id, false))
+    }
+
+    /// The entry that revokes a version; nothing if it is revoked already
+    fn revoking(&self, worker: &str, version: i64) -> Result<(Agent, String, Option<Entry>)> {
+        let (_, mark) = mine(self.home, worker, Some(version))?;
+        let a = self
+            .agent(worker)?
+            .with_context(|| format!("{worker} is not registered"))?;
+        let v = self
+            .contract
+            .find(a.id, &mark)?
+            .with_context(|| format!("version {version} is not registered"))?;
+        let entry = (!v.revoked).then_some(Entry::Revoke {
+            id: a.id,
+            version: v.number,
+        });
+        Ok((a, mark, entry))
+    }
+
+    pub fn revoke(&self, worker: &str, version: i64, how: Signing) -> Result<()> {
+        let (a, mark, entry) = self.revoking(worker, version)?;
+        let Some(entry) = entry else {
+            return Ok(());
+        };
+        sign(
+            self.home,
+            &format!("Revoke {worker}, version {version}, for ever"),
+            &self.contract.address,
+            &entry,
+            Some(&a),
+            how,
+            |_| Ok(()),
+            |_| {
+                let now = self.contract.find(a.id, &mark)?;
+                Ok(now.is_some_and(|v| v.revoked).then_some(a.id))
+            },
+        )?;
+        Ok(())
+    }
+}
+
+pub fn run(home: &Path, command: Registry, as_json: bool) -> Result<()> {
+    let node = node(home)?;
+    let how = Signing {
+        tell: true,
+        stop: || false,
+    };
     if let Registry::Use { address } = &command {
-        let c = Contract::open(&node, address)?;
-        ensure!(
-            notes.workers.is_empty() || notes.contract.as_ref() == Some(&c.address),
-            "your workers are registered in another contract, {}",
-            notes.contract.as_deref().unwrap_or("which is not known")
-        );
-        notes.contract = Some(c.address.clone());
-        notes.save(home)?;
-        println!("{}: {} workers so far", pretty(&c.address), c.count()?);
+        let (at, count) = choose(home, &node, address)?;
+        println!("{}: {count} workers so far", pretty(&at));
         return Ok(());
     }
-    let at = notes
-        .contract
-        .clone()
-        .context("choose the registry first: langrad registry use 0x…")?;
-    let contract = Contract::open(&node, &at)?;
+    let mut desk = Desk::open(home, &node)?;
     match command {
         Registry::Use { .. } => unreachable!("done above"),
         Registry::Add {
             worker,
             version,
-            print,
+            print: true,
         } => {
-            let (number, mark) = mine(home, &worker, version)?;
-            if let Some((before, by)) = notes.sent.get(&worker).cloned() {
-                // Every version of the worker, in case another one is asked for now
-                for (_, m) in marks(home, &worker)? {
-                    if let Some(id) = contract.registered(before, &by, &m)? {
-                        notes.workers.insert(worker.clone(), id);
-                        notes.sent.remove(&worker);
-                        notes.save(home)?;
-                        eprintln!("{worker} was registered before, as number {id}");
-                        break;
-                    }
-                }
-            }
-            let known = agent(&contract, &notes, &worker)?;
-            if let Some(a) = &known
-                && let Some(v) = contract.find(a.id, &mark)?
-            {
-                println!(
-                    "version {number} is registered already, as number {}",
-                    v.number
-                );
-                return Ok(());
-            }
-            let entry = match &known {
-                Some(a) => Entry::AddVersion {
-                    id: a.id,
-                    fingerprint: mark.clone(),
-                },
-                None => Entry::Register {
-                    fingerprint: mark.clone(),
-                },
-            };
-            if print {
-                show_entry(&at, &entry, as_json);
-                if known.is_none() {
-                    eprintln!("afterwards: langrad registry link {worker} NUMBER");
-                }
-                return Ok(());
-            }
-            let before = match notes.sent.get(&worker) {
-                Some((before, _)) => *before,
-                None => contract.count()?,
-            };
-            let id = sign(
-                home,
-                &format!("Register {worker}, version {number}"),
-                &at,
-                &entry,
-                known.as_ref(),
-                |by| {
-                    if known.is_none() {
-                        notes.sent.insert(worker.clone(), (before, by.into()));
-                        notes.save(home)?;
-                    }
-                    Ok(())
-                },
-                |by| match &known {
-                    Some(a) => Ok(contract.find(a.id, &mark)?.map(|_| a.id)),
-                    None => contract.registered(before, by, &mark),
-                },
-            )?;
+            let (_, mark) = mine(home, &worker, version)?;
+            desk.settle(&worker)?;
+            let (known, entry) = desk.next(&worker, &mark)?;
+            show_entry(&desk.contract.address, &entry, as_json);
             if known.is_none() {
-                notes.sent.remove(&worker);
-                notes.workers.insert(worker.clone(), id);
-                notes.save(home)?;
+                eprintln!("afterwards: langrad registry link {worker} NUMBER");
             }
+        }
+        Registry::Add {
+            worker, version, ..
+        } => {
+            let a = desk.add(&worker, version, how)?;
             if as_json {
                 println!(
                     "{}",
-                    json!({"id": id, "version": number, "fingerprint": mark})
+                    json!({"id": a.id, "version": a.number, "fingerprint": a.fingerprint})
                 );
             } else {
-                println!("{worker}, version {number}, is registered. Its number is {id}.");
+                let when = if a.before { " already" } else { "" };
+                println!(
+                    "{worker}, version {}, is registered{when}. Its number is {}.",
+                    a.number, a.id
+                );
             }
         }
         Registry::Revoke {
@@ -165,68 +307,35 @@ pub fn run(home: &Path, command: Registry, as_json: bool) -> Result<()> {
             version,
             print,
         } => {
-            let (_, mark) = mine(home, &worker, Some(version))?;
-            let a = agent(&contract, &notes, &worker)?
-                .with_context(|| format!("{worker} is not registered"))?;
-            let v = contract
-                .find(a.id, &mark)?
-                .with_context(|| format!("version {version} is not registered"))?;
-            if v.revoked {
-                println!("version {version} is revoked already");
+            if print && let (_, _, Some(entry)) = desk.revoking(&worker, version)? {
+                show_entry(&desk.contract.address, &entry, as_json);
                 return Ok(());
             }
-            let entry = Entry::Revoke {
-                id: a.id,
-                version: v.number,
-            };
-            if print {
-                show_entry(&at, &entry, as_json);
-                return Ok(());
-            }
-            let title = format!("Revoke {worker}, version {version}, for ever");
-            sign(
-                home,
-                &title,
-                &at,
-                &entry,
-                Some(&a),
-                |_| Ok(()),
-                |_| {
-                    let now = contract.find(a.id, &mark)?;
-                    Ok(now.is_some_and(|v| v.revoked).then_some(a.id))
-                },
-            )?;
+            desk.revoke(&worker, version, how)?;
             println!("version {version} is revoked");
         }
         Registry::Link { worker, id } => {
             ensure!(
-                !notes.workers.contains_key(&worker),
+                !desk.notes.workers.contains_key(&worker),
                 "{worker} has the number {} already",
-                notes.workers[&worker]
+                desk.notes.workers[&worker]
             );
-            contract
+            desk.contract
                 .agent(id)?
                 .with_context(|| format!("nothing is registered as number {id}"))?;
             let mut found = false;
             for (_, mark) in marks(home, &worker)? {
-                found |= contract.find(id, &mark)?.is_some();
+                found |= desk.contract.find(id, &mark)?.is_some();
             }
             ensure!(found, "number {id} holds no version of {worker}");
-            notes.workers.insert(worker.clone(), id);
-            notes.save(home)?;
+            desk.notes.workers.insert(worker.clone(), id);
+            desk.notes.sent.remove(&worker);
+            desk.notes.save(home)?;
             println!("{worker} is number {id}");
         }
         Registry::Show { worker } => {
-            let all = marks(home, &worker)?;
-            let a = agent(&contract, &notes, &worker)?;
-            let mut rows = Vec::new();
-            for (v, mark) in all {
-                let there = match &a {
-                    Some(a) => contract.find(a.id, &mark)?,
-                    None => None,
-                };
-                rows.push((v.number, mark, there));
-            }
+            desk.settle(&worker)?;
+            let (a, rows) = (desk.agent(&worker)?, desk.rows(&worker)?);
             if as_json {
                 let rows: Vec<_> = rows
                     .iter()
@@ -256,10 +365,11 @@ pub fn run(home: &Path, command: Registry, as_json: bool) -> Result<()> {
             let mut f = File::open(&file).with_context(|| file.display().to_string())?;
             copy(&mut f, &mut hash)?;
             let mark = fingerprint(&model, &format!("{:x}", hash.finalize()))?;
-            let a = contract
+            let a = desk
+                .contract
                 .agent(id)?
                 .with_context(|| format!("nothing is registered as number {id}"))?;
-            let v = contract.find(id, &mark)?;
+            let v = desk.contract.find(id, &mark)?;
             if as_json {
                 println!(
                     "{}",
@@ -309,16 +419,6 @@ fn mine(home: &Path, worker: &str, version: Option<i64>) -> Result<(i64, String)
     Ok((v.number, mark))
 }
 
-fn agent(contract: &Contract, notes: &Notes, worker: &str) -> Result<Option<Agent>> {
-    let Some(id) = notes.workers.get(worker) else {
-        return Ok(None);
-    };
-    contract
-        .agent(*id)?
-        .with_context(|| format!("number {id} is not in the registry"))
-        .map(Some)
-}
-
 fn show_entry(at: &str, entry: &Entry, as_json: bool) {
     if as_json {
         println!("{}", transaction(&pretty(at), entry));
@@ -360,6 +460,7 @@ fn secret() -> Result<String> {
     Ok(raw.iter().map(|b| format!("{b:02x}")).collect())
 }
 
+#[allow(clippy::too_many_arguments)]
 /// Lets the person sign in their browser, and returns when `done` finds the
 /// entry on the chain.
 fn sign(
@@ -368,6 +469,7 @@ fn sign(
     at: &str,
     entry: &Entry,
     owner: Option<&Agent>,
+    how: Signing,
     sent: impl FnMut(&str) -> Result<()>,
     done: impl Fn(&str) -> Result<Option<u64>>,
 ) -> Result<u64> {
@@ -376,11 +478,15 @@ fn sign(
     let (path, nonce) = (format!("/{}", secret()?), secret()?);
     let page = page(title, at, entry, owner, &nonce);
     let url = format!("http://{host}{path}");
-    eprintln!("Sign in the browser with your wallet. If no page opens, open this one:\n{url}");
-    if let Err(e) = open_page(home, &url) {
-        eprintln!("the browser did not open: {e:#}");
+    if how.tell {
+        eprintln!("Sign in the browser with your wallet. If no page opens, open this one:\n{url}");
     }
-    serve(&server, &path, &page, &nonce, sent, done)
+    let opened = open_page(home, &url).context("the browser did not open");
+    match opened {
+        Err(e) if how.tell => eprintln!("{e:#}"),
+        other => other?,
+    }
+    serve(&server, &path, &page, &nonce, how.stop, sent, done)
 }
 
 fn serve(
@@ -388,13 +494,15 @@ fn serve(
     path: &str,
     page: &str,
     nonce: &str,
+    stop: fn() -> bool,
     mut sent: impl FnMut(&str) -> Result<()>,
     done: impl Fn(&str) -> Result<Option<u64>>,
 ) -> Result<u64> {
     let host = server.server_addr().to_string();
     let end = Instant::now() + Duration::from_secs(15 * 60);
     while Instant::now() < end {
-        let Some(mut request) = server.recv_timeout(Duration::from_secs(5))? else {
+        ensure!(!stop(), STOPPED);
+        let Some(mut request) = server.recv_timeout(Duration::from_secs(1))? else {
             continue;
         };
         let ours = request.url() == path
@@ -497,7 +605,15 @@ mod tests {
             seen.borrow_mut().push(by.to_string());
             Ok(())
         };
-        let id = serve(&server, "/secret", "the page", "n0", sent, |_| Ok(Some(7)));
+        let id = serve(
+            &server,
+            "/secret",
+            "the page",
+            "n0",
+            || false,
+            sent,
+            |_| Ok(Some(7)),
+        );
         assert_eq!(id.unwrap(), 7);
         let [other, evil, page, done] = visitor.join().unwrap();
         assert!(other.contains("404") && evil.contains("404"));
