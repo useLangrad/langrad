@@ -241,3 +241,19 @@ fn a_program_that_is_not_langrad_does_not_pass() {
     );
     assert!(try_it(4).contains("does not answer"));
 }
+
+#[test]
+fn a_planned_program_outlives_its_version() {
+    let root = std::env::temp_dir().join(format!("langrad-lasting-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let files = root.join("versions/1.2.3/files");
+    std::fs::create_dir_all(&files).unwrap();
+    std::fs::write(root.join("state.json"), "{}").unwrap();
+    std::fs::write(files.join("langrad"), "").unwrap();
+    let lasting = lasting(&files.join("langrad"));
+    let other = root.join("langrad");
+    let same = super::lasting(&other);
+    std::fs::remove_dir_all(&root).unwrap();
+    assert!(lasting.ends_with("current/langrad"), "{lasting:?}");
+    assert_eq!(same, other);
+}

@@ -49,15 +49,24 @@ pub fn lasting_program() -> PathBuf {
     if let Some(base) = std::env::var_os(BASE).or_else(app_image) {
         return base.into();
     }
-    let own = program();
-    let lasting = || {
+    lasting(program())
+}
+
+/// The same for `langrad` itself, whoever started it.
+pub fn lasting_command() -> PathBuf {
+    lasting(program())
+}
+
+/// `versions/1.2.3/files/x` is erased some updates later; `current/x` is not.
+fn lasting(own: &Path) -> PathBuf {
+    let found = || {
         let root = installed_in(own)?;
         let mut parts = own.strip_prefix(root.join("versions")).ok()?.components();
         // The version and `files`
         parts.nth(1)?;
         Some(root.join("current").join(parts.as_path()))
     };
-    lasting().unwrap_or_else(|| own.to_path_buf())
+    found().unwrap_or_else(|| own.to_path_buf())
 }
 
 /// An AppImage unpacks itself to a folder that is gone when it ends, so the

@@ -106,7 +106,8 @@ pub fn run(home: &Path, command: Nights, as_json: bool) -> Result<()> {
             let home = std::path::absolute(home)?;
             fs::create_dir_all(home.join("workers").join(&worker))?;
             fs::create_dir_all(&folder)?;
-            let program = std::env::current_exe()?;
+            // Still there after updates
+            let program = update::launch::lasting_command();
             let path = std::env::var("PATH").unwrap_or_default();
             let text = plist(
                 program.to_str().context("path is not UTF-8")?,
