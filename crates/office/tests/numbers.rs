@@ -66,7 +66,7 @@ fn amounts_in_many_styles() {
     for (s, value, currency) in [
         ("$1,234.50", "1234.50", Some("$")),
         ("1.234,50 €", "1234.50", Some("EUR")),
-        ("৳১,২০,০০০", "120000", None),
+        ("₹1,20,000", "120000", Some("INR")),
         ("CHF 1'234.50", "1234.5", Some("CHF")),
         ("1 234,50", "1234.5", None),
         ("(12.00) USD", "-12", Some("USD")),
@@ -78,11 +78,7 @@ fn amounts_in_many_styles() {
     ] {
         let a = money::read(s, None, false).unwrap_or_else(|e| panic!("{s}: {e}"));
         assert_eq!(a.value, d(value), "{s}");
-        if !s.starts_with('৳') {
-            assert_eq!(a.currency.as_deref(), currency, "{s}");
-        } else {
-            assert_eq!(a.currency.as_deref(), Some("BDT"));
-        }
+        assert_eq!(a.currency.as_deref(), currency, "{s}");
     }
 }
 

@@ -108,16 +108,7 @@ fn column(heading: &str) -> Column {
             .any(|w| words.contains(&text::words(w).concat()))
     };
     if has(&[
-        "code",
-        "no",
-        "number",
-        "sku",
-        "tax",
-        "vat",
-        "gst",
-        "discount",
-        "কর",
-        "ভ্যাট",
+        "code", "no", "number", "sku", "tax", "vat", "gst", "discount",
     ]) || heading.contains('#')
     {
         Column::Other
@@ -130,15 +121,13 @@ fn column(heading: &str) -> Column {
         "product",
         "details",
         "particulars",
-        "বিবরণ",
-        "পণ্য",
     ]) {
         Column::Description
-    } else if has(&["qty", "quantity", "hours", "hrs", "units", "পরিমাণ"]) {
+    } else if has(&["qty", "quantity", "hours", "hrs", "units"]) {
         Column::Quantity
-    } else if has(&["price", "rate", "cost", "দর", "মূল্য"]) {
+    } else if has(&["price", "rate", "cost"]) {
         Column::Price
-    } else if has(&["amount", "total", "মোট"]) {
+    } else if has(&["amount", "total"]) {
         Column::Amount
     } else {
         Column::Other
@@ -176,16 +165,14 @@ enum Sum {
 }
 
 /// Longer ones first, where one starts with another
-const LABELS: [(&str, Sum); 32] = [
+const LABELS: [(&str, Sum); 26] = [
     ("total excluding tax", Sum::Subtotal),
     ("total excl tax", Sum::Subtotal),
     ("subtotal", Sum::Subtotal),
     ("sub total", Sum::Subtotal),
     ("net total", Sum::Subtotal),
     ("net amount", Sum::Subtotal),
-    ("উপমোট", Sum::Subtotal),
     ("discount", Sum::Discount),
-    ("ছাড়", Sum::Discount),
     ("shipping", Sum::Shipping),
     ("delivery", Sum::Shipping),
     ("freight", Sum::Shipping),
@@ -195,8 +182,6 @@ const LABELS: [(&str, Sum); 32] = [
     ("tax", Sum::Tax),
     ("vat", Sum::Tax),
     ("gst", Sum::Tax),
-    ("ভ্যাট", Sum::Tax),
-    ("কর", Sum::Tax),
     ("grand total", Sum::Total),
     ("invoice total", Sum::Total),
     ("total including tax", Sum::Total),
@@ -207,8 +192,6 @@ const LABELS: [(&str, Sum); 32] = [
     ("balance due", Sum::Due),
     ("amount paid", Sum::Paid),
     ("total", Sum::Total),
-    ("সর্বমোট", Sum::Total),
-    ("মোট", Sum::Total),
 ];
 
 /// What a line such as `VAT (20%): 20.00` says: kind, rate and sum as written
@@ -270,8 +253,10 @@ fn find(all: &str, pattern: &Regex) -> Option<String> {
 
 fn invoice_date(all: &str) -> Field<String> {
     static LABEL: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?im)^.*?\b(?:invoice date|date of issue|issue date|issued|date|তারিখ)\s*[:.]?\s*(.+)$")
-            .unwrap()
+        Regex::new(
+            r"(?im)^.*?\b(?:invoice date|date of issue|issue date|issued|date)\s*[:.]?\s*(.+)$",
+        )
+        .unwrap()
     });
     let labels: Vec<String> = LABEL
         .captures_iter(all)
@@ -298,13 +283,12 @@ fn invoice_date(all: &str) -> Field<String> {
 fn currency(all: &str, issues: &mut Vec<String>) -> Field<String> {
     static CODE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
-            r"(?:\b(?i:currency)\s*:?\s*|\()([A-Z]{3})\b|\b([A-Z]{3})[ \t]*-?\d|\d[ \t]*([A-Z]{3})\b|(US\$|[$€£৳₹¥])",
+            r"(?:\b(?i:currency)\s*:?\s*|\()([A-Z]{3})\b|\b([A-Z]{3})[ \t]*-?\d|\d[ \t]*([A-Z]{3})\b|(US\$|[$€£₹¥])",
         )
         .unwrap()
     });
-    let all = text::ascii_digits(all);
     let mut found = BTreeSet::new();
-    for c in CODE.captures_iter(&all) {
+    for c in CODE.captures_iter(all) {
         let word = c.iter().skip(1).flatten().next().map_or("", |m| m.as_str());
         if let Ok(a) = money::read(&format!("{word}1"), None, false) {
             found.extend(a.currency);
@@ -392,8 +376,7 @@ impl Reader {
             return None;
         }
         let tail = words.split_off(words.len() - numbers);
-        let like_number =
-            |w: &String| text::ascii_digits(w).contains(|c: char| c.is_ascii_digit() || c == '?');
+        let like_number = |w: &String| w.contains(|c: char| c.is_ascii_digit() || c == '?');
         if !tail.iter().all(like_number) {
             return None;
         }
@@ -534,7 +517,7 @@ fn read(all: &str, rows: Vec<Row>) -> Result<Invoice> {
             });
             sums.push((kind, rate, value));
         } else if let (true, Some(columns)) = (in_table, &columns) {
-            let digits = text::ascii_digits(&joined).contains(|c: char| c.is_ascii_digit());
+            let digits = joined.contains(|c: char| c.is_ascii_digit());
             let full = row.cells.iter().filter(|c| !c.is_empty()).count();
             if full == 1
                 && !digits

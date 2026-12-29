@@ -1,4 +1,4 @@
-//! Amounts as people write them: `$1,234.50`, `1.234,50 €`, `৳১,২০,০০০`.
+//! Amounts as people write them: `$1,234.50`, `1.234,50 €`, `₹1,20,000`.
 //! What can be read in two ways is refused, not guessed.
 
 use crate::{decimal::Decimal, text};
@@ -43,11 +43,10 @@ const CURRENCIES: [(&str, u32); 36] = [
     ("ZAR", 2),
 ];
 
-const SIGNS: [(&str, &str); 7] = [
+const SIGNS: [(&str, &str); 6] = [
     ("US$", "USD"),
     ("€", "EUR"),
     ("£", "GBP"),
-    ("৳", "BDT"),
     ("₹", "INR"),
     // Several countries use these two.
     ("$", "$"),
@@ -181,7 +180,7 @@ fn plain(s: &str, marks: Option<Marks>, few: bool) -> Result<(String, Option<Mar
 /// Read one amount. `marks` is how the rest of the document writes decimals.
 /// `few` says that three decimals are impossible, as in a sum of dollars.
 pub fn read(written: &str, marks: Option<Marks>, few: bool) -> Result<Amount, String> {
-    let s = text::ascii_digits(&text::clean(written))
+    let s = text::clean(written)
         .replace(['\u{a0}', '\u{202f}', '\u{2009}'], " ")
         .replace('−', "-")
         .replace('’', "'");
@@ -228,7 +227,7 @@ pub fn read(written: &str, marks: Option<Marks>, few: bool) -> Result<Amount, St
 /// does not show it, or shows both.
 pub fn marks(all: &str) -> Option<Marks> {
     let mut seen = None;
-    for word in text::ascii_digits(all).split_whitespace() {
+    for word in all.split_whitespace() {
         let word = word.trim_matches(|c: char| !c.is_ascii_digit());
         let two = word.len() > 3 && [b'.', b','].contains(&word.as_bytes()[word.len() - 3]);
         let Ok((_, Some(m))) = plain(word, None, false) else {

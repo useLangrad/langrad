@@ -205,7 +205,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "automate"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -1361,7 +1361,7 @@ dependencies = [
 
 [[package]]
 name = "gateway"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -2944,7 +2944,7 @@ dependencies = [
 
 [[package]]
 name = "office"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "csv",
@@ -4929,7 +4929,7 @@ dependencies = [
 
 [[package]]
 name = "vault"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "aes-gcm",
  "anyhow",

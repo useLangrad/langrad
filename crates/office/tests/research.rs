@@ -59,19 +59,6 @@ fn finds_the_right_passage() {
 }
 
 #[test]
-fn bengali_documents() {
-    let (_f, l) = library(&[
-        ("a.txt", "ঢাকার টাওয়ার ১২০ মিটার উঁচু। এটি ২০১৯ সালে খোলা হয়।"),
-        ("b.txt", "নদী দীর্ঘ।"),
-    ]);
-    let mut w = Script::new(&["টাওয়ার ১২০ মিটার উঁচু [১]। এটি ২০২০ সালে খোলা হয় [1]।"]);
-    let a = answer(&mut w, &l, "টাওয়ার কত উঁচু?", &GO).unwrap();
-    assert_eq!(a.statements.len(), 1, "{a:?}");
-    assert_eq!(a.statements[0].passages, [1]);
-    assert!(a.removed[0].why.contains("২০২০"));
-}
-
-#[test]
 fn every_citation_is_checked() {
     let (_f, l) = three();
     let written = "The tower is 120 metres high [1]. \
@@ -194,10 +181,10 @@ fn different_numbers_are_flagged() {
 #[test]
 fn hidden_and_active_parts_of_a_page_are_left_out() {
     let t = html_text(
-        "<!-- c --><P>A &amp; B &#2453; &lt;b&gt;</P><div hidden>no<div>no</div>no</div>x<br>y<span title='a>b'>z</span><script>if (a</b) {}</script><td>1<td>2 a < b",
+        "<!-- c --><P>A &amp; B &#945; &lt;b&gt;</P><div hidden>no<div>no</div>no</div>x<br>y<span title='a>b'>z</span><script>if (a</b) {}</script><td>1<td>2 a < b",
     );
     assert!(!t.contains("no") && !t.contains("if ("), "{t}");
-    for w in ["A & B ক <b>", "x\ny", "z", "1\t2 a < b"] {
+    for w in ["A & B α <b>", "x\ny", "z", "1\t2 a < b"] {
         assert!(t.contains(w), "{w} not in {t}");
     }
     html_text("<");

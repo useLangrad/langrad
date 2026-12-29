@@ -26,7 +26,7 @@ fn a_workbook_with_all_kinds_of_cells() {
             rows: vec![
                 vec![Cell::Heading("Item".into()), Cell::Heading("Price".into())],
                 vec![Cell::text("Tea <\"green\">"), Cell::Money(d("2.5"))],
-                vec![Cell::text("চা"), Cell::Number(d("-3"))],
+                vec![Cell::text("茶"), Cell::Number(d("-3"))],
                 vec![Cell::Empty, Cell::formula("SUM(B2:B3)", d("-0.5")).unwrap()],
                 vec![Cell::Day(20_524), Cell::Yes(true)],
             ],
@@ -52,7 +52,7 @@ fn a_workbook_with_all_kinds_of_cells() {
         r#"<c r="A5" s="4"><v>46093</v></c>"#,
         r#"<c r="B5" t="b"><v>1</v></c>"#,
         "Tea &lt;&quot;green&quot;&gt;",
-        "চা",
+        "茶",
     ] {
         assert!(x.contains(want), "{want} not in {x}");
     }

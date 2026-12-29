@@ -12,7 +12,7 @@ tok = AutoTokenizer.from_pretrained(path)
 model = AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32).eval()
 texts = [
     "Hello, world!", "  leading and   inner spaces\n\n\ttabs\r\n", "fn main() { println!(\"{}\", 12345); }",
-    "It's we'll THEY'RE 2026-12-27", "x1٣४ 10,000½", "বাংলা ভাষায় একটি চিঠি", "e\u0301 café 中文 🚀👩‍💻", "", "a", "\n",
+    "It's we'll THEY'RE 2026-12-27", "x1٣४ 10,000½", "e\u0301 café 中文 🚀👩‍💻", "", "a", "\n",
 ]
 prompts = [
     "The capital of France is",
