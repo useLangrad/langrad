@@ -41,7 +41,7 @@ fn a_workbook_with_all_kinds_of_cells() {
     let names: Vec<String> = zip::ZipArchive::new(Cursor::new(&bytes))
         .unwrap()
         .file_names()
-        .map(String::from)
+        .map(|n| n.unwrap().into_owned())
         .collect();
     assert_eq!(names.len(), 7);
     let x = part(&bytes, FIRST);

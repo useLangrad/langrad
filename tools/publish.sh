@@ -17,6 +17,8 @@ git show "$version:site/index.html" >/dev/null # the page of this version, not o
 rm -rf "$work/repo"/*.{html,css,js,svg} "$work/repo"/{img,fonts}
 git archive "$version" site | tar -x -C "$work" && cp -R "$work"/site/* "$work/repo/"
 touch "$work/repo/.nojekyll"
+git show "$version:SECURITY.md" > "$work/repo/SECURITY.md"
+git show "$version:LICENSE" > "$work/repo/LICENSE"
 cat > "$work/repo/README.md" <<R
 # Langrad
 
@@ -25,6 +27,8 @@ AI that runs on your own computer, also without internet.
 **[Download for Mac, Windows or Linux](https://uselangrad.github.io/langrad-app/)**
 
 This repository holds the download page and the installers.
+
+Security problems: [SECURITY.md](SECURITY.md). Licence: [Apache 2.0](LICENSE); fonts, libraries and models keep their own.
 R
 for who in user.name user.email; do git -C "$work/repo" config $who "$(git config $who)"; done
 git -C "$work/repo" add -A
