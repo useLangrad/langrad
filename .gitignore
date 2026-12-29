@@ -6,4 +6,5 @@
 /apps/desktop/binaries
 /.cloudflare/
 !/models/langrad-tiny/model.safetensors
-!/site/try/model/model.safetensors
+node_modules
+/apps/answers/.cloudflare/

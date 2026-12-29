@@ -1,4 +1,5 @@
 // The website in `site`, live on langrad.com. Send it with: cf deploy site
+// The answers of its page `try` come from apps/answers, which is sent on its own.
 export default {
   worker: {
     name: "langrad-site",
