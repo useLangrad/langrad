@@ -39,7 +39,7 @@ Click **Correct** below an answer and write what it should have been. The box fo
 
 The worker found this bug in our small example project in 32 seconds. It works in a closed copy without internet, runs the tests there, and shows the change. Your project stays as it is until you click **Use this change**, and you can undo it.
 
-![A proposed repair with the wrong line in red and the right line in green](docs/images/projects.png)
+![A proposed repair with the wrong line hatched and the right line in white](docs/images/projects.png)
 
 ### Every version stays yours
 
@@ -47,7 +47,7 @@ The worker found this bug in our small example project in 32 seconds. It works i
 
 <table>
 <tr>
-<td width="50%"><img src="docs/images/chat-dark.png" alt="The same chat in dark colours"><br><b>Dark colours</b>, following your system</td>
+<td width="50%"><img src="docs/images/chat-light.png" alt="The same chat in light colours"><br><b>Dark or light</b>, following your system</td>
 <td width="50%"><img src="docs/images/japanese.png" alt="The window in Japanese"><br><b>17 languages</b> for the window</td>
 </tr>
 </table>
