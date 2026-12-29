@@ -2,8 +2,9 @@
 //! computer, and only pages that know the key made at each start.
 
 mod languages;
+mod pictures;
 
-use crate::{chatting, coding, conditions, download, night, teach, watch, workers};
+use crate::{chatting, coding, conditions, download, media, night, teach, watch, workers};
 use anyhow::{Context, Result, ensure};
 use chain::{Watch, node::Network};
 use clap::Args;
@@ -59,7 +60,7 @@ pub struct AppArgs {
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
 /// Models a new user can choose from, the most capable one first.
-const OFFERED: [&str; 7] = [
+const OFFERED: [&str; 10] = [
     include_str!("../../../../fixtures/qwen3-1.7b.json"),
     include_str!("../../../../fixtures/qwen3-0.6b.json"),
     include_str!("../../../../fixtures/qwen2.5-coder-0.5b.json"),
@@ -67,6 +68,9 @@ const OFFERED: [&str; 7] = [
     include_str!("../../../../fixtures/smollm2-135m.json"),
     include_str!("../../../../fixtures/qwen3-1.7b-uncensored.json"),
     include_str!("../../../../fixtures/qwen3-0.6b-uncensored.json"),
+    include_str!("../../../../fixtures/whisper-small.json"),
+    include_str!("../../../../fixtures/kokoro-82m.json"),
+    include_str!("../../../../fixtures/sdxs-512.json"),
 ];
 
 type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
@@ -79,6 +83,8 @@ struct App {
     key: String,
     /// The model in memory, with what it was loaded from
     loaded: Mutex<Loaded>,
+    /// The voice, kept after its first use
+    speaker: Mutex<Option<::media::speak::Speaker>>,
     stop: AtomicBool,
 }
 
@@ -132,6 +138,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         address: format!("127.0.0.1:{port}"),
         key: new_key()?,
         loaded: Mutex::new(None),
+        speaker: Mutex::new(None),
         stop: AtomicBool::new(false),
     });
     let url = format!("http://{}/#{}", app.address, app.key);
@@ -211,7 +218,7 @@ fn page(kind: &str, content: impl Into<Vec<u8>>) -> Response<std::io::Cursor<Vec
         .with_header(header(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
-             img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+             img-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         ))
 }
 
@@ -278,7 +285,9 @@ fn own_worker(db: &Workers, model: &str) -> Result<String> {
 /// A model takes a tenth more memory than its file while it answers.
 fn suggested(models: &[Manifest], memory: Option<u64>) -> Option<String> {
     let bytes = |m: &Manifest| m.files.iter().map(|f| f.size).sum::<u64>();
-    let general = |m: &&Manifest| !m.name.contains("coder") && !m.name.contains("uncensored");
+    let general = |m: &&Manifest| {
+        media::chats(&m.name) && !m.name.contains("coder") && !m.name.contains("uncensored")
+    };
     let memory = memory?;
     models
         .iter()
@@ -326,6 +335,9 @@ impl App {
             (Method::Get, "/") => Ok(page("text/html; charset=utf-8", include_str!("index.html"))),
             (Method::Get, "/app.css") => Ok(page("text/css", include_str!("app.css"))),
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
+            (Method::Get, "/recorder.js") => {
+                Ok(page("text/javascript", include_str!("recorder.js")))
+            }
             (Method::Get, "/icon.svg") => Ok(page("image/svg+xml", include_str!("icon.svg"))),
             // The fonts and pictures of the website, so that both look the same.
             (Method::Get, "/text.woff2") => Ok(page(
@@ -346,13 +358,44 @@ impl App {
             )),
             (Method::Post, p) if p.starts_with("/api/") => {
                 if key {
-                    let mut body = String::new();
-                    let read = request
-                        .as_reader()
-                        .take(2_000_000)
-                        .read_to_string(&mut body);
-                    match (read, &p[5..]) {
-                        (Err(e), _) => Err((400, e.into())),
+                    // Sounds and pictures come as they are, all else as JSON.
+                    let raw = ["/api/hear", "/api/picture-add"].contains(&p);
+                    let most = if raw { 60_000_000 } else { 2_000_000 };
+                    let mut bytes = Vec::new();
+                    let read = request.as_reader().take(most).read_to_end(&mut bytes);
+                    let body = match read {
+                        Ok(_) if raw => Ok(String::new()),
+                        Ok(_) => String::from_utf8(std::mem::take(&mut bytes)).map_err(Into::into),
+                        Err(e) => Err(anyhow::Error::from(e)),
+                    };
+                    let (failed, body) = match body {
+                        Ok(b) => (None, b),
+                        Err(e) => (Some(e), String::new()),
+                    };
+                    match (failed, &p[5..]) {
+                        (Some(e), _) => Err((400, e)),
+                        (_, "hear") => self
+                            .hear(&bytes)
+                            .map(|v| page("application/json", v.to_string()))
+                            .map_err(|e| (400, e)),
+                        (_, "say") => self
+                            .say(&body)
+                            .map(|wav| page("audio/wav", wav))
+                            .map_err(|e| (400, e)),
+                        (_, "picture-add") => pictures::add(&self.home, "", &bytes)
+                            .map(|id| page("application/json", json!({ "id": id }).to_string()))
+                            .map_err(|e| (400, e)),
+                        (_, "picture") => serde_json::from_str::<Value>(&body)
+                            .map_err(Into::into)
+                            .and_then(|v| {
+                                pictures::read(&self.home, v["id"].as_str().unwrap_or(""))
+                            })
+                            .map(|png| page("image/png", png))
+                            .map_err(|e| (400, e)),
+                        (_, "draw") => {
+                            return self
+                                .stream(request, |loaded, lines| self.draw(loaded, &body, lines));
+                        }
                         (_, "send") => match serde_json::from_str(&body) {
                             Ok(send) => {
                                 return self.stream(request, |loaded, lines| {
@@ -411,6 +454,7 @@ impl App {
                     .map(|w| json!({"id": format!("worker:{w}"), "name": w}))
                     .collect();
                 let mut models = Store::new(&self.home).list()?;
+                models.retain(|m| media::chats(&m.name));
                 // The most capable one first.
                 models.sort_by_key(|m| {
                     std::cmp::Reverse(m.files.iter().map(|f| f.size).sum::<u64>())
@@ -498,6 +542,7 @@ impl App {
                     .iter()
                     .map(|m| {
                         json!({"name": m.name, "suggested": best.as_ref() == Some(&m.name), "license": m.license, "by": m.source.split('/').nth(3), "installed": store.path(&m.name).is_ok(),
+                               "chats": media::chats(&m.name),
                                "bytes": m.files.iter().map(|f| f.size).sum::<u64>()})
                     })
                     .collect();
@@ -562,6 +607,12 @@ impl App {
                 let c = Changes::open(&self.home)?.get(number("change")?.try_into()?)?;
                 let saved = coding::learn_from(&self.home, &c, v["may_train"] == json!(true))?;
                 json!({"ids": saved.0})
+            }
+            "pictures" => json!({"all": pictures::list(&self.home)?,
+                "well": Store::new(&self.home).path(media::DRAWS_WELL).is_ok()}),
+            "picture-forget" => {
+                pictures::forget(&self.home, &text("id"))?;
+                json!({})
             }
             "folder" => json!({"path": choose_folder()?}),
             "stop" => {
@@ -633,6 +684,67 @@ impl App {
             }
         };
         teacher.teach(&worker, say, || self.stop.load(Ordering::Relaxed))
+    }
+
+    fn hear(&self, wav: &[u8]) -> Result<Value> {
+        let dir = Store::new(&self.home).path(media::HEARS)?;
+        let sound = ::media::sound::Sound::read_wav(wav)?;
+        let heard = ::media::hear::Listener::load(&dir)?.hear(&sound, None, false, |_| Ok(()))?;
+        Ok(json!(heard))
+    }
+
+    fn say(&self, body: &str) -> Result<Vec<u8>> {
+        let v: Value = serde_json::from_str(body)?;
+        let text = v["text"].as_str().context("text is missing")?;
+        let mut speaker = self.speaker.lock().unwrap_or_else(|e| e.into_inner());
+        if speaker.is_none() {
+            let dir = Store::new(&self.home).path(media::SPEAKS)?;
+            *speaker = Some(::media::speak::Speaker::load(&dir)?);
+        }
+        let speaker = speaker.as_ref().expect("just loaded");
+        Ok(speaker.say(text, media::voice_for(text)?, 1.0)?.wav())
+    }
+
+    fn draw(&self, loaded: &mut Loaded, body: &str, lines: &mut Lines) -> Result<Value> {
+        #[derive(Deserialize)]
+        struct Wanted {
+            text: String,
+            width: usize,
+            height: usize,
+            from: Vec<String>,
+            /// The large model, for those who installed it
+            well: bool,
+        }
+        let w: Wanted = serde_json::from_str(body)?;
+        let dir = Store::new(&self.home).path(if w.well {
+            media::DRAWS_WELL
+        } else {
+            media::DRAWS
+        })?;
+        let from = w
+            .from
+            .iter()
+            .map(|id| ::media::picture::Picture::read_png(&pictures::read(&self.home, id)?))
+            .collect::<Result<Vec<_>>>()?;
+        // The chat model comes back when it is needed; both may not fit.
+        *loaded = None;
+        let wish = ::media::picture::Wish {
+            text: &w.text,
+            width: w.width,
+            height: w.height,
+            seed: media::new_seed()?,
+            from: &from,
+        };
+        let mut shown = 0;
+        let picture = ::media::picture::Studio::open(&dir)?.draw(&wish, |share| {
+            let percent = (share * 100.0) as u32;
+            let gone = percent > shown && lines.send(&json!({ "percent": percent })).is_err();
+            shown = percent.max(shown);
+            ensure!(!gone && !self.stop.load(Ordering::Relaxed), "stopped");
+            Ok(())
+        })?;
+        let id = pictures::add(&self.home, &w.text, &picture.png()?)?;
+        Ok(json!({"done": true, "id": id}))
     }
 
     /// Download a model the user chose and check it against its digests.
@@ -848,6 +960,7 @@ mod tests {
             address: server.server_addr().to_string(),
             key: new_key().unwrap(),
             loaded: Mutex::new(None),
+            speaker: Mutex::new(None),
             stop: AtomicBool::new(false),
         });
         let inside = app.clone();
@@ -918,6 +1031,14 @@ mod tests {
         };
         assert!(install("qwen3-0.6b").contains("does not match"));
         assert!(install("other").contains("not offered"));
+        // Speech and pictures are never offered for a chat.
+        assert!(!ask(&app, host, key, "/api/who", "{}").contains("whisper"));
+        let say = ask(&app, host, key, "/api/say", r#"{"text":"hello"}"#);
+        assert!(say.contains("kokoro-82m is not installed"), "{say}");
+        assert!(ask(&app, host, "", "/api/say", r#"{"text":"hello"}"#).contains(" 403 "));
+        assert!(ask(&app, host, key, "/api/pictures", "{}").contains("\"all\":[]"));
+        assert!(ask(&app, host, key, "/api/picture-add", "no picture").contains(" 400 "));
+        assert!(ask(&app, host, key, "/api/picture", r#"{"id":"../language"}"#).contains(" 400 "));
         let place = "0x1111111111111111111111111111111111111111";
         let add = json!({"address": place, "name": "savings", "eth": "1"}).to_string();
         assert!(ask(&app, host, key, "/api/watch-add", &add).contains("\"id\":1"));

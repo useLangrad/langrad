@@ -13,6 +13,9 @@ fn main() {
         for _ in 0..3 {
             std::hint::black_box(l.run(&x));
         }
-        println!("{rows}x{cols}x{n}: one {one:.0} GFLOP/s, all {:.0}", 3.0 * flops / t.elapsed().as_secs_f64());
+        println!(
+            "{rows}x{cols}x{n}: one {one:.0} GFLOP/s, all {:.0}",
+            3.0 * flops / t.elapsed().as_secs_f64()
+        );
     }
 }

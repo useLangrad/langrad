@@ -18,7 +18,9 @@ use std::{
 
 pub const HEARS: &str = "whisper-small";
 pub const SPEAKS: &str = "kokoro-82m";
-pub const DRAWS: &str = "flux2-klein-4b";
+pub const DRAWS: &str = "sdxs-512";
+/// Much larger and slower, with more detail; can also change pictures
+pub const DRAWS_WELL: &str = "flux2-klein-4b";
 
 #[derive(Args)]
 pub struct HearArgs {
@@ -73,6 +75,11 @@ pub struct DrawArgs {
     model: String,
 }
 
+/// Whether a model answers questions, unlike those for speech and pictures.
+pub fn chats(name: &str) -> bool {
+    ![HEARS, SPEAKS, DRAWS, DRAWS_WELL].contains(&name)
+}
+
 /// A model for speech or pictures, with help if it is missing.
 pub fn installed(store: &Store, name: &str) -> Result<PathBuf> {
     store.path(name).with_context(|| {
@@ -108,7 +115,11 @@ fn sound(home: &Path, file: &Path) -> Result<Sound> {
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()?;
-    ensure!(done.success(), "{} is not a sound file this computer knows", file.display());
+    ensure!(
+        done.success(),
+        "{} is not a sound file this computer knows",
+        file.display()
+    );
     Sound::read_wav(&std::fs::read(&wav.0)?)
 }
 
@@ -118,8 +129,16 @@ pub fn hear(home: &Path, store: &Store, a: &HearArgs, json: bool) -> Result<()> 
     let time = |s: f64| format!("{:02}:{:04.1}", (s / 60.0) as u64, s % 60.0);
     let heard = listener.hear(&sound, a.language.as_deref(), a.english, |p| {
         if !json {
-            let when = if a.times { format!("[{} - {}] ", time(p.from), time(p.to)) } else { String::new() };
-            writeln!(std::io::stdout(), "{when}{}", crate::chatting::clean(&p.text))?;
+            let when = if a.times {
+                format!("[{} - {}] ", time(p.from), time(p.to))
+            } else {
+                String::new()
+            };
+            writeln!(
+                std::io::stdout(),
+                "{when}{}",
+                crate::chatting::clean(&p.text)
+            )?;
         }
         Ok(())
     })?;
@@ -132,10 +151,18 @@ pub fn hear(home: &Path, store: &Store, a: &HearArgs, json: bool) -> Result<()> 
 }
 
 /// A voice for the letters the text is written in.
-pub fn voice_for(text: &str) -> &'static str {
-    let hindi = text.chars().filter(|c| matches!(c, '\u{900}'..='\u{97f}')).count();
+pub fn voice_for(text: &str) -> Result<&'static str> {
+    let hindi = text
+        .chars()
+        .filter(|c| matches!(c, '\u{900}'..='\u{97f}'))
+        .count();
     let latin = text.chars().filter(char::is_ascii_alphabetic).count();
-    if hindi > latin / 2 && hindi > 0 { "hf_alpha" } else { "af_heart" }
+    let other = text.chars().filter(|c| c.is_alphabetic()).count() - latin;
+    if hindi > latin / 2 && hindi > 0 {
+        return Ok("hf_alpha");
+    }
+    ensure!(other <= latin, "only English and Hindi can be read aloud");
+    Ok("af_heart")
 }
 
 fn play(home: &Path, wav: &[u8]) -> Result<()> {
@@ -175,7 +202,10 @@ fn save(file: &Path, content: &[u8]) -> Result<()> {
 }
 
 pub fn say(home: &Path, store: &Store, a: &SayArgs, json: bool) -> Result<()> {
-    let voice = a.voice.as_deref().unwrap_or_else(|| voice_for(&a.text));
+    let voice = match &a.voice {
+        Some(v) => v,
+        None => voice_for(&a.text)?,
+    };
     let speaker = Speaker::load(&installed(store, &a.model)?)?;
     let sound = speaker.say(&a.text, voice, a.speed)?;
     match &a.out {
@@ -183,7 +213,10 @@ pub fn say(home: &Path, store: &Store, a: &SayArgs, json: bool) -> Result<()> {
         None => play(home, &sound.wav())?,
     }
     if json {
-        println!("{}", json!({"voice": voice, "seconds": sound.seconds(), "file": a.out}));
+        println!(
+            "{}",
+            json!({"voice": voice, "seconds": sound.seconds(), "file": a.out})
+        );
     } else if let Some(file) = &a.out {
         println!("saved {:.1} seconds in {}", sound.seconds(), file.display());
     }
@@ -198,7 +231,11 @@ pub fn new_seed() -> Result<u64> {
 
 pub fn draw(store: &Store, a: &DrawArgs, json: bool) -> Result<()> {
     // Known now, not after minutes of work
-    ensure!(!a.out.exists(), "{} is there already; choose another name with --out", a.out.display());
+    ensure!(
+        !a.out.exists(),
+        "{} is there already; choose another name with --out",
+        a.out.display()
+    );
     let (width, height) = a
         .size
         .split_once('x')
@@ -230,9 +267,15 @@ pub fn draw(store: &Store, a: &DrawArgs, json: bool) -> Result<()> {
     save(&a.out, &picture.png()?)?;
     let seconds = start.elapsed().as_secs();
     if json {
-        println!("{}", json!({"file": a.out, "seed": seed, "seconds": seconds}));
+        println!(
+            "{}",
+            json!({"file": a.out, "seed": seed, "seconds": seconds})
+        );
     } else {
-        println!("\rsaved {} after {seconds} seconds; seed {seed}", a.out.display());
+        println!(
+            "\rsaved {} after {seconds} seconds; seed {seed}",
+            a.out.display()
+        );
     }
     Ok(())
 }

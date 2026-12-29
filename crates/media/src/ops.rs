@@ -46,9 +46,9 @@ fn kernel<const T: usize>(x: [&[f32]; T], panel: &[[f32; LANES]], sum: &mut [[f3
     // SAFETY: the lengths were checked, and each row has 4 x 4 numbers.
     unsafe {
         let mut acc = [[vdupq_n_f32(0.0); 4]; T];
-        for t in 0..T {
-            for q in 0..4 {
-                acc[t][q] = vld1q_f32(sum[t].as_ptr().add(4 * q));
+        for (acc, sum) in acc.iter_mut().zip(&*sum) {
+            for (q, a) in acc.iter_mut().enumerate() {
+                *a = vld1q_f32(sum.as_ptr().add(4 * q));
             }
         }
         for (c, p) in panel.iter().enumerate() {
@@ -60,9 +60,9 @@ fn kernel<const T: usize>(x: [&[f32]; T], panel: &[[f32; LANES]], sum: &mut [[f3
                 }
             }
         }
-        for t in 0..T {
-            for q in 0..4 {
-                vst1q_f32(sum[t].as_mut_ptr().add(4 * q), acc[t][q]);
+        for (acc, sum) in acc.iter().zip(sum) {
+            for (q, a) in acc.iter().enumerate() {
+                vst1q_f32(sum.as_mut_ptr().add(4 * q), *a);
             }
         }
     }
@@ -76,7 +76,11 @@ fn panel(x: &[f32], cols: usize, p: &[[f32; LANES]], mut put: impl FnMut(usize, 
         let row = |t: usize| &x[t * cols + b * BLOCK..(t + 1) * cols];
         let mut t = 0;
         while t + TOKENS <= n {
-            kernel([row(t), row(t + 1), row(t + 2), row(t + 3)], p, &mut sums[t..]);
+            kernel(
+                [row(t), row(t + 1), row(t + 2), row(t + 3)],
+                p,
+                &mut sums[t..],
+            );
             t += TOKENS;
         }
         for t in t..n {
@@ -88,7 +92,12 @@ fn panel(x: &[f32], cols: usize, p: &[[f32; LANES]], mut put: impl FnMut(usize, 
     }
 }
 
-fn pack(rows: usize, cols: usize, first: usize, get: impl Fn(usize, &mut [f32])) -> Vec<[f32; LANES]> {
+fn pack(
+    rows: usize,
+    cols: usize,
+    first: usize,
+    get: impl Fn(usize, &mut [f32]),
+) -> Vec<[f32; LANES]> {
     let mut out = vec![[0f32; LANES]; cols];
     let mut row = vec![0f32; cols];
     for l in 0..LANES.min(rows - first) {
@@ -147,6 +156,7 @@ impl Linear {
             s.shape,
             [rows, cols]
         );
+        s.soon();
         Ok(Self {
             rows,
             cols,
@@ -160,26 +170,28 @@ impl Linear {
         let n = x.len() / self.cols;
         let mut out = vec![0f32; n * self.rows];
         let place = Shared(out.as_mut_ptr());
-        (0..self.rows.div_ceil(LANES)).into_par_iter().for_each(|i| {
-            let first = i * LANES;
-            let read;
-            let p = match &self.source {
-                Source::Packed(all) => &all[i],
-                Source::File(s) => {
-                    let get = |r: usize, out: &mut [f32]| s.read(r * self.cols, out);
-                    read = pack(self.rows, self.cols, first, get);
-                    &read
-                }
-            };
-            let width = LANES.min(self.rows - first);
-            panel(x, self.cols, p, |t, lanes| {
-                // SAFETY: each panel writes its own columns, inside `out`.
-                unsafe {
-                    let to = place.at(t * self.rows + first);
-                    std::ptr::copy_nonoverlapping(lanes.as_ptr(), to, width);
-                }
+        (0..self.rows.div_ceil(LANES))
+            .into_par_iter()
+            .for_each(|i| {
+                let first = i * LANES;
+                let read;
+                let p = match &self.source {
+                    Source::Packed(all) => &all[i],
+                    Source::File(s) => {
+                        let get = |r: usize, out: &mut [f32]| s.read(r * self.cols, out);
+                        read = pack(self.rows, self.cols, first, get);
+                        &read
+                    }
+                };
+                let width = LANES.min(self.rows - first);
+                panel(x, self.cols, p, |t, lanes| {
+                    // SAFETY: each panel writes its own columns, inside `out`.
+                    unsafe {
+                        let to = place.at(t * self.rows + first);
+                        std::ptr::copy_nonoverlapping(lanes.as_ptr(), to, width);
+                    }
+                });
             });
-        });
         self.add_bias(&mut out);
         out
     }
@@ -294,26 +306,34 @@ pub struct Conv2d {
 impl Conv2d {
     pub fn load(w: &Weights, name: &str, out: usize, input: usize, k: usize) -> Result<Self> {
         let m = w.get(&format!("{name}.weight"), &[out, input, k, k])?;
-        let bias = w.get(&format!("{name}.bias"), &[out])?;
+        let bias = format!("{name}.bias");
+        let bias = w.has(&bias).then(|| w.get(&bias, &[out])).transpose()?;
         let m = channels_last(&m, out, input, k * k);
         Ok(Self {
             kernel: k,
             input,
-            linear: Linear::new(out, k * k * input, &m, Some(bias)),
+            linear: Linear::new(out, k * k * input, &m, bias),
         })
     }
 
     /// Same size in and out, edges filled with zeros.
     pub fn run(&self, x: &[f32], width: usize) -> Vec<f32> {
-        self.run_stepped(x, width, 1)
+        self.moved(x, width, 1, self.kernel / 2)
     }
 
-    /// With step 2 the picture is widened by one zero row and column at the
-    /// end and halved, as this decoder's counterpart was trained.
-    pub fn run_stepped(&self, x: &[f32], width: usize, step: usize) -> Vec<f32> {
+    /// Half the size, with zeros around all edges.
+    pub fn run_halved(&self, x: &[f32], width: usize) -> Vec<f32> {
+        self.moved(x, width, 2, self.kernel / 2)
+    }
+
+    /// Half the size, with one row and column of zeros only at the end, as this decoder's counterpart was trained.
+    pub fn run_end_halved(&self, x: &[f32], width: usize) -> Vec<f32> {
+        self.moved(x, width, 2, 0)
+    }
+
+    fn moved(&self, x: &[f32], width: usize, step: usize, before: usize) -> Vec<f32> {
         let (c, k) = (self.input, self.kernel);
         let height = x.len() / c / width;
-        let before = if step == 1 { k / 2 } else { 0 };
         let (w, h) = (width / step, height / step);
         let cols = self.linear.cols;
         let mut out = vec![0f32; w * h * self.linear.rows];
@@ -422,59 +442,87 @@ pub fn group_norm(x: &mut [f32], channels: usize, groups: usize, eps: f32) {
     });
 }
 
-/// Attention of `q` over `k` and `v`; one head after another, each spread over
-/// all threads. `allowed(query)` is how many of the first keys it may see.
+/// Attention of `q` over `k` and `v`. `allowed(query)` is how many of the
+/// first keys it may see.
 pub fn attention(
     [q, k, v]: [&[f32]; 3],
     heads: usize,
     width: usize,
     allowed: impl Fn(usize) -> usize + Sync,
 ) -> Vec<f32> {
-    let d = width / heads;
-    let (n, m) = (q.len() / width, k.len() / width);
-    let scale = 1.0 / (d as f32).sqrt();
-    let mut out = vec![0f32; q.len()];
-    let place = Shared(out.as_mut_ptr());
-    (0..heads).into_par_iter().for_each(|h| {
-        let part = |x: &[f32]| -> Vec<f32> {
-            x.chunks_exact(width)
-                .flat_map(|r| &r[h * d..(h + 1) * d])
-                .copied()
-                .collect()
-        };
-        let keys = Linear::new(m, d, &part(k), None);
-        let v = part(v);
-        let mut by_channel = vec![0f32; v.len()];
-        for (i, row) in v.chunks_exact(d).enumerate() {
-            for (c, x) in row.iter().enumerate() {
-                by_channel[c * m + i] = *x;
-            }
-        }
-        let values = Linear::new(d, m, &by_channel, None);
-        let q = part(q);
-        q.par_chunks(64 * d).enumerate().for_each(|(block, q)| {
-            let rows = q.len() / d;
-            let mut w = vec![0f32; rows * m];
-            keys.run_alone(q, &mut w);
-            for (i, w) in w.chunks_exact_mut(m).enumerate() {
-                let see = allowed(block * 64 + i).min(m);
-                w[..see].iter_mut().for_each(|v| *v *= scale);
-                softmax(&mut w[..see]);
-                w[see..].fill(0.0);
-            }
-            let mut mixed = vec![0f32; rows * d];
-            values.run_alone(&w, &mut mixed);
-            for (i, row) in mixed.chunks_exact(d).enumerate() {
-                // SAFETY: each head and block writes its own places in `out`.
-                unsafe {
-                    let to = place.at((block * 64 + i) * width + h * d);
-                    std::ptr::copy_nonoverlapping(row.as_ptr(), to, d);
+    Known::new(k, v, heads, width).seen_by(q, allowed)
+}
+
+/// Keys and values ready to be looked at, also many times.
+pub struct Known {
+    heads: Vec<[Linear; 2]>,
+    width: usize,
+}
+
+/// The numbers of one head, row after row.
+fn head(x: &[f32], h: usize, d: usize, width: usize) -> Vec<f32> {
+    x.chunks_exact(width)
+        .flat_map(|r| &r[h * d..(h + 1) * d])
+        .copied()
+        .collect()
+}
+
+impl Known {
+    pub fn new(k: &[f32], v: &[f32], heads: usize, width: usize) -> Self {
+        let (d, m) = (width / heads, k.len() / width);
+        let heads = (0..heads)
+            .into_par_iter()
+            .map(|h| {
+                let keys = Linear::new(m, d, &head(k, h, d, width), None);
+                let v = head(v, h, d, width);
+                let mut by_channel = vec![0f32; v.len()];
+                for (i, row) in v.chunks_exact(d).enumerate() {
+                    for (c, x) in row.iter().enumerate() {
+                        by_channel[c * m + i] = *x;
+                    }
                 }
-            }
-        });
-    });
-    debug_assert_eq!(out.len(), n * width);
-    out
+                [keys, Linear::new(d, m, &by_channel, None)]
+            })
+            .collect();
+        Self { heads, width }
+    }
+
+    /// Each head is spread over all threads.
+    pub fn seen_by(&self, q: &[f32], allowed: impl Fn(usize) -> usize + Sync) -> Vec<f32> {
+        let width = self.width;
+        let d = width / self.heads.len();
+        let scale = 1.0 / (d as f32).sqrt();
+        let mut out = vec![0f32; q.len()];
+        let place = Shared(out.as_mut_ptr());
+        self.heads
+            .par_iter()
+            .enumerate()
+            .for_each(|(h, [keys, values])| {
+                let m = keys.rows;
+                let q = head(q, h, d, width);
+                q.par_chunks(64 * d).enumerate().for_each(|(block, q)| {
+                    let rows = q.len() / d;
+                    let mut w = vec![0f32; rows * m];
+                    keys.run_alone(q, &mut w);
+                    for (i, w) in w.chunks_exact_mut(m).enumerate() {
+                        let see = allowed(block * 64 + i).min(m);
+                        w[..see].iter_mut().for_each(|v| *v *= scale);
+                        softmax(&mut w[..see]);
+                        w[see..].fill(0.0);
+                    }
+                    let mut mixed = vec![0f32; rows * d];
+                    values.run_alone(&w, &mut mixed);
+                    for (i, row) in mixed.chunks_exact(d).enumerate() {
+                        // SAFETY: each head and block writes its own places in `out`.
+                        unsafe {
+                            let to = place.at((block * 64 + i) * width + h * d);
+                            std::ptr::copy_nonoverlapping(row.as_ptr(), to, d);
+                        }
+                    }
+                });
+            });
+        out
+    }
 }
 
 pub fn gelu(x: &mut [f32]) {
@@ -528,7 +576,8 @@ impl Random {
     }
 
     pub fn normal(&mut self) -> f64 {
-        (-2.0 * (1.0 - self.uniform()).ln()).sqrt() * (2.0 * std::f64::consts::PI * self.uniform()).cos()
+        (-2.0 * (1.0 - self.uniform()).ln()).sqrt()
+            * (2.0 * std::f64::consts::PI * self.uniform()).cos()
     }
 }
 
@@ -589,7 +638,11 @@ mod tests {
     #[test]
     fn attention_sees_only_what_it_may() {
         let (width, n) = (8, 6);
-        let (q, k, mut v) = (numbers(n * width, 6), numbers(n * width, 7), numbers(n * width, 8));
+        let (q, k, mut v) = (
+            numbers(n * width, 6),
+            numbers(n * width, 7),
+            numbers(n * width, 8),
+        );
         let before = attention([&q, &k, &v], 2, width, |i| i + 1);
         v[(n - 1) * width..].fill(9.0);
         let after = attention([&q, &k, &v], 2, width, |i| i + 1);
@@ -599,7 +652,12 @@ mod tests {
 
     #[test]
     fn error_function() {
-        for (x, y) in [(0.0, 0.0), (0.5, 0.520_499_9), (-1.0, -0.842_700_8), (2.0, 0.995_322_3)] {
+        for (x, y) in [
+            (0.0, 0.0),
+            (0.5, 0.520_499_9),
+            (-1.0, -0.842_700_8),
+            (2.0, 0.995_322_3),
+        ] {
             assert!((erf(x) - y).abs() < 3e-7);
         }
     }

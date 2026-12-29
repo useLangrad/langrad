@@ -207,3 +207,26 @@ Hecho para preguntas de programación.
 Pequeño: para preguntas cortas y sencillas, mejor en inglés.
 El más pequeño y rápido. Se equivoca a menudo, así que solo sirve para una primera prueba. Mejor en inglés.
 Descarga uno o varios. Cada uno funciona en este ordenador, también sin internet. Elige uno en la parte superior de la ventana.
+Imágenes
+Dictar
+Leer en voz alta
+Escuchando… Pulsa Detener cuando termines.
+Escribiendo lo que has dicho…
+No se encontró voz.
+Langrad no puede usar el micrófono. Permítelo en los ajustes de este ordenador.
+Crear una imagen
+Describe lo que debe mostrar la imagen. Se crea en este ordenador, también sin internet, y se queda aquí.
+¿Qué debe mostrar la imagen?
+Tamaño
+Imagen para cambiar, si la hay
+Dibujar
+Tarda unos minutos. Puedes detenerlo en cualquier momento.
+Aún no hay imágenes.
+La imagen está lista.
+Cambiar esta imagen
+Convierte la voz en texto.
+Lee las respuestas en voz alta, en inglés e hindi.
+Crea imágenes en segundos a partir de una breve descripción en inglés.
+Descarga primero este modelo.
+Detenido. No se creó ninguna imagen.
+Solo se puede leer en voz alta en inglés e hindi.

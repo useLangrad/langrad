@@ -7,7 +7,7 @@
     "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
     "externalBin": ["binaries/langrad"],
     "resources": { "../../docs/rights.md": "rights.md" },
-    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "13.0" },
+    "macOS": { "signingIdentity": "-", "entitlements": "entitlements.plist", "minimumSystemVersion": "13.0" },
     "windows": {
       "nsis": { "installMode": "currentUser" },
       "webviewInstallMode": { "type": "downloadBootstrapper" }

@@ -207,3 +207,26 @@ Fatto per domande di programmazione.
 Piccolo: per domande brevi e semplici, meglio in inglese.
 Il più piccolo e veloce. Sbaglia spesso, quindi solo per una prima prova. Meglio in inglese.
 Scaricane uno o più. Ognuno funziona su questo computer, anche senza internet. Scegline uno nella parte alta della finestra.
+Immagini
+Detta
+Leggi ad alta voce
+In ascolto… Premi Ferma quando hai finito.
+Sto scrivendo quello che hai detto…
+Non è stata trovata alcuna voce.
+Langrad non può usare il microfono. Consentilo nelle impostazioni di questo computer.
+Crea un’immagine
+Descrivi che cosa deve mostrare l’immagine. Viene creata su questo computer, anche senza internet, e resta qui.
+Che cosa deve mostrare l’immagine?
+Dimensioni
+Immagine da modificare, se c’è
+Disegna
+Ci vogliono alcuni minuti. Puoi fermare in qualsiasi momento.
+Ancora nessuna immagine.
+L’immagine è pronta.
+Modifica questa immagine
+Trasforma la voce in testo.
+Legge le risposte ad alta voce, in inglese e hindi.
+Crea immagini in pochi secondi da una breve descrizione in inglese.
+Scarica prima questo modello.
+Fermato. Nessuna immagine è stata creata.
+Si possono leggere ad alta voce solo l’inglese e l’hindi.

@@ -144,7 +144,8 @@ impl Local {
 
 impl Models for Local {
     fn list(&self, _: &str) -> Result<Vec<Model>, Error> {
-        let installed = self.mind.store.list()?;
+        let mut installed = self.mind.store.list()?;
+        installed.retain(|m| crate::media::chats(&m.name));
         let make = |name: String, version: i64, licence: &str| Model {
             name,
             version: u32::try_from(version).unwrap_or(0),

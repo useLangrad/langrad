@@ -5,6 +5,7 @@
 pub mod hear;
 pub mod ops;
 pub mod picture;
+pub mod sketch;
 pub mod sound;
 pub mod speak;
 pub mod spell;

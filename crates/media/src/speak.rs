@@ -200,7 +200,12 @@ struct Styled(Linear);
 
 impl Styled {
     fn load(w: &Weights, name: &str, width: usize) -> Result<Self> {
-        Ok(Self(Linear::load(w, &format!("{name}.fc"), 2 * width, STYLE)?))
+        Ok(Self(Linear::load(
+            w,
+            &format!("{name}.fc"),
+            2 * width,
+            STYLE,
+        )?))
     }
 
     fn apply(&self, x: &mut [f32], style: &[f32]) {
@@ -350,7 +355,10 @@ impl Reader {
         let b = &c.plbert;
         ensure!(b.hidden_size == BERT, "unknown shape of voice model");
         let table = |name: &str, rows| {
-            w.get(&format!("bert.embeddings.{name}_embeddings.weight"), &[rows, SMALL])
+            w.get(
+                &format!("bert.embeddings.{name}_embeddings.weight"),
+                &[rows, SMALL],
+            )
         };
         let norm = |name: &str, width| -> Result<_> {
             Ok((
@@ -466,8 +474,7 @@ pub struct Speaker {
 impl Speaker {
     pub fn load(dir: &Path) -> Result<Self> {
         let config = std::fs::read(dir.join("config.json")).context("the model has no settings")?;
-        let c: Config =
-            serde_json::from_slice(&config).context("this is not a speaking model")?;
+        let c: Config = serde_json::from_slice(&config).context("this is not a speaking model")?;
         ensure!(
             c.hidden_dim == WIDTH && c.style_dim == STYLE,
             "unknown shape of voice model"
@@ -585,7 +592,10 @@ impl Speaker {
             "the speed must be between 0.5 and 2"
         );
         let pack = self.voices.get(voice).with_context(|| {
-            format!("there is no voice {voice:?}; there are {}", self.voices().join(", "))
+            format!(
+                "there is no voice {voice:?}; there are {}",
+                self.voices().join(", ")
+            )
         })?;
         let tongue = match voice.as_bytes().first() {
             Some(b'a') => Tongue::English,
@@ -633,7 +643,9 @@ impl Speaker {
             })
             .collect();
         // Pitch and loudness over time
-        let x = self.shared.run(&rows(&d, WIDTH + STYLE, frames.iter().copied()));
+        let x = self
+            .shared
+            .run(&rows(&d, WIDTH + STYLE, frames.iter().copied()));
         let [pitch, loud] = [0, 1].map(|i| {
             let (blocks, last) = &self.curves[i];
             last.run(&blocks.iter().fold(x.clone(), |x, b| b.run(&x, style)))
@@ -653,12 +665,21 @@ impl Speaker {
         let short = self.short.run(&t);
         let mut x = self.blocks[0].run(&beside([(&t, WIDTH), (&f, 1), (&n, 1)]), timbre);
         for b in &self.blocks[1..] {
-            x = b.run(&beside([(&x, 1024), (&short, 64), (&f, 1), (&n, 1)]), timbre);
+            x = b.run(
+                &beside([(&x, 1024), (&short, 64), (&f, 1), (&n, 1)]),
+                timbre,
+            );
         }
         self.generate(x, timbre, &pitch, noise)
     }
 
-    fn generate(&self, mut x: Vec<f32>, style: &[f32], pitch: &[f32], noise: Option<u64>) -> Vec<f32> {
+    fn generate(
+        &self,
+        mut x: Vec<f32>,
+        style: &[f32],
+        pitch: &[f32],
+        noise: Option<u64>,
+    ) -> Vec<f32> {
         let hum = spectrum(&self.hum(pitch, noise));
         for i in 0..2 {
             leaky(&mut x, 0.1);
@@ -707,10 +728,13 @@ impl Speaker {
             let first = at as usize;
             let second = (first + 1).min(pitch.len() - 1);
             let voiced = pitch[j / FRAME] > 10.0;
-            for k in 0..9 {
-                let (a, b) = (turns[first][k], turns[second][k]);
+            for (a, b) in turns[first].iter().zip(&turns[second]) {
                 let turn = (a + (b - a) * (at - first as f64)) * FRAME as f64;
-                let tone = if voiced { 0.1 * (2.0 * PI * turn).sin() } else { 0.0 };
+                let tone = if voiced {
+                    0.1 * (2.0 * PI * turn).sin()
+                } else {
+                    0.0
+                };
                 let breath = random.as_mut().map_or(0.0, Random::normal);
                 let amount = if voiced { 0.003 } else { 0.1 / 3.0 };
                 waves.push((tone + breath * amount) as f32);
@@ -817,7 +841,8 @@ fn pieces(ids: &[usize], longest: usize, vocab: &HashMap<char, usize>) -> Vec<Ve
                 .iter()
                 .find_map(|signs| {
                     // Inside a word a full stop belongs to a Hindi sound.
-                    let ends = |i: &usize| is(part[*i], signs) && (*signs == " " || is(rest[i + 1], " "));
+                    let ends =
+                        |i: &usize| is(part[*i], signs) && (*signs == " " || is(rest[i + 1], " "));
                     (40..part.len()).rev().find(ends).map(|i| i + 1)
                 })
                 .unwrap_or(part.len());

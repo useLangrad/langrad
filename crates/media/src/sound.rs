@@ -200,7 +200,11 @@ impl Mel {
         // The start and end are mirrored so every row has a full window.
         let at = |i: isize| -> f32 {
             let i = i.unsigned_abs();
-            let i = if i >= n { (2 * n).saturating_sub(2 + i) } else { i };
+            let i = if i >= n {
+                (2 * n).saturating_sub(2 + i)
+            } else {
+                i
+            };
             samples.get(i).copied().unwrap_or(0.0)
         };
         let mut out = Vec::with_capacity(rows * self.bands);
@@ -265,7 +269,10 @@ mod tests {
             let got = tone(from, 440.0, from as usize / 2).at_rate(to);
             let want = tone(to, 440.0, got.samples.len());
             let middle = 1000..got.samples.len() - 1000;
-            for (a, b) in got.samples[middle.clone()].iter().zip(&want.samples[middle]) {
+            for (a, b) in got.samples[middle.clone()]
+                .iter()
+                .zip(&want.samples[middle])
+            {
                 assert!((a - b).abs() < 0.01, "{from} to {to}: {a} {b}");
             }
         }
