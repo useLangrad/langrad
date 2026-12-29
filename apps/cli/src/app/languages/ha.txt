@@ -1048,3 +1048,19 @@ Misalanka da bai taɓa gani ba: kuskure {before} a da, {after} yanzu. Ƙasa ya f
 Daidai kalma da kalma cikin {total}: {before} a da, {after} yanzu.
 Ko zaɓi wanda kake da shi a Ollama:
 Fayil na GGUF ma yana aiki: ba da cikakkiyar hanyarsa.
+Koya masa a kan katin zane na haya
+Na'urar ta Runpod ce kuma su kake biya, da maɓallinka. Tana karɓar samfurin wannan ma'aikaci da misalansa, kuma ana goge ta idan aiki ya ƙare, lokaci ya cika ko ka dakatar da ita.
+Maɓallinka na Runpod
+Nuna katunan da ke akwai
+{name}, {memory} GB, ${price} a awa
+Mafi yawan mintuna
+Bai fi ${cost} ba, daga kuɗinka na Runpod.
+Yi haya ka koyar
+Na'urar tana farawa. Zai iya ɗaukar 'yan mintuna.
+Ana aika samfuri: {n} cikin {total} MB
+Na'urar tana ɗauko samfurin.
+Zuwa yanzu kusan ${cost}.
+An gama da na'urar. Ta ci kusan ${cost}.
+Har yanzu akwai na'urar haya.
+Mai yiwuwa tana cin kuɗi har yanzu. Ci gaba, dakatar da ita a nan, ko ka ƙare ta a console.runpod.io.
+Goge maɓallin

@@ -17,7 +17,7 @@ use crate::{
     adult::{self, Kind, Part},
     backup, chatting, coding, conditions,
     download::{Fetch, download},
-    examples, media,
+    examples, gpu, media,
     mind::Question,
     night, teach, watch, workers,
 };
@@ -105,6 +105,8 @@ struct App {
     /// The voice, kept after its first use
     speaker: Mutex<Option<::media::speak::Speaker>>,
     stop: AtomicBool,
+    /// Teaching on a rented machine
+    gpu: Arc<gpu::Background>,
     system: Arc<system::System>,
 }
 
@@ -169,6 +171,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         loaded: Mutex::new(None),
         speaker: Mutex::new(None),
         stop: AtomicBool::new(false),
+        gpu: Default::default(),
     });
     sharing::begin(a.device);
     let url = format!("http://{}/#{}", app.address, app.key);
@@ -755,6 +758,42 @@ impl App {
                 json!({"forgotten": n, "runs": runs})
             }
             "ollama" => json!(crate::ollama::list()),
+            "gpu" => {
+                let mut v = gpu::state(&self.home)?;
+                v["news"] = self.gpu.news();
+                v
+            }
+            "gpu-connect" => {
+                gpu::connect(&self.home, &text("key"))?;
+                json!({})
+            }
+            "gpu-disconnect" => {
+                gpu::disconnect(&self.home)?;
+                json!({})
+            }
+            "gpu-list" => {
+                json!(gpu::list(
+                    &self.home,
+                    &Store::new(&self.home),
+                    Some(&text("worker"))
+                )?)
+            }
+            "gpu-rent" => {
+                let (store, worker) = (Store::new(&self.home), text("worker"));
+                let price = v["price"].as_f64().context("price is missing")?;
+                let minutes = v["minutes"].as_u64().context("minutes is missing")?;
+                let offer = gpu::agreed(&self.home, &store, &worker, &text("id"), price)?;
+                self.gpu.start(&self.home, Some((worker, offer, minutes)))?;
+                json!({})
+            }
+            "gpu-continue" => {
+                self.gpu.start(&self.home, None)?;
+                json!({})
+            }
+            "gpu-stop" => {
+                self.gpu.end(&self.home)?;
+                json!({})
+            }
             "correction-forget" => {
                 json!({"runs": Corrections::open(&self.home)?.forget(number("id")?)?})
             }
@@ -1229,6 +1268,7 @@ mod tests {
             speaker: Mutex::new(None),
             fetch: |_, _| Ok(Box::new(&b"not the model"[..])),
             stop: AtomicBool::new(false),
+            gpu: Default::default(),
         };
         std::thread::spawn(move || {
             app.stream(server.recv().unwrap(), |_, _| panic!("on purpose"));
@@ -1264,6 +1304,7 @@ mod tests {
             loaded: Mutex::new(None),
             speaker: Mutex::new(None),
             stop: AtomicBool::new(false),
+            gpu: Default::default(),
         });
         let inside = app.clone();
         std::thread::spawn(move || {

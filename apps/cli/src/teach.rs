@@ -58,15 +58,45 @@ impl Teacher<'_> {
         let _lock = night::alone(self.home)?;
         let old = workers::active(self.home, worker)?;
         let lessons = Lessons::from_corrections(self.home, worker)?;
+        let folder = self.home.join(format!("workers/{worker}"));
+        let learned = self.learn(
+            &old.model,
+            old.adapter.as_ref(),
+            lessons,
+            &folder,
+            &mut say,
+            stop,
+        )?;
+        let r = keep_for(
+            self.home,
+            worker,
+            old.number,
+            &learned.trained,
+            learned.result,
+        )?;
+        // The version is safe, so the working files can go.
+        fs::remove_dir_all(&learned.work)?;
+        Ok(r)
+    }
+
+    /// Train and test in a folder of its own inside `folder`. What comes out
+    /// belongs to no worker yet.
+    pub fn learn(
+        &self,
+        model: &str,
+        old: Option<&PathBuf>,
+        lessons: Lessons,
+        folder: &Path,
+        mut say: impl FnMut(Value),
+        stop: impl Fn() -> bool,
+    ) -> Result<Learned> {
         let unseen = lessons.unseen.clone();
         // The person is waiting for the newest ones.
         let first = lessons.pairs.len().saturating_sub(ASKED);
         let taught = lessons.pairs[first..].to_vec();
         let total = taught.len();
-        let job = Job::new(self.store, &old.model, lessons, self.recipe)?;
-        let work = self
-            .home
-            .join(format!("workers/{worker}/teach-{}", job.id()?));
+        let job = Job::new(self.store, model, lessons, self.recipe)?;
+        let work = folder.join(format!("teach-{}", job.id()?));
         let most = job.longest();
         let done = job.run(self.home, &work, |update| {
             say(json!({"update": update, "most": most}));
@@ -77,7 +107,7 @@ impl Teacher<'_> {
         };
         say(json!({"checking": true}));
         let questions: Vec<_> = skills::questions().into_iter().step_by(EVERY).collect();
-        let model = self.store.path(&old.model)?;
+        let model = self.store.path(model)?;
         let load = |adapter: Option<&PathBuf>| {
             let adapter = adapter.map(PathBuf::as_path);
             Chat::load(&model, self.recipe.device, 2048, adapter)
@@ -117,8 +147,8 @@ impl Teacher<'_> {
             off_by(&model, adapter, tested, self.recipe.device).map(Some)
         };
         // One after another: each needs the memory of the whole model.
-        let (off_before, off_after) = (off(old.adapter.as_ref())?, off(Some(&trained))?);
-        let mut chat = load(old.adapter.as_ref())?;
+        let (off_before, off_after) = (off(old)?, off(Some(&trained))?);
+        let mut chat = load(old)?;
         let before = general(&mut chat)?;
         let same_before = exact(&mut chat)?;
         drop(chat);
@@ -146,20 +176,41 @@ impl Teacher<'_> {
             learned,
             questions.len()
         );
-        let version = Workers::open(self.home)?.add(worker, &trained, &note)?;
-        // The version is safe, so the working files can go.
-        fs::remove_dir_all(&work)?;
-        Ok(
-            json!({"done": true, "worker": worker, "version": version, "using": old.number,
-                  "learned": learned, "total": total, "updates": done.updates,
+        let result = json!({"done": true, "note": note, "learned": learned, "total": total, "updates": done.updates,
                   "device": done.device, "question": newest.0, "answer": newest.1,
                   "general": {"before": old_right, "after": new_right,
                               "total": questions.len(), "damaged": worse},
                   "unseen": off_before.zip(off_after).map(|(b, a)| json!({
                       "examples": tested.len(), "before": b, "after": a,
-                      "asked": short.len(), "same_before": same_before, "same_after": same_after}))}),
-        )
+                      "asked": short.len(), "same_before": same_before, "same_after": same_after}))});
+        Ok(Learned {
+            trained,
+            work,
+            result,
+        })
     }
+}
+
+/// A finished add-on in its folder, and how it did
+pub struct Learned {
+    pub trained: PathBuf,
+    pub work: PathBuf,
+    pub result: Value,
+}
+
+/// Offer a trained add-on as a new version of the worker.
+pub fn keep_for(
+    home: &Path,
+    worker: &str,
+    using: i64,
+    trained: &Path,
+    mut result: Value,
+) -> Result<Value> {
+    let note = result["note"].as_str().unwrap_or("taught").to_string();
+    result["version"] = json!(Workers::open(home)?.add(worker, trained, &note)?);
+    result["worker"] = json!(worker);
+    result["using"] = json!(using);
+    Ok(result)
 }
 
 pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<()> {
@@ -177,9 +228,14 @@ pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<(
     let r = teacher.teach(&a.worker, |_| (), || false)?;
     if as_json {
         println!("{r}");
-        return Ok(());
+    } else {
+        tell(&r);
     }
-    let (w, n) = (&a.worker, &r["version"]);
+    Ok(())
+}
+
+pub fn tell(r: &Value) {
+    let (w, n) = (r["worker"].as_str().unwrap_or_default(), &r["version"]);
     println!(
         "{w} knows {} of {} corrections after {} updates",
         r["learned"], r["total"], r["updates"]
@@ -214,7 +270,6 @@ pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<(
     println!("\nYou decide. Until then, {w} uses {using}.");
     println!("  use it      langrad keep {w} {n}");
     println!("  refuse it   langrad reject {w} {n}");
-    Ok(())
 }
 
 /// The recipe of the window: every setting at its normal value.

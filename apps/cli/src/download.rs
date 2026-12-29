@@ -26,8 +26,8 @@ pub type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
 
 /// Uses the network, and only when asked to install a model that is not built
 /// in. The only other places that do are the crates `chain` and `tokens`, for
-/// what the user asked about, and `share`, while the user shares a worker or
-/// talks to a shared one.
+/// what the user asked about, `share`, while the user shares a worker or talks
+/// to a shared one, and the module `gpu`, for a machine the user rents.
 pub fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
     if let Some(bytes) = builtin::file(m, f) {
         return Ok(Box::new(bytes));

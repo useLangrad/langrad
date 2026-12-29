@@ -1048,3 +1048,19 @@ Contoh Anda yang belum pernah dilihatnya: selisih {before} sebelumnya, {after} s
 Benar kata demi kata dari {total}: {before} sebelumnya, {after} sekarang.
 Atau pilih yang Anda punya di Ollama:
 Berkas GGUF juga bisa: berikan jalur lengkapnya.
+Ajari di kartu grafis sewaan
+Mesinnya milik Runpod dan Anda membayar mereka dengan kunci Anda sendiri. Mesin itu menerima model dan contoh pekerja ini, dan dihapus saat pekerjaan selesai, waktunya habis, atau Anda menghentikannya.
+Kunci Runpod Anda
+Tampilkan kartu yang tersedia
+{name}, {memory} GB, ${price} per jam
+Paling lama (menit)
+Paling banyak ${cost}, dari saldo Anda di Runpod.
+Sewa dan ajari
+Mesin sedang dimulai. Ini bisa memakan beberapa menit.
+Mengirim model: {n} dari {total} MB
+Mesin mengambil model.
+Sejauh ini sekitar ${cost}.
+Mesin sudah diakhiri. Biayanya sekitar ${cost}.
+Sebuah mesin masih disewa.
+Mungkin masih memakan biaya. Lanjutkan, hentikan di sini, atau akhiri di console.runpod.io.
+Hapus kunci

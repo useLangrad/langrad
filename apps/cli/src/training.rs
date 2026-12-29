@@ -89,6 +89,8 @@ pub struct TrainArgs {
 pub struct Lessons {
     pub pairs: Vec<(String, String)>,
     pub corrections: Vec<i64>,
+    /// Whether they are the person's own: few of them are repeated more often
+    pub own: bool,
     /// Examples of the person that are never trained on, to test with
     pub unseen: Vec<(String, String)>,
 }
@@ -132,6 +134,7 @@ impl Lessons {
         Ok(Self {
             pairs,
             corrections,
+            own: true,
             unseen: unseen.into_iter().map(|c| (c.prompt, c.right)).collect(),
         })
     }
@@ -168,12 +171,12 @@ impl Job {
         let limit = Config::load(&dir)?.max_position_embeddings;
         let ordinary = ordinary(&tokenizer, limit, recipe)?;
         let updates = examples.len().div_ceil(recipe.batch.max(1)).max(1);
-        let few = if lessons.corrections.is_empty() {
+        let few = if !lessons.own {
             0
         } else {
             FEW.div_ceil(updates)
         };
-        let some = if lessons.corrections.is_empty() {
+        let some = if !lessons.own {
             3
         } else {
             (SOME / updates).clamp(3, 10)
@@ -407,6 +410,7 @@ pub fn train(home: &Path, store: &Store, a: &TrainArgs, as_json: bool) -> Result
                 .map(|t| (t.prompt(), t.answer()))
                 .collect(),
             corrections: Vec::new(),
+            own: false,
             unseen: Vec::new(),
         },
         None => Lessons::from_corrections(home, "")?,

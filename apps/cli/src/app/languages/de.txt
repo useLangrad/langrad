@@ -1048,3 +1048,19 @@ Deine Beispiele, die er nie sah: Abweichung {before} vorher, {after} jetzt. Weni
 Wort für Wort richtig von {total}: {before} vorher, {after} jetzt.
 Oder wähle eines, das du in Ollama hast:
 Auch eine GGUF-Datei geht: Gib ihren ganzen Pfad an.
+Auf einer gemieteten Grafikkarte anlernen
+Der Rechner gehört Runpod, und du bezahlst dort mit deinem eigenen Schlüssel. Er bekommt das Modell und die Beispiele dieses Mitarbeiters und wird gelöscht, wenn die Arbeit fertig ist, die Zeit um ist oder du ihn stoppst.
+Dein Runpod-Schlüssel
+Freie Karten zeigen
+{name}, {memory} GB, ${price} pro Stunde
+Höchstens so viele Minuten
+Höchstens ${cost}, von deinem Guthaben bei Runpod.
+Mieten und anlernen
+Der Rechner startet. Das kann einige Minuten dauern.
+Das Modell wird gesendet: {n} von {total} MB
+Der Rechner holt das Modell.
+Bisher etwa ${cost}.
+Der Rechner ist beendet. Er hat etwa ${cost} gekostet.
+Ein Rechner ist noch gemietet.
+Er kostet vielleicht noch Geld. Mach weiter, stoppe ihn hier oder beende ihn auf console.runpod.io.
+Schlüssel löschen

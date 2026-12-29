@@ -1048,3 +1048,19 @@ Your examples it never saw: off by {before} before, {after} now. Lower is better
 Word for word right out of {total}: {before} before, {after} now.
 Or choose one you have in Ollama:
 A GGUF file works too: give its whole path.
+Teach it on a rented graphics card
+The machine belongs to Runpod and you pay them, with your own key. It gets this worker's model and examples, and is erased when the work is done, the time is over or you stop it.
+Your Runpod key
+Show free cards
+{name}, {memory} GB, ${price} an hour
+Minutes at most
+At most ${cost}, from your balance at Runpod.
+Rent and teach
+The machine starts. This can take some minutes.
+Sending the model: {n} of {total} MB
+The machine gets the model.
+So far about ${cost}.
+The machine is ended. It cost about ${cost}.
+A machine is still rented.
+It may still cost money. Continue, stop it here, or end it at console.runpod.io.
+Erase the key

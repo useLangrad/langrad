@@ -1048,3 +1048,19 @@ Jouw voorbeelden die hij nooit zag: afwijking {before} eerst, {after} nu. Lager 
 Woord voor woord goed van {total}: {before} eerst, {after} nu.
 Of kies er een die je in Ollama hebt:
 Een GGUF-bestand kan ook: geef het hele pad.
+Leren op een gehuurde grafische kaart
+De machine is van Runpod en je betaalt hen, met je eigen sleutel. Ze krijgt het model en de voorbeelden van deze medewerker en wordt gewist als het werk klaar is, de tijd om is of je haar stopt.
+Je Runpod-sleutel
+Vrije kaarten tonen
+{name}, {memory} GB, ${price} per uur
+Hoogstens zoveel minuten
+Hoogstens ${cost}, van je tegoed bij Runpod.
+Huren en leren
+De machine start. Dat kan enkele minuten duren.
+Het model wordt verstuurd: {n} van {total} MB
+De machine haalt het model op.
+Tot nu toe ongeveer ${cost}.
+De machine is beëindigd. Ze kostte ongeveer ${cost}.
+Er is nog een machine gehuurd.
+Ze kost misschien nog geld. Ga verder, stop haar hier of beëindig haar op console.runpod.io.
+Sleutel wissen

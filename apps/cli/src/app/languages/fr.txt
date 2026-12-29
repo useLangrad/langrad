@@ -1048,3 +1048,19 @@ Vos exemples jamais vus : écart de {before} avant, {after} maintenant. Moins, c
 Justes mot pour mot sur {total} : {before} avant, {after} maintenant.
 Ou choisissez-en un que vous avez dans Ollama :
 Un fichier GGUF convient aussi : donnez son chemin complet.
+L'entraîner sur une carte graphique louée
+La machine appartient à Runpod et vous les payez avec votre propre clé. Elle reçoit le modèle et les exemples de cet assistant, et elle est effacée quand le travail est fini, que le temps est écoulé ou que vous l'arrêtez.
+Votre clé Runpod
+Afficher les cartes libres
+{name}, {memory} Go, ${price} par heure
+Minutes au maximum
+Au plus ${cost}, sur votre solde chez Runpod.
+Louer et entraîner
+La machine démarre. Cela peut prendre quelques minutes.
+Envoi du modèle : {n} sur {total} Mo
+La machine récupère le modèle.
+Environ ${cost} jusqu'ici.
+La machine est arrêtée. Elle a coûté environ ${cost}.
+Une machine est encore louée.
+Elle coûte peut-être encore de l'argent. Continuez, arrêtez-la ici ou sur console.runpod.io.
+Effacer la clé

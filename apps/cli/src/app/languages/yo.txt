@@ -1048,3 +1048,19 @@ A fi àpẹẹrẹ {n} kún un. A fi {aside} pamọ́ fún ìdánwò, a sì fi {
 Tó tọ́ ní ọ̀rọ̀ sí ọ̀rọ̀ nínú {total}: {before} tẹ́lẹ̀, {after} nísinsìnyí.
 Tàbí yan èyí tí o ní nínú Ollama:
 Fáìlì GGUF náà ṣiṣẹ́: fún wa ní ọ̀nà rẹ̀ ní kíkún.
+Kọ́ ọ lórí káàdì àwòrán tí a yá
+Runpod ló ni ẹ̀rọ náà, àwọn ni o sì ń san owó fún, pẹ̀lú kọ́kọ́rọ́ tìrẹ. Ó ń gba àwòṣe àti àpẹẹrẹ òṣìṣẹ́ yìí, a ó sì pa á rẹ́ nígbà tí iṣẹ́ bá parí, tí àkókò bá tán tàbí tí o bá dá a dúró.
+Kọ́kọ́rọ́ Runpod rẹ
+Fi káàdì tó wà hàn
+{name}, {memory} GB, ${price} fún wákàtí kan
+Ìṣẹ́jú tó pọ̀ jù
+Kò ní ju ${cost} lọ, láti inú owó rẹ ní Runpod.
+Yá a kí o sì kọ́ ọ
+Ẹ̀rọ náà ń bẹ̀rẹ̀. Ó lè gba ìṣẹ́jú díẹ̀.
+À ń fi àwòṣe ránṣẹ́: {n} nínú {total} MB
+Ẹ̀rọ náà ń gba àwòṣe.
+Títí di ìsinsìnyí, nǹkan bí ${cost}.
+A ti parí ẹ̀rọ náà. Ó ná nǹkan bí ${cost}.
+Ẹ̀rọ kan ṣì wà tí a yá.
+Ó lè ṣì máa ná owó. Tẹ̀síwájú, dá a dúró níbí, tàbí parí rẹ̀ ní console.runpod.io.
+Pa kọ́kọ́rọ́ rẹ́

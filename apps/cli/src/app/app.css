@@ -240,3 +240,6 @@ dialog p { margin: 0 0 14px; color: var(--soft); }
   article.reply { padding: 38px 0 0; }
   .pick select { max-width: 9.5rem; }
 }
+.rent { margin-top: 1rem; }
+.rent summary { cursor: pointer; }
+.rent label { display: grid; gap: .35rem; margin: .6rem 0; }

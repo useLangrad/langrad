@@ -1042,6 +1042,94 @@ function examplesCard(w, files, after) {
     file, told);
 }
 
+// Teaching on a graphics card rented from Runpod, with the person's own key.
+// The work goes on when this page is left; opening it again shows where it is.
+function gpuCard(w, after) {
+  const box = el("div", { className: "examples gpu" });
+  const told = said("");
+  told.setAttribute("role", "status");
+  const money = (n) => number(n, 2);
+  const failed = (err) => { told.className = "told wrong"; told.textContent = plain(err.message || err); };
+  const button = (name, path, body, then = draw) => {
+    const b = el("button", { type: "button", textContent: name });
+    b.onclick = async () => {
+      b.disabled = true;
+      told.className = "told";
+      told.textContent = t("Loading…");
+      try { const r = await get(path, body?.()); told.textContent = ""; await then(r); } catch (err) { failed(err); }
+      b.disabled = false;
+    };
+    return b;
+  };
+  const step = (n) => ({
+    sending: () => t("Sending the model: {n} of {total} MB", { n: number((n.sent || 0) / 1e6, 0), total: number((n.total || 0) / 1e6, 0) }),
+    model: () => t("The machine gets the model."),
+    learning: () => n.checking ? t("Checking what it learned…") : t("Learning: round {n} of at most {most}", { n: (n.update || 0) + 1, most: n.most || 1 }),
+    fetching: () => t("Checking what it learned…"),
+  }[n.phase] || (() => t("The machine starts. This can take some minutes.")))();
+  let seen = false;
+  async function draw() {
+    const s = await get("gpu");
+    const n = s.news.last || {};
+    if (s.rented && s.rented.worker !== w.name) return void box.replaceChildren(said(t("A machine is still rented.") + " " + s.rented.worker));
+    if (s.news.busy) {
+      seen = true;
+      told.className = "told";
+      told.textContent = step(n) + (n.spent ? " " + t("So far about ${cost}.", { cost: money(n.spent) }) : "");
+      if (!box.querySelector(".stop")) {
+        const stop = button(t("Stop"), "gpu-stop");
+        stop.className = "stop";
+        box.replaceChildren(told, el("div", { className: "acts" }, stop));
+      }
+      setTimeout(() => { if (box.isConnected) draw().catch(failed); }, 3000);
+      return;
+    }
+    if (s.rented) {
+      told.className = "told wrong";
+      told.textContent = [n.error || n.still_running ? plain(n.error || n.still_running) : "", t("A machine is still rented."), t("It may still cost money. Continue, stop it here, or end it at console.runpod.io.")].join(" ").trim();
+      return void box.replaceChildren(told, el("div", { className: "acts" }, button(t("Continue"), "gpu-continue"), button(t("Stop"), "gpu-stop")));
+    }
+    if (seen) {
+      seen = false;
+      if (n.error) failed(n.error);
+      else {
+        const text = t("The machine is ended. It cost about ${cost}.", { cost: money(n.spent || 0) });
+        say(text);
+        if (n.done) {
+          const u = n.unseen;
+          await after(box);
+          const card = [...$("talk").children].find((c) => c.ariaLabel === w.name);
+          return void card?.append(said([t("It now knows {n} of {total} corrections.", { n: n.learned, total: n.total }),
+            u ? t("Your examples it never saw: off by {before} before, {after} now. Lower is better.", { before: number(u.before, 2), after: number(u.after, 2) }) : "", text].join(" ")));
+        }
+        told.className = "told";
+        told.textContent = text;
+      }
+    }
+    if (!s.connected) {
+      const key = el("input", { type: "password", autocomplete: "off", ariaLabel: t("Your Runpod key") });
+      return void box.replaceChildren(el("label", {}, t("Your Runpod key"), key),
+        el("div", { className: "acts" }, button(t("Save"), "gpu-connect", () => ({ key: key.value }))), told);
+    }
+    box.replaceChildren(el("div", { className: "acts" }, button(t("Show free cards"), "gpu-list", () => ({ worker: w.name }), choose),
+      button(t("Erase the key"), "gpu-disconnect")), told);
+  }
+  function choose(all) {
+    const card = el("select", { ariaLabel: t("Show free cards") }, ...all.map((o, i) => el("option", { value: i, textContent: t("{name}, {memory} GB, ${price} an hour", { name: o.name, memory: o.memory, price: money(o.price) }) })));
+    const minutes = el("input", { type: "number", min: 10, max: 1440, step: 10, value: 60 });
+    const most = said("");
+    const cost = () => { most.textContent = t("At most ${cost}, from your balance at Runpod.", { cost: money(all[card.value].price * minutes.value / 60) }); };
+    card.onchange = minutes.oninput = cost;
+    cost();
+    box.replaceChildren(card, el("label", {}, t("Minutes at most"), minutes), most,
+      el("div", { className: "acts" }, button(t("Rent and teach"), "gpu-rent", () => ({ worker: w.name, id: all[card.value].id, price: all[card.value].price, minutes: +minutes.value }))), told);
+  }
+  const all = el("details", { className: "rent" }, el("summary", { textContent: t("Teach it on a rented graphics card") }),
+    said(t("The machine belongs to Runpod and you pay them, with your own key. It gets this worker's model and examples, and is erased when the work is done, the time is over or you stop it.")), box);
+  all.ontoggle = () => { if (all.open) draw().catch(failed); };
+  return all;
+}
+
 function workerCard(w, teachable, files, after) {
   const name = (n) => (n ? t("Version {n}", { n }) : t("Untrained model"));
   const card = el("article", { className: "change", ariaLabel: w.name }, el("h3", { textContent: w.name }),
@@ -1063,7 +1151,7 @@ function workerCard(w, teachable, files, after) {
   }
   if (w.using) card.append(el("div", { className: "acts" }, action(t("Undo the last choice"), "version-undo", { worker: w.name }, after)));
   card.append(examplesCard(w, files, after));
-  if (teachable || files.length) card.append(teachButton("worker:" + w.name, after));
+  if (teachable || files.length) card.append(teachButton("worker:" + w.name, after), gpuCard(w, after));
   else if (!w.versions.length) card.append(said(t("Not trained yet. Correct its answers and allow it to learn from them.")));
   return card;
 }

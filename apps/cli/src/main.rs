@@ -12,8 +12,10 @@ mod corrections;
 mod download;
 mod exam;
 mod examples;
+mod gpu;
 mod halt;
 mod listen;
+mod machine;
 mod market;
 mod media;
 mod mind;
@@ -230,6 +232,12 @@ enum Cmd {
     Night(night::NightArgs),
     /// Learn from allowed corrections right now, in minutes instead of a night
     Teach(teach::TeachArgs),
+    /// Teach a worker on a graphics card that you rent by the hour. You pay
+    /// the company it belongs to; the machine ends by itself.
+    Gpu {
+        #[command(subcommand)]
+        command: gpu::Command,
+    },
     /// Learn every night without typing a command
     Nights {
         #[command(subcommand)]
@@ -428,6 +436,7 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Train(_)
             | Cmd::Night(_)
             | Cmd::Teach(_)
+            | Cmd::Gpu { .. }
             | Cmd::Office { .. }
             | Cmd::Share(_)
             | Cmd::Talk { .. }
@@ -677,6 +686,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
         Cmd::Examples { command } => examples::run(&home, &store, command, cli.json),
         Cmd::Teach(args) => teach::run(&home, &store, &args, cli.json),
+        Cmd::Gpu { command } => gpu::run(&home, &store, command, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),
         Cmd::Office { command } => office::run(&store, command, cli.json),

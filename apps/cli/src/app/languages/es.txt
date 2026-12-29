@@ -1048,3 +1048,19 @@ Tus ejemplos que nunca vio: error de {before} antes, {after} ahora. Menos es mej
 Correctos palabra por palabra de {total}: {before} antes, {after} ahora.
 O elige uno que tengas en Ollama:
 También sirve un archivo GGUF: indica su ruta completa.
+Enseñarle en una tarjeta gráfica alquilada
+La máquina es de Runpod y les pagas a ellos, con tu propia clave. Recibe el modelo y los ejemplos de este trabajador, y se borra cuando el trabajo termina, se acaba el tiempo o la detienes.
+Tu clave de Runpod
+Mostrar tarjetas libres
+{name}, {memory} GB, ${price} por hora
+Minutos como máximo
+Como máximo ${cost}, de tu saldo en Runpod.
+Alquilar y enseñar
+La máquina arranca. Puede tardar unos minutos.
+Enviando el modelo: {n} de {total} MB
+La máquina obtiene el modelo.
+Hasta ahora unos ${cost}.
+La máquina ha terminado. Costó unos ${cost}.
+Todavía hay una máquina alquilada.
+Puede que aún cueste dinero. Continúa, detenla aquí o termínala en console.runpod.io.
+Borrar la clave

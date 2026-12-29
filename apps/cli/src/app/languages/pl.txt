@@ -1048,3 +1048,19 @@ Twoje przykłady, których nie widział: błąd {before} wcześniej, {after} ter
 Zgodne słowo w słowo z {total}: {before} wcześniej, {after} teraz.
 Albo wybierz model, który masz w Ollama:
 Może to być też plik GGUF: podaj pełną ścieżkę.
+Ucz na wynajętej karcie graficznej
+Maszyna należy do Runpod i to im płacisz, własnym kluczem. Dostaje model i przykłady tego pracownika i jest kasowana, gdy praca się skończy, minie czas albo ją zatrzymasz.
+Twój klucz Runpod
+Pokaż wolne karty
+{name}, {memory} GB, ${price} za godzinę
+Najwyżej tyle minut
+Najwyżej ${cost}, z twojego salda w Runpod.
+Wynajmij i ucz
+Maszyna się uruchamia. Może to potrwać kilka minut.
+Wysyłanie modelu: {n} z {total} MB
+Maszyna pobiera model.
+Dotąd około ${cost}.
+Maszyna została zakończona. Kosztowała około ${cost}.
+Maszyna jest nadal wynajęta.
+Może nadal kosztować. Kontynuuj, zatrzymaj ją tutaj albo zakończ na console.runpod.io.
+Usuń klucz

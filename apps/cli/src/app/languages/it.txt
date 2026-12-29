@@ -1048,3 +1048,19 @@ I tuoi esempi mai visti: errore {before} prima, {after} ora. Meno è meglio.
 Giusti parola per parola su {total}: {before} prima, {after} ora.
 Oppure scegline uno che hai in Ollama:
 Va bene anche un file GGUF: indica il percorso completo.
+Addestralo su una scheda grafica a noleggio
+La macchina è di Runpod e paghi loro, con la tua chiave. Riceve il modello e gli esempi di questo assistente e viene cancellata quando il lavoro è finito, il tempo è scaduto o la fermi.
+La tua chiave Runpod
+Mostra le schede libere
+{name}, {memory} GB, ${price} all'ora
+Minuti al massimo
+Al massimo ${cost}, dal tuo saldo su Runpod.
+Noleggia e addestra
+La macchina si avvia. Può richiedere alcuni minuti.
+Invio del modello: {n} di {total} MB
+La macchina prende il modello.
+Finora circa ${cost}.
+La macchina è terminata. È costata circa ${cost}.
+Una macchina è ancora a noleggio.
+Potrebbe costare ancora. Continua, fermala qui o terminala su console.runpod.io.
+Cancella la chiave

@@ -1048,3 +1048,19 @@ Seus exemplos que ele nunca viu: erro de {before} antes, {after} agora. Menos é
 Certos palavra por palavra de {total}: {before} antes, {after} agora.
 Ou escolha um que você tem no Ollama:
 Um arquivo GGUF também serve: informe o caminho completo.
+Ensinar numa placa gráfica alugada
+A máquina é da Runpod e você paga a eles, com sua própria chave. Ela recebe o modelo e os exemplos deste trabalhador e é apagada quando o trabalho termina, o tempo acaba ou você a para.
+Sua chave da Runpod
+Mostrar placas livres
+{name}, {memory} GB, ${price} por hora
+Minutos no máximo
+No máximo ${cost}, do seu saldo na Runpod.
+Alugar e ensinar
+A máquina está iniciando. Pode levar alguns minutos.
+Enviando o modelo: {n} de {total} MB
+A máquina obtém o modelo.
+Até agora cerca de ${cost}.
+A máquina foi encerrada. Custou cerca de ${cost}.
+Uma máquina ainda está alugada.
+Ela ainda pode custar dinheiro. Continue, pare-a aqui ou encerre-a em console.runpod.io.
+Apagar a chave

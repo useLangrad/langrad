@@ -106,6 +106,7 @@ After the download it works without internet.
 | **Registry of workers** | Let others check who made a worker and which version they got, signed with your own wallet. Only fingerprints are public | [guide](docs/registry.md) |
 | **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers. No public market is open yet | [guide](docs/market.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
+| **Teaching on a rented graphics card** | For a slow computer: rent a card at Runpod with your own key, teach your worker there, and get the result back. The machine ends by itself. Not yet tried on a real rented machine | [guide](docs/rented-graphics-cards.md) |
 | **Teaching in the browser** | Correct a small model inside a web page and watch it learn, without installing anything | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
 | **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
 
@@ -189,7 +190,7 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 ## Privacy and safety
 
 - **Your data stays with you.** Chats, corrections and workers are in `~/.langrad`, readable only by your user. There is no account and no tracking.
-- **When the internet is used:** to download a model you chose; by Crypto watch and `langrad token`, whose chain service sees the addresses you ask about; by a launch you confirm; and while you share a worker or talk to a shared one.
+- **When the internet is used:** to download a model you chose; by Crypto watch and `langrad token`, whose chain service sees the addresses you ask about; by a launch you confirm; by `langrad gpu`, which sends a worker's model and examples to the machine you rent; and while you share a worker or talk to a shared one.
 - **Code runs in a closed copy** on a Mac, without internet and without access to your other files.
 - **Nothing important happens without you.** Changing a project, writing outside its folder and sending need your approval of exactly that content.
 - **You can look and stop.** `langrad activity` lists what workers did. `langrad stop` ends everything.

@@ -1048,3 +1048,19 @@ Mifano yako ambayo hakuwahi kuiona: kosa {before} awali, {after} sasa. Ndogo ni 
 Sahihi neno kwa neno kati ya {total}: {before} awali, {after} sasa.
 Au chagua uliyo nayo kwenye Ollama:
 Faili ya GGUF inafaa pia: toa njia yake kamili.
+Mfundishe kwenye kadi ya michoro ya kukodi
+Mashine ni ya Runpod nawe unawalipa wao, kwa ufunguo wako mwenyewe. Inapokea modeli na mifano ya mfanyakazi huyu, na inafutwa kazi ikiisha, muda ukiisha au ukiisimamisha.
+Ufunguo wako wa Runpod
+Onyesha kadi zilizo huru
+{name}, {memory} GB, ${price} kwa saa
+Dakika zisizozidi
+Isiyozidi ${cost}, kutoka salio lako la Runpod.
+Kodi na ufundishe
+Mashine inaanza. Huenda ikachukua dakika kadhaa.
+Inatuma modeli: {n} kati ya {total} MB
+Mashine inachukua modeli.
+Hadi sasa takriban ${cost}.
+Mashine imemalizwa. Iligharimu takriban ${cost}.
+Bado kuna mashine iliyokodiwa.
+Huenda bado inagharimu pesa. Endelea, isimamishe hapa, au imalize kwenye console.runpod.io.
+Futa ufunguo
