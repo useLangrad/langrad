@@ -13,3 +13,11 @@ anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 engine = { path = "../../crates/engine" }
+
+[features]
+# The graphics card. Needs wasm-bindgen after the build, see tools/web-card.sh.
+webgpu = ["engine/webgpu", "dep:wasm-bindgen", "dep:wasm-bindgen-futures"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = { version = "0.2", optional = true }
+wasm-bindgen-futures = { version = "0.4", optional = true }

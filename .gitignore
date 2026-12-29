@@ -8,3 +8,4 @@
 !/models/langrad-tiny/model.safetensors
 node_modules
 /apps/answers/.cloudflare/
+/apps/models/.cloudflare/

@@ -11,7 +11,7 @@ pub mod adapter;
 pub mod bpe;
 pub mod chat;
 pub mod gguf;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
 pub mod gpu;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod grow;

@@ -1,6 +1,7 @@
 //! The same decoder on the graphics card, through wgpu. Checked against
 //! the CPU engine in `tests/reference.rs`.
 
+#[cfg(not(target_arch = "wasm32"))]
 pub mod train;
 
 use crate::{
@@ -11,7 +12,14 @@ use crate::{
     tensors::Checkpoint,
 };
 use anyhow::{Context, Result, anyhow, ensure};
-use std::{path::Path, sync::mpsc, time::Duration};
+use std::{
+    future::Future,
+    path::Path,
+    pin::Pin,
+    sync::{Arc, Mutex},
+    task::{Context as Task, Poll, Waker},
+    time::Duration,
+};
 use wgpu::{BufferUsages as Use, util::DeviceExt};
 
 /// Tokens processed per submission when reading a prompt.
@@ -35,6 +43,62 @@ enum Shape {
     Rows(u32),
     /// the same whatever the token count
     Fixed(u32, u32),
+}
+
+/// What a callback of the graphics card hands over. A web page may not block,
+/// so this can be awaited; elsewhere `Gpu::wait` runs the callback first.
+struct Later<T>(Arc<Mutex<Handover<T>>>);
+
+struct Handover<T> {
+    value: Option<T>,
+    waiting: Option<Waker>,
+    dropped: bool,
+}
+
+/// The callback's side.
+struct Giver<T>(Arc<Mutex<Handover<T>>>);
+
+fn later<T>() -> (Giver<T>, Later<T>) {
+    let slot = Arc::new(Mutex::new(Handover {
+        value: None,
+        waiting: None,
+        dropped: false,
+    }));
+    (Giver(slot.clone()), Later(slot))
+}
+
+impl<T> Giver<T> {
+    fn give(self, value: T) {
+        self.0.lock().expect("never poisoned").value = Some(value);
+    }
+}
+
+impl<T> Drop for Giver<T> {
+    fn drop(&mut self) {
+        let waiting = {
+            let mut slot = self.0.lock().expect("never poisoned");
+            slot.dropped = true;
+            slot.waiting.take()
+        };
+        if let Some(w) = waiting {
+            w.wake();
+        }
+    }
+}
+
+impl<T> Future for Later<T> {
+    type Output = Result<T>;
+    fn poll(self: Pin<&mut Self>, task: &mut Task<'_>) -> Poll<Self::Output> {
+        let mut slot = self.0.lock().expect("never poisoned");
+        if let Some(v) = slot.value.take() {
+            return Poll::Ready(Ok(v));
+        }
+        if slot.dropped {
+            return Poll::Ready(Err(anyhow!("graphics card stopped responding")));
+        }
+        slot.waiting = Some(task.waker().clone());
+        Poll::Pending
+    }
 }
 
 struct Gpu {
@@ -61,20 +125,23 @@ pub struct GpuModel {
 }
 
 impl Gpu {
-    fn open() -> Result<(Self, String)> {
+    async fn open() -> Result<(Self, String)> {
         let instance = wgpu::Instance::default();
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-            power_preference: wgpu::PowerPreference::HighPerformance,
-            ..Default::default()
-        }))
-        .context("no usable graphics card")?;
+        let adapter = instance
+            .request_adapter(&wgpu::RequestAdapterOptions {
+                power_preference: wgpu::PowerPreference::HighPerformance,
+                ..Default::default()
+            })
+            .await
+            .context("no usable graphics card")?;
         let info = adapter.get_info();
-        let (device, queue) =
-            pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+        let (device, queue) = adapter
+            .request_device(&wgpu::DeviceDescriptor {
                 // Model matrices exceed the portable default limits.
                 required_limits: adapter.limits(),
                 ..Default::default()
-            }))?;
+            })
+            .await?;
         Ok((
             Self {
                 device,
@@ -177,6 +244,7 @@ impl Gpu {
         self.filled(bytemuck::cast_slice(&angles), Use::STORAGE)
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     fn wait(&self) -> Result<()> {
         self.device.poll(wgpu::PollType::Wait {
             submission_index: None,
@@ -187,28 +255,52 @@ impl Gpu {
 
     /// The numbers in `bytes` of a buffer made for reading. It is released
     /// also when the card is too late: a mapped buffer would crash the next use.
-    fn read(
+    async fn read(
         &self,
         buffer: &wgpu::Buffer,
         bytes: impl std::ops::RangeBounds<u64> + Copy,
     ) -> Result<Vec<f32>> {
-        let (tx, rx) = mpsc::channel();
-        buffer.map_async(wgpu::MapMode::Read, bytes, move |r| {
-            let _ = tx.send(r);
-        });
-        let out = self.wait().and_then(|()| {
-            rx.recv().context("graphics card stopped responding")??;
+        let (giver, mapped) = later();
+        buffer.map_async(wgpu::MapMode::Read, bytes, move |r| giver.give(r));
+        let out = async {
+            #[cfg(not(target_arch = "wasm32"))]
+            self.wait()?;
+            mapped.await?.context("the graphics card was lost")?;
             Ok(bytemuck::cast_slice(&buffer.get_mapped_range(bytes)?).to_vec())
-        });
+        }
+        .await;
         buffer.unmap();
         out
+    }
+
+    /// Until everything handed to the card is done.
+    async fn settle(&self) -> Result<()> {
+        #[cfg(not(target_arch = "wasm32"))]
+        return self.wait();
+        #[cfg(target_arch = "wasm32")]
+        {
+            let (giver, done) = later();
+            self.queue.on_submitted_work_done(move || giver.give(()));
+            done.await
+        }
     }
 }
 
 impl GpuModel {
     /// `context` is the most tokens one conversation can hold.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn load(dir: &Path, context: usize, adapter: Option<&Adapter>) -> Result<Self> {
-        let c = Config::load(dir)?;
+        let (config, weights) = (Config::load(dir)?, Checkpoint::open_dir(dir)?);
+        pollster::block_on(Self::build(config, &weights, context, adapter))
+    }
+
+    /// Like `load`, for places that may not block, such as a web page.
+    pub async fn build(
+        c: Config,
+        w: &Checkpoint,
+        context: usize,
+        adapter: Option<&Adapter>,
+    ) -> Result<Self> {
         ensure!(
             context > 0 && context <= c.max_position_embeddings,
             "context of {context} tokens exceeds the model's limit of {}",
@@ -222,8 +314,7 @@ impl GpuModel {
                 .all(|v| v.is_multiple_of(8)),
             "the graphics card engine needs layer sizes that are multiples of 8"
         );
-        let w = Checkpoint::open_dir(dir)?;
-        let (gpu, card) = Gpu::open()?;
+        let (gpu, card) = Gpu::open().await?;
         let largest = 2 * c.vocab_size * h;
         ensure!(
             largest as u64 <= gpu.device.limits().max_storage_buffer_binding_size,
@@ -354,7 +445,7 @@ impl GpuModel {
             let values = gpu.buffer(context * kv_heads * d, store);
             let norm1 = vector(&n("input_layernorm"), h)?;
             let norm2 = vector(&n("post_attention_layernorm"), h)?;
-            let (norms, constants) = (head_norms(&w, &c, i)?, biases(&w, &c, i)?);
+            let (norms, constants) = (head_norms(w, &c, i)?, biases(w, &c, i)?);
             let [q_norm, k_norm] = head_weights(&c, norms.as_ref(), constants.as_ref())
                 .map(|v| gpu.filled(bytemuck::cast_slice(&v), store));
             let near = |slot, kernel: Kernel, from: &wgpu::Buffer, to: &wgpu::Buffer, cached| {
@@ -458,7 +549,7 @@ impl GpuModel {
             layers.push(l);
             // Hand finished uploads to the card so copies do not pile up.
             gpu.queue.submit([]);
-            gpu.wait()?;
+            gpu.settle().await?;
         }
         let last = gpu.buffer(h, store | Use::COPY_DST);
         let last_normed = gpu.buffer(h, store);
@@ -483,11 +574,11 @@ impl GpuModel {
         ];
         let readback = gpu.buffer(c.vocab_size, Use::MAP_READ | Use::COPY_DST);
         gpu.queue.submit([]);
-        gpu.wait()?;
-        if let Some(e) = pollster::block_on(invalid.pop()) {
+        gpu.settle().await?;
+        if let Some(e) = invalid.pop().await {
             return Err(anyhow!("graphics card setup failed: {e}"));
         }
-        if pollster::block_on(memory.pop()).is_some() {
+        if memory.pop().await.is_some() {
             return Err(anyhow!(
                 "not enough graphics memory; try a smaller --context or --device cpu"
             ));
@@ -515,7 +606,13 @@ impl GpuModel {
     }
 
     /// Feed tokens and return the logits that follow the last one.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn forward(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
+        pollster::block_on(self.feed(tokens))
+    }
+
+    /// Like `forward`, for places that may not block, such as a web page.
+    pub async fn feed(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
         ensure!(!tokens.is_empty(), "no tokens to process");
         ensure!(
             tokens.len() <= self.context - self.len,
@@ -565,7 +662,7 @@ impl GpuModel {
             self.gpu.queue.submit([enc.finish()]);
             self.len += n;
         }
-        self.gpu.read(&self.readback, ..)
+        self.gpu.read(&self.readback, ..).await
     }
 
     /// Give up on the next results at once, or wait for them again.
