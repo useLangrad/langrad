@@ -5,6 +5,7 @@ Off until you set it up. Everything is encrypted on your computer before it is w
 ```
 langrad backup setup /Volumes/usb --name laptop   # asks for a passphrase, shows a recovery code once
 langrad backup now
+langrad backup every 24                           # by itself, or off
 langrad backup list
 langrad backup check ID
 langrad backup restore ID --to new-folder
@@ -20,7 +21,8 @@ Saved are chats and notes, corrections, workers with their trained versions, nig
 
 ## Limits
 
-- Snapshots are made when you ask, not by themselves, and each is a full copy.
+- By itself, a snapshot is made only while the window of Langrad is open, and only if something changed. If the disk is not connected, you get a notice and it is tried again every hour.
+- Each snapshot is a full copy and none is deleted by itself. `langrad backup delete ID` makes room.
 - Anyone who sees the folder sees how many snapshots there are, how big they are and when they were made.
 - The key for daily use is in a private file on your computer, not in the system's keychain.
 - The way it uses known encryption methods has not been checked by outside experts.

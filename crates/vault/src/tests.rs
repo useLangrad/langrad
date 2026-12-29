@@ -859,3 +859,50 @@ fn the_passphrase_is_slow_to_try() {
     println!("{rounds} rounds in a second on this computer");
     assert!(crypt::from_passphrase(PASS, "00", 599_999).is_err());
 }
+
+#[test]
+fn snapshots_are_made_by_themselves() {
+    const HOUR: i64 = 3600;
+    let (p, mut v, ..) = setup();
+    let count = |v: &Vault| v.history().unwrap().snapshots.len();
+    let start = 1_000_000;
+    let before = count(&v);
+    assert_eq!(v.tick(start).unwrap(), None);
+    assert_eq!((count(&v), v.timer().unwrap()), (before, None));
+    assert!(error(v.set_timer(Some(0), start)).contains("1 to 720"));
+
+    v.set_timer(Some(24), start).unwrap();
+    say(&v.home, "one more");
+    v.tick(start).unwrap();
+    assert_eq!(count(&v), before + 1);
+    // Not before its time, and nothing new when nothing changed.
+    say(&v.home, "and another");
+    v.tick(start + 23 * HOUR).unwrap();
+    assert_eq!(count(&v), before + 1);
+    v.tick(start + 24 * HOUR).unwrap();
+    v.tick(start + 48 * HOUR).unwrap();
+    assert_eq!(count(&v), before + 2);
+
+    // The disk is away: told once, tried every hour, made when it is back.
+    let (cloud, away) = (p.at("cloud"), p.at("away"));
+    fs::rename(&cloud, &away).unwrap();
+    say(&v.home, "a third");
+    let late = start + 72 * HOUR;
+    assert!(v.tick(late).unwrap().unwrap().contains("not found"));
+    assert_eq!(v.tick(late + 60).unwrap(), None);
+    assert_eq!(v.timer().unwrap().unwrap().next, late + HOUR);
+    assert_eq!(v.tick(late + HOUR).unwrap(), None);
+    assert!(v.timer().unwrap().unwrap().error.is_some());
+    fs::rename(&away, &cloud).unwrap();
+    v.tick(late + 2 * HOUR).unwrap();
+    assert_eq!(count(&v), before + 3);
+    assert_eq!(v.timer().unwrap().unwrap().error, None);
+
+    // The clock was years ahead and is right again.
+    say(&v.home, "a fourth");
+    v.set_timer(Some(24), start + 90_000 * HOUR).unwrap();
+    v.tick(start + 100 * HOUR).unwrap();
+    assert_eq!(count(&v), before + 4);
+    v.set_timer(None, 0).unwrap();
+    assert_eq!(v.timer().unwrap(), None);
+}

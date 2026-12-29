@@ -109,6 +109,18 @@ struct Opened {
     key: Key,
 }
 
+/// A month
+const MOST_HOURS: u32 = 720;
+
+/// Snapshots that are made without asking
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Timer {
+    pub hours: u32,
+    pub next: i64,
+    /// Why the last one failed
+    pub error: Option<String>,
+}
+
 /// This computer's part in a backup.
 pub struct Vault {
     home: PathBuf,
@@ -156,7 +168,8 @@ fn lock(dir: &Path) -> Result<File> {
 fn database(home: &Path) -> Result<Connection> {
     learn::open_private(
         &home.join("vault.db"),
-        &["CREATE TABLE here (
+        &[
+            "CREATE TABLE here (
                one INTEGER PRIMARY KEY CHECK (one = 1),
                vault TEXT NOT NULL,
                folder TEXT NOT NULL,
@@ -172,7 +185,14 @@ fn database(home: &Path) -> Result<Connection> {
                number INTEGER NOT NULL
            );
            -- the snapshots that the data here already contains
-           CREATE TABLE base (id TEXT PRIMARY KEY, vault TEXT NOT NULL);"],
+           CREATE TABLE base (id TEXT PRIMARY KEY, vault TEXT NOT NULL);",
+            "CREATE TABLE timer (
+               one INTEGER PRIMARY KEY CHECK (one = 1),
+               hours INTEGER NOT NULL,
+               next INTEGER NOT NULL,
+               error TEXT
+           );",
+        ],
     )
 }
 
@@ -964,10 +984,70 @@ impl Vault {
         Ok(code)
     }
 
+    /// Make a snapshot by itself every so many hours, or no longer.
+    pub fn set_timer(&self, hours: Option<u32>, now: i64) -> Result<()> {
+        let Some(hours) = hours else {
+            self.db.execute("DELETE FROM timer", [])?;
+            return Ok(());
+        };
+        ensure!(
+            (1..=MOST_HOURS).contains(&hours),
+            "choose 1 to {MOST_HOURS} hours"
+        );
+        self.db.execute(
+            "INSERT OR REPLACE INTO timer VALUES (1, ?1, ?2, NULL)",
+            params![hours, now],
+        )?;
+        Ok(())
+    }
+
+    pub fn timer(&self) -> Result<Option<Timer>> {
+        let t = self
+            .db
+            .query_row("SELECT hours, next, error FROM timer", [], |r| {
+                Ok(Timer {
+                    hours: r.get(0)?,
+                    next: r.get(1)?,
+                    error: r.get(2)?,
+                })
+            })
+            .optional()?;
+        Ok(t)
+    }
+
+    /// Make a snapshot if it is time. After a failure it is tried again every
+    /// hour. Returns the reason of a failure once, not again while it lasts.
+    pub fn tick(&mut self, now: i64) -> Result<Option<String>> {
+        // One program takes the turn, also if several run. A time far ahead
+        // comes from a clock that was wrong.
+        let mine = self.db.execute(
+            "UPDATE timer SET next = ?1 + 3600
+             WHERE next <= ?1 OR next > ?1 + hours * 3600 + 3600",
+            [now],
+        )?;
+        let Some(timer) = self.timer()?.filter(|_| mine == 1) else {
+            return Ok(None);
+        };
+        match self.snapshot(now) {
+            Ok(_) => {
+                self.db.execute(
+                    "UPDATE timer SET next = ?1 + hours * 3600, error = NULL",
+                    [now],
+                )?;
+                Ok(None)
+            }
+            Err(e) => {
+                let why = format!("{e:#}");
+                self.db.execute("UPDATE timer SET error = ?1", [&why])?;
+                Ok(timer.error.is_none().then_some(why))
+            }
+        }
+    }
+
     /// Stop backing up this computer. The snapshots stay in the folder.
     pub fn leave(self) -> Result<()> {
         self.db.execute_batch(
-            "BEGIN IMMEDIATE; DELETE FROM here; DELETE FROM seen; DELETE FROM base; COMMIT;",
+            "BEGIN IMMEDIATE; DELETE FROM here; DELETE FROM seen; DELETE FROM base; DELETE FROM timer; COMMIT;",
         )?;
         Ok(())
     }

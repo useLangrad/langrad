@@ -7,7 +7,7 @@ mod pictures;
 mod records;
 mod sharing;
 
-use crate::{chatting, coding, conditions, download, media, night, teach, watch, workers};
+use crate::{backup, chatting, coding, conditions, download, media, night, teach, watch, workers};
 use anyhow::{Context, Result, ensure};
 use chain::{Watch, node::Network};
 use clap::Args;
@@ -157,6 +157,15 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
             std::process::exit(0);
         });
     }
+    let folder = home.to_path_buf();
+    std::thread::spawn(move || {
+        loop {
+            if let Ok(Some(why)) = backup::tick(&folder) {
+                watch::tell(&format!("The backup was not made: {why}"));
+            }
+            std::thread::sleep(Duration::from_secs(60));
+        }
+    });
     // Look at the watched addresses for as long as Langrad is open.
     let folder = home.to_path_buf();
     std::thread::spawn(move || {
