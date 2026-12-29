@@ -1,7 +1,7 @@
 import { card as coinCard, early } from "./card.js";
 import { addressIn, look, told } from "./chain.js";
 import { RULES, concerns, facts } from "./market.js";
-import { REFUSED, forbidden } from "./limit.js";
+import { REFUSED, forbidden, refused } from "./limit.js";
 import { IN_APP, MODELS } from "./models.js";
 import { seal, unseal } from "./vault.js";
 
@@ -130,6 +130,7 @@ async function forget(id) {
   show();
 }
 
+let warmer = 0; // how often this question is asked again after a refusal
 let pieces; // waits for the pieces of a text
 let answering; // { text, done, fail } for the answer being written on the device
 
@@ -492,7 +493,7 @@ const onDevice = (question, turns, signal, more, data, own) => new Promise((ok, 
     if ((room -= q.length + a.length) < 0) break;
     before.unshift([q, a]);
   }
-  order({ do: "ask", question: { about: data ? `${about}\n\n${own ? "" : RULES}\n${data}` : about, turns: before, question, most, temperature, seed: Math.floor(Math.random() * 2 ** 32) } });
+  order({ do: "ask", question: { about: data ? `${about}\n\n${own ? "" : RULES}\n${data}` : about, turns: before, question, most, temperature: warmer ? 0.7 + 0.2 * warmer : temperature, seed: Math.floor(Math.random() * 2 ** 32) } });
 }).finally(() => { answering = undefined; });
 
 async function ask(question) {
@@ -545,7 +546,15 @@ async function ask(question) {
       }
       if (near()) down();
     } else if (question.length < 120 && talk.turns.at(-1)?.[4]) seen = told(talk.turns.at(-1)[4]); // it goes on about the same address
-    await (where === "server" ? fromServer : fromDevice)(question, talk.turns, stop.signal, more, () => { priced = true; }, seen);
+    const answer = () => (where === "server" ? fromServer : fromDevice)(question, talk.turns, stop.signal, more, () => { priced = true; }, seen);
+    warmer = 0;
+    await answer();
+    while ((free || adult) && refused(text) && warmer < 2) { // another try with freer choice of words
+      stop.signal.throwIfAborted();
+      warmer++;
+      text = "";
+      await answer();
+    }
   } catch (e) {
     if (e.name !== "AbortError") wrong = e.message;
   }

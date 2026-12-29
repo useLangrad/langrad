@@ -60,16 +60,18 @@ pub(crate) enum Marks {
 impl Marks {
     fn of(special: &[(String, u32)]) -> Option<Self> {
         let has = |all: &[&str]| all.iter().all(|t| special.iter().any(|(s, _)| s == t));
-        if has(&["<|im_start|>", "<|im_end|>"]) {
-            return Some(Self::Im);
-        }
         let llama = [
             "<|begin_of_text|>",
             "<|start_header_id|>",
             "<|end_header_id|>",
             "<|eot_id|>",
         ];
-        has(&llama).then_some(Self::Llama3)
+        // First, because models mixed from several can carry both kinds of
+        // marks, and those are still Llama models.
+        if has(&llama) {
+            return Some(Self::Llama3);
+        }
+        has(&["<|im_start|>", "<|im_end|>"]).then_some(Self::Im)
     }
 
     /// Before the first message.
