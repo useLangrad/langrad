@@ -24,6 +24,8 @@ vault = { path = "../../crates/vault" }
 office = { path = "../../crates/office" }
 learn = { path = "../../crates/learn" }
 media = { path = "../../crates/media" }
+share = { path = "../../crates/share" }
+tokens = { path = "../../crates/tokens" }
 tiny_http = "0.12"
 zeroize = "1"
 ureq = "3"

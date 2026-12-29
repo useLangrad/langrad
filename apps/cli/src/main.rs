@@ -5,6 +5,7 @@ mod backup;
 mod builtin;
 mod chatting;
 mod coding;
+mod coins;
 mod conditions;
 mod corrections;
 mod exam;
@@ -14,6 +15,7 @@ mod mind;
 mod night;
 mod office;
 mod schedule;
+mod sharing;
 mod teach;
 mod training;
 mod watch;
@@ -244,6 +246,20 @@ enum Cmd {
         #[command(subcommand)]
         command: watch::Watching,
     },
+    /// Let others talk to a worker through a link, answered by this computer
+    Share(sharing::ShareArgs),
+    /// Talk to a worker that somebody shared
+    Talk {
+        /// The link you were given
+        link: String,
+    },
+    /// Look into tokens on Robinhood Chain by your own rules, or launch a coin
+    Token {
+        #[command(subcommand)]
+        command: coins::Token,
+    },
+    /// Show the workers that people share with everybody right now
+    Network,
     /// Show what workers did, what was refused and what you approved
     Activity {
         /// How many actions to show
@@ -349,6 +365,9 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Night(_)
             | Cmd::Teach(_)
             | Cmd::Office { .. }
+            | Cmd::Share(_)
+            | Cmd::Talk { .. }
+            | Cmd::Token { .. }
             | Cmd::Api {
                 command: api::Api::Serve { .. } | api::Api::Mcp { .. }
             }
@@ -574,14 +593,20 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Automate { command } => automation::run(&home, command, cli.json),
         Cmd::Backup { command } => backup::run(&home, command, cli.json),
         Cmd::Watch { command } => watch::run(&home, command, cli.json),
+        Cmd::Share(args) => sharing::share(&home, &store, &args, cli.json),
+        Cmd::Talk { link } => sharing::talk(&link, cli.json),
+        Cmd::Token { command } => coins::run(&home, &store, command, cli.json),
+        Cmd::Network => sharing::network(cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),
         Cmd::Report { worker } => night::show(&home, &worker, cli.json),
     }
 }
 
-/// Uses the network, and only when asked to install a model that is not built in. The only other place that
-/// does is the crate `chain`, for addresses the user asked to watch.
+/// Uses the network, and only when asked to install a model that is not built
+/// in. The only other places that do are the crates `chain` and `tokens`, for
+/// what the user asked about, and `share`, while the user shares a worker or
+/// talks to a shared one.
 fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
     if let Some(bytes) = builtin::file(m, f) {
         return Ok(Box::new(bytes));
