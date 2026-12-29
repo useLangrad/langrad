@@ -6,9 +6,9 @@ use super::{Gpu, Kernel, Shape, Use, head_weights, run_all};
 use crate::{
     Model,
     adapter::{Adapter, SLOTS, Slot},
-    quant::Format,
+    quant::{Format, for_gpu},
     tensors::Matrix,
-    train::{Example, learned},
+    train::{Example, Slope, learned},
 };
 use anyhow::{Context, Result, anyhow, ensure};
 use std::sync::mpsc;
@@ -29,9 +29,16 @@ pub struct GpuGradients {
     normed: wgpu::Buffer,
     slice: wgpu::Buffer,
     slice_g: wgpu::Buffer,
+    /// The same of the untrained model
+    before: wgpu::Buffer,
+    before_slice: wgpu::Buffer,
     g: wgpu::Buffer,
     forward: Vec<Kernel>,
+    /// `forward` without the add-on
+    untrained: Vec<Kernel>,
     score: Vec<Kernel>,
+    /// Like `score`, against the untrained model instead of a wanted answer
+    stay: Vec<Kernel>,
     backward: Vec<Vec<Kernel>>,
     weights: Vec<wgpu::Buffer>,
     grads: Vec<wgpu::Buffer>,
@@ -54,10 +61,6 @@ impl GpuGradients {
                 .all(|v| v.is_multiple_of(8)),
             "the graphics card trainer needs layer sizes that are multiples of 8"
         );
-        ensure!(
-            model.head.format == Format::Full,
-            "train on the 16 bit model; the result also works with its smaller copies"
-        );
         let (gpu, adapter_name) = Gpu::open()?;
         let largest = 4 * (2 * vocab * h / 4).max(ANSWERS * vocab).max(n * n * heads);
         let allowed = gpu.device.limits().max_storage_buffer_binding_size;
@@ -71,6 +74,22 @@ impl GpuGradients {
         let plain = |source, entry| gpu.pipeline(source, entry, &[]);
         let matmul = plain(include_str!("matmul.wgsl"), "main");
         let matmul_back = plain(include_str!("matmul_back.wgsl"), "main");
+        let small = |source, bits: f64| gpu.pipeline(source, "main", &[("BITS", bits)]);
+        let [forward8, forward4] = [8.0, 4.0].map(|b| small(include_str!("matmul_small.wgsl"), b));
+        let [back8, back4] = [8.0, 4.0].map(|b| small(include_str!("matmul_small_back.wgsl"), b));
+        // Both directions through a frozen matrix, and its weights
+        let frozen = |w: &Matrix| match w.format {
+            Format::Full => (&matmul, &matmul_back, gpu.filled(w.bytes(), Use::STORAGE)),
+            small => {
+                let (forward, back) = if small == Format::Eight {
+                    (&forward8, &back8)
+                } else {
+                    (&forward4, &back4)
+                };
+                let weights = gpu.filled(&for_gpu(w.bytes(), small), Use::STORAGE);
+                (forward, back, weights)
+            }
+        };
         let contract = plain(include_str!("contract.wgsl"), "main");
         let norm = plain(include_str!("norm.wgsl"), "main");
         let norm_back = plain(include_str!("norm_back.wgsl"), "main");
@@ -145,6 +164,8 @@ impl GpuGradients {
         /// How one trained matrix pair connects to its neighbours.
         struct Line<'a> {
             index: usize,
+            matmul: &'a wgpu::ComputePipeline,
+            matmul_back: &'a wgpu::ComputePipeline,
             weights: wgpu::Buffer,
             rows: usize,
             cols: usize,
@@ -182,7 +203,7 @@ impl GpuGradients {
             let op = gpu.op([l.cols as u32, l.rows as u32, 0, 0]);
             let (a, b) = (&weights[2 * l.index], &weights[2 * l.index + 1]);
             [
-                gpu.kernel(&matmul, wide(l.rows), &[&step, &op, l.x, &l.weights, y]),
+                gpu.kernel(l.matmul, wide(l.rows), &[&step, &op, l.x, &l.weights, y]),
                 dense(
                     wide(rank),
                     [1, l.cols, 0, 1, 0, l.cols],
@@ -217,7 +238,7 @@ impl GpuGradients {
             };
             [
                 gpu.kernel(
-                    &matmul_back,
+                    l.matmul_back,
                     Shape::Wide((cols as u32 / 8).div_ceil(64)),
                     &[&op, dy, &l.weights, dx],
                 ),
@@ -273,13 +294,18 @@ impl GpuGradients {
         let mut forward = Vec::new();
         let mut backward = Vec::new();
         for (i, l) in model.layers.iter().enumerate() {
-            let line = |slot: Slot, w: &Matrix, x| Line {
-                index: i * SLOTS + slot as usize,
-                weights: gpu.filled(w.bytes(), store),
-                rows: w.rows,
-                cols: w.cols,
-                x,
-                z: tape(rank),
+            let line = |slot: Slot, w: &Matrix, x| {
+                let (matmul, matmul_back, weights) = frozen(w);
+                Line {
+                    index: i * SLOTS + slot as usize,
+                    matmul,
+                    matmul_back,
+                    weights,
+                    rows: w.rows,
+                    cols: w.cols,
+                    x,
+                    z: tape(rank),
+                }
             };
             let (n1, n2, middle, next) = (tape(h), tape(h), tape(h), tape(h));
             let (q_raw, q, mixed) = (tape(heads * d), tape(heads * d), tape(heads * d));
@@ -426,25 +452,42 @@ impl GpuGradients {
         let logits = gpu.buffer(ANSWERS * vocab, store);
         let targets = gpu.buffer(n, store | Use::COPY_DST);
         let losses = gpu.buffer(n, store | Use::COPY_SRC);
-        let head = gpu.filled(model.head.bytes(), store);
+        let before = gpu.buffer(n * h, store | Use::COPY_SRC | Use::COPY_DST);
+        let before_slice = gpu.buffer(ANSWERS * h, store | Use::COPY_DST);
+        let before_logits = gpu.buffer(ANSWERS * vocab, store);
+        // Only add-ons use the small dense kernel.
+        let base = forward.iter().filter(|k| k.pipeline != contract);
+        let untrained: Vec<Kernel> = base.cloned().collect();
+        let (matmul, matmul_back, head) = frozen(&model.head);
+        let keep = plain(include_str!("keep.wgsl"), "main");
         let head_op = gpu.op([h as u32, vocab as u32, 0, 0]);
         let vocab_op = gpu.op([vocab as u32, 0, 0, 0]);
+        let read_head = |from: &wgpu::Buffer, to: &wgpu::Buffer| {
+            gpu.kernel(matmul, wide(vocab), &[&step, &head_op, from, &head, to])
+        };
+        let head_back = gpu.kernel(
+            matmul_back,
+            Shape::Wide((h as u32 / 8).div_ceil(64)),
+            &[&head_op, &logits, &head, &slice_g],
+        );
         let score = vec![
-            gpu.kernel(
-                &matmul,
-                wide(vocab),
-                &[&step, &head_op, &slice, &head, &logits],
-            ),
+            read_head(&slice, &logits),
             gpu.kernel(
                 &score_loss,
                 one,
                 &[&vocab_op, &tune, &targets, &logits, &losses],
             ),
+            head_back.clone(),
+        ];
+        let stay = vec![
+            read_head(&slice, &logits),
+            read_head(&before_slice, &before_logits),
             gpu.kernel(
-                &matmul_back,
-                Shape::Wide((h as u32 / 8).div_ceil(64)),
-                &[&head_op, &logits, &head, &slice_g],
+                &keep,
+                one,
+                &[&vocab_op, &tune, &before_logits, &logits, &losses],
             ),
+            head_back,
         ];
         let floats: usize = adapter.parts().iter().map(|p| p.len()).sum();
         let readback = gpu.buffer(floats.max(n), Use::MAP_READ | Use::COPY_DST);
@@ -470,9 +513,13 @@ impl GpuGradients {
             normed,
             slice,
             slice_g,
+            before,
+            before_slice,
             g,
             forward,
+            untrained,
             score,
+            stay,
             backward,
             weights,
             grads,
@@ -500,82 +547,129 @@ impl GpuGradients {
         self.gpu.queue.submit([enc.finish()]);
     }
 
+    fn upload(&self, adapter: &Adapter) {
+        for (buffer, part) in self.weights.iter().zip(adapter.parts()) {
+            let queue = &self.gpu.queue;
+            queue.write_buffer(buffer, 0, bytemuck::cast_slice(part));
+        }
+    }
+
+    fn set_count(&self, n: usize) {
+        let words = [0, n as u32, 0, 0];
+        let queue = &self.gpu.queue;
+        queue.write_buffer(&self.step, 0, bytemuck::cast_slice(&words));
+    }
+
+    /// Reads an example and scores its answer, leaving the gradient at the
+    /// final hidden states in `g`.
+    fn score(&self, model: &Model, e: &Example, weight: f32, stay: bool) {
+        let queue = &self.gpu.queue;
+        let row = 4 * model.config.hidden_size as u64;
+        let n = e.tokens.len() - 1;
+        let x: Vec<f32> = e.tokens[..n]
+            .iter()
+            .flat_map(|t| model.embed.row(*t as usize))
+            .collect();
+        queue.write_buffer(&self.inputs, 0, bytemuck::cast_slice(&x));
+        let wanted = &e.tokens[e.answer_from..];
+        queue.write_buffer(&self.targets, 0, bytemuck::cast_slice(wanted));
+        self.set_count(n);
+        if stay {
+            self.submit(|enc| {
+                run_all(enc, &self.untrained, n);
+                enc.copy_buffer_to_buffer(&self.normed, 0, &self.before, 0, n as u64 * row);
+            });
+        }
+        self.submit(|enc| {
+            run_all(enc, &self.forward, n);
+            enc.clear_buffer(&self.g, 0, None);
+        });
+        for first in (0..wanted.len()).step_by(ANSWERS) {
+            let count = ANSWERS.min(wanted.len() - first);
+            let at = (e.answer_from - 1 + first) as u64 * row;
+            let size = count as u64 * row;
+            self.set_count(count);
+            let tune = [first as u32, weight.to_bits(), 0, 0];
+            queue.write_buffer(&self.tune, 0, bytemuck::cast_slice(&tune));
+            self.submit(|enc| {
+                enc.copy_buffer_to_buffer(&self.normed, at, &self.slice, 0, size);
+                enc.copy_buffer_to_buffer(&self.before, at, &self.before_slice, 0, size);
+                run_all(enc, if stay { &self.stay } else { &self.score }, count);
+                enc.copy_buffer_to_buffer(&self.slice_g, 0, &self.g, at, size);
+            });
+        }
+    }
+
+    /// Loss of the example scored last, summed over its answer.
+    fn total(&self, e: &Example) -> Result<f64> {
+        let answers = e.tokens.len() - e.answer_from;
+        self.submit(|enc| {
+            enc.copy_buffer_to_buffer(&self.losses, 0, &self.readback, 0, 4 * answers as u64);
+        });
+        Ok(self.read(answers)?.iter().map(|v| f64::from(*v)).sum())
+    }
+
+    fn check(&self, model: &Model, examples: &[Example]) -> Result<usize> {
+        ensure!(
+            examples.iter().all(|e| e.tokens.len() <= self.max_tokens),
+            "a training example is longer than the {} tokens set aside",
+            self.max_tokens
+        );
+        learned(model, examples)
+    }
+
+    /// Same result as `crate::train::losses`.
+    pub fn losses(
+        &self,
+        model: &Model,
+        adapter: &Adapter,
+        examples: &[Example],
+    ) -> Result<Vec<f32>> {
+        self.check(model, examples)?;
+        self.upload(adapter);
+        let one = |e: &Example| {
+            self.score(model, e, 1.0, false);
+            Ok((self.total(e)? / (e.tokens.len() - e.answer_from) as f64) as f32)
+        };
+        examples.iter().map(one).collect()
+    }
+
     /// Same result as `crate::train::gradients`.
     pub fn gradients(
         &self,
         model: &Model,
         adapter: &Adapter,
         batch: &[Example],
-    ) -> Result<(f32, Adapter)> {
-        let count = learned(model, batch)?;
-        ensure!(
-            batch.iter().all(|e| e.tokens.len() <= self.max_tokens),
-            "a training example is longer than the {} tokens set aside",
-            self.max_tokens
-        );
-        let queue = &self.gpu.queue;
-        for (buffer, part) in self.weights.iter().zip(adapter.parts()) {
-            queue.write_buffer(buffer, 0, bytemuck::cast_slice(part));
-        }
+        keep: &[Example],
+    ) -> Result<Slope> {
+        self.upload(adapter);
         self.submit(|enc| {
             for g in &self.grads {
                 enc.clear_buffer(g, 0, None);
             }
         });
-        let row = 4 * model.config.hidden_size as u64;
-        let mut total = 0f64;
-        for e in batch {
-            let n = e.tokens.len() - 1;
-            let x: Vec<f32> = e.tokens[..n]
-                .iter()
-                .flat_map(|t| model.embed.row(*t as usize))
-                .collect();
-            queue.write_buffer(&self.inputs, 0, bytemuck::cast_slice(&x));
-            queue.write_buffer(
-                &self.targets,
-                0,
-                bytemuck::cast_slice(&e.tokens[e.answer_from..]),
-            );
-            let set_count = |n: usize| {
-                queue.write_buffer(&self.step, 0, bytemuck::cast_slice(&[0, n as u32, 0, 0]));
-            };
-            set_count(n);
-            self.submit(|enc| {
-                run_all(enc, &self.forward, n);
-                enc.clear_buffer(&self.g, 0, None);
-            });
-            let answers = e.tokens.len() - e.answer_from;
-            for first in (0..answers).step_by(ANSWERS) {
-                let size = ANSWERS.min(answers - first);
-                let at = (e.answer_from - 1 + first) as u64 * row;
-                set_count(size);
-                let weight = 1.0 / count as f32;
-                queue.write_buffer(
-                    &self.tune,
-                    0,
-                    bytemuck::cast_slice(&[first as u32, weight.to_bits(), 0, 0]),
-                );
-                self.submit(|enc| {
-                    enc.copy_buffer_to_buffer(&self.normed, at, &self.slice, 0, size as u64 * row);
-                    run_all(enc, &self.score, size);
-                    enc.copy_buffer_to_buffer(&self.slice_g, 0, &self.g, at, size as u64 * row);
-                });
+        let mean = |examples: &[Example], stay: bool| -> Result<f32> {
+            let count = self.check(model, examples)?;
+            let mut total = 0f64;
+            for e in examples {
+                self.score(model, e, 1.0 / count as f32, stay);
+                let n = e.tokens.len() - 1;
+                self.set_count(n);
+                // One submission per layer keeps each well under the time limit
+                // some systems put on graphics work.
+                for layer in &self.backward {
+                    self.submit(|enc| run_all(enc, layer, n));
+                }
+                total += self.total(e)?;
             }
-            set_count(n);
-            // One submission per layer keeps each well under the time limit
-            // some systems put on graphics work.
-            for layer in &self.backward {
-                self.submit(|enc| run_all(enc, layer, n));
-            }
-            self.submit(|enc| {
-                enc.copy_buffer_to_buffer(&self.losses, 0, &self.readback, 0, 4 * answers as u64);
-            });
-            total += self
-                .read(answers)?
-                .iter()
-                .map(|v| f64::from(*v))
-                .sum::<f64>();
-        }
+            Ok((total / count as f64) as f32)
+        };
+        let loss = mean(batch, false)?;
+        let drift = if keep.is_empty() {
+            0.0
+        } else {
+            mean(keep, true)?
+        };
         let mut grads = adapter.zeros_like();
         let mut floats = 0;
         self.submit(|enc| {
@@ -592,6 +686,6 @@ impl GpuGradients {
             part.copy_from_slice(head);
             rest = tail;
         }
-        Ok(((total / count as f64) as f32, grads))
+        Ok(Slope { loss, drift, grads })
     }
 }
