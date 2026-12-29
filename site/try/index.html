@@ -3,35 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Try Langrad in the browser</title>
-<meta name="description" content="A very small AI that runs inside this page. Nothing you write leaves your device.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Ask an AI · Langrad</title>
+<meta name="description" content="Ask an open AI model, Qwen3.8 27B, a question on the website of Langrad.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
-<header><a href="../"><img src="icon.svg" alt="">Langrad</a><p id="state" role="status">Starting</p></header>
+<header><a href="../"><img src="icon.svg" alt="">Langrad</a><p id="state" role="status">Ready</p></header>
 <main id="scroll">
 <section id="begin">
-<h1>A tiny AI, <span>inside this page.</span></h1>
-<p class="lead">Langrad Tiny is our own model. It runs on your device, and nothing you write leaves it.</p>
+<h1>Ask an AI, <span>right here.</span></h1>
+<p class="lead">This is Qwen3.8 27B, an open model, on a server. In the app, workers run on your own computer.</p>
 <div id="ideas" role="group" aria-label="Questions to try">
-<button type="button" disabled>What is the capital of Japan?</button>
-<button type="button" disabled>What is 48 + 37?</button>
-<button type="button" disabled>What is a crypto wallet?</button>
-<button type="button" disabled>What is Bitcoin mining?</button>
+<button type="button">What is the capital of Japan?</button>
+<button type="button">Who is Elon Musk?</button>
+<button type="button">What is a crypto wallet?</button>
+<button type="button">Write a short poem about the sea.</button>
 </div>
-<p class="note">It has only 5 million weights. It knows simple facts, capitals, sums, some crypto basics and short Rust fixes, and gets some of these wrong. It cannot see prices or news, and anything else gets a wrong or meaningless answer.</p>
+<p class="note">It has no internet, so it cannot see prices or news. It can be wrong, so check what matters. What you write is sent to Cloudflare, where the model runs, and we do not keep it. To teach a model on your own device, <a href="../teach/">go here</a>.</p>
 </section>
 <div id="talk" role="log"></div>
 </main>
 <form id="form">
 <div id="box">
-<textarea id="question" rows="1" aria-label="Your question" placeholder="Ask something"></textarea>
-<button id="go" disabled>Send</button>
+<textarea id="question" rows="1" maxlength="2000" aria-label="Your question" placeholder="Ask something"></textarea>
+<button id="go">Send</button>
 </div>
-<p class="note">Very small, so often wrong. For bigger models, <a href="../#download">get the app</a>.</p>
+<p class="note">Answers come from a server and can be wrong. For an AI on your own computer, <a href="../#download">get the app</a>.</p>
 </form>
 <script src="page.js"></script>
 </body>

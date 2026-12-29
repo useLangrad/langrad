@@ -1,66 +1,68 @@
 const $ = (id) => document.getElementById(id);
 const turns = [];
-let busy = false;
-let now; // the question being answered, and where its answer goes
+let stop; // ends the answer that is being written
 
+const down = () => { $("scroll").scrollTop = $("scroll").scrollHeight; };
 const line = (look, text) => {
   const p = document.createElement("p");
   p.className = look;
   p.textContent = text;
   $("talk").append(p);
-  $("scroll").scrollTop = $("scroll").scrollHeight;
+  down();
   return p;
 };
 
 const working = (on) => {
-  busy = on;
   $("go").textContent = on ? "Stop" : "Send";
+  $("state").textContent = on ? "Answering" : "Ready";
 };
 
-const worker = new Worker("worker.js");
-worker.onerror = (e) => { $("state").textContent = "This browser cannot run the model"; line("wrong", e.message || "The engine did not start."); };
-worker.onmessage = ({ data: m }) => {
-  if (m.percent !== undefined) $("state").textContent = `Loading the model: ${m.percent}% of ${Math.round(m.bytes / 1e6)} MB`;
-  if (m.ready) {
-    $("state").textContent = "Ready, on this device";
-    for (const b of document.querySelectorAll("button")) b.disabled = false;
-    $("question").focus();
+async function ask(question) {
+  stop = new AbortController();
+  working(true);
+  line("you", question);
+  const p = line("it", "");
+  try {
+    const reply = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, turns: turns.slice(-6) }),
+      signal: stop.signal,
+    });
+    if (!reply.ok) throw new Error((await reply.text()).slice(0, 300));
+    for (const reader = reply.body.pipeThrough(new TextDecoderStream()).getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      p.textContent += value;
+      down();
+    }
+    if (!p.textContent) throw new Error("No answer came. Try again.");
+  } catch (e) {
+    if (e.name !== "AbortError") line("wrong", e instanceof TypeError ? "No connection to the server. Try again." : e.message);
   }
-  if (m.text) {
-    now.p.textContent += m.text;
-    $("scroll").scrollTop = $("scroll").scrollHeight;
-  }
-  if (m.done) {
-    turns.push([now.question, now.p.textContent]);
-    $("state").textContent = `Ready · ${m.speed.toFixed(0)} word pieces a second`;
-    working(false);
-  }
-  if (m.error) {
-    line("wrong", m.error);
-    working(false);
-  }
-};
+  if (p.textContent) turns.push([question, p.textContent]);
+  else p.remove();
+  stop = undefined;
+  working(false);
+}
 
 $("form").onsubmit = (e) => {
   e.preventDefault();
-  if (busy) return worker.postMessage({ stop: true });
+  if (stop) return stop.abort();
   const question = $("question").value.trim();
-  if (!question || $("go").disabled) return;
+  if (!question) return;
   $("question").value = "";
   $("begin").hidden = true;
-  line("you", question);
-  now = { question, p: line("it", "") };
-  $("state").textContent = "Reading the question";
-  working(true);
-  worker.postMessage({ about: "", turns, question, most: 512, seed: Math.floor(Math.random() * 2 ** 32) });
+  ask(question);
 };
 $("question").onkeydown = (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
-    if (!busy) $("form").requestSubmit();
+    if (!stop) $("form").requestSubmit();
   }
 };
 for (const idea of $("ideas").children) idea.onclick = () => {
   $("question").value = idea.textContent;
   $("form").requestSubmit();
 };
+$("question").focus();
