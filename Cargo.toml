@@ -1,9 +1,10 @@
 [workspace]
 resolver = "3"
-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "crates/chain", "crates/gateway", "crates/vault", "crates/automate", "crates/office", "crates/media", "apps/cli", "apps/desktop", "apps/web", "apps/teach"]
+members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "crates/chain", "crates/gateway", "crates/vault", "crates/automate", "crates/office", "crates/media", "crates/share", "crates/tokens", "apps/cli", "apps/desktop", "apps/web", "apps/teach", "apps/talk"]
 # The window has many dependencies; build it with -p desktop. The page for
-# browsers is built by tools/web.sh, and the one for teaching by tools/teach.sh.
-default-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "crates/chain", "crates/gateway", "crates/vault", "crates/automate", "crates/office", "crates/media", "apps/cli"]
+# browsers is built by tools/web.sh, the one for teaching by tools/teach.sh, and
+# the one for talking to shared workers by tools/talk.sh.
+default-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "crates/chain", "crates/gateway", "crates/vault", "crates/automate", "crates/office", "crates/media", "crates/share", "crates/tokens", "apps/cli"]
 
 [workspace.package]
 version = "0.7.2"
