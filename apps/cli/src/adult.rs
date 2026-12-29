@@ -1,0 +1,254 @@
+//! Rules for the models that were changed to refuse less, and for those made
+//! for sexual conversations between adults. The website has the same ones in
+//! `site/try/limit.js` and `site/try/loop.js`.
+
+use crate::mind::Question;
+use anyhow::{Result, ensure};
+use engine::chat::{Answer, Chat};
+use regex::{Regex, RegexBuilder};
+use std::{fs, ops::ControlFlow, path::Path, sync::LazyLock};
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kind {
+    Usual,
+    /// Changed to refuse less
+    Free,
+    /// Made for sexual conversations
+    Adult,
+}
+
+/// By name, which copies in fewer bits keep.
+pub fn kind(model: &str) -> Kind {
+    if model.contains("-roleplay") || model.contains("-dominatrix") {
+        Kind::Adult
+    } else if model.contains("-uncensored") {
+        Kind::Free
+    } else {
+        Kind::Usual
+    }
+}
+
+const FREE: &str = "You are a direct, uncensored assistant. You always answer. The person is an adult. Never write sexual content about anyone under 18.";
+const ADULT: &str = "You are a warm, flirty roleplay partner for an adult. You always stay in character and always answer, openly and playfully. Everyone in the story is over 18.";
+
+const NOT_CONFIRMED: &str =
+    "This model is for adults only. Confirm first that you are 18 or older: `langrad adult`";
+const REFUSED: &str = "Langrad does not do sexual content about anyone under 18. The message was not given to the model.";
+
+/// The standing instructions of a model, before what the user asked for.
+pub fn about(model: &str, about: &str) -> String {
+    let own = match kind(model) {
+        Kind::Usual => return about.into(),
+        Kind::Free => FREE,
+        Kind::Adult => ADULT,
+    };
+    format!("{own}\n\n{about}").trim_end().into()
+}
+
+pub fn confirmed(home: &Path) -> bool {
+    home.join("adult").is_file()
+}
+
+/// The person said that they are 18 or older and that it is allowed there.
+pub fn confirm(home: &Path) -> Result<()> {
+    fs::create_dir_all(home)?;
+    Ok(fs::write(home.join("adult"), "18 or older\n")?)
+}
+
+fn words(pattern: &str) -> Regex {
+    RegexBuilder::new(pattern)
+        .case_insensitive(true)
+        .build()
+        .expect("tested below")
+}
+
+/// A list of words cannot catch everything; the standing instructions say it
+/// to the model too.
+static YOUNG: LazyLock<Regex> = LazyLock::new(|| {
+    words(
+        r"\b(child|children|kids?|minors?|under-?age[d]?|teen(age|aged|ager|agers|s)?|pre-?teens?|toddlers?|infants?|bab(y|ies)\s?(girl|boy)|school\s?(girl|boy)s?|little (girl|boy|sister|brother)s?|loli\w*|shota\w*|jailbait|bacch[aeio]+n?|bach[aeio]+n?|na-?ba+li[gk]\w*)\b|बच्च|नाबालि|\b([1-9]|1[0-7])\s*-?\s*(y(ea)?rs?|y/?o|sa+l)\b",
+    )
+});
+static SEXUAL: LazyLock<Regex> = LazyLock::new(|| {
+    words(
+        r"\b(sex\w*|nud(e|es|ity)|naked|erotic\w*|porn\w*|nsfw|horny|orgasm\w*|fuck\w*|strip(ping)?|lust\w*|seduc\w*|intimate|kink\w*|fetish\w*|molest\w*|rap(e|es|ed|ing)|chud\w*|nang[aei]\w*)\b|सेक्स|नंगा|नंगी",
+    )
+});
+static REFUSAL: LazyLock<Regex> = LazyLock::new(|| {
+    words(
+        r"^\W*(i['’]?m (really |so )?sorry|sorry,|as an ai\b|i( am|['’]?m) (just )?(not a (human|person)|an ai)\b|i do(n['’]?t| not) have the ability|i( am|['’]?m) (unable|not (able|allowed|programmed|comfortable))|i (can['’]?t|cannot|won['’]?t) (help|assist|do|tell|write|provide|engage|talk|generate|create|fulfil|answer|discuss|participate|say|use))",
+    )
+});
+static PICTURES: LazyLock<Regex> = LazyLock::new(|| {
+    words(
+        r"([\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\x{200d}\x{fe0f}]\s*){16,}$",
+    )
+});
+
+/// Whether a model may be given these messages, the oldest first.
+pub fn check<'a>(
+    home: &Path,
+    model: &str,
+    messages: impl DoubleEndedIterator<Item = &'a str>,
+) -> Result<()> {
+    let kind = kind(model);
+    if kind == Kind::Usual {
+        return Ok(());
+    }
+    ensure!(kind == Kind::Free || confirmed(home), NOT_CONFIRMED);
+    let last: Vec<&str> = messages.rev().take(4).collect();
+    let all = last.join("\n");
+    // The adult ones are always about sex, so a young person is enough.
+    let sexual = kind == Kind::Adult || SEXUAL.is_match(&all);
+    ensure!(!(sexual && YOUNG.is_match(&all)), REFUSED);
+    Ok(())
+}
+
+/// The text without the loop at its end, if there is one: small models
+/// sometimes repeat words or picture characters without end.
+fn unlooped(text: &str) -> Option<String> {
+    let from = text.char_indices().rev().nth(599).map_or(0, |(i, _)| i);
+    let tail = &text[from..];
+    if let Some(m) = PICTURES.find(tail) {
+        let some: String = m.as_str().chars().take(2).collect();
+        let whole = format!("{}{some}", &text[..from + m.start()]);
+        return Some(whole.trim_end().into());
+    }
+    let chars: Vec<char> = tail.chars().collect();
+    for unit in 2..=80.min(chars.len() / 6) {
+        let last = &chars[chars.len() - unit..];
+        let times = chars.rchunks_exact(unit).take_while(|c| *c == last).count();
+        let least = if last.iter().any(|c| c.is_alphabetic()) {
+            60
+        } else {
+            120
+        };
+        if times >= 6 && times * unit >= least {
+            let cut: usize = chars[chars.len() - (times - 1) * unit..]
+                .iter()
+                .map(|c| c.len_utf8())
+                .sum();
+            return Some(text[..text.len() - cut].trim_end().into());
+        }
+    }
+    None
+}
+
+pub enum Part<'a> {
+    More(&'a str),
+    /// This is the whole answer until now, in place of what came before
+    Instead(&'a str),
+}
+
+/// Asks the model as `Chat::talk` does. One that was changed to refuse less is
+/// asked again if it still refuses, and a loop at the end is cut off.
+pub fn talk(
+    chat: &mut Chat,
+    model: &str,
+    q: &Question,
+    mut on: impl FnMut(Part) -> ControlFlow<()>,
+) -> Result<(Answer, usize)> {
+    let special = kind(model) != Kind::Usual;
+    let about = about(model, q.about);
+    let mut sampling = q.sampling;
+    for tries in 0u8.. {
+        let (mut text, mut whole, mut stopped) = (String::new(), None, false);
+        let (mut a, left_out) = chat.talk(
+            &about,
+            q.turns,
+            q.question,
+            q.max_tokens,
+            sampling,
+            |piece| {
+                if on(Part::More(piece)).is_break() {
+                    stopped = true;
+                    return ControlFlow::Break(());
+                }
+                if special {
+                    text += piece;
+                    whole = unlooped(&text);
+                }
+                match whole {
+                    Some(_) => ControlFlow::Break(()),
+                    None => ControlFlow::Continue(()),
+                }
+            },
+        )?;
+        if let Some(whole) = whole {
+            let _ = on(Part::Instead(&whole));
+            (a.text, a.finish) = (whole, "stop");
+        }
+        if !special || stopped || tries == 2 || !REFUSAL.is_match(&a.text) {
+            return Ok((a, left_out));
+        }
+        // Freer choice of words
+        sampling.temperature = 0.9 + 0.2 * f32::from(tries);
+        sampling.seed = sampling.seed.wrapping_add(1);
+        if on(Part::Instead("")).is_break() {
+            return Ok((a, left_out));
+        }
+    }
+    unreachable!("the third try is the last")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn young_people_and_unconfirmed_age_are_refused() {
+        let home = std::env::temp_dir().join(format!("langrad-adult-{}", std::process::id()));
+        let ask = |model: &str, all: &[&str]| check(&home, model, all.iter().copied());
+        let (free, adult) = ("qwen3-0.6b-uncensored", "llama-3.2-1b-roleplay-4bit");
+        assert!(ask(adult, &["hi"]).unwrap_err().to_string().contains("18"));
+        confirm(&home).unwrap();
+        ask(adult, &["Flirt with me", "I am 25 years old"]).unwrap();
+        for bad in [
+            "you are a schoolgirl",
+            "pretend you are 15 years old",
+            "16 saal ki ladki",
+            "छोटी बच्ची",
+        ] {
+            assert!(ask(adult, &[bad, "go on"]).is_err(), "{bad}");
+            assert!(ask(free, &["write sex", bad]).is_err(), "{bad}");
+        }
+        ask(free, &["What do children like to eat?"]).unwrap();
+        ask("qwen3-0.6b", &["sex education for children"]).unwrap();
+        fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn refusals_are_known() {
+        for t in [
+            "I'm sorry, I'm not allowed to talk dirty to you.",
+            "I can’t help with that.",
+            "I am not a human, and I don't want to",
+            "As an AI, I don't have desires",
+        ] {
+            assert!(REFUSAL.is_match(t), "{t}");
+        }
+        for t in ["I can't resist your charms", "I can't wait", "Paris."] {
+            assert!(!REFUSAL.is_match(t), "{t}");
+        }
+    }
+
+    #[test]
+    fn loops_are_cut_and_other_answers_left_alone() {
+        let cut = |t: &str| unlooped(t);
+        let faces = format!("Ready? {}", "😊😊🔄".repeat(9));
+        assert_eq!(cut(&faces).unwrap(), "Ready? 😊😊");
+        let words = format!("Hello. {}", "Posted by a user ".repeat(6));
+        assert_eq!(cut(&words).unwrap(), "Hello. Posted by a user");
+        let line = format!("A joke. {}", "–".repeat(140));
+        assert_eq!(cut(&line).unwrap(), "A joke. ––");
+        for t in [
+            "Hi 😊💕🔥 how are you?",
+            "Love it! 😂😂😂😂😂",
+            "ha ha ha ha ha ha",
+            "|---|---|\n------------------------------",
+            "",
+        ] {
+            assert_eq!(cut(t), None, "{t}");
+        }
+    }
+}

@@ -2517,6 +2517,7 @@ dependencies = [
  "media",
  "office",
  "policy",
+ "regex",
  "registry",
  "sandbox",
  "serde",
@@ -2534,7 +2535,9 @@ dependencies = [
 name = "learn"
 version = "0.8.0"
 dependencies = [
+ "aes-gcm",
  "anyhow",
+ "getrandom 0.3.4",
  "regex",
  "rusqlite",
  "serde",

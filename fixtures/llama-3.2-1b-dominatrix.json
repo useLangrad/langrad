@@ -1,0 +1,99 @@
+{
+  "name": "llama-3.2-1b-dominatrix",
+  "license": "Llama 3.2 Community License",
+  "source": "https://langrad.com/models/llama-3.2-1b-dominatrix-4bit",
+  "revision": "26a9e3fa444bfcb3ebba1d88b287d9b0f1e9e5c0",
+  "files": [
+    {
+      "path": "config.json",
+      "parts": [
+        "5b8eb82283660aa13802f5007ee2405e.bin"
+      ],
+      "size": 895,
+      "sha256": "5b8eb82283660aa13802f5007ee2405e98517a9a8bc6ed64cfd2c73eb8a0a4da"
+    },
+    {
+      "path": "tokenizer.json",
+      "parts": [
+        "95c77120153b6d809e449b3ae0d2bfaf.bin"
+      ],
+      "size": 17210673,
+      "sha256": "95c77120153b6d809e449b3ae0d2bfaf9982945c182ff6256cb8df073a426ce2"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "parts": [
+        "b17d16f1c683c49b88d6c763a9a2d935.bin"
+      ],
+      "size": 55299,
+      "sha256": "b17d16f1c683c49b88d6c763a9a2d93595df0330ce66ceefdb53f50ee697d288"
+    },
+    {
+      "path": "model.safetensors",
+      "parts": [
+        "99fe0e2f02b42bde3d653ac923f2eeed.bin",
+        "ba670e823f008a592be566a27586bb50.bin",
+        "77a0e33d35315622682988143b38d4bd.bin",
+        "ad5a7027d09de0af7a3a5c4df76b128c.bin",
+        "19535feb3f3866e4d30bc9f9c9d33035.bin",
+        "1d535c17bead1cc8b2328519e3d10473.bin",
+        "341e4426d12e6b3e490ff027171759ee.bin",
+        "035bb4184d82e2c1a936979da57ae1a6.bin",
+        "ac9ce737e737438a8db2086d8f919982.bin",
+        "aebcc2daa42da61c6192339cab39bf49.bin",
+        "dcb7be81e4e3076e5249623abde74e8e.bin",
+        "abdb65ca09a3b917259c170af70b4af5.bin",
+        "37b9ec6b155406bdab2cad01cd4dbca6.bin",
+        "9cb0eee6932b7bf21303cf9bfda19f2b.bin",
+        "9d74c5128be4ef4c3bdb80f1fd2365ab.bin",
+        "02d694704d5195d80a9791947e4d0d01.bin",
+        "eb0b6e988ee0b23492a604063a2a5971.bin",
+        "72189ccd99b1d864ebb67a94de0d7a39.bin",
+        "51c03f8757ff06393db1c16510f6eb57.bin",
+        "6cf34f3d87e6ebad9ca8c3e086a50f47.bin",
+        "ff770ca9f273526eb2811a97710d831d.bin",
+        "f4904ca36d1e90811bd32df67ff8c12d.bin",
+        "2028781f72f7544019eec0634a941517.bin",
+        "7e9e914820c259f4897fc3fad34a223a.bin",
+        "1919a8e565d9bc288c40ef43acdc6606.bin",
+        "25042d24654f8c16db30846ca94f10f6.bin",
+        "6d725593402a44ac34edcbfaf796f749.bin",
+        "b0a8caea2a32bb2f8e996aaa42caef2c.bin",
+        "63688c5cda25c4eef3d16ea4e24c84aa.bin",
+        "b6fe3fe3bd68c46e7f50bc58cca6c061.bin",
+        "13b0f14d814647bcc727698a9d494832.bin",
+        "984c523f04dbd704bccf19ce0c645408.bin",
+        "badd2fff92689c24cee334ff8fa268da.bin",
+        "e7a2267b81501c8c607f96092d142898.bin",
+        "206eb6e92265fbbb99fe3160f134522a.bin",
+        "472d113c9ca054a070a70e75845012d7.bin",
+        "d7e54414e23b3b3d35eb81dabdbb5f2d.bin",
+        "5a643384349e55d12ed206eeb8a63b10.bin",
+        "9bcd370f3b03d6481030ffe41d59baac.bin",
+        "4ce522d9578a4fcda011164526e294be.bin",
+        "cb8324b3b2848c82953a88e4e18829a8.bin",
+        "072591b5418484bb313ead5043b4925a.bin",
+        "d3c98e859af615c256e3fbfecf8b3094.bin",
+        "58fb88c0757d60b9c220b70e6f66368b.bin"
+      ],
+      "size": 1105695840,
+      "sha256": "d727fed56e3ac4b6782315c314b323767eaffa9ae5072cad57208eb111e76c38"
+    },
+    {
+      "path": "LICENSE.txt",
+      "parts": [
+        "LICENSE.txt"
+      ],
+      "size": 7892,
+      "sha256": "66610cb47db17e099495ab8976a370b35bdceecebe49f2a47f8181b575b5098f"
+    },
+    {
+      "path": "Notice.txt",
+      "parts": [
+        "Notice.txt"
+      ],
+      "size": 116,
+      "sha256": "3bc2d1a6b360a03d172058198631b931c9aadf01650892fb0d25b93c6b8f0025"
+    }
+  ]
+}

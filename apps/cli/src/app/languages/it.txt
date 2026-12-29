@@ -332,3 +332,16 @@ Nessun assistente ha ancora una versione addestrata.
 A questo indirizzo non c’è alcun registro.
 Non è stato firmato nulla in 15 minuti. Non è stato registrato nulla.
 Guarda nel tuo portafoglio se è andata a buon fine. Poi riprova: Langrad controlla prima e non registra due volte.
+Questo modello è fatto per conversazioni sessuali tra adulti. Conferma di avere almeno 18 anni e che sia consentito dove vivi. Tutto resta su questo computer. I contenuti sessuali su persone sotto i 18 anni sono bloccati.
+Ho almeno 18 anni
+Questo modello è solo per adulti. Conferma nella pagina Modelli di avere almeno 18 anni.
+Langrad non fa contenuti sessuali su persone sotto i 18 anni. Il messaggio non è stato dato al modello.
+Che cosa ha visto il modello
+Tu vedi
+Salvato su questo computer
+Il modello vede
+Cifrato con AES-256. La chiave è in un file separato su questo computer, quindi una copia delle sole chat non si può leggere.
+Un modello non vede lettere, ma questi pezzi numerati. Tutto è avvenuto su questo computer.
+Gioco di ruolo e flirt, 18+, meglio in inglese e spagnolo. Mescolato da Novaciano. Built with Llama.
+Chat 18+ dal tono più severo, meglio in inglese e spagnolo. Mescolato da Novaciano. Built with Llama.
+Un assistente con un modello senza censura o per adulti non può essere condiviso.

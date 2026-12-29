@@ -127,7 +127,7 @@ For speech and pictures there are `whisper-small`, `kokoro-82m` and `sdxs-512`: 
 
 `langrad-tiny` was trained from nothing by Langrad and comes inside the program, so it installs without the network: `langrad models import --manifest fixtures/langrad-tiny.json`. It is very fast but knows only what it was taught, and is best in English.
 
-The window also offers uncensored versions of the two Qwen3 models. Every downloaded file is checked against a known digest.
+The window also offers uncensored versions of the two Qwen3 models, and two chat models for adults (18 or older) mixed from Llama 3.2. Every downloaded file is checked against a known digest.
 
 ```sh
 langrad models shrink qwen3-1.7b --bits 8                     # makes qwen3-1.7b-8bit
@@ -177,7 +177,7 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 - **Nothing important happens without you.** Changing a project, writing outside its folder and sending need your approval of exactly that content.
 - **You can look and stop.** `langrad activity` lists what workers did. `langrad stop` ends everything.
 
-Chats on your disk are not encrypted yet; the backup is.
+Chats and notes on your disk are encrypted with AES-256, and so is the backup. Their key is in `chats.key` beside them, so this protects a copy of the chats alone, not from someone who can read all your files. Corrections are not encrypted yet.
 
 ## Your system
 
@@ -238,4 +238,4 @@ a small model inside the browser itself; the first visit downloads the model.
 
 ## Rights
 
-Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0, except the picture model, which is under OpenRAIL++. All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).
+Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0, except the picture model, which is under OpenRAIL++, and the two for adults, which are under the Llama 3.2 Community License (Built with Llama). All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).

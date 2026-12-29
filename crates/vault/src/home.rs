@@ -17,7 +17,8 @@ use zeroize::Zeroizing;
 /// not here stays on this computer: the record of activity, money and keys,
 /// and automations, which would otherwise run on two computers.
 const DATABASES: [&str; 4] = ["chats.db", "corrections.db", "workers.db", "watch.db"];
-const SETTINGS: [&str; 1] = ["language"];
+/// `chats.key` opens the chats; like all in a snapshot it is encrypted there.
+const SETTINGS: [&str; 2] = ["language", "chats.key"];
 /// Databases are copied in memory, so that no readable copy is left on a disk.
 const BIGGEST_DATABASES: u64 = 512 << 20;
 const BIGGEST_SMALL_FILE: u64 = 1 << 20;

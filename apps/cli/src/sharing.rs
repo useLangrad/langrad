@@ -1,6 +1,11 @@
 //! Commands for sharing a worker through a link, and for talking to one.
 
-use crate::{chatting::clean, corrections::private_file, open_chat, workers};
+use crate::{
+    adult::{self, Kind},
+    chatting::clean,
+    corrections::private_file,
+    open_chat, workers,
+};
 use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{Device, store::Store};
@@ -85,6 +90,11 @@ impl Wanted {
 /// What visitors will see, and whether the worker learned from corrections
 pub fn prepare(home: &Path, w: &Wanted) -> Result<(Card, bool)> {
     let active = workers::active(home, &w.worker)?;
+    // Nobody asks visitors for their age.
+    ensure!(
+        adult::kind(&active.model) == Kind::Usual,
+        "a worker with an uncensored model or one for adults cannot be shared"
+    );
     let name = if w.name.trim().is_empty() {
         &w.worker
     } else {

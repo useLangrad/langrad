@@ -332,3 +332,16 @@ Bado hakuna msaidizi mwenye toleo lililofunzwa.
 Hakuna rejista ya wasaidizi kwenye anwani hii.
 Hakuna kilichotiwa sahihi ndani ya dakika 15. Hakuna kilichosajiliwa.
 Angalia kwenye pochi yako kama ilifanikiwa. Kisha jaribu tena: Langrad huangalia kwanza na haisajili mara mbili.
+Modeli hii imetengenezwa kwa mazungumzo ya ngono kati ya watu wazima. Thibitisha kwamba una miaka 18 au zaidi na kwamba hili linaruhusiwa unapoishi. Kila kitu kinabaki kwenye kompyuta hii. Maudhui ya ngono kuhusu mtu yeyote wa chini ya miaka 18 yamezuiwa.
+Nina miaka 18 au zaidi
+Modeli hii ni ya watu wazima pekee. Thibitisha kwenye ukurasa wa Modeli kwamba una miaka 18 au zaidi.
+Langrad haitengenezi maudhui ya ngono kuhusu mtu yeyote wa chini ya miaka 18. Ujumbe haukupewa modeli.
+Modeli iliona nini
+Wewe unaona
+Imehifadhiwa kwenye kompyuta hii
+Modeli inaona
+Imesimbwa kwa AES-256. Ufunguo uko kwenye faili tofauti kwenye kompyuta hii, hivyo nakala ya mazungumzo pekee haiwezi kusomwa.
+Modeli haioni herufi bali vipande hivi vyenye namba. Yote yalifanyika kwenye kompyuta hii.
+Uigizaji na kutaniana 18+, bora kwa Kiingereza na Kihispania. Imechanganywa na Novaciano. Built with Llama.
+Mazungumzo ya 18+ yenye sauti kali zaidi, bora kwa Kiingereza na Kihispania. Imechanganywa na Novaciano. Built with Llama.
+Msaidizi mwenye modeli isiyodhibitiwa au ya watu wazima hawezi kushirikiwa.

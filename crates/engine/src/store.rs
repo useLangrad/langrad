@@ -27,6 +27,9 @@ pub struct ManifestFile {
     /// whole address
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<String>,
+    /// If the source keeps it cut into parts: their paths there, in order
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<String>,
     pub size: u64,
     pub sha256: String,
 }
@@ -158,6 +161,7 @@ impl Store {
             let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
             files.push(ManifestFile {
                 from: None,
+                parts: Vec::new(),
                 path: path.into(),
                 size,
                 sha256,
@@ -204,6 +208,7 @@ impl Store {
                 files.push(ManifestFile {
                     path,
                     from: None,
+                    parts: Vec::new(),
                     size,
                     sha256,
                 });
@@ -277,6 +282,7 @@ mod tests {
             files: vec![ManifestFile {
                 path: "w.bin".into(),
                 from: None,
+                parts: Vec::new(),
                 size: 5,
                 sha256: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824".into(),
             }],

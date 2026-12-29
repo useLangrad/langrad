@@ -332,3 +332,16 @@ Noch hat kein Mitarbeiter eine trainierte Version.
 Unter dieser Adresse gibt es kein Register für Mitarbeiter.
 In 15 Minuten wurde nichts unterschrieben. Nichts wurde eingetragen.
 Sieh in deiner Wallet nach, ob es geklappt hat. Versuche es dann noch einmal: Langrad schaut zuerst nach und trägt nichts doppelt ein.
+Dieses Modell ist für sexuelle Gespräche zwischen Erwachsenen gemacht. Bestätige, dass du mindestens 18 bist und dass das an deinem Wohnort erlaubt ist. Alles bleibt auf diesem Computer. Sexuelle Inhalte über Personen unter 18 sind gesperrt.
+Ich bin mindestens 18
+Dieses Modell ist nur für Erwachsene. Bestätige auf der Seite Modelle, dass du mindestens 18 bist.
+Langrad macht keine sexuellen Inhalte über Personen unter 18. Die Nachricht wurde dem Modell nicht gegeben.
+Was das Modell sah
+Du siehst
+Auf diesem Computer gespeichert
+Das Modell sieht
+Verschlüsselt mit AES-256. Der Schlüssel liegt in einer eigenen Datei auf diesem Computer, daher ist eine Kopie der Chats allein nicht lesbar.
+Ein Modell sieht keine Buchstaben, sondern diese nummerierten Stücke. Alles geschah auf diesem Computer.
+Rollenspiel und Flirten ab 18, am besten auf Englisch und Spanisch. Gemischt von Novaciano. Built with Llama.
+Chat ab 18 mit strengerem Ton, am besten auf Englisch und Spanisch. Gemischt von Novaciano. Built with Llama.
+Ein Mitarbeiter mit einem unzensierten Modell oder einem für Erwachsene kann nicht geteilt werden.
