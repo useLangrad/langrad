@@ -18,6 +18,7 @@ k256 = { version = "0.13", default-features = false, features = ["ecdh", "schnor
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 engine = { path = "../engine" }
 getrandom = "0.3"
-# Only to choose which library does the encryption of connections
-rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Only to choose which library does the encryption of connections: the same as
+# in ureq, so that a program has just one.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
 tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
