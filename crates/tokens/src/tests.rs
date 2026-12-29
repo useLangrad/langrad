@@ -128,6 +128,31 @@ fn adds_up_a_token() {
     assert!(wrong.iter().all(|w| broken(&r).contains(w)));
 }
 
+/// The newer kind: a contract sells the tokens first.
+#[test]
+fn a_token_that_is_still_sold_by_the_launchpad() {
+    let curve = who(12);
+    let mut t = token();
+    let topics = vec![SOLD_BY.into(), padded(COIN), padded(&curve), padded(MAKER)];
+    t.logs = vec![
+        moved(100, ZERO, &curve, 10_000),
+        log(SALES, 100, topics, "0x".into()),
+        moved(100, &curve, MAKER, 400),
+        moved(110, &curve, &who(1), 1_000),
+        moved(120, MAKER, &curve, 100),
+        launched(LATER, 0xf00000),
+    ];
+    let r = look(&t, COIN, None).unwrap();
+    assert_eq!((r.top[0].kind, r.holders), ("sale", 2));
+    assert!((r.pool - 87.0).abs() < 1e-9);
+    assert!(r.groups.is_empty(), "the sale joins nobody");
+    let c = r.creator.unwrap();
+    assert_eq!((c.address.as_str(), c.other_launches), (MAKER, 1));
+    assert!((c.holds - 3.0).abs() < 1e-9 && (c.sold - 1.0).abs() < 1e-9);
+    assert_eq!(r.pool_locked, None);
+    assert_eq!(new_launches(&t, 0x1000000).unwrap().len(), 2);
+}
+
 #[test]
 fn an_older_block_gives_the_older_picture() {
     let r = look(&token(), COIN, Some(4000)).unwrap();
