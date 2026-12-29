@@ -1,0 +1,22 @@
+[package]
+name = "xtask"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+base64 = "0.22"
+flate2 = "1"
+ring = "0.17"
+tar = { version = "0.4", default-features = false }
+toml = "1"
+update = { path = "../crates/update" }
+wasm-bindgen-cli-support = "0.2"
+
+[dev-dependencies]
+tiny_http = "0.12"

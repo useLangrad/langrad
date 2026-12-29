@@ -39,6 +39,13 @@ Zapisz poprawkę
 Poprawka {n} jest zapisana.
 Twój asystent będzie mógł jej użyć podczas następnego treningu.
 Nie będzie używana do treningu.
+Ucz teraz
+Nauka: runda {n} z najwyżej {most}
+Sprawdzanie, czego się nauczył…
+Zna teraz {n} z {total} poprawek.
+Jego odpowiedź teraz:
+Zatrzymano. Naciśnij „Ucz teraz”, aby kontynuować.
+Polecany dla tego komputera
 Zatrzymaj
 Uruchamianie modelu. Za pierwszym razem trwa to kilka sekund.
 Tokeny na sekundę: {n}, na tym komputerze
@@ -193,3 +200,676 @@ To wygląda na klucz prywatny lub frazę odzyskiwania. Nigdy nikomu tego nie pod
 W tym adresie jest literówka.
 Ten adres jest już obserwowany.
 Zdarzenia
+Rozmawiaj z tym modelem
+Najlepsze odpowiedzi z tych modeli. Wymaga komputera z 16 GB pamięci.
+Mniejszy i szybszy, z prostszymi odpowiedziami.
+Stworzony do pytań o programowanie.
+Mały: do krótkich i prostych pytań, najlepiej po angielsku.
+Najmniejszy i najszybszy. Często się myli, więc tylko na pierwszą próbę. Najlepiej po angielsku.
+Własny model Langrad, wbudowany w aplikację: bez pobierania. Bardzo mały i szybki, do prostych faktów, rachunków i krótkich poprawek w Rust. Najlepszy po angielsku.
+Pobierz jeden lub więcej. Każdy działa na tym komputerze, także bez internetu. Wybierz jeden u góry okna.
+Obrazy
+Dyktuj
+Czytaj na głos
+Słucham… Naciśnij Zatrzymaj, gdy skończysz.
+Zapisuję to, co powiedziano…
+Nie znaleziono mowy.
+Langrad nie może używać mikrofonu. Zezwól na to w ustawieniach tego komputera.
+Utwórz obraz
+Opisz, co ma przedstawiać obraz. Powstaje na tym komputerze, także bez internetu, i tu zostaje.
+Co ma przedstawiać obraz?
+Rozmiar
+Obraz do zmiany, jeśli jest
+Rysuj
+To trwa kilka minut. Możesz zatrzymać w każdej chwili.
+Nie ma jeszcze obrazów.
+Obraz jest gotowy.
+Zmień ten obraz
+Zamienia mowę na tekst.
+Czyta odpowiedzi na głos, po angielsku i w hindi.
+Tworzy obrazy w kilka sekund na podstawie krótkiego opisu po angielsku.
+Najpierw pobierz ten model.
+Zatrzymano. Nie utworzono obrazu.
+Na głos można czytać tylko po angielsku i w hindi.
+Połączenie zakończyło się, zanim praca była gotowa.
+Program nie podał przyczyny.
+Coś na tej stronie się zepsuło. Wczytaj ją ponownie; zapisana praca zostaje.
+Modele i asystenci od innych
+Zanim czegoś użyjesz, sprawdź, co zostało przetestowane i przez kogo.
+W katalogu nie ma jeszcze modeli.
+Szukaj
+Tylko z niezależnymi testami
+Nieznane
+{read} za milion przeczytanych tokenów, {written} za milion napisanych
+Tokeny: {n}
+{passed} z {total} ({percent})
+przetestowane przez innych
+przetestowane przez twórcę
+Nie ma dla niego wyników testów.
+Nic
+Licencja
+Cena
+Najdłuższa rozmowa
+Może używać
+Porównaj
+Wypróbuj
+Obecnie niedostępne
+Nie testowano
+Porównanie
+Te modele nie przeszły tych samych testów, więc nie można porównać ich wyników.
+Ta odpowiedź powstała bez pamięci projektu, a czatu nie ma w projekcie.
+Ten czat jest z: {name}.
+Ten czat jest w projekcie i używa pamięci tego projektu:
+Projekt
+Przeglądarka nie pozwoliła na kopiowanie.
+Wiadomości: {n}
+Czat tymczasowy nie używa twojej pamięci.
+Ten czat dostaje te notatki i nic więcej o tobie.
+Tylko w tym projekcie
+Nowa notatka, tylko dla tego projektu
+Wszystkie notatki
+Do tego potrzebny jest serwer Langrad, a tutaj żadnego nie skonfigurowano. Praca na tym komputerze go nie wymaga.
+Nie skonfigurowano tu serwera Langrad.
+Używaj modeli we własnych programach
+Jeden klucz działa dla wszystkich modeli z katalogu. To, co wysyłasz, trafia na serwer, a nie tylko do tego komputera.
+Klucze
+Miejsce prób
+Nazwy modeli
+Rachunki
+Twój nowy klucz
+Jest pokazywany tylko teraz. Przechowuj go w bezpiecznym miejscu, nigdy w kodzie, który widzą inni.
+Użyj w miejscu prób
+Nie ma jeszcze kluczy.
+Utwórz klucz
+Nigdy
+Koniec
+Ostatnio użyto
+Zastąp
+Programy ze starym kluczem przestaną działać. Zastąpić go?
+Unieważnij
+Programy z tym kluczem przestaną działać. Unieważnić go?
+Najpierw wpisz klucz.
+Najpierw napisz wiadomość.
+Wpisz, jak długa może być odpowiedź, w tokenach.
+Klucz
+Klucz zostanie zapomniany, gdy opuścisz tę stronę.
+Model
+Najdłuższa odpowiedź, w tokenach
+Pokazuj odpowiedź w trakcie pisania
+Używane jest tylko to, co wliczone. Zapytanie tutaj nigdy nie wydaje pieniędzy.
+Odpowiedź
+Zapytanie jako polecenie
+Tokeny
+Zapytanie
+Odpowiedź nie jest pełna. Jej rachunek pokazuje, ile zużyła.
+Przeczytane: {read}, napisane: {written}
+Nie ma jeszcze rachunków.
+Rachunek {id}
+Jednostki
+Zużyto {used} z odłożonych {reserved}, zwrócono {released}
+Płacisz
+Zapłacono z
+Cennik
+Stan
+Klucz lub logowanie nie są już ważne.
+Może tylko patrzeć
+Może patrzeć, zadawać pytania i zaczynać pracę
+Urządzenia i prywatność
+Zobacz, kto ma dostęp i co zostało zrobione, zabierz swoje dane, usuń je albo zatrzymaj wszystko.
+Sparuj przeglądarkę
+Sparowane urządzenia
+Żadne urządzenie nie jest sparowane. Dostęp ma tylko ten komputer.
+Usuń wszystkie urządzenia
+Odebrać cały dostęp?
+Usunięte urządzenia: {n}
+Uprawnienia
+Co robiły urządzenia
+Gdzie są twoje dane
+Zabierz swoje dane
+Usuń dane
+Wszystko jest zatrzymane, a Langrad zakończył działanie. Uruchom go ponownie, aby kontynuować.
+Wstrzymano: nowa praca się nie zaczyna.
+Znów pozwól na pracę
+Praca jest dozwolona. Wstrzymanie zatrzymuje trwającą pracę i nie zaczyna niczego nowego.
+Wstrzymaj
+Zatrzymaj wszystko teraz
+Zakończyć całą pracę i zamknąć Langrad?
+Przeglądarka prosi o dostęp.
+Na drugim urządzeniu otwórz stronę Langrad, wybierz Użyj z innego miejsca i wpisz kod. Twoja praca zostaje na tym komputerze. Przekaźnik przenosi zapieczętowane wiadomości, których nie może przeczytać. Bez przekaźnika dla tego komputera parowanie nie działa.
+Kod dla drugiego urządzenia
+Działa raz, jeszcze przez {time}
+Kod wygasł. Utwórz nowy.
+Anuluj
+Utwórz kod
+Kod jest na ekranie.
+Czy tam jest ta sama liczba?
+Urządzenie jest sparowane.
+Podaje nazwę
+Zatwierdź tylko wtedy, gdy przeglądarka pokazuje tę samą liczbę, a parowanie to twoje własne działanie.
+Pozostały czas: {time}
+Ta prośba wygasła. Zacznij od nowa z nowym kodem.
+Pozwól tylko patrzeć
+Pozwól patrzeć i pracować
+Jeszcze nie użyto
+Wygasło, bo nie było używane. Nie ma dostępu, dopóki nie zostanie ponownie sparowane.
+Dozwolone
+Sparowano
+Koniec dostępu, jeśli nieużywane
+Zmień nazwę
+Usuń
+Odebrać teraz dostęp?
+Urządzenie nie ma już dostępu.
+Asystenci, bez pytania
+Pracować w zamkniętych kopiach, uruchamiać tam testy, pytać model na tym komputerze, cofać własne zmiany
+Asystenci, tylko za twoją zgodą
+Zmieniać twoje pliki, usuwać, wysyłać, publikować, płacić
+Urządzenia, które tylko patrzą
+Czytać czaty, notatki, asystentów, poprawki, zmiany i obserwowane adresy
+Urządzenia, które mogą pracować
+Także zadawać pytania, zaczynać i zatrzymywać pracę w projektach już tu używanych
+Tylko przy tym komputerze
+Wprowadzać zmiany do twoich plików, usuwać, ustawienia, urządzenia
+Nic jeszcze nie zapisano.
+Wpisy: {n}
+Nie skonfigurowano. Nic nie jest wysyłane.
+Odpowiedzi i trening
+Na tym komputerze
+Czaty, notatki, poprawki, projekty i wersje
+Na tym komputerze, w folderze .langrad twojego użytkownika. Tylko twój użytkownik może go otworzyć. Langrad go nie szyfruje.
+Połączone aplikacje
+Kopia zapasowa w innym miejscu
+Co opuszcza ten komputer
+Gdy pobierasz model: jego nazwa i twój adres internetowy, do strony, która go udostępnia.
+Obserwowane adresy, do usługi sieci: {n}
+Raz dziennie pytanie o aktualizacje.
+Gdy używane jest sparowane urządzenie: zapieczętowane wiadomości, przez przekaźnik, który widzi tylko czas, rozmiar i adresy internetowe.
+Kopie bezpieczeństwa na tym komputerze
+To, co usuniesz, może nadal być w kopii, dopóki ta kopia nie zostanie usunięta.
+Nie ma kopii.
+Czaty: {n}
+Jeden czytelny plik z czatami, notatkami, poprawkami, asystentami, zmianami kodu, obserwowanymi adresami, urządzeniami i listami twoich projektów. Nie jest zaszyfrowany.
+Nie zawiera: modeli, wytrenowanych wersji i plików w projektach. Każdy projekt wyeksportuj na jego własnej stronie.
+Zapisz moje dane
+Niczego nie udało się odczytać, więc plik nie powstał.
+Odczytywanie: {what}
+Plik przekazano przeglądarce do zapisania.
+Plik został zapisany, ale tych części nie udało się odczytać:
+Notatki
+Projekty, których jesteś właścicielem, z zapisanymi w nich plikami
+Obserwowane adresy
+Dostęp sparowanych urządzeń
+Co usunąć
+Usuniętych danych nie można przywrócić. Wersje, które już nauczyły się czegoś z poprawki, zachowują to, dopóki ich nie cofniesz.
+Usuń wybrane dane
+Najpierw coś wybierz.
+Usunięto: {n}
+Nie wszystko zostało usunięte. Naciśnij przycisk jeszcze raz, aby kontynuować.
+Usuń wszystko, także asystentów, wersje, modele i zapis działań
+Zamknij Langrad i usuń folder .langrad w folderze swojego użytkownika. Najpierw wyłącz nocną naukę. Wyeksportowanych plików i kopii zapasowych komputera nie ma w tym folderze.
+Pasuje do tego komputera.
+Działa na tym komputerze, ale może być powolny.
+Za duży na pamięć tego komputera.
+Langrad nie może odczytać pamięci tego komputera, więc nie może powiedzieć, czy to się zmieści.
+Zapytaj
+Twoje pytanie
+Działa bez internetu po jednym pobraniu. Nie trzeba konta ani portfela.
+W tej przeglądarce
+Wypróbuj bardzo mały model bez instalowania czegokolwiek.
+Wypróbuj w tej przeglądarce
+W chmurze
+Nie skonfigurowano. Langrad nie ma jeszcze usługi w chmurze, więc nic nie jest do niej wysyłane.
+Jeszcze nic
+Procesor
+Karta graficzna
+Najlepsze
+Notatki używane w każdym zapisanym czacie: {n}
+Asystent
+Zmień
+Komputer
+Zobacz
+Prywatność
+Czaty, poprawki i kod zostają na tym komputerze. Langrad używa internetu tylko do pobierania, aktualizacji i obserwacji krypto, gdy o to poprosisz.
+Wersja
+Cała praca jest wstrzymana.
+Asystenci AI, którzy działają na twoim własnym komputerze
+Ta strona nie jest połączona z żadnym Langradem. Otwórz Langrad na swoim komputerze, połącz się z nim stąd albo wypróbuj mały model w tej przeglądarce.
+Użyj z innego miejsca
+Pobiera się go raz, a potem działa na tym komputerze, także bez internetu. Pod każdym modelem widać jego rozmiar, licencję i to, czy się zmieści.
+Teraz w użyciu
+Część zapisanych danych jest uszkodzona.
+Kopie i odzyskiwanie
+Naprawianie kodu nie działa na tym komputerze.
+Gdzie można pracować
+Zapisz odpowiedź
+Nie zmieniaj
+Zmień odpowiedź
+Jedna z wersji już nauczyła się z tego, co usunięto. Zachowa to, dopóki jej nie cofniesz lub nie odrzucisz.
+Do treningu można użyć {n} z {total}. Nic więcej nie jest używane.
+Zapisano
+Gotowe
+To się nie udało
+Rozpoczęto
+Ostatnio: {time}
+Następnym razem: {time}
+Ucz się teraz
+System uruchamia to też samodzielnie.
+Ucz się w nocy, gdy Langrad jest otwarty
+Od
+Do
+{name} uczy się od {time}.
+Czeka: {reason}
+Jeśli to zatrzymasz, następnym razem ruszy od ostatniego zapisanego punktu.
+Minuty
+Podstawa nauki
+Poprawki niedozwolone do treningu
+Zadania pominięte, bo zawiera je poprawka
+Prawdopodobieństwo, że to tylko przypadek
+W porównaniu z
+Przerwy
+Pytania, na które już nie odpowiada poprawnie
+Teraz nierozwiązane, wcześniej rozwiązane
+Teraz rozwiązane, wcześniej nierozwiązane
+Zapisywanie. Może to potrwać minutę.
+Zapisano w {path} ({size}).
+Eksportuj {name}
+Zapisuje model z tym, czego się nauczył, jako plik GGUF dla Ollama, llama.cpp i podobnych programów. Licencja modelu nadal obowiązuje.
+Nowy folder, pełna ścieżka
+Rozmawiaj i poprawiaj
+Nie ma jeszcze raportu porannego. Pojawi się po pierwszej nocy.
+Centrum nauki
+Raporty poranne i wersje
+Noce
+Limity treningu
+Przegląd
+Pliki
+Asystenci i wersje
+Zadania
+Członkowie
+Czat
+Notatka
+Poprawka
+Zmiana kodu
+Plik
+Zadanie
+Właściciel
+Może edytować
+Może patrzeć
+Niczego nie pominięto.
+Pominięto:
+Projekt trzyma razem pliki, czaty, pamięć, asystentów i zadania. Jego pamięć jest używana tylko w jego własnych czatach.
+Nie ma jeszcze projektów. Utwórz pierwszy poniżej.
+Projekty w archiwum: {n}
+Szukaj we wszystkich projektach
+Nowy projekt
+Utwórz projekt
+Czego dotyczy
+Przywróć projekt z pliku
+Zawartość: {n}
+Członkowie: {n}
+Zmieniono {when}
+Przywróć
+Pełna ścieżka wyeksportowanego pliku
+Nowa nazwa albo puste pole, aby zachować starą
+Przywrócono {name}.
+Zawsze powstaje nowy projekt. Nic z tego, co masz teraz, się nie zmienia.
+Sprawdzone i przywrócone wpisy: {n}
+Otwórz projekt
+Wszystkie projekty
+W archiwum. Można go czytać, przeszukiwać i eksportować, ale nie zmieniać.
+Możesz oglądać ten projekt, ale nie możesz go zmieniać.
+Części projektu
+Wyjmij z archiwum
+Archiwizuj
+W archiwum
+Twoja rola
+Utworzono
+Zmieniono
+Zawartość
+Usuń projekt
+Usunąć {name}?
+Wyjęte z projektu
+Zapisane tylko tutaj i usuwane na zawsze
+Powiązane czaty, asystenci i pliki zostają tam, gdzie są.
+Usunąć na zawsze?
+Projekt został usunięty.
+Pokaż
+Wyjmij
+Wyjąć z projektu?
+Usunięto
+Wyjęto. Oryginał nadal istnieje.
+Dodano {when}
+Zapisane w projekcie
+Powiązane
+Oryginał został usunięty albo nie można go odczytać.
+Prawa: {text}
+Prawa
+Treść
+Co wolno z tym zrobić, na przykład licencja
+Ty
+Ten plik nie jest tekstem. Zapisz kopię, aby go otworzyć.
+Nie ma już nic do powiązania.
+Powiąż
+W tym projekcie nie ma jeszcze czatów.
+Otwórz
+Kontynuuj
+Nowy czat w tym projekcie
+Powiąż zapisany czat
+Czat jest naraz tylko w jednym projekcie. Powiązanie wyjmuje go z innego.
+Zapisany czat
+Ten plik jest większy niż {size}. Dodaj go przez podanie ścieżki.
+Przeglądarka nie mogła odczytać tego pliku.
+W tym projekcie nie ma jeszcze plików.
+Dodaj plik
+Dodaj
+Plik z tego urządzenia
+Najpierw wybierz plik.
+Dodaj kopię
+Albo pełna ścieżka pliku, do 16 MB
+Foldery
+Pliki z dozwolonego folderu można powiązać bez kopii. Nic w folderze się nie zmienia.
+Wyjąć folder i jego pliki?
+Powiąż plik
+Folder
+Plik w tym folderze, na przykład src/lib.rs
+Zezwól na folder
+Pełna ścieżka folderu
+Zapisz kopię
+Pełna ścieżka nowego pliku
+Zapisano: {size}
+Wszyscy asystenci
+To wszystko, co dostaje czat w tym projekcie. Inne czaty nigdy nie widzą notatek projektu.
+Używane we wszystkich czatach
+Dla
+Używaj notatki tylko tutaj
+Notatka nie będzie wtedy używana w innych czatach.
+W tym projekcie nie ma jeszcze asystentów.
+Powiąż asystenta, wersję, poprawkę lub zmianę kodu
+Co powiązać
+Do zrobienia
+W toku
+Zablokowane
+Porzucone
+Nie ma jeszcze zadań.
+Nowe zadanie
+Dodaj zadanie
+Szczegóły
+Kto to robi, jeśli wiadomo
+Edytuj
+Rola określa, co osoba lub sparowane urządzenie może zrobić z tym projektem na tym komputerze. Udostępnianie niczego nie wysyła.
+Ty, przy tym komputerze
+Usunąć z projektu?
+Udostępnij lub zmień rolę
+Udostępnij
+Osoba lub urządzenie
+Rola
+Wszyscy znani tutaj
+Dodaj osobę
+Zezwól ponownie
+Zablokuj
+Odebrać dostęp do wszystkich projektów?
+Zablokowano: brak dostępu do jakiegokolwiek projektu.
+Twoja rola nie pozwala na eksport.
+Jeden plik ze wszystkim z projektu. Nie jest zaszyfrowany: kto go ma, może go przeczytać.
+Projekt został wyeksportowany.
+Suma kontrolna (SHA-256)
+Porównaj z wyeksportowanym plikiem
+Oba są takie same.
+Różnią się.
+Porównano: {n}
+Najpierw wpisz, czego szukać.
+Znaleziono: {n}
+Wszystko
+Słowa
+Rodzaj
+Dodano od
+Dodano do
+Także w projektach z archiwum
+Tekstu jest za dużo, aby przeszukać całość. Użyj więcej filtrów.
+Szukaj {word}
+Pokaż więcej
+Używaj tego komputera z innego miejsca
+Otwórz stronę Langrad w przeglądarce telefonu lub innego komputera. Pokazuje i zaczyna pracę, a wszystko nadal działa tutaj.
+Łączenie z twoim komputerem…
+Ten kod nie działa
+Jest błędny, został już użyty albo ma więcej niż pięć minut. Utwórz nowy na komputerze.
+Odrzucono przy komputerze
+Nikt nie ma dostępu przez tę przeglądarkę. Jeśli to była pomyłka, zacznij od nowa z nowym kodem.
+Ta przeglądarka nie ma już dostępu
+Usunięto ją przy komputerze. Aby znów jej używać, sparuj ją nowym kodem.
+Dostęp wygasł
+Ta przeglądarka nie była używana przez 30 dni. Sparuj ją ponownie nowym kodem.
+Nie można połączyć się z twoim komputerem
+Jest wyłączony, uśpiony lub bez internetu albo Langrad nie jest tam otwarty. Zapisana praca nie przepadła.
+Nie można połączyć się z przekaźnikiem
+Sprawdź połączenie z internetem na tym urządzeniu. Twój komputer pracuje dalej.
+Przekaźnik nie przyjmuje tej strony
+Otwórz stronę z adresu, który należy do tego przekaźnika.
+Za dużo naraz
+Poczekaj chwilę, a potem spróbuj ponownie.
+Połączenie zakończono dla bezpieczeństwa
+Dotarło coś, czego twój komputer nie wysłał w takiej postaci. Jeśli to się powtórzy, nie używaj tego przekaźnika.
+Połączenie zostało utracone
+Twoja praca zostaje. Spróbuj ponownie, gdy połączenie wróci.
+Połączono z twoim komputerem.
+Mój komputer
+Używaj swojego komputera stąd
+Cała praca odbywa się na twoim własnym komputerze. Ta strona tylko ją pokazuje, a to, co jest między nimi przesyłane, jest zapieczętowane.
+Połącz ponownie
+Sparuj tę przeglądarkę
+Na komputerze otwórz Urządzenia i prywatność i utwórz kod. Działa raz, przez pięć minut.
+Ta strona nie ma własnego przekaźnika. Podaj adres przekaźnika, którego używa twój komputer.
+Sparuj
+Kod z komputera
+Jak nazywasz ten komputer
+Nazwa tej przeglądarki, pokazywana na komputerze
+Adres przekaźnika
+Wpisz 10 liter i cyfr pokazanych na komputerze.
+Podaj adres przekaźnika, na przykład https://relay.example
+Co jest bezpieczne, a co nie
+Przekaźnik nie może niczego przeczytać ani zmienić. Widzi, kiedy przechodzą wiadomości, jak są długie, oraz adresy internetowe.
+Klucz tej przeglądarki jest przechowywany w postaci zaszyfrowanej, kluczem, którego przeglądarka nie wydaje.
+Każdy, kto może używać tego odblokowanego urządzenia, albo szkodliwe rozszerzenie przeglądarki, nadal może skorzystać z dostępu. Nie paruj urządzenia, którego używają inni.
+Ta strona pochodzi z serwera WWW. Zmieniona strona mogłaby nadużyć dostępu, więc otwieraj ją tylko z adresu, któremu ufasz.
+Jeśli zgubisz to urządzenie, usuń je przy komputerze. To działa od razu.
+Zapomnij ten komputer
+Zapomnieć go? Potem będzie potrzebny nowy kod.
+Liczba to {number}
+Porównaj liczbę
+Komputer też pokazuje teraz liczbę. Zatwierdź tam tylko wtedy, gdy obie są takie same. Jeśli się różnią, odrzuć: ktoś może być pośrodku.
+Czeka na twoją odpowiedź przy komputerze
+Następna próba za {n} s
+Spróbuj teraz
+Wszystko działa na twoim komputerze {name}, a nie na tym urządzeniu.
+Ta przeglądarka może tylko patrzeć. Aby tu pytać lub zaczynać pracę, sparuj ją ponownie i pozwól na pracę.
+Ta przeglądarka nie zapisała dostępu. Po zamknięciu tej strony będzie potrzebny nowy kod.
+Części tej strony
+Praca
+Na komputerze nie ma jeszcze asystenta ani modelu.
+Wszystkie testy już przechodzą. Nic nie zostało zmienione.
+Nie znaleziono naprawy: {why}
+Zmiana jest gotowa. Obejrzyj ją tutaj i użyj jej przy komputerze.
+Zacznij pracę
+Asystent naprawia w zamkniętej kopii testy, które nie przechodzą. Można wybrać tylko projekty już używane na komputerze.
+Nie użyto jeszcze żadnego projektu. Pierwszą pracę zacznij przy komputerze.
+Co trzeba zrobić?
+Postęp
+Zmiany
+Użyć zmiany, odrzucić ją i cofnąć można tylko przy komputerze.
+Nie ma jeszcze zmian.
+Pokaż zmianę
+Przekaźnik
+Połączenie
+Zapieczętowane od tej przeglądarki do komputera
+Komputer pracuje dla tej przeglądarki.
+Nic, co tu rozpoczęto, teraz nie działa.
+Na komputerze nie ma jeszcze asystenta.
+Rozłącz
+Samodzielnie
+Skopiować projekt bez sekretów, uruchomić jego testy w zamkniętej kopii, zapytać model na tym komputerze
+Tylko za twoją zgodą
+Zmienić pliki twojego projektu
+Używać internetu, czytać inne foldery, wysyłać, publikować ani płacić
+Wstrzymano
+Nie rozpoczęto
+Pracuje
+W trakcie sprawdzania
+Zakończono
+Czas minął
+Znajduje miejsce
+Naprawia
+Sprawdza bezpieczeństwo
+Wykonuje
+Skopiuj projekt
+Uruchom testy
+Zapytaj model
+Zmień projekt
+Usuń
+Opublikuj
+Zapłać
+Naprawa jest gotowa. Obejrzyj ją, a potem zdecyduj.
+Naprawa jest gotowa, ale niektóre testy nadal nie przechodzą.
+Wstrzymano. Możesz kontynuować w ciągu tygodnia.
+Wybierz powyżej jednego ze swoich asystentów. Poprowadzi zespół; sam model tego nie potrafi.
+Zespół potrzebuje jeszcze jednego asystenta, który zaczyna od {model}.
+Nikt
+Także proponuje naprawy
+Zespół tylko tam, gdzie okazał się lepszy niż jeden asystent
+Zawsze zespół
+Jeden asystent
+Podaj liczbę minut od 1 do 1440.
+Jeden asystent prowadzi, inni proponują naprawy, a każda naprawa jest testowana, zanim ją zobaczysz. Folder i cel są takie jak powyżej.
+Uruchom zespół
+Kto pracuje
+Najwięcej minut
+próba {n} z {total}
+Sprawdzenie wykazało: {text}
+Co napisał
+Może: {actions}
+Zezwól
+{name} czeka na twoją zgodę
+Odpowiedz przed {time}. Potem liczy się to jako odmowa.
+Zatrzyma się po obecnym kroku.
+Zakończ
+Zakończyć ten przebieg na zawsze?
+Zmień zlecenie i zacznij od nowa
+Może robić
+Zużyte minuty
+{n} z {total}
+Zużyte tokeny
+Zużyte testy i pytania
+Nie ma jeszcze planu.
+Plan
+Pracuj z zespołem
+Wcześniejsze przebiegi zespołu
+Podaj liczbę minut od 0 do 240.
+Minuty bez używania przed rozpoczęciem treningu
+Trenuj także bez ładowarki
+Trening zawsze czeka, gdy komputer jest zbyt ciepły lub wolne jest mniej niż 5 GB miejsca na dysku.
+Nie otwieraj przy logowaniu
+Otwieraj przy logowaniu
+Uruchamiaj modele na (od następnego uruchomienia)
+Zostań na pasku menu po zamknięciu okna
+Powiadamiaj o raportach porannych
+Powiadom, gdy coś czeka na moją zgodę
+Raz dziennie szukaj aktualizacji. To używa internetu.
+Wersja {n} jest gotowa.
+Uruchom ją teraz
+Zainstaluj
+Wróć do wersji {n}
+Szukaj aktualizacji
+Twoje zapisane dane są w porządku.
+Przywrócić to, co zapisano {time}?
+Przywróć
+Zacząć od pustego stanu? Uszkodzony plik zostanie zachowany jako kopia.
+Zacznij od pustego stanu
+Zastąpić wszystkie zapisane dane? To, co jest teraz, zostanie zachowane jako kopia.
+To, co usuniesz w Langrad, może nadal być w kopii, dopóki ta kopia nie zostanie usunięta.
+Nie ma jeszcze kopii.
+Utwórz kopię teraz
+Ten program
+Aktualizacje
+Karta graficzna działa, więc jest używana.
+Ta przeglądarka nie udostępnia stronom karty graficznej, więc używany jest procesor.
+Ta przeglądarka nie znalazła karty graficznej, której może użyć, więc używany jest procesor.
+Karta graficzna nie przeszła małego testu, więc używany jest procesor.
+Ta kopia strony powstała bez obsługi karty graficznej, więc używany jest procesor.
+Przeglądarka tylko naśladuje kartę graficzną, a to jest wolniejsze niż procesor.
+Ten model jest za duży na to, co przeglądarka udostępnia z karty graficznej.
+Ta przeglądarka nie podaje, ile jest pamięci, więc używany jest ostrożny szacunek.
+Pamięci może być za mało. Przeglądarka może zamknąć tę stronę.
+Na ten model jest za mało pamięci.
+Ze względu na pamięć wybrano mniejszy model.
+Wybrano najmniejszy model, bo to telefon lub tablet.
+Wolno: duży model na procesorze.
+Ta przeglądarka nie przechowuje plików tej strony, tak jak w oknie prywatnym. Model zniknie, gdy ją zamkniesz.
+Przeglądarka może mieć za mało wolnego miejsca, aby zachować ten model.
+Ta kopia strony nie ma modeli.
+Ta przeglądarka jest za stara, aby uruchomić model. Zaktualizuj ją albo używaj Langrad na komputerze.
+Połączenie się zakończyło. To, co tu jest, zostaje; kontynuuj, gdy połączenie wróci.
+Zatrzymano. To, co tu jest, zostaje.
+Pobieranie zakończyło się za wcześnie. To, co tu jest, zostaje; kontynuuj, aby pobrać resztę.
+Pobrany plik nie zgadza się z oryginałem. Został usunięty; pobierz go ponownie.
+Serwer nie wysłał pliku.
+Nie ma już wolnego miejsca dla tej strony. Usuń inny model albo zwolnij trochę miejsca.
+Inna karta przeglądarki pobiera ten model.
+Przeglądarka usunęła model. Pobierz go ponownie.
+Zabrakło pamięci. Zamknij inne karty albo wybierz mniejszy model.
+Karta graficzna przestała działać, więc dalej pracuje procesor.
+Nie udało się odpowiedzieć na pytanie.
+Praca odbywa się w tej przeglądarce. Nic, co piszesz, jej nie opuszcza.
+Sprawdzanie, co potrafi ta przeglądarka
+Pisze
+Gotowe do pracy
+Inny model lub urządzenie
+Wypróbuj tutaj mały model
+Żaden model nie pasuje dobrze do tego urządzenia
+Pobiera się go raz, a potem działa w tej przeglądarce, także bez internetu. Jest mały, więc sprawdzaj, co mówi.
+Źródło
+Licencja: {name}
+Tekst licencji
+Pobierz, {size}
+Kontynuuj pobieranie
+{got} z {all}
+Możesz też zainstalować Langrad na komputerze i używać go z tej przeglądarki po sparowaniu obu.
+Sparuj komputer
+Jak go zainstalować
+Wersji próbnej nie ma w tej kopii Langrad.
+Niedozwolone
+Zmień to, co jest dozwolone, albo zrób to inaczej.
+Brak połączenia
+Ta strona jest za stara
+Otwórz Langrad ponownie. Twoja praca zostaje.
+Spróbuj ponownie za {n} s.
+Przeglądarka nie zapisała pliku.
+Połączenie z twoim komputerem zakończyło się, zanim odpowiedź była pełna.
+Praca odbywa się na tym komputerze.
+Praca odbywa się w tej przeglądarce.
+Praca odbywa się na twoim komputerze {name}. Ta strona tylko ją pokazuje.
+Brak połączenia z komputerem. Tutaj nic nie jest wykonywane.
+Strony
+Pokaż strony
+Start
+Pokój asystentów
+Katalog
+Konsola programisty
+Ustawienia
+Dostępny z innego miejsca
+Włączone, brak połączenia
+Niedostępny z innego miejsca
+Wyłącz
+Sprawdź ponownie
+Użyj tego przekaźnika
+Na drugim urządzeniu otwórz stronę Langrad, wybierz Użyj z innego miejsca i wpisz kod. Twoja praca zostaje na tym komputerze. Przekaźnik przenosi zapieczętowane wiadomości, których nie może przeczytać.
+Naprawa
+Odpowiedź w czacie
+Zakończone
+Działa na twoim komputerze
+Starsze wiersze nie są już przechowywane.
+Pokaż postęp
+Praca z innego miejsca
+Langrad {version} na twoim komputerze
+Z innego urządzenia niczego nie uruchomiono.
+Zatrzymaj wszystko
+Zatrzymać wszystko? Langrad na komputerze też się zamknie. Tylko tam można ponownie zezwolić na pracę.
+Połączenie z twoim komputerem zostało zakończone. Rozpoczęta praca trwa tam dalej; sprawdź w części „Stan”.
+Bardzo mały i często się myli.

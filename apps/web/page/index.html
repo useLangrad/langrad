@@ -3,20 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Langrad in the browser</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; font-src 'self'; connect-src 'none'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Try Langrad in the browser</title>
+<meta name="description" content="A small AI that runs inside this page. Nothing you write leaves your device.">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css">
+<script type="module" src="page.js"></script>
 </head>
 <body>
-<header><img src="icon.svg" alt=""><h1>Langrad</h1><p id="state" role="status">Starting</p></header>
-<main id="talk" aria-live="polite">
-<p class="about">A small AI model that runs inside this page. What you write stays on this device. It is small, so check what it says.</p>
+<noscript>This page needs JavaScript.</noscript>
+<header><a id="home" href="../"><img src="icon.svg" alt="">Langrad</a><p id="state" role="status"></p></header>
+<main id="main">
+<section id="begin">
+<h1>A small AI, <span>inside this page.</span></h1>
+<p id="lead">It runs on your device, and nothing you write leaves it.</p>
+</section>
+<section id="setup"></section>
+<section id="more">
+<div id="ideas" role="group" aria-label="Questions to try">
+<button type="button" disabled>What is the capital of Japan?</button>
+<button type="button" disabled>What is 48 + 37?</button>
+<button type="button" disabled>What is a crypto wallet?</button>
+<button type="button" disabled>What is Bitcoin mining?</button>
+</div>
+<p id="limits" class="note" hidden>Langrad Tiny is our own model. It has only 5 million weights. It knows simple facts, capitals, sums, some crypto basics and short Rust fixes, and gets some of these wrong. It cannot see prices or news, and anything else gets a wrong or meaningless answer.</p>
+</section>
+<div id="talk" role="log" aria-live="off"></div>
 </main>
+<p id="wrong" role="alert"></p>
 <form id="form">
-<textarea id="question" rows="2" aria-label="Your question" placeholder="Ask something"></textarea>
-<button id="go" disabled>Send</button>
+<div id="box">
+<textarea id="question" rows="1" dir="auto" aria-label="Your question" placeholder="Ask something"></textarea>
+<button id="send" disabled>Send</button>
+</div>
+<p id="app" class="note">Small, so check what it says. For bigger models, <a href="../#download">get the app</a>.</p>
 </form>
-<script src="page.js"></script>
+<p id="place" class="note"></p>
 </body>
 </html>

@@ -1,10 +1,19 @@
 #!/bin/bash
-# Builds Langrad.app. It is signed for this Mac only: other Macs will warn
-# about it until it is signed with an Apple developer certificate.
+# Builds Langrad.app. Normally it is signed for this Mac only, and others warn.
 #
 # usage: tools/mac-app.sh FOLDER_FOR_THE_APP
+#
+# LANGRAD_APPLE_IDENTITY, the name of a "Developer ID Application" certificate in
+# the keychain, signs it for all Macs. To have Apple notarise it, also set
+# LANGRAD_NOTARY_KEY (path of a .p8 file outside this repository),
+# LANGRAD_NOTARY_KEY_ID and LANGRAD_NOTARY_ISSUER.
 set -euo pipefail
-[ $# = 1 ] || { sed -n '5p' "$0"; exit 2; }
+[ $# = 1 ] || { sed -n '4p' "$0"; exit 2; }
+identity=${LANGRAD_APPLE_IDENTITY:-} notary=${LANGRAD_NOTARY_KEY:-}
+if [ -n "$notary" ]; then
+  [ -n "$identity" ] && [ -f "$notary" ] && [ -n "${LANGRAD_NOTARY_KEY_ID:-}" ] && [ -n "${LANGRAD_NOTARY_ISSUER:-}" ] ||
+    { echo "notarising needs all four names at the top of this script, and the key file" >&2; exit 1; }
+fi
 mkdir -p "$1"; to=$(cd "$1" && pwd)/Langrad.app
 cd "$(dirname "$0")/.."
 [ ! -e "$to" ] || { echo "$to already exists; move it away first" >&2; exit 1; }
@@ -34,11 +43,26 @@ cat > "$app/Info.plist" <<P
 <key>CFBundleVersion</key><string>$version</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Langrad listens only after you press Dictate. What you say is written down on this computer.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>
 P
-codesign --force --sign - "$app/MacOS/langrad"
-codesign --force --sign - "$work/Langrad.app"
+for part in "$app/MacOS/langrad" "$work/Langrad.app"; do
+  if [ -n "$identity" ]; then
+    codesign --force --timestamp --options runtime --sign "$identity" "$part"
+  else
+    codesign --force --sign - "$part"
+  fi
+done
 codesign --verify --deep --strict "$work/Langrad.app"
+if [ -n "$notary" ]; then
+  ditto -c -k --keepParent "$work/Langrad.app" "$work/app.zip"
+  xcrun notarytool submit "$work/app.zip" --wait --key "$notary" \
+    --key-id "$LANGRAD_NOTARY_KEY_ID" --issuer "$LANGRAD_NOTARY_ISSUER" | tee "$work/answer"
+  grep -q 'status: Accepted' "$work/answer" || { echo "Apple did not accept the app" >&2; exit 1; }
+  xcrun stapler staple "$work/Langrad.app"
+fi
 mv "$work/Langrad.app" "$to"
 echo "made $to"
+if [ -z "$identity" ]; then echo "It is signed for this Mac only; other Macs will warn about it."
+elif [ -z "$notary" ]; then echo "It is signed, but not notarised; other Macs will still warn about it."; fi

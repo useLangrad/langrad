@@ -39,6 +39,13 @@ Guardar correção
 A correção {n} está guardada.
 O seu assistente poderá usá-la no próximo treino.
 Não será usada para treino.
+Ensinar agora
+A aprender: ronda {n} de {most} no máximo
+A verificar o que aprendeu…
+Agora sabe {n} de {total} correções.
+A resposta agora:
+Parado. Prima «Ensinar agora» para continuar.
+Sugerido para este computador
 Parar
 A iniciar o modelo. Na primeira vez demora alguns segundos.
 {n} tokens por segundo, neste computador
@@ -193,3 +200,676 @@ Isto parece uma chave privada ou uma frase de recuperação. Nunca a dê a ningu
 Este endereço tem um erro de digitação.
 Este endereço já é vigiado.
 Eventos
+Conversar com este modelo
+As melhores respostas destes modelos. Precisa de um computador com 16 GB de memória.
+Mais pequeno e rápido, com respostas mais simples.
+Feito para perguntas sobre programação.
+Pequeno: para perguntas curtas e simples, melhor em inglês.
+O mais pequeno e rápido. Erra muitas vezes, por isso serve só para uma primeira experiência. Melhor em inglês.
+O modelo próprio do Langrad, dentro do app: sem download. Muito pequeno e rápido, para fatos simples, contas e correções curtas em Rust. Melhor em inglês.
+Transfira um ou mais. Cada um funciona neste computador, também sem internet. Escolha um no topo da janela.
+Imagens
+Ditar
+Ler em voz alta
+A ouvir… Prima Parar quando terminar.
+A escrever o que disse…
+Não foi encontrada nenhuma fala.
+O Langrad não pode usar o microfone. Permita-o nas definições deste computador.
+Criar uma imagem
+Descreva o que a imagem deve mostrar. É criada neste computador, também sem internet, e fica aqui.
+O que deve mostrar a imagem?
+Tamanho
+Imagem a alterar, se houver
+Desenhar
+Demora alguns minutos. Pode parar a qualquer momento.
+Ainda não há imagens.
+A imagem está pronta.
+Alterar esta imagem
+Transforma a fala em texto.
+Lê as respostas em voz alta, em inglês e hindi.
+Cria imagens em segundos a partir de uma breve descrição em inglês.
+Descarregue primeiro este modelo.
+Parado. Nenhuma imagem foi criada.
+Só inglês e hindi podem ser lidos em voz alta.
+A ligação terminou antes de o trabalho estar feito.
+O programa não indicou nenhum motivo.
+Algo falhou nesta página. Carregue-a de novo; o trabalho guardado mantém-se.
+Modelos e assistentes de outros
+Veja o que foi testado, e por quem, antes de usar um.
+O catálogo ainda não tem modelos.
+Procurar
+Só com testes independentes
+Desconhecido
+{read} por um milhão de tokens lidos, {written} escritos
+{n} tokens
+{passed} de {total} ({percent})
+testado por outros
+testado pelo seu criador
+Não há resultados de testes.
+Nada
+Licença
+Preço
+Conversa mais longa
+Pode usar
+Comparar
+Experimentar
+Indisponível de momento
+Não testado
+Comparação
+Estes modelos não fizeram os mesmos testes, por isso os resultados não podem ser comparados.
+Esta resposta foi dada sem a memória do projeto, e a conversa não está no projeto.
+Esta conversa é com {name}.
+Esta conversa está num projeto e usa a memória desse projeto:
+Projeto
+O navegador não permitiu copiar.
+Mensagens: {n}
+Uma conversa temporária não usa a sua memória.
+Esta conversa recebe estas notas, e nada mais sobre si.
+Só neste projeto
+Nova nota, só para este projeto
+Todas as notas
+Isto precisa de um servidor Langrad, e aqui não há nenhum configurado. O trabalho neste computador não precisa de um.
+Não há nenhum servidor Langrad configurado aqui.
+Usar modelos a partir dos seus próprios programas
+Uma chave serve para todos os modelos do catálogo. O que envia vai para o servidor, não só para este computador.
+Chaves
+Área de testes
+Nomes dos modelos
+Recibos
+A sua nova chave
+Só é mostrada agora. Guarde-a num lugar seguro, nunca em código que outros vejam.
+Usá-la na área de testes
+Ainda não há chaves.
+Criar uma chave
+Nunca
+Termina
+Última utilização
+Substituir
+Os programas com a chave antiga deixam de funcionar. Substituí-la?
+Revogar
+Os programas com esta chave deixam de funcionar. Revogá-la?
+Introduza primeiro uma chave.
+Escreva primeiro uma mensagem.
+Indique o comprimento máximo da resposta, em tokens.
+Chave
+A chave é esquecida quando sai desta página.
+Modelo
+Resposta mais longa, em tokens
+Mostrar a resposta enquanto é escrita
+Só se usa o que está incluído. Um pedido aqui nunca gasta dinheiro.
+Resposta
+O pedido como comando
+Tokens
+Pedido
+A resposta não está completa. O recibo mostra o que ela usou.
+{read} lidos, {written} escritos
+Ainda não há recibos.
+Recibo {id}
+Unidades
+{used} usadas de {reserved} reservadas, {released} devolvidas
+Paga
+Pago com
+Lista de preços
+Estado
+A chave ou a sessão já não é válida.
+Só pode ver
+Pode ver, fazer perguntas e iniciar trabalhos
+Dispositivos e privacidade
+Veja quem tem acesso e o que foi feito, leve os seus dados consigo, apague-os ou pare tudo.
+Emparelhar um navegador
+Dispositivos emparelhados
+Nenhum dispositivo está emparelhado. Só este computador tem acesso.
+Remover todos os dispositivos
+Retirar todos os acessos?
+Dispositivos removidos: {n}
+Permissões
+O que os dispositivos fizeram
+Onde estão os seus dados
+Levar os seus dados consigo
+Apagar dados
+Está tudo parado e o Langrad terminou. Inicie-o novamente para continuar.
+Em pausa: nenhum trabalho novo começa.
+Permitir trabalho de novo
+O trabalho está permitido. Uma pausa para o trabalho em curso e não inicia nada de novo.
+Pausar
+Parar tudo agora
+Terminar todo o trabalho e fechar o Langrad?
+Um navegador pede acesso.
+No outro dispositivo, abra a página do Langrad, escolha Usar a partir de outro lugar e escreva o código. O seu trabalho fica neste computador. Um retransmissor leva mensagens seladas que não consegue ler. Sem um retransmissor para este computador, o emparelhamento não funciona.
+Código para o outro dispositivo
+Funciona uma vez, durante mais {time}
+O código expirou. Crie um novo.
+Cancelar
+Criar um código
+O código está no ecrã.
+O número lá é o mesmo?
+O dispositivo está emparelhado.
+Diz chamar-se
+Aprove só se o navegador mostrar o mesmo número e tiver sido você a iniciar isto.
+Tempo restante: {time}
+Este pedido expirou. Comece de novo com um novo código.
+Permitir só ver
+Permitir ver e trabalhar
+Ainda não usado
+Expirado, porque não foi usado. Não tem acesso até ser emparelhado de novo.
+Permitido
+Emparelhado
+O acesso termina, se não for usado
+Mudar o nome
+Remover
+Retirar o acesso agora?
+O dispositivo já não tem acesso.
+Assistentes, sem perguntar
+Trabalhar em cópias fechadas, executar testes nelas, perguntar ao modelo neste computador, desfazer as próprias alterações
+Assistentes, só depois do seu sim
+Alterar os seus ficheiros, eliminar, enviar, publicar, pagar
+Dispositivos que só veem
+Ler conversas, notas, assistentes, correções, alterações e endereços vigiados
+Dispositivos que podem trabalhar
+Também fazer perguntas, iniciar e parar trabalhos em projetos já usados aqui
+Só neste computador
+Usar alterações nos seus ficheiros, apagar, definições, dispositivos
+Ainda não há nada registado.
+Entradas: {n}
+Não configurado. Nada é enviado.
+Respostas e treino
+Neste computador
+Conversas, notas, correções, projetos e versões
+Neste computador, na pasta .langrad do seu utilizador. Só o seu utilizador a pode abrir. O Langrad não a cifra.
+Aplicações ligadas
+Cópia de segurança noutro lugar
+O que sai deste computador
+Quando transfere um modelo: o nome dele e o seu endereço de internet, para o site que o tem.
+Endereços vigiados, para o serviço da rede: {n}
+Uma vez por dia, uma consulta de atualizações.
+Quando se usa um dispositivo emparelhado: mensagens seladas, através de um retransmissor que só vê horas, tamanhos e endereços de internet.
+Cópias de segurança neste computador
+O que apaga pode ainda estar numa cópia até essa cópia ser apagada.
+Não há cópias.
+Conversas: {n}
+Um ficheiro legível com conversas, notas, correções, assistentes, alterações de código, endereços vigiados, dispositivos e listas dos seus projetos. Não está cifrado.
+Não inclui: modelos, versões treinadas e ficheiros dentro de projetos. Exporte cada projeto na sua própria página.
+Guardar os meus dados
+Não foi possível ler nada, por isso não foi criado nenhum ficheiro.
+A ler: {what}
+O ficheiro foi entregue ao seu navegador para ser guardado.
+O ficheiro foi guardado, mas não foi possível ler estas partes:
+Notas
+Projetos que lhe pertencem, com os ficheiros guardados neles
+Endereços vigiados
+Acesso dos dispositivos emparelhados
+O que apagar
+Os dados apagados não podem ser recuperados. As versões que já aprenderam com uma correção mantêm o que aprenderam até as desfazer.
+Apagar os dados escolhidos
+Escolha primeiro alguma coisa.
+total apagado: {n}
+Nem tudo foi apagado. Prima o botão novamente para continuar.
+Apagar tudo, também assistentes, versões, modelos e o registo
+Feche o Langrad e elimine a pasta .langrad na pasta do seu utilizador. Desligue primeiro a aprendizagem noturna. Os ficheiros que exportou e as cópias de segurança do seu computador não estão nessa pasta.
+Cabe neste computador.
+Funciona neste computador, mas pode ser lento.
+Demasiado grande para a memória deste computador.
+O Langrad não consegue ler a memória deste computador, por isso não pode dizer se isto cabe.
+Perguntar
+A sua pergunta
+Funciona sem internet depois de uma transferência. Não é preciso conta nem carteira.
+Neste navegador
+Experimente um modelo muito pequeno sem instalar nada.
+Experimentar neste navegador
+Na nuvem
+Não configurado. O Langrad ainda não tem serviço na nuvem, por isso nada é enviado para nenhum.
+Ainda nenhum
+Processador
+Placa gráfica
+A melhor opção
+Notas usadas em todas as conversas guardadas: {n}
+Assistente
+Mudar
+Computador
+Ver
+Privacidade
+As conversas, as correções e o código ficam neste computador. O Langrad só usa a internet para transferências, atualizações e Vigia de cripto, quando o pede.
+Versão
+Todo o trabalho está em pausa.
+Assistentes de IA que funcionam no seu próprio computador
+Esta página não está ligada a nenhum Langrad. Abra o Langrad no seu computador, ligue-se a ele a partir daqui ou experimente um modelo pequeno neste navegador.
+Usar a partir de outro lugar
+É transferido uma vez e depois funciona neste computador, também sem internet. Por baixo de cada modelo vê o tamanho, a licença e se cabe.
+Em uso agora
+Alguns dados guardados estão danificados.
+Cópias e recuperação
+A reparação de código não funciona neste computador.
+Onde se pode trabalhar
+Guardar a resposta
+Não alterar
+Alterar a resposta
+Uma versão já aprendeu com o que apagou. Mantém isso até a desfazer ou recusar.
+{n} de {total} podem ser usadas para treino. Nada mais é usado.
+Guardado
+Feito
+Isso não funcionou
+Iniciado
+Última vez: {time}
+Próxima vez: {time}
+Aprender agora
+O sistema também inicia isto por si.
+Aprender à noite enquanto o Langrad está aberto
+Das
+Às
+{name} está a aprender desde {time}.
+Está à espera: {reason}
+Se o parar, da próxima vez continua a partir do último ponto guardado.
+Minutos
+Aprendeu com
+Correções não permitidas para treino
+Exercícios excluídos, porque uma correção os contém
+Probabilidade de ser só sorte
+Comparado com
+Pausas
+Perguntas a que já não responde bem
+Falhados agora, resolvidos antes
+Resolvidos agora, falhados antes
+A guardar. Isto pode demorar um minuto.
+Guardado em {path} ({size}).
+Exportar {name}
+Guarda o modelo com o que aprendeu como ficheiro GGUF para Ollama, llama.cpp e programas semelhantes. A licença do modelo continua a aplicar-se.
+Pasta nova, caminho completo
+Conversar e corrigir
+Ainda não há relatório da manhã. Aparece depois da primeira noite.
+Centro de aprendizagem
+Relatórios da manhã e versões
+Noites
+Limites do treino
+Resumo
+Ficheiros
+Assistentes e versões
+Tarefas
+Membros
+Conversa
+Nota
+Correção
+Alteração de código
+Ficheiro
+Tarefa
+Proprietário
+Pode editar
+Pode ver
+Nada ficou de fora.
+Ficou de fora:
+Um projeto reúne ficheiros, conversas, memória, assistentes e tarefas. A sua memória só é usada nas suas próprias conversas.
+Ainda não há projetos. Crie o primeiro abaixo.
+Projetos arquivados: {n}
+Procurar em todos os projetos
+Novo projeto
+Criar projeto
+De que se trata
+Restaurar um projeto a partir de um ficheiro
+Conteúdos: {n}
+Membros: {n}
+Alterado em {when}
+Restaurar
+Caminho completo do ficheiro exportado
+Novo nome, ou vazio para manter o antigo
+{name} está restaurado.
+Torna-se sempre um projeto novo. Nada do que tem agora é alterado.
+Entradas verificadas e restauradas: {n}
+Abrir projeto
+Todos os projetos
+Arquivado. Pode ser lido, pesquisado e exportado, mas não alterado.
+Pode ver este projeto, mas não alterá-lo.
+Partes do projeto
+Retirar do arquivo
+Arquivar
+Arquivado
+A sua função
+Criado
+Alterado
+Conteúdos
+Eliminar projeto
+Eliminar {name}?
+Retirados do projeto
+Guardados só aqui e apagados para sempre
+As conversas, os assistentes e os ficheiros associados ficam onde estão.
+Eliminar para sempre?
+O projeto foi eliminado.
+Mostrar
+Retirar
+Retirar do projeto?
+Apagado
+Retirado. O original continua lá.
+Adicionado em {when}
+Guardado no projeto
+Associado
+O original foi apagado ou não pode ser lido.
+Direitos: {text}
+Direitos
+Conteúdo
+O que se pode fazer com isto, por exemplo uma licença
+Você
+Este ficheiro não é texto. Guarde uma cópia para o abrir.
+Não há mais nada para associar.
+Associar
+Ainda não há conversas neste projeto.
+Abrir
+Continuar
+Nova conversa neste projeto
+Associar uma conversa guardada
+Uma conversa está num só projeto de cada vez. Associá-la retira-a de outro.
+Conversa guardada
+Este ficheiro tem mais de {size}. Adicione-o antes pelo caminho.
+O navegador não conseguiu ler este ficheiro.
+Ainda não há ficheiros neste projeto.
+Adicionar um ficheiro
+Adicionar
+Ficheiro deste dispositivo
+Escolha primeiro um ficheiro.
+Adicionar uma cópia
+Ou o caminho completo de um ficheiro, até 16 MB
+Pastas
+Os ficheiros de uma pasta permitida podem ser associados sem cópia. Nada na pasta é alterado.
+Retirar a pasta e os seus ficheiros?
+Associar ficheiro
+Pasta
+Ficheiro nessa pasta, por exemplo src/lib.rs
+Permitir pasta
+Caminho completo da pasta
+Guardar uma cópia
+Caminho completo do novo ficheiro
+Guardado: {size}
+Todos os assistentes
+Isto é tudo o que uma conversa deste projeto recebe. As outras conversas nunca veem as notas do projeto.
+Usada em todas as conversas
+Para
+Usar uma nota só aqui
+A nota deixa então de ser usada noutras conversas.
+Ainda não há assistentes neste projeto.
+Associar um assistente, uma versão, uma correção ou uma alteração de código
+O que associar
+Por fazer
+Em curso
+Bloqueada
+Abandonada
+Ainda não há tarefas.
+Nova tarefa
+Adicionar tarefa
+Detalhes
+Quem a faz, se for conhecido
+Editar
+Uma função decide o que uma pessoa ou um dispositivo emparelhado pode fazer com este projeto neste computador. Partilhar não envia nada.
+Você, neste computador
+Remover do projeto?
+Partilhar ou mudar uma função
+Partilhar
+Pessoa ou dispositivo
+Função
+Todas as pessoas conhecidas aqui
+Adicionar pessoa
+Permitir de novo
+Bloquear
+Retirar o acesso a todos os projetos?
+Bloqueado: sem acesso a nenhum projeto.
+A sua função não permite exportar.
+Um ficheiro com tudo o que está no projeto. Não está cifrado: quem o tiver pode lê-lo.
+O projeto está exportado.
+Soma de verificação (SHA-256)
+Comparar com um ficheiro exportado
+São iguais.
+São diferentes.
+Comparados: {n}
+Escreva primeiro o que procurar.
+Encontrados: {n}
+Tudo
+Palavras
+Tipo
+Adicionado desde
+Adicionado até
+Também em projetos arquivados
+Há demasiado texto para procurar em todo. Use mais filtros.
+Procurar {word}
+Mostrar mais
+Usar este computador a partir de outro lugar
+Abra a página do Langrad no navegador do seu telemóvel ou de outro computador. Mostra e inicia trabalhos, e tudo continua a funcionar aqui.
+A ligar ao seu computador…
+Este código não funciona
+Está errado, já foi usado ou tem mais de cinco minutos. Crie um novo no computador.
+Recusado no computador
+Ninguém tem acesso através deste navegador. Se foi um engano, comece de novo com um novo código.
+Este navegador já não tem acesso
+Foi removido no computador. Para o usar de novo, emparelhe-o com um novo código.
+O acesso expirou
+Este navegador não foi usado durante 30 dias. Emparelhe-o de novo com um novo código.
+Não é possível contactar o seu computador
+Está desligado, em suspensão ou offline, ou o Langrad não está aberto lá. O trabalho guardado não se perdeu.
+Não é possível contactar o retransmissor
+Verifique a ligação à internet deste dispositivo. O seu computador continua a trabalhar.
+O retransmissor não aceita esta página
+Abra a página a partir do endereço que pertence a este retransmissor.
+Demasiados ao mesmo tempo
+Espere um momento e tente de novo.
+A ligação foi terminada por segurança
+Chegou algo que o seu computador não enviou nesta forma. Se voltar a acontecer, não use este retransmissor.
+A ligação perdeu-se
+O seu trabalho está guardado. Tente de novo quando ela voltar.
+Ligado ao seu computador.
+O meu computador
+Use o seu computador a partir daqui
+Todo o trabalho é feito no seu próprio computador. Esta página só o mostra, e o que passa entre os dois está selado.
+Ligar de novo
+Emparelhar este navegador
+No computador, abra Dispositivos e privacidade e crie um código. Funciona uma vez, durante cinco minutos.
+Esta página não tem retransmissor próprio. Indique o endereço do retransmissor que o seu computador usa.
+Emparelhar
+Código do computador
+Como chama ao computador
+Nome deste navegador, mostrado no computador
+Endereço do retransmissor
+Escreva as 10 letras e algarismos mostrados no computador.
+Indique o endereço do retransmissor, por exemplo https://relay.example
+O que é seguro e o que não é
+O retransmissor não pode ler nem alterar nada. Vê quando passam mensagens, o comprimento delas e os endereços de internet.
+A chave deste navegador é guardada cifrada, com uma chave que o navegador não revela.
+Quem puder usar este dispositivo desbloqueado, ou uma extensão nociva do navegador, pode ainda usar o acesso. Não emparelhe um dispositivo que outros usem.
+Esta página vem de um servidor web. Uma página alterada poderia abusar do acesso, por isso abra-a só a partir de um endereço em que confie.
+Se perder este dispositivo, remova-o no computador. Tem efeito imediato.
+Esquecer este computador
+Esquecê-lo? Depois precisa de um novo código.
+O número é {number}
+Compare o número
+O computador também mostra agora um número. Aprove lá só se os dois forem iguais. Se forem diferentes, recuse: pode haver alguém pelo meio.
+À espera da sua resposta no computador
+Próxima tentativa em {n} segundos
+Tentar agora
+Tudo funciona no seu computador {name}, não neste dispositivo.
+Este navegador só pode ver. Para perguntar ou iniciar trabalhos aqui, emparelhe-o de novo e permita trabalhar.
+Este navegador não guardou o acesso. Depois de fechar esta página precisa de um novo código.
+Partes desta página
+Trabalho
+Ainda não há nenhum assistente nem modelo no computador.
+Todos os testes já passam. Nada foi alterado.
+Nenhuma reparação encontrada: {why}
+Há uma alteração pronta. Veja-a aqui e use-a no computador.
+Iniciar trabalho
+Um assistente repara os testes que falham numa cópia fechada. Só podem ser escolhidos projetos já usados no computador.
+Ainda não foi usado nenhum projeto. Inicie o primeiro trabalho no computador.
+O que deve ser feito?
+Progresso
+Alterações
+Usar, recusar e desfazer uma alteração só é possível no computador.
+Ainda não há alterações.
+Mostrar a alteração
+Retransmissor
+Ligação
+Selada deste navegador até ao computador
+O computador está a trabalhar para este navegador.
+Nada do que foi iniciado aqui está em curso.
+Ainda não há nenhum assistente no computador.
+Desligar
+Por si próprio
+Copiar o projeto sem segredos, executar os testes dele na cópia fechada, perguntar ao modelo neste computador
+Só depois do seu sim
+Alterar ficheiros do seu projeto
+Usar a internet, ler outras pastas, enviar, publicar ou pagar
+Em pausa
+Não iniciado
+A trabalhar
+Em verificação
+Terminado
+Sem tempo
+Encontra o lugar
+Repara
+Verifica a segurança
+Executa
+Copiar o projeto
+Executar os testes
+Perguntar ao modelo
+Alterar o projeto
+Eliminar
+Publicar
+Pagar
+Há uma reparação pronta. Veja-a e depois decida.
+Há uma reparação pronta, mas alguns testes ainda falham.
+Em pausa. Pode continuar no prazo de uma semana.
+Escolha acima um dos seus assistentes. É ele que dirige a equipa; um modelo sozinho não pode.
+Uma equipa precisa de outro assistente que comece com {model}.
+Ninguém
+Também propõe reparações
+A equipa só onde se mostrou melhor do que um assistente
+Sempre a equipa
+Um assistente
+Indique um número de minutos de 1 a 1440.
+Um assistente dirige, outros propõem reparações, e cada reparação é testada antes de a ver. A pasta e o objetivo são os indicados acima.
+Iniciar a equipa
+Quem trabalha
+Máximo de minutos
+tentativa {n} de {total}
+A verificação encontrou: {text}
+O que escreveu
+Pode: {actions}
+Permitir
+{name} espera pelo seu sim
+Responda antes de {time}. Depois disso conta como não.
+É interrompido depois do passo atual.
+Terminar
+Terminar esta execução para sempre?
+Alterar o trabalho e começar de novo
+Pode fazer
+Minutos usados
+{n} de {total}
+Tokens usados
+Testes e perguntas usados
+Ainda não há plano.
+Plano
+Trabalhar com uma equipa
+Execuções anteriores da equipa
+Indique um número de minutos de 0 a 240.
+Minutos sem utilização antes de o treino começar
+Treinar também sem o carregador
+O treino espera sempre quando o computador está demasiado quente ou há menos de 5 GB de espaço livre no disco.
+Não abrir ao iniciar sessão
+Abrir ao iniciar sessão
+Executar modelos em (a partir do próximo arranque)
+Ficar na barra de menus quando a janela é fechada
+Avisar-me dos relatórios da manhã
+Avisar-me quando algo esperar pelo meu sim
+Procurar atualizações uma vez por dia. Isto usa a internet.
+A versão {n} está pronta.
+Iniciá-la agora
+Instalar
+Voltar à versão {n}
+Procurar atualizações
+Os seus dados guardados estão em ordem.
+Repor o que foi guardado em {time}?
+Repor
+Começar vazio? O ficheiro danificado é mantido como cópia.
+Começar vazio
+Substituir todos os dados guardados? O que existe agora é mantido como cópia.
+Algo que apaga no Langrad pode ainda estar numa cópia, até essa cópia ser apagada.
+Ainda não há nenhuma cópia.
+Fazer uma cópia agora
+Este programa
+Atualizações
+A placa gráfica funciona, por isso é usada.
+Este navegador não disponibiliza a placa gráfica às páginas, por isso é usado o processador.
+Este navegador não encontrou nenhuma placa gráfica que possa usar, por isso é usado o processador.
+A placa gráfica falhou um pequeno teste, por isso é usado o processador.
+Esta cópia da página foi feita sem suporte para a placa gráfica, por isso é usado o processador.
+O navegador só imita uma placa gráfica, o que é mais lento do que o processador.
+Este modelo é demasiado grande para o que o navegador dá da placa gráfica.
+Este navegador não diz quanta memória há, por isso é usada uma estimativa prudente.
+Pode haver muito pouca memória. O navegador pode fechar esta página.
+Há muito pouca memória para este modelo.
+Foi escolhido um modelo mais pequeno por causa da memória.
+Foi escolhido o modelo mais pequeno porque isto é um telemóvel ou tablet.
+Lento: um modelo grande no processador.
+Este navegador não guarda ficheiros para esta página, como numa janela privada. O modelo desaparece quando a fechar.
+O navegador pode ter muito pouco espaço livre para guardar este modelo.
+Esta cópia da página não tem modelos.
+Este navegador é demasiado antigo para executar um modelo. Atualize-o ou use o Langrad num computador.
+A ligação terminou. O que está aqui mantém-se; continue quando ela voltar.
+Parado. O que está aqui mantém-se.
+A transferência terminou cedo demais. O que está aqui mantém-se; continue para obter o resto.
+O ficheiro transferido não corresponde ao original. Foi apagado; transfira-o de novo.
+O servidor não enviou o ficheiro.
+Não resta espaço livre para esta página. Apague outro modelo ou liberte algum espaço.
+Outro separador está a transferir este modelo.
+O navegador apagou o modelo. Transfira-o de novo.
+A memória esgotou-se. Feche outros separadores ou escolha um modelo mais pequeno.
+A placa gráfica parou, por isso continua o processador.
+Não foi possível responder à pergunta.
+O trabalho é feito neste navegador. Nada do que escreve sai dele.
+A ver o que este navegador consegue fazer
+A escrever
+Pronto
+Outro modelo ou dispositivo
+Experimentar um modelo pequeno aqui
+Nenhum modelo se adapta bem a este dispositivo
+É transferido uma vez e depois funciona neste navegador, também sem internet. É pequeno, por isso verifique o que ele diz.
+Fonte
+Licença: {name}
+Texto da licença
+Transferir, {size}
+Continuar a transferência
+{got} de {all}
+Também pode instalar o Langrad num computador e usá-lo a partir deste navegador, emparelhando os dois.
+Emparelhar um computador
+Como instalar
+O modo de experiência não faz parte desta cópia do Langrad.
+Não permitido
+Altere o que é permitido ou faça-o de outra forma.
+Sem ligação
+Esta página é demasiado antiga
+Abra o Langrad de novo. O seu trabalho está guardado.
+Tente de novo em {n} segundos.
+O navegador não guardou o ficheiro.
+A ligação ao seu computador terminou antes de a resposta estar completa.
+O trabalho é feito neste computador.
+O trabalho é feito neste navegador.
+O trabalho é feito no seu computador {name}. Esta página só o mostra.
+Sem ligação a um computador. Aqui não é feito nenhum trabalho.
+Páginas
+Mostrar páginas
+Início
+Sala dos assistentes
+Catálogo
+Consola de programação
+Definições
+Acessível a partir de outro lugar
+Ligado, sem ligação
+Não acessível a partir de outro lugar
+Desligar
+Ver de novo
+Usar este retransmissor
+No outro dispositivo, abra a página do Langrad, escolha Usar a partir de outro lugar e escreva o código. O seu trabalho fica neste computador. Um retransmissor leva mensagens seladas que não consegue ler.
+Reparação
+Resposta numa conversa
+Terminado
+Em curso no seu computador
+As linhas mais antigas já não são guardadas.
+Mostrar o progresso
+Trabalho a partir de outro lugar
+Langrad {version} no seu computador
+Nada foi iniciado a partir de outro dispositivo.
+Parar tudo
+Parar tudo? O Langrad no computador também fecha. O trabalho só pode ser permitido de novo lá.
+A ligação ao seu computador terminou. O trabalho iniciado continua lá; veja em «Estado».
+Muito pequeno e erra muitas vezes.

@@ -14,7 +14,7 @@ macro_rules! languages {
 }
 
 languages! {
-    "en" "English", "ar" "العربية", "bn" "বাংলা", "de" "Deutsch", "es" "Español",
+    "en" "English", "ar" "العربية", "de" "Deutsch", "es" "Español",
     "fr" "Français", "ha" "Hausa", "id" "Bahasa Indonesia", "it" "Italiano", "ja" "日本語",
     "ko" "한국어", "nl" "Nederlands", "pl" "Polski", "pt" "Português", "sw" "Kiswahili",
     "am" "አማርኛ", "yo" "Yorùbá", "zh" "中文",
