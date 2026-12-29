@@ -483,6 +483,7 @@ fn write(home: &Path, workflow: i64, path: &str, text: &str) -> Result<()> {
     let (folders, name) = whole.rsplit_once('/').context("no file name")?;
     for part in folders.split('/') {
         at.push(part);
+        #[cfg_attr(not(unix), allow(unused_mut))]
         let mut new = fs::DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(&mut new, 0o700);

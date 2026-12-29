@@ -42,8 +42,10 @@ jobs:
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy
-        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --keep-going -- -D warnings
       - name: Tests
+        # Also after a warning, so that one run shows everything.
+        if: ${{ !cancelled() }}
         run: cargo test --locked --workspace --no-fail-fast
       - name: Is this computer ready
         run: cargo run --locked -p xtask -- doctor

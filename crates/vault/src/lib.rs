@@ -625,6 +625,7 @@ fn erase_leftovers(parent: &Path, start: &str) -> Result<()> {
 }
 
 fn private_folder(path: &Path) -> Result<()> {
+    #[cfg_attr(not(unix), allow(unused_mut))]
     let mut new = fs::DirBuilder::new();
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut new, 0o700);
