@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Tries an installed Langrad on this system: a real model answers, and the
-# window opens and loads its page. Downloads a small model (270 MB).
+# Tries an installed Langrad on this system: a real model answers, a worker
+# learns from a file of examples and is used and exported, and the window opens
+# and loads its page. Downloads a small model (270 MB).
 #
 # usage: tools/try-installed.sh ENGINE WINDOW [COMMAND_BEFORE_WINDOW...]
 set -euo pipefail
-[ $# -ge 2 ] || { sed -n '5p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '6p' "$0"; exit 2; }
 engine=$1 window=$2; shift 2
 manifest=$(cd "$(dirname "$0")/.." && pwd)/fixtures/smollm2-135m.json
 LANGRAD_HOME=$(mktemp -d); made=$LANGRAD_HOME
@@ -18,6 +19,20 @@ export LANGRAD_HOME
 answer=$("$engine" ask "What is the capital of France?" --model smollm2-135m --max-tokens 40)
 echo "answer: $answer"
 grep -qi paris <<<"$answer"
+
+# The built-in model is small enough to learn on any processor in short time.
+here=$(dirname "$manifest")
+"$engine" models import --manifest "$here/langrad-tiny.json"
+"$engine" worker create pupil --model langrad-tiny
+taught=$("$engine" --json teach pupil --from "$here/examples.csv")
+echo "taught: $taught"
+node -e 'const u = JSON.parse(process.argv[1]).unseen; if (!(u.after < u.before / 2)) process.exit(1)' "$taught"
+"$engine" keep pupil 1
+"$engine" ask "Sort this ticket: the app is very slow." --worker pupil
+"$engine" export --worker pupil --out "$LANGRAD_HOME/taken"
+[ -s "$LANGRAD_HOME/taken/model.gguf" ]
+"$engine" models add "$LANGRAD_HOME/taken/model.gguf" --name back
+rm "$LANGRAD_HOME/workers.db"
 
 # The page asks for the workers as soon as it runs, which makes this file.
 [ ! -e "$LANGRAD_HOME/workers.db" ]

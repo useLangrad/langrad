@@ -23,7 +23,7 @@ The exact versions and the digest of every file are in the file of each model in
 
 | Data | Source |
 |---|---|
-| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl`, `fixtures/ordinary.jsonl` | Written for Langrad |
+| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl`, `fixtures/ordinary.jsonl`, `fixtures/examples.csv` | Written for Langrad |
 | English pronunciation lists `us_gold.json` and `us_silver.json`, downloaded with Kokoro | [misaki](https://github.com/hexgrad/misaki), Apache-2.0 |
 | Bugs of the [real bugs test](real-bugs-test.md) | History of open source projects. Never used for training; the projects are not copied into this repository |
 

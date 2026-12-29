@@ -4,6 +4,12 @@
 name: Installers
 on:
   workflow_dispatch:
+    inputs:
+      system:
+        description: Where to build and try. One system alone never makes a release.
+        type: choice
+        options: [all, mac, windows, linux]
+        default: all
   push:
     branches: [main]
     paths: [Cargo.toml]
@@ -29,9 +35,10 @@ jobs:
         run: |
           tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' > made
-          if [ "$GITHUB_REF" = refs/heads/main ] && ! grep -qxF "$tag" made; then echo "new=$tag" >> "$GITHUB_OUTPUT"; fi
+          if [ "$SYSTEM" = all ] && [ "$GITHUB_REF" = refs/heads/main ] && ! grep -qxF "$tag" made; then echo "new=$tag" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+          SYSTEM: ${{ inputs.system || 'all' }}
       - id: key
         name: Is there a key to sign with?
         run: |
@@ -48,13 +55,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: mac, os: macos-15 }
-          - { name: windows, os: windows-2025 }
-          # The oldest system that has the needed WebKit, so that newer ones work too.
-          - { name: linux, os: ubuntu-22.04 }
+        name: ${{ fromJSON((inputs.system || 'all') == 'all' && '["mac", "windows", "linux"]' || format('["{0}"]', inputs.system)) }}
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    # For Linux the oldest one that has the needed WebKit, so that newer ones work too.
+    runs-on: ${{ fromJSON('{"mac":"macos-15","windows":"windows-2025","linux":"ubuntu-22.04"}')[matrix.name] }}
     timeout-minutes: 60
     defaults:
       run:
