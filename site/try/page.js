@@ -145,7 +145,7 @@ function drawCard() {
   card.title.textContent = TITLES[state];
   card.words.textContent = {
     new: "Is there a graphics card, and enough space?",
-    seen: `One download of ${megabytes(size)}. After that it answers on your graphics card, and nothing you write leaves this device. It is much weaker than the model on the server, and poor in Hindi and other languages.`,
+    seen: `One download of ${megabytes(size)}. After that it answers on your graphics card, and nothing you write leaves this device. It is much weaker than the model on the server, and best in English.`,
     getting: "You can go on chatting with the server model meanwhile. Keep this page open.",
     paused: "What arrived is kept, also when you close this page.",
     opening: "The model moves to your graphics card. This takes some seconds.",
