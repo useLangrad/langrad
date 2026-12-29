@@ -287,8 +287,8 @@ impl Gguf {
                 cols > 0 && cols.is_multiple_of(weights),
                 "tensor {name} has a wrong shape"
             );
-            let rows = shape[..shape.len() - 1].iter();
-            let size = rows.fold(Some(cols / weights * bytes), |n, d| n?.checked_mul(*d));
+            let mut rows = shape[..shape.len() - 1].iter();
+            let size = rows.try_fold(cols / weights * bytes, |n: usize, d| n.checked_mul(*d));
             let from = start.checked_add(offset);
             let at = from.and_then(|a| Some(a..a.checked_add(size?)?));
             let at = at.filter(|a| a.end <= map.len());
@@ -674,9 +674,9 @@ mod tests {
         for group in 0..4 {
             for i in 0..32 {
                 let (a, b) = (group * 64 + i, group * 64 + 32 + i);
-                four.push((a % 16 | (b % 16) << 4) as u8);
+                four.push(((a % 16) | ((b % 16) << 4)) as u8);
                 let code = |i: usize| i * 7 % 32;
-                five[48 + group * 32 + i] = (code(a) % 16 | (code(b) % 16) << 4) as u8;
+                five[48 + group * 32 + i] = ((code(a) % 16) | ((code(b) % 16) << 4)) as u8;
                 five[16 + i] |= ((code(a) / 16) << (2 * group)) as u8;
                 five[16 + i] |= ((code(b) / 16) << (2 * group + 1)) as u8;
             }

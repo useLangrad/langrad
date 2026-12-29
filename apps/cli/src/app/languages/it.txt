@@ -1040,3 +1040,11 @@ Provalo
 Senza: {text}
 Con: {text}
 Consentilo o rifiutalo sulla pagina del mercato.
+Insegnagli con un tuo file
+Un file .jsonl, .json o .csv con question e answer. Scegliendolo permetti a questo lavoratore di imparare da esso. Da 20 esempi in poi, uno su dieci è tenuto da parte per la prova.
+{n} esempi aggiunti. {aside} sono tenuti da parte per la prova, {left} sono stati esclusi.
+{n} esempi
+I tuoi esempi mai visti: errore {before} prima, {after} ora. Meno è meglio.
+Giusti parola per parola su {total}: {before} prima, {after} ora.
+Oppure scegline uno che hai in Ollama:
+Va bene anche un file GGUF: indica il percorso completo.

@@ -1040,3 +1040,11 @@ Le tester
 Sans : {text}
 Avec : {text}
 Autorisez-le ou refusez-le sur la page du marché.
+Lui apprendre avec votre propre fichier
+Un fichier .jsonl, .json ou .csv avec question et answer. En le choisissant, vous autorisez cet assistant à en apprendre. À partir de 20 exemples, un sur dix est gardé pour le test.
+{n} exemples ajoutés. {aside} sont gardés pour le test, {left} ont été écartés.
+{n} exemples
+Vos exemples jamais vus : écart de {before} avant, {after} maintenant. Moins, c’est mieux.
+Justes mot pour mot sur {total} : {before} avant, {after} maintenant.
+Ou choisissez-en un que vous avez dans Ollama :
+Un fichier GGUF convient aussi : donnez son chemin complet.

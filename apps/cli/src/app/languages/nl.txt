@@ -1040,3 +1040,11 @@ Testen
 Zonder: {text}
 Met: {text}
 Sta hem toe of weiger hem op de pagina van de markt.
+Leer hem met een eigen bestand
+Een .jsonl-, .json- of .csv-bestand met question en answer. Door het te kiezen sta je toe dat deze medewerker ervan leert. Vanaf 20 voorbeelden wordt één op de tien achtergehouden om te testen.
+{n} voorbeelden toegevoegd. {aside} worden achtergehouden om te testen, {left} zijn weggelaten.
+{n} voorbeelden
+Jouw voorbeelden die hij nooit zag: afwijking {before} eerst, {after} nu. Lager is beter.
+Woord voor woord goed van {total}: {before} eerst, {after} nu.
+Of kies er een die je in Ollama hebt:
+Een GGUF-bestand kan ook: geef het hele pad.

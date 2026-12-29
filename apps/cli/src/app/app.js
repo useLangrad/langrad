@@ -886,6 +886,11 @@ function teachButton(who, after) {
       t("General questions right out of {total}: {before} before, {after} now.", { total: g.total, before: g.before, after: g.after }),
       g.damaged ? t("This training made other answers worse.") : ""].join(" ").trim();
     told.classList.toggle("look", g.damaged);
+    const u = last.unseen;
+    if (u) {
+      told.textContent += " " + t("Your examples it never saw: off by {before} before, {after} now. Lower is better.", { before: number(u.before, 2), after: number(u.after, 2) });
+      if (u.asked) told.textContent += " " + t("Word for word right out of {total}: {before} before, {after} now.", { total: u.asked, before: u.same_before, after: u.same_after });
+    }
     const body = el("div", { className: "reply", dir: "auto" });
     render(body, last.answer || "");
     const choice = { worker: last.worker, version: last.version };
@@ -1003,7 +1008,41 @@ function modelCard(m, after) {
   return card;
 }
 
-function workerCard(w, teachable, after) {
+// A file of one's own questions and answers, for this worker alone.
+function examplesCard(w, files, after) {
+  const file = el("input", { type: "file", accept: ".jsonl,.json,.csv,.tsv", ariaLabel: `${t("Teach it with a file of your own")}: ${w.name}` });
+  const told = said("");
+  told.setAttribute("role", "status");
+  file.onchange = async () => {
+    const chosen = file.files[0];
+    if (!chosen) return;
+    file.disabled = true;
+    told.className = "told";
+    told.textContent = t("Loading…");
+    try {
+      if (busy) throw new Error(t("Your worker is still busy with something else."));
+      const r = await get("examples-add", { worker: w.name, name: chosen.name, text: await chosen.text() });
+      const out = r.left_out;
+      const text = t("{n} examples added. {aside} are kept back for testing, {left} were left out.", { n: r.saved.added, aside: r.saved.aside, left: r.saved.known + out.incomplete + out.too_long + out.not_offered });
+      await after(file);
+      say(text);
+      const card = [...$("talk").children].find((c) => c.ariaLabel === w.name);
+      card?.querySelector(".examples .told:last-child")?.replaceChildren(text);
+    } catch (err) {
+      told.textContent = err.message;
+      told.classList.add("wrong");
+      file.disabled = false;
+      file.value = "";
+    }
+  };
+  return el("div", { className: "examples" }, el("h4", { textContent: t("Teach it with a file of your own") }),
+    said(t("A .jsonl, .json or .csv file with question and answer. By choosing it you allow this worker to learn from it. From 20 examples on, one in ten is kept back for testing.")),
+    ...files.map((f) => el("div", { className: "line version" }, el("span", { dir: "auto", textContent: f.file }), el("small", { textContent: t("{n} examples", { n: f.examples }) }),
+      action(t("Erase"), "examples-forget", { worker: w.name, file: f.file }, after, { sure: t("Erase for good?"), about: f.file }))),
+    file, told);
+}
+
+function workerCard(w, teachable, files, after) {
   const name = (n) => (n ? t("Version {n}", { n }) : t("Untrained model"));
   const card = el("article", { className: "change", ariaLabel: w.name }, el("h3", { textContent: w.name }),
     said(`${t("In use")}: ${name(w.using)} · ${w.model}`));
@@ -1023,8 +1062,9 @@ function workerCard(w, teachable, after) {
     card.append(bar);
   }
   if (w.using) card.append(el("div", { className: "acts" }, action(t("Undo the last choice"), "version-undo", { worker: w.name }, after)));
-  if (teachable) card.append(teachButton("worker:" + w.name, after));
-  if (!w.versions.length) card.append(said(t("Not trained yet. Correct its answers and allow it to learn from them.")));
+  card.append(examplesCard(w, files, after));
+  if (teachable || files.length) card.append(teachButton("worker:" + w.name, after));
+  else if (!w.versions.length) card.append(said(t("Not trained yet. Correct its answers and allow it to learn from them.")));
   return card;
 }
 
@@ -1052,7 +1092,7 @@ async function showWorkers() {
 }
 
 async function drawWorkers() {
-  const [models, workers, corrections] = await Promise.all([get("models"), get("workers"), get("corrections")]);
+  const [models, workers, corrections, files] = await Promise.all([get("models"), get("workers"), get("corrections"), get("examples")]);
   if (place !== "workers") return; // the user went on
   const here = $("talk");
   const redraw = async (from) => {
@@ -1071,7 +1111,7 @@ async function drawWorkers() {
   } else {
     parts.push(el("div", { className: "intro" }, el("h2", { textContent: t("Your workers") }),
       el("p", { textContent: t("A worker learns only from corrections you allow. You choose which version it uses, and can always go back.") })));
-    parts.push(...(workers.length ? workers.map((w) => workerCard(w, corrections.some((c) => c.may_train && c.status === "approved"), redraw)) : [said(t("You have no worker yet. Give the first one a name."))]));
+    parts.push(...(workers.length ? workers.map((w) => workerCard(w, corrections.some((c) => c.may_train && c.status === "approved"), files.filter((f) => f.worker === w.name), redraw)) : [said(t("You have no worker yet. Give the first one a name."))]));
     const name = el("input", { id: "worker-name", dir: "ltr", placeholder: "developer", required: true, maxLength: 40 });
     const from = el("select", { id: "worker-model", ariaLabel: t("Starts from") }, ...ready.map((m) => el("option", { value: m.name, textContent: m.name })));
     const told = el("p", { className: "told wrong", role: "alert" });
@@ -1240,9 +1280,14 @@ function longWork(name, path, body, done, { quiet = false, about = "" } = {}) {
 function ownModel() {
   const from = el("input", { dir: "ltr", spellcheck: false }), licence = el("input", { dir: "ltr", spellcheck: false, maxLength: 100 });
   const told = el("div", { role: "status" });
+  // What Ollama already keeps here needs no download.
+  const have = el("div");
+  get("ollama").then((all) => all.length && have.append(said(t("Or choose one you have in Ollama:")),
+    el("div", { className: "acts" }, ...all.map((name) => el("button", { type: "button", className: "quiet", dir: "ltr", textContent: name, onclick: () => { from.value = "ollama:" + name; from.focus(); } }))))).catch(() => {});
   const form = el("form", { className: "job", onsubmit: (e) => e.preventDefault() },
     ...field("own-from", t("A folder on this computer, or a model on Hugging Face such as Qwen/Qwen3-0.6B"), from),
     ...field("own-licence", t("Its licence, if it is not on its page"), licence),
+    said(t("A GGUF file works too: give its whole path.")), have,
     ...longWork(t("Add"), "model-add", () => from.value.trim() && { from: from.value, license: licence.value }, async (r) => {
       await fillWho();
       if (place !== "models") return;

@@ -1040,3 +1040,11 @@ Test it
 Without: {text}
 With: {text}
 Allow or refuse it on the market's page.
+Teach it with a file of your own
+A .jsonl, .json or .csv file with question and answer. By choosing it you allow this worker to learn from it. From 20 examples on, one in ten is kept back for testing.
+{n} examples added. {aside} are kept back for testing, {left} were left out.
+{n} examples
+Your examples it never saw: off by {before} before, {after} now. Lower is better.
+Word for word right out of {total}: {before} before, {after} now.
+Or choose one you have in Ollama:
+A GGUF file works too: give its whole path.

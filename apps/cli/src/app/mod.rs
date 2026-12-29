@@ -17,7 +17,7 @@ use crate::{
     adult::{self, Kind, Part},
     backup, chatting, coding, conditions,
     download::{Fetch, download},
-    media,
+    examples, media,
     mind::Question,
     night, teach, watch, workers,
 };
@@ -443,7 +443,8 @@ impl App {
                 if key {
                     // Sounds and pictures come as they are, all else as JSON.
                     let raw = ["/api/hear", "/api/picture-add"].contains(&p);
-                    let most = if raw { 60_000_000 } else { 2_000_000 };
+                    let large = raw || p == "/api/examples-add";
+                    let most = if large { 60_000_000 } else { 2_000_000 };
                     let mut bytes = Vec::new();
                     let read = request.as_reader().take(most).read_to_end(&mut bytes);
                     let body = match read {
@@ -742,6 +743,18 @@ impl App {
             n if n.starts_with("team-") => {
                 crew::command(&self.home, n, &v)?.context("not found")?
             }
+            "examples" => json!(Corrections::open(&self.home)?.files()?),
+            "examples-add" => {
+                let store = Store::new(&self.home);
+                let name = text("name");
+                examples::add(&self.home, &store, &text("worker"), &name, &text("text"))?
+            }
+            "examples-forget" => {
+                let db = Corrections::open(&self.home)?;
+                let (n, runs) = db.forget_file(&text("worker"), &text("file"))?;
+                json!({"forgotten": n, "runs": runs})
+            }
+            "ollama" => json!(crate::ollama::list()),
             "correction-forget" => {
                 json!({"runs": Corrections::open(&self.home)?.forget(number("id")?)?})
             }

@@ -25,11 +25,16 @@ const ORDINARY: &str = include_str!("../../../fixtures/ordinary.jsonl");
 /// when all of them are learned.
 const FEW: usize = 80;
 
+/// With more to learn from, up to ten passes, as long as they take no more
+/// updates than this. On 68 examples ten passes got all seven unseen ones
+/// right, five passes three.
+const SOME: usize = 400;
+
 /// Choices that shape the training itself.
 #[derive(Args, Clone)]
 pub struct Recipe {
-    /// How many times to go through all examples at most. If left out: 3, or
-    /// more for a handful of corrections
+    /// How many times to go through all examples at most. If left out: 3 to
+    /// 10, or more for a handful of corrections
     #[arg(long)]
     passes: Option<usize>,
     /// Stop after a pass once every answer is learned this well; 0 never stops
@@ -168,7 +173,12 @@ impl Job {
         } else {
             FEW.div_ceil(updates)
         };
-        let passes = recipe.passes.unwrap_or(few.max(3));
+        let some = if lessons.corrections.is_empty() {
+            3
+        } else {
+            (SOME / updates).clamp(3, 10)
+        };
+        let passes = recipe.passes.unwrap_or(few.max(some));
         // Everything that decides the result, so a resumed run cannot mix inputs.
         let installed = store.list()?.into_iter().find(|m| m.name == model);
         let inputs = json!([

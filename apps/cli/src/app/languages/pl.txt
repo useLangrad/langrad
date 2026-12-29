@@ -1040,3 +1040,11 @@ Przetestuj
 Bez: {text}
 Z: {text}
 Dopuść go lub odrzuć na stronie rynku.
+Ucz go z własnego pliku
+Plik .jsonl, .json lub .csv z polami question i answer. Wybierając go, pozwalasz temu pracownikowi się z niego uczyć. Od 20 przykładów co dziesiąty jest odkładany do testu.
+Dodano przykłady: {n}. Odłożone do testu: {aside}, pominięte: {left}.
+Przykłady: {n}
+Twoje przykłady, których nie widział: błąd {before} wcześniej, {after} teraz. Mniej znaczy lepiej.
+Zgodne słowo w słowo z {total}: {before} wcześniej, {after} teraz.
+Albo wybierz model, który masz w Ollama:
+Może to być też plik GGUF: podaj pełną ścieżkę.

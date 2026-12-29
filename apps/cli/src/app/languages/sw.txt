@@ -1040,3 +1040,11 @@ Mpime
 Bila: {text}
 Pamoja na: {text}
 Mruhusu au mkatae kwenye ukurasa wa soko.
+Mfundishe kwa faili yako mwenyewe
+Faili ya .jsonl, .json au .csv yenye question na answer. Kwa kuichagua unamruhusu mfanyakazi huyu kujifunza kutoka kwayo. Kuanzia mifano 20, mmoja kati ya kumi huwekwa kando kwa majaribio.
+Mifano {n} imeongezwa. {aside} imewekwa kando kwa majaribio, {left} imeachwa.
+Mifano {n}
+Mifano yako ambayo hakuwahi kuiona: kosa {before} awali, {after} sasa. Ndogo ni bora.
+Sahihi neno kwa neno kati ya {total}: {before} awali, {after} sasa.
+Au chagua uliyo nayo kwenye Ollama:
+Faili ya GGUF inafaa pia: toa njia yake kamili.

@@ -1040,3 +1040,11 @@ Testar
 Sem: {text}
 Com: {text}
 Permita-o ou recuse-o na página do mercado.
+Ensine com um arquivo seu
+Um arquivo .jsonl, .json ou .csv com question e answer. Ao escolhê-lo, você permite que este trabalhador aprenda com ele. A partir de 20 exemplos, um em cada dez fica reservado para teste.
+{n} exemplos adicionados. {aside} ficam reservados para teste, {left} foram deixados de fora.
+{n} exemplos
+Seus exemplos que ele nunca viu: erro de {before} antes, {after} agora. Menos é melhor.
+Certos palavra por palavra de {total}: {before} antes, {after} agora.
+Ou escolha um que você tem no Ollama:
+Um arquivo GGUF também serve: informe o caminho completo.

@@ -1040,3 +1040,11 @@ Dán an wò
 Láìsí i: {text}
 Pẹ̀lú rẹ̀: {text}
 Gbà á láàyè tàbí kọ̀ ọ́ ní ojú ìwé ọjà.
+Fi fáìlì tìrẹ kọ́ ọ
+Fáìlì .jsonl, .json tàbí .csv tó ní question àti answer. Yíyàn rẹ̀ túmọ̀ sí pé o gba òṣìṣẹ́ yìí láàyè láti kọ́ láti inú rẹ̀. Láti àpẹẹrẹ 20, a ń fi ọ̀kan nínú mẹ́wàá pamọ́ fún ìdánwò.
+A fi àpẹẹrẹ {n} kún un. A fi {aside} pamọ́ fún ìdánwò, a sì fi {left} sílẹ̀.
+Àpẹẹrẹ {n}
+Àwọn àpẹẹrẹ rẹ tí kò rí rí: àṣìṣe {before} tẹ́lẹ̀, {after} nísinsìnyí. Kékeré ló dára jù.
+Tó tọ́ ní ọ̀rọ̀ sí ọ̀rọ̀ nínú {total}: {before} tẹ́lẹ̀, {after} nísinsìnyí.
+Tàbí yan èyí tí o ní nínú Ollama:
+Fáìlì GGUF náà ṣiṣẹ́: fún wa ní ọ̀nà rẹ̀ ní kíkún.

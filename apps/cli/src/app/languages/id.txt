@@ -1040,3 +1040,11 @@ Uji
 Tanpa: {text}
 Dengan: {text}
 Izinkan atau tolak di halaman pasar.
+Ajari dengan berkas Anda sendiri
+Berkas .jsonl, .json, atau .csv dengan question dan answer. Dengan memilihnya, Anda mengizinkan pekerja ini belajar darinya. Mulai 20 contoh, satu dari sepuluh disimpan untuk pengujian.
+{n} contoh ditambahkan. {aside} disimpan untuk pengujian, {left} tidak dipakai.
+{n} contoh
+Contoh Anda yang belum pernah dilihatnya: selisih {before} sebelumnya, {after} sekarang. Lebih rendah lebih baik.
+Benar kata demi kata dari {total}: {before} sebelumnya, {after} sekarang.
+Atau pilih yang Anda punya di Ollama:
+Berkas GGUF juga bisa: berikan jalur lengkapnya.

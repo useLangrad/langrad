@@ -1040,3 +1040,11 @@ Probarlo
 Sin: {text}
 Con: {text}
 Permítelo o recházalo en la página del mercado.
+Enséñale con un archivo tuyo
+Un archivo .jsonl, .json o .csv con question y answer. Al elegirlo permites que este trabajador aprenda de él. A partir de 20 ejemplos, uno de cada diez se reserva para probar.
+{n} ejemplos añadidos. {aside} se reservan para probar, {left} se omitieron.
+{n} ejemplos
+Tus ejemplos que nunca vio: error de {before} antes, {after} ahora. Menos es mejor.
+Correctos palabra por palabra de {total}: {before} antes, {after} ahora.
+O elige uno que tengas en Ollama:
+También sirve un archivo GGUF: indica su ruta completa.

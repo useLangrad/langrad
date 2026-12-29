@@ -15,7 +15,7 @@ use std::{
 
 /// Larger files belong in a real training run, not beside daily work.
 const MOST: usize = 5_000;
-pub const BIGGEST: u64 = 20_000_000;
+const BIGGEST: u64 = 20_000_000;
 /// Longer ones need more memory than small computers have.
 const LONGEST: usize = 1024;
 
@@ -241,6 +241,14 @@ fn table(text: &str, between: char) -> Result<Vec<Vec<String>>> {
 
 /// Save the examples in `text` for one worker, and say what was left out.
 pub fn add(home: &Path, store: &Store, worker: &str, name: &str, text: &str) -> Result<Value> {
+    ensure!(
+        text.len() as u64 <= BIGGEST,
+        "the file is larger than 20 MB"
+    );
+    ensure!(
+        !name.is_empty() && name.len() <= 200 && !name.contains(char::is_control),
+        "give the file a shorter name"
+    );
     let active = workers::active(home, worker)?;
     let mut found = read(name, text)?;
     found.fit(&store.path(&active.model)?)?;

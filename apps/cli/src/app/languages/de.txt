@@ -1040,3 +1040,11 @@ Testen
 Ohne: {text}
 Mit: {text}
 Erlaube ihn oder lehne ihn ab, auf der Seite des Markts.
+Mit einer eigenen Datei unterrichten
+Eine .jsonl-, .json- oder .csv-Datei mit question und answer. Mit der Auswahl erlaubst du diesem Mitarbeiter, daraus zu lernen. Ab 20 Beispielen wird jedes zehnte zum Testen zurückbehalten.
+{n} Beispiele hinzugefügt. {aside} werden zum Testen zurückbehalten, {left} wurden ausgelassen.
+{n} Beispiele
+Deine Beispiele, die er nie sah: Abweichung {before} vorher, {after} jetzt. Weniger ist besser.
+Wort für Wort richtig von {total}: {before} vorher, {after} jetzt.
+Oder wähle eines, das du in Ollama hast:
+Auch eine GGUF-Datei geht: Gib ihren ganzen Pfad an.

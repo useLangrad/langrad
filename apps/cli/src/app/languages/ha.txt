@@ -1040,3 +1040,11 @@ Gwada shi
 Ba tare da shi ba: {text}
 Tare da shi: {text}
 Ka yarda da shi ko ka ƙi shi a shafin kasuwa.
+Koya masa da fayil naka
+Fayil na .jsonl, .json ko .csv mai question da answer. Zaɓensa yana nufin ka yarda wannan ma'aikaci ya koya daga gare shi. Daga misalai 20, ana ajiye ɗaya cikin goma don gwaji.
+An ƙara misalai {n}. An ajiye {aside} don gwaji, an bar {left}.
+Misalai {n}
+Misalanka da bai taɓa gani ba: kuskure {before} a da, {after} yanzu. Ƙasa ya fi kyau.
+Daidai kalma da kalma cikin {total}: {before} a da, {after} yanzu.
+Ko zaɓi wanda kake da shi a Ollama:
+Fayil na GGUF ma yana aiki: ba da cikakkiyar hanyarsa.

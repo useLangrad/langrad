@@ -9,9 +9,11 @@ Bring a model, teach it by correcting it, let a reviewer test it, and let others
 ```
 langrad models add Qwen/Qwen3-0.6B              # a public model on Hugging Face
 langrad models add ~/my-model --license MIT     # a folder on this computer
+langrad models add ollama:qwen3:0.6b            # one that Ollama already keeps here
+langrad models add ~/Downloads/model.gguf       # a GGUF file, as LM Studio and llama.cpp use
 ```
 
-It needs `config.json`, `tokenizer.json` and the weights as safetensors, whole or in parts. Models of the types qwen2, qwen3 and llama run here. Langrad pins every file by its digest, tries the model once, and removes it again if it does not run. In the window this is at the end of the page *Models*.
+A folder needs `config.json`, `tokenizer.json` and the weights as safetensors, whole or in parts. A GGUF file must hold F16, BF16, Q8_0, Q6_K, Q5_K, Q4_K or Q4_0 weights in one piece. Langrad turns them into 16 bit numbers, so that the model can be trained; it then takes up to four times the space of a 4 bit file, and what fewer bits lost does not come back. Ollama does not have to run. Models of the types qwen2, qwen3 and llama run here. Langrad pins every file by its digest, tries the model once, and removes it again if it does not run. In the window this is at the end of the page *Models*.
 
 Do you want to hand in a worker later? Then its model must be on Hugging Face, because a buyer needs the same one. What you teach is a small file beside the model; the model itself is not sold.
 
@@ -25,6 +27,22 @@ langrad corrections approve 1 --allow-training
 langrad teach dev
 langrad keep dev 1
 ```
+
+### From a file of your own examples
+
+```
+langrad teach dev --from tickets.csv
+langrad examples list
+langrad examples forget dev tickets.csv
+```
+
+The file is `.jsonl`, `.json`, `.csv` or `.tsv`, up to 5,000 examples and 20 MB. Each example has a question and its right answer. These names are understood: `question` and `answer`, `prompt` and `completion`, `instruction`, `input` and `output`, or a list of `messages`. Of a longer conversation only the first exchange is used, and system messages are ignored. Examples of more than 1,024 tokens are left out, and Langrad says how many.
+
+Only the worker you name learns from the file. Corrections you make in a chat still count for all your workers.
+
+From 20 examples on, one in ten is never trained on. After training, Langrad shows how far the old and the new version are off on those, and how many short answers are right word for word. With few examples this is a hint and no proof.
+
+In the window all this is on the page *Workers*, in the card of the worker.
 
 Read what `teach` says before you keep a version: it can also make other answers worse, above all with very small models and few corrections.
 
