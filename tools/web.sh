@@ -13,6 +13,8 @@ CARGO_ENCODED_RUSTFLAGS="-Ctarget-feature=+simd128${x}--remap-path-prefix=$HOME=
     -p web --profile web --target wasm32-unknown-unknown
 mkdir -p "$out/model"
 cp "$root"/apps/web/page/* "$root/apps/cli/src/app/icon.svg" "$out/"
+cp "$root/site/fonts/geist-latin-wght-normal.woff2" "$out/text.woff2"
+cp "$root/site/fonts/geist-mono-latin-wght-normal.woff2" "$out/code.woff2"
 cp "${CARGO_TARGET_DIR:-$root/target}/wasm32-unknown-unknown/web/web.wasm" "$out/langrad.wasm"
 for f in config.json tokenizer.json tokenizer_config.json model.safetensors; do
     cp "$model/$f" "$out/model/"
