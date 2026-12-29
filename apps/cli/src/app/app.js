@@ -878,6 +878,9 @@ function action(name, path, body, after, { quiet = true, sure = "", about = "" }
 
 const said = (text, look) => el("p", { className: "told" + (look ? " look" : ""), textContent: text });
 
+// A model's size: small ones in MB, so that they do not read as 0 GB.
+const amount = (bytes) => bytes < 1e8 ? `${number(bytes / 1e6, 1)} MB` : `${number(bytes / 1e9, 1)} GB`;
+
 // What each offered model is good for, in one line.
 const purpose = (name) => ({
   "qwen3-1.7b": () => t("The best answers of these models. Needs a computer with 16 GB of memory."),
@@ -888,10 +891,11 @@ const purpose = (name) => ({
   "whisper-small": () => t("Turns speech into text."),
   "kokoro-82m": () => t("Reads answers aloud, in English and Hindi."),
   "sdxs-512": () => t("Makes pictures in seconds from a short description in English."),
+  "langrad-tiny": () => t("Langrad's own model, inside the app: no download. Very small and fast, for simple facts, sums and short Rust fixes. Best in English."),
 })[name]?.();
 
 function modelCard(m, after) {
-  const told = said(`${number(m.bytes / 1e9, 1)} GB · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
+  const told = said(`${amount(m.bytes)} · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
   const card = el("article", { className: "change", ariaLabel: m.name }, el("h3", { textContent: m.name }), told);
   if (m.name.endsWith("-uncensored")) card.append(said(t("Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.", { name: m.by })));
   if (m.suggested) card.append(el("p", { className: "told look", textContent: t("Suggested for this computer") }));
@@ -922,7 +926,7 @@ function modelCard(m, after) {
     try {
       await stream("install", { model: m.name }, (messages) => {
         for (const x of messages) {
-          if (x.percent) { bar.value = x.percent; told.textContent = `${x.percent}% · ${number(m.bytes / 1e9, 1)} GB`; }
+          if (x.percent) { bar.value = x.percent; told.textContent = `${x.percent}% · ${amount(m.bytes)}`; }
           if (x.done || x.error) last = x;
         }
       });
@@ -1172,7 +1176,7 @@ async function fillWho() {
   $("who").replaceChildren(
     ...all.filter((w) => !isModel(w)).map(option),
     ...group(t("Installed"), all.filter(isModel).map(option)),
-    ...group(t("Download"), models.filter((m) => !m.installed && m.chats).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${number(m.bytes / 1e9, 1)} GB` }))));
+    ...group(t("Download"), models.filter((m) => !m.installed && m.chats).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${amount(m.bytes)}` }))));
   if (!all.some((w) => w.id === using)) using = all[0]?.id || "";
   $("who").value = using;
   return all.length;

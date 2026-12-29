@@ -3,10 +3,13 @@
 # usage: tools/web.sh FOLDER [MODEL]    MODEL is an installed model
 set -eu
 out=${1:?usage: tools/web.sh FOLDER [MODEL]}
-model=${LANGRAD_HOME:-$HOME/.langrad}/models/${2:-smollm2-135m-4bit}
+model=${LANGRAD_HOME:-$HOME/.langrad}/models/${2:-langrad-tiny}
 root=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$model/model.safetensors" ] || { echo "$model is not an installed model in one file" >&2; exit 1; }
-RUSTFLAGS="-C target-feature=+simd128" cargo build --locked --manifest-path "$root/Cargo.toml" \
+# Folder names of this computer stay out of the public file. The flags are
+# split by this character, since a folder name may have a space.
+x=$(printf '\037')
+CARGO_ENCODED_RUSTFLAGS="-Ctarget-feature=+simd128${x}--remap-path-prefix=$HOME=/build${x}--remap-path-prefix=$root=/langrad" cargo build --locked --manifest-path "$root/Cargo.toml" \
     -p web --profile web --target wasm32-unknown-unknown
 mkdir -p "$out/model"
 cp "$root"/apps/web/page/* "$root/apps/cli/src/app/icon.svg" "$out/"

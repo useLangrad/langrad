@@ -206,6 +206,7 @@ Mniejszy i szybszy, z prostszymi odpowiedziami.
 Stworzony do pytań o programowanie.
 Mały: do krótkich i prostych pytań, najlepiej po angielsku.
 Najmniejszy i najszybszy. Często się myli, więc tylko na pierwszą próbę. Najlepiej po angielsku.
+Własny model Langrad, wbudowany w aplikację: bez pobierania. Bardzo mały i szybki, do prostych faktów, rachunków i krótkich poprawek w Rust. Najlepszy po angielsku.
 Pobierz jeden lub więcej. Każdy działa na tym komputerze, także bez internetu. Wybierz jeden u góry okna.
 Obrazy
 Dyktuj

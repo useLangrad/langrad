@@ -12,10 +12,11 @@
 | [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | hexgrad | Apache-2.0 | Reading text aloud |
 | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Black Forest Labs; its text reader is Qwen3 4B | Apache-2.0 | Optional: more detailed pictures, and changing them |
 | [SDXS-512 DreamShaper](https://huggingface.co/IDKiro/sdxs-512-dreamshaper) | IDKiro, from DreamShaper 8 and Stable Diffusion 1.5; decoder [TAESD](https://huggingface.co/madebyollin/taesd) | [OpenRAIL++](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md): commercial use is allowed, harmful uses listed in it are not, and whoever passes the model on must pass on these limits | Making pictures |
+| Langrad Tiny (5M) | Langrad, trained from nothing on data made by `tools/tiny-*.py` | Apache-2.0 | Built into the program; works without a download |
 | [Huihui-Qwen3-1.7B-abliterated-v2](https://huggingface.co/huihui-ai/Huihui-Qwen3-1.7B-abliterated-v2) | huihui-ai, from Qwen3 1.7B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 | [Qwen3-0.6B-heretic](https://huggingface.co/p-e-w/Qwen3-0.6B-heretic) | p-e-w, from Qwen3 0.6B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 
-The exact versions and the digest of every file are in the file of each model in `fixtures`, such as `fixtures/qwen3-0.6b.json`. The models are downloaded by the user and are not part of this repository.
+The exact versions and the digest of every file are in the file of each model in `fixtures`, such as `fixtures/qwen3-0.6b.json`. The models are downloaded by the user and are not part of this repository, except Langrad Tiny, whose files are in `models/langrad-tiny`.
 
 ## Data
 

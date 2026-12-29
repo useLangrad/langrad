@@ -206,6 +206,7 @@ Più piccolo e veloce, con risposte più semplici.
 Fatto per domande di programmazione.
 Piccolo: per domande brevi e semplici, meglio in inglese.
 Il più piccolo e veloce. Sbaglia spesso, quindi solo per una prima prova. Meglio in inglese.
+Il modello di Langrad, dentro l'app: nessun download. Molto piccolo e veloce, per fatti semplici, calcoli e brevi correzioni in Rust. Meglio in inglese.
 Scaricane uno o più. Ognuno funziona su questo computer, anche senza internet. Scegline uno nella parte alta della finestra.
 Immagini
 Detta

@@ -117,8 +117,11 @@ Smaller copies need less memory and answer a little less well.
 | `qwen2.5-coder-0.5b` | Questions about programming | 988 MB | 532 MB | 353 MB |
 | `smollm2-360m` | Older computers | 724 MB | 386 MB | 229 MB |
 | `smollm2-135m` | Trying it out | 269 MB | 145 MB | 92 MB |
+| `langrad-tiny` | Langrad's own 5M model: simple facts, sums, short Rust fixes | built in, 10 MB | | |
 
 For speech and pictures there are `whisper-small`, `kokoro-82m` and `sdxs-512`: [guide](docs/speech-and-pictures.md).
+
+`langrad-tiny` was trained from nothing by Langrad and comes inside the program, so it installs without the network: `langrad models import --manifest fixtures/langrad-tiny.json`. It is very fast but knows only what it was taught, and is best in English.
 
 The window also offers uncensored versions of the two Qwen3 models. Every downloaded file is checked against a known digest.
 

@@ -206,6 +206,7 @@ Kleiner und schneller, mit einfacheren Antworten.
 Für Fragen zum Programmieren gemacht.
 Klein: für kurze, einfache Fragen, am besten auf Englisch.
 Das kleinste und schnellste. Oft falsch, daher nur zum ersten Ausprobieren. Am besten auf Englisch.
+Langrads eigenes Modell, in der App enthalten: kein Download. Sehr klein und schnell, für einfache Fakten, Rechnungen und kurze Rust-Korrekturen. Am besten auf Englisch.
 Lade eines oder mehrere herunter. Jedes läuft auf diesem Computer, auch ohne Internet. Wähle oben im Fenster eines aus.
 Bilder
 Diktieren

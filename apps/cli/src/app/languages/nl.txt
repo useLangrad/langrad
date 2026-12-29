@@ -206,6 +206,7 @@ Kleiner en sneller, met eenvoudigere antwoorden.
 Gemaakt voor vragen over programmeren.
 Klein: voor korte, eenvoudige vragen, het best in het Engels.
 Het kleinste en snelste. Vaak fout, dus alleen om het eens te proberen. Het best in het Engels.
+Het eigen model van Langrad, in de app: geen download. Heel klein en snel, voor eenvoudige feiten, sommen en korte Rust-reparaties. Het best in het Engels.
 Download er een of meer. Elk model draait op deze computer, ook zonder internet. Kies er een bovenaan het venster.
 Afbeeldingen
 Dicteren
