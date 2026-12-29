@@ -158,3 +158,38 @@ Die Notiz ist gespeichert.
 Die Antwort ist fertig.
 Zum Hauptbereich
 Unzensiert: lehnt weniger Fragen ab. Geändert von {name}, nicht von Qwen. Die Antworten können falsch oder anstößig sein.
+Krypto-Beobachtung
+Beobachtet öffentliche Adressen auf Robinhood Chain und meldet Überweisungen, Berechtigungen und geänderte Verträge. Es schaut nur zu: Es braucht nie einen Schlüssel und kann kein Geld bewegen.
+Der Chain-Dienst sieht, welche Adressen du beobachtest.
+Zu beobachtende Adresse
+Name
+Melden, wenn sich ihr ETH ändert um
+Diese Adresse ist im Testnetz
+Beobachten
+Jetzt prüfen
+Nicht mehr beobachten
+Beenden und Gefundenes löschen?
+Noch wird nichts beobachtet.
+Noch nichts gefunden. Neue Ereignisse erscheinen hier, solange Langrad offen ist.
+{name} hat {amount} erhalten
+{name} hat {amount} gesendet
+{other} darf jetzt {amount} von {name} ausgeben
+{other} darf jetzt ALLE {coin} von {name} ausgeben
+{other} darf {coin} von {name} nicht mehr ausgeben
+Das ETH von {name} hat sich um {amount} geändert
+Neue Transaktionen, gesendet von {name}: {n}
+{name} war eine einfache Wallet und hat jetzt Programmcode
+Der Vertrag {name} wurde geändert
+Noch nicht endgültig
+Zurückgenommen: Das ist am Ende nicht geschehen
+Wenn du das nicht warst, ist deine Wallet vielleicht in Gefahr. Bring den Rest in eine neue Wallet.
+Jeder kann einem Token einen beliebigen Namen geben. Vergleiche die Vertragsadresse.
+Andere Adresse: {address}
+Token-Vertrag: {address}
+Transaktion: {id}
+Der Chain-Dienst hat nicht geantwortet. Die nächste Prüfung macht hier weiter.
+Das ist keine Adresse. Eine Adresse besteht aus 0x und 40 Buchstaben oder Ziffern.
+Das sieht nach einem privaten Schlüssel oder einer Wiederherstellungsphrase aus. Gib so etwas niemandem, auch nicht hier.
+Diese Adresse enthält einen Tippfehler.
+Diese Adresse wird schon beobachtet.
+Ereignisse

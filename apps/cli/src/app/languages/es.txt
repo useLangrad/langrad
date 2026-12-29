@@ -158,3 +158,38 @@ La nota está guardada.
 La respuesta está lista.
 Ir a la zona principal
 Sin censura: rechaza menos preguntas. Modificado por {name}, no por Qwen. Sus respuestas pueden ser incorrectas u ofensivas.
+Vigilancia cripto
+Vigila direcciones públicas en Robinhood Chain y te avisa de transferencias, permisos y contratos modificados. Solo mira: nunca necesita una clave y no puede mover dinero.
+El servicio de la cadena ve qué direcciones vigilas.
+Dirección que vigilar
+Nombre
+Avisarme cuando su ETH cambie en
+Esta dirección está en la red de prueba
+Vigilar
+Comprobar ahora
+Dejar de vigilar
+¿Dejar de vigilar y borrar lo encontrado?
+Todavía no se vigila nada.
+Todavía no se ha encontrado nada. Los eventos nuevos aparecen aquí mientras Langrad está abierto.
+{name} recibió {amount}
+{name} envió {amount}
+{other} ahora puede gastar {amount} de {name}
+{other} ahora puede gastar TODO el {coin} de {name}
+{other} ya no puede gastar {coin} de {name}
+El ETH de {name} cambió en {amount}
+Nuevas transacciones enviadas por {name}: {n}
+{name} era una cartera simple y ahora tiene código de programa
+El contrato {name} fue modificado
+Aún no es definitivo
+Retirado: al final esto no ocurrió
+Si no fuiste tú, tu cartera puede estar en peligro. Mueve lo que queda a una cartera nueva.
+Cualquiera puede dar cualquier nombre a un token. Compara la dirección del contrato.
+Otra dirección: {address}
+Contrato del token: {address}
+Transacción: {id}
+El servicio de la cadena no respondió. La próxima comprobación continúa desde aquí.
+Esto no es una dirección. Una dirección es 0x y 40 letras o cifras.
+Esto parece una clave privada o una frase de recuperación. No se la des a nadie, ni siquiera aquí.
+Esta dirección tiene un error de escritura.
+Esta dirección ya se vigila.
+Eventos

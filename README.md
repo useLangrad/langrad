@@ -52,6 +52,12 @@ cargo run --release -p langrad -- app
 `tools/web.sh FOLDER` builds a page that runs a small model inside the browser itself, without
 any program on the computer. The first visit downloads the model.
 
+## Crypto watch
+
+Langrad can watch public addresses on Robinhood Chain and tell you about transfers, permissions
+to spend and changed contracts. It only looks: it needs no key and cannot move money
+([what it does and its limits](docs/crypto-watch.md)).
+
 ## Other systems
 
 | | Mac | Linux | Windows | Browser |

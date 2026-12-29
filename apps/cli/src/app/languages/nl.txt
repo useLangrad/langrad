@@ -158,3 +158,38 @@ De notitie is bewaard.
 Het antwoord is klaar.
 Naar het hoofdgedeelte
 Ongecensureerd: weigert minder vragen. Aangepast door {name}, niet door Qwen. De antwoorden kunnen onjuist of kwetsend zijn.
+Crypto volgen
+Volgt openbare adressen op Robinhood Chain en meldt overboekingen, toestemmingen en gewijzigde contracten. Het kijkt alleen: het heeft nooit een sleutel nodig en kan geen geld verplaatsen.
+De chaindienst ziet welke adressen je volgt.
+Te volgen adres
+Naam
+Meld wanneer de ETH verandert met
+Dit adres staat op het testnetwerk
+Volgen
+Nu controleren
+Niet meer volgen
+Stoppen en wissen wat gevonden is?
+Er wordt nog niets gevolgd.
+Nog niets gevonden. Nieuwe gebeurtenissen verschijnen hier zolang Langrad open is.
+{name} ontving {amount}
+{name} verstuurde {amount}
+{other} mag nu {amount} van {name} uitgeven
+{other} mag nu ALLE {coin} van {name} uitgeven
+{other} mag {coin} van {name} niet meer uitgeven
+De ETH van {name} veranderde met {amount}
+Nieuwe transacties verstuurd door {name}: {n}
+{name} was een gewone wallet en heeft nu programmacode
+Het contract {name} is gewijzigd
+Nog niet definitief
+Ingetrokken: dit is uiteindelijk niet gebeurd
+Als jij dit niet was, is je wallet misschien in gevaar. Verplaats wat over is naar een nieuwe wallet.
+Iedereen kan een token elke naam geven. Vergelijk het contractadres.
+Ander adres: {address}
+Tokencontract: {address}
+Transactie: {id}
+De chaindienst gaf geen antwoord. De volgende controle gaat hier verder.
+Dit is geen adres. Een adres is 0x en 40 letters of cijfers.
+Dit lijkt op een privésleutel of herstelzin. Geef die nooit aan iemand, ook hier niet.
+Dit adres bevat een typefout.
+Dit adres wordt al gevolgd.
+Gebeurtenissen

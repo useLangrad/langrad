@@ -52,6 +52,11 @@ const known = [
   [/No space left on device/, () => t("There is not enough free space on this computer.")],
   [/^https:\S+: (?!http status)/, () => t("The download did not work. Check the internet connection.")],
   [/^the question is \d+ tokens/, () => t("The message is too long for this model.")],
+  [/^this looks like a private key/, () => t("This looks like a private key or a recovery phrase. Never give it to anyone, not even here.")],
+  [/^this is not an address/, () => t("This is not an address. An address is 0x and 40 letters or digits.")],
+  [/^this address has a typing mistake/, () => t("This address has a typing mistake.")],
+  [/^this address is already watched/, () => t("This address is already watched.")],
+  [/the chain service (did not answer|broke off|is asked too often|gave no usable)/, () => t("The chain service did not answer. The next check continues from here.")],
   [/^`(?<name>.+?)` no longer uses (?<calls>.+)\. Was that/, (v) => t("{name} no longer uses {calls}. Was that part of the problem, or a safeguard?", v)],
   [/^`(?<name>.+?)` now uses (?<calls>.+), which can end the program/, (v) => t("{name} now uses {calls}, which can end the program", v)],
 ];
@@ -139,7 +144,10 @@ async function call(path, body) {
     headers: { "x-langrad-key": key },
     body: JSON.stringify(body || {}),
   }).catch(() => { throw new Error(t("Langrad is not running. Start it again in the terminal.")); });
-  if (!r.ok) throw new Error(plain((await r.json()).error));
+  if (!r.ok) {
+    const cause = (await r.json()).error;
+    throw new Error(plain(cause), { cause });
+  }
   $("trouble").textContent = "";
   return r;
 }
@@ -149,7 +157,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let place = "";        // "projects" or "workers" when that page is on screen
+let place = "";        // "projects", "workers" or "crypto" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -202,7 +210,7 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "workers"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "workers", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
 }
 
@@ -719,6 +727,99 @@ async function drawWorkers() {
   here.replaceChildren(...parts);
 }
 
+// ---- public addresses on the chain
+
+// Exact amounts can have 18 places after the point; a few digits are enough.
+function brief(amount) {
+  const [, sign, whole, rest = ""] = /^([+-]?)(\d+)(?:\.(\d+))?$/.exec(amount) || [];
+  if (!whole) return amount;
+  const places = whole === "0" ? (/^0*/.exec(rest)[0].length + 4) : 4;
+  const cut = rest.slice(0, places).replace(/0+$/, "");
+  const point = new Intl.NumberFormat(language).formatToParts(1.5).find((p) => p.type === "decimal").value;
+  return sign + new Intl.NumberFormat(language, { numberingSystem: "latn" }).format(BigInt(whole)) + (cut ? point + cut : "");
+}
+
+function eventCard(e) {
+  const coin = e.symbol || t("Token contract: {address}", { address: e.token.slice(0, 8) + "…" });
+  const [name, other] = [e.name, e.other];
+  const amount = e.amount === "item" ? `1 ${coin}` : `${brief(e.amount)} ${coin}`;
+  const words = {
+    received: () => t("{name} received {amount}", { name, amount }),
+    sent: () => t("{name} sent {amount}", { name, amount }),
+    balance: () => t("The ETH of {name} changed by {amount}", { name, amount: brief(e.amount) + " ETH" }),
+    outgoing: () => t("New transactions sent by {name}: {n}", { name, n: e.amount }),
+  }[e.kind] || (() => {
+    if (!e.kind.startsWith("may spend")) return e.risk === "wallet has code" ? t("{name} was a plain wallet and now has program code", { name }) : t("The contract {name} was changed", { name });
+    if (e.amount === "0") return t("{other} may no longer spend {coin} of {name}", { other, coin, name });
+    return e.amount === "all" ? t("{other} may now spend ALL {coin} of {name}", { other, coin, name }) : t("{other} may now spend {amount} of {name}", { other, amount, name });
+  });
+  const when = new Date(e.seen * 1000).toLocaleString(language, { dateStyle: "medium", timeStyle: "short" });
+  const state = e.state === "new" ? t("Not final yet") : e.state === "reversed" ? t("Taken back: this did not happen in the end") : "";
+  const card = el("article", { className: "change" }, el("h3", { dir: "auto", textContent: words() }), said([when, state].filter(Boolean).join(" · ")));
+  if (e.other) card.append(said(t("Other address: {address}", { address: other })));
+  if (e.token && e.symbol) card.append(said(t("Token contract: {address}", { address: e.token })));
+  if (e.transaction) card.append(said(t("Transaction: {id}", { id: e.transaction })));
+  const danger = e.state !== "reversed" && (e.kind === "outgoing" || e.risk === "wallet has code" || (e.risk || "").startsWith("can take"));
+  if (danger) card.append(said(t("If you did not do this, your wallet may be in danger. Move what is left to a new wallet."), true));
+  else if (e.kind === "received" || e.kind === "sent") card.append(said(t("Anyone can give a token any name. Compare the contract address.")));
+  return card;
+}
+
+async function showWatch() {
+  if (busy) return;
+  enter("crypto", t("Crypto watch"));
+  $("talk").replaceChildren(said(t("Loading…")));
+  await drawWatch();
+  $("talk").scrollTop = 0;
+  chats();
+}
+
+async function drawWatch() {
+  const { watched, events } = await get("watch");
+  if (place !== "crypto") return; // the user went on
+  const redraw = () => drawWatch();
+  const line = (id, text, input) => [el("label", { htmlFor: id, textContent: text }), Object.assign(input, { id })];
+  const address = el("input", { dir: "ltr", required: true, placeholder: "0x…", autocomplete: "off", spellcheck: false, maxLength: 400 });
+  const name = el("input", { dir: "auto", required: true, maxLength: 40 });
+  const eth = el("input", { dir: "ltr", required: true, inputMode: "decimal", value: "0.1" });
+  const test = el("input", { type: "checkbox" });
+  const told = el("p", { className: "told wrong", role: "alert" });
+  const form = el("form", { className: "job" }, ...line("watch-address", t("Address to watch"), address), ...line("watch-name", t("Name"), name),
+    ...line("watch-eth", t("Tell me when its ETH changes by"), eth), el("label", { className: "check" }, test, t("This address is on the test network")),
+    said(t("The chain service sees which addresses you watch.")), el("button", { textContent: t("Watch") }), told);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    told.textContent = "";
+    try {
+      await get("watch-add", { address: address.value, name: name.value, eth: eth.value.replace(",", "."), test: test.checked });
+      await get("watch-check").catch(() => {}); // looked at again every minute
+      await drawWatch();
+    } catch (err) {
+      if (/private key/.test(err.cause || "")) address.value = ""; // never leave it on the screen
+      told.textContent = err.message;
+    }
+  };
+  const cards = watched.map((w) => el("article", { className: "change", ariaLabel: w.name }, el("h3", { dir: "auto", textContent: w.name }),
+    said([w.balance === null ? "" : `${brief(w.balance)} ETH`, w.network === 4663 ? "Robinhood Chain" : "Robinhood Chain Testnet"].filter(Boolean).join(" · ")),
+    el("p", { className: "told", dir: "ltr", textContent: w.address }),
+    el("div", { className: "acts" }, action(t("Stop watching"), "watch-remove", { id: w.id }, redraw, { sure: t("Stop and erase what was found?"), about: w.name }))));
+  $("talk").replaceChildren(
+    el("div", { className: "intro" }, el("h2", { textContent: t("Crypto watch") }),
+      el("p", { textContent: t("Watches public addresses on Robinhood Chain and tells you about transfers, permissions and changed contracts. It only looks: it never needs a key and cannot move money.") })),
+    ...(cards.length ? cards : [said(t("Nothing is watched yet."))]), form, el("h2", { textContent: t("Events") }),
+    ...(watched.length ? [el("div", { className: "acts" }, action(t("Check now"), "watch-check", {}, redraw))] : []),
+    ...(events.length ? events.map(eventCard) : [said(t("Nothing found yet. New events appear here while Langrad is open."))]));
+}
+
+// New events show by themselves, but never while the user is typing.
+setInterval(() => {
+  const form = $("talk").querySelector(".job");
+  if (place !== "crypto" || !form || form.contains(document.activeElement) || form.querySelector("input").value) return;
+  const [at, had] = [$("talk").scrollTop, document.activeElement];
+  if ($("talk").contains(had) && had !== $("talk")) return;
+  drawWatch().then(() => ($("talk").scrollTop = at)).catch(() => {});
+}, 30000);
+
 async function fillWho() {
   const all = await get("who");
   const old = $("who").value;
@@ -820,6 +921,7 @@ $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
 $("workers").onclick = () => page(showWorkers);
 $("projects").onclick = () => page(showProjects);
+$("crypto").onclick = () => page(showWatch);
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
   turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
 $("search").oninput = () => chats();

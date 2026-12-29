@@ -8,6 +8,7 @@ mod halt;
 mod night;
 mod schedule;
 mod training;
+mod watch;
 mod workers;
 
 use anyhow::{Context, Result, ensure};
@@ -160,6 +161,12 @@ enum Cmd {
         #[command(subcommand)]
         command: schedule::Nights,
     },
+    /// Watch public addresses on Robinhood Chain and be told about transfers,
+    /// permissions and changed contracts. It only looks: no keys, no payments.
+    Watch {
+        #[command(subcommand)]
+        command: watch::Watching,
+    },
     /// Show what workers did, what was refused and what you approved
     Activity {
         /// How many actions to show
@@ -260,6 +267,7 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Eval { .. }
             | Cmd::Train(_)
             | Cmd::Night(_)
+            | Cmd::Watch { .. }
     ) {
         halt::watch(&home)?;
     }
@@ -417,13 +425,15 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),
+        Cmd::Watch { command } => watch::run(&home, command, cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),
         Cmd::Report { worker } => night::show(&home, &worker, cli.json),
     }
 }
 
-/// The only place that uses the network, and only when asked to install.
+/// Uses the network, and only when asked to install. The only other place that
+/// does is the crate `chain`, for addresses the user asked to watch.
 fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
     ensure!(
         m.source.starts_with("https://"),

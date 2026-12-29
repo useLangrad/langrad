@@ -87,6 +87,8 @@ h1 { flex: 1 1 6rem; min-width: 0; margin: 0; font-size: 0.96875rem; font-weight
 .job { display: grid; gap: 6px; margin-bottom: 18px; }
 .job label { font-size: 0.90625rem; font-weight: 550; }
 .job input { width: 100%; margin-bottom: 10px; }
+.job .check { font-weight: 450; }
+.job .check input { width: auto; margin: 0; }
 .job > button { justify-self: start; min-width: 96px; }
 .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .job .line input { flex: 1 1 10rem; width: auto; min-width: 0; }
