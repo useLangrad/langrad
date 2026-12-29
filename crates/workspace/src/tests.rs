@@ -975,3 +975,36 @@ fn projects_are_named_once_and_things_must_exist() {
     }
     assert!(p.show(&me, &id).unwrap().items.is_empty());
 }
+
+#[test]
+fn what_is_stored_cannot_be_read_in_the_file() {
+    let h = Home::new("sealed");
+    let (mut p, me) = h.open();
+    let id = p.create(&me, "Open name", "", 1).unwrap();
+    p.add_note(&me, &id, "", "zebra in the note", 1).unwrap();
+    p.add_file(&me, &id, "a.txt", b"zebra in the file", 1)
+        .unwrap();
+    p.add_file(&me, &id, "a.txt", b"zebra in the file", 1)
+        .unwrap();
+    assert!(p.add_file(&me, &id, "a.txt", b"another zebra", 1).is_err());
+    let task = p
+        .add_task(&me, &id, "zebra title", "zebra detail", "", 1)
+        .unwrap();
+    let change = TaskChange {
+        detail: Some("changed zebra".into()),
+        ..TaskChange::default()
+    };
+    p.change_task(&me, &id, &task, 1, &change, 2).unwrap();
+    assert_eq!(p.memory(&me, Some(&id), "").unwrap().len(), 1);
+    drop(p);
+    let mut seen = 0;
+    for f in fs::read_dir(h.home()).unwrap() {
+        let path = f.unwrap().path();
+        if path.is_file() {
+            let bytes = fs::read(&path).unwrap();
+            assert!(!bytes.windows(5).any(|w| w == b"zebra"), "{path:?}");
+            seen += usize::from(bytes.windows(9).any(|w| w == b"Open name"));
+        }
+    }
+    assert!(seen > 0, "the database was not looked at");
+}

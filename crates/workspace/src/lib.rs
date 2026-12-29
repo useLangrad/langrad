@@ -3,7 +3,9 @@
 //! What already exists on this computer is linked, not copied: a project holds
 //! its number or name, and erasing the original erases it here too. Everything
 //! that exists only in a project is kept in `projects.db`, so each change,
-//! a whole restore included, is one transaction.
+//! a whole restore included, is one transaction. What notes, files, tasks and
+//! restored chats say is encrypted there with the key of the chats; names of
+//! projects and files are not.
 //!
 //! Every function takes the member who asks. A project that the member may not
 //! see gives the same answers as one that does not exist.
@@ -22,14 +24,18 @@ pub use items::{
 };
 pub use search::{Found, Hit, Query};
 
-use anyhow::{Context, Result, bail, ensure};
-use learn::{open_private, remove_secrets};
+use anyhow::{Context, Result, anyhow, bail, ensure};
+use learn::{chats::Chats, open_private, remove_secrets, seal::Seal};
 use policy::{Action, Gate};
 use rusqlite::{
-    Connection, OptionalExtension, Row, Transaction, TransactionBehavior::Immediate, params,
+    Connection, OptionalExtension, Row, Transaction, TransactionBehavior::Immediate,
+    functions::FunctionFlags, params, types::ValueRef,
 };
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::{
+    path::{Path, PathBuf},
+    sync::Arc,
+};
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
@@ -177,14 +183,15 @@ const STEPS: &[&str] = &["
     CREATE TABLE contents (
         item TEXT NOT NULL REFERENCES items (id) ON DELETE CASCADE,
         part TEXT NOT NULL CHECK (part IN ('main', 'data')),
-        sha256 TEXT NOT NULL,
+        -- encrypted
         bytes BLOB NOT NULL,
         PRIMARY KEY (item, part)
     );
     CREATE TABLE tasks (
         item TEXT PRIMARY KEY REFERENCES items (id) ON DELETE CASCADE,
-        title TEXT NOT NULL,
-        detail TEXT NOT NULL,
+        -- encrypted, like the next
+        title BLOB NOT NULL,
+        detail BLOB NOT NULL,
         state TEXT NOT NULL CHECK (state IN ('todo', 'doing', 'blocked', 'done', 'dropped')),
         worker TEXT NOT NULL,
         created INTEGER NOT NULL,
@@ -335,11 +342,32 @@ fn new_project(db: &Connection, member: &str, name: &str, about: &str, now: i64)
     Ok(id)
 }
 
+/// Gives SQL the functions `seal` and `unseal`, with the key of the chats. What
+/// notes, files, tasks and chats say is only stored encrypted.
+fn encrypt_with(db: &Connection, key: Seal) -> Result<()> {
+    let key = Arc::new(key);
+    let other = key.clone();
+    let failed = |e: anyhow::Error| rusqlite::Error::UserFunctionError(e.into());
+    let flags = FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY;
+    db.create_scalar_function("seal", 1, flags, move |c| match c.get_raw(0) {
+        ValueRef::Null => Ok(None),
+        ValueRef::Text(b) | ValueRef::Blob(b) => key.close(b).map(Some).map_err(failed),
+        _ => Err(failed(anyhow!("only text and bytes can be encrypted"))),
+    })?;
+    db.create_scalar_function("unseal", 1, flags, move |c| match c.get_raw(0) {
+        ValueRef::Null => Ok(None),
+        ValueRef::Blob(b) => other.read_bytes(b).map(Some).map_err(failed),
+        _ => Err(failed(anyhow!("the stored copy is damaged"))),
+    })?;
+    Ok(())
+}
+
 impl Projects {
     pub fn open(home: &Path, now: i64) -> Result<Self> {
         let db = open_private(&home.join("projects.db"), STEPS)?;
         // The search index is a temporary table; it must not reach the disk.
         db.execute_batch("PRAGMA temp_store = MEMORY;")?;
+        encrypt_with(&db, Chats::seal(home)?)?;
         db.execute(
             "INSERT OR IGNORE INTO people (id, name, here, added) VALUES (?1, 'Me', 1, ?2)",
             params![new_id()?, now],

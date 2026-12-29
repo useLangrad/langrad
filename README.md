@@ -177,7 +177,7 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 - **Nothing important happens without you.** Changing a project, writing outside its folder and sending need your approval of exactly that content.
 - **You can look and stop.** `langrad activity` lists what workers did. `langrad stop` ends everything.
 
-Chats and notes on your disk are encrypted with AES-256, and so is the backup. Their key is in `chats.key` beside them, so this protects a copy of the chats alone, not from someone who can read all your files. Corrections are not encrypted yet.
+Chats and notes on your disk are encrypted with AES-256, and so is the backup. Their key is in `chats.key` beside them, so this protects a copy of the chats alone, not from someone who can read all your files. What a project holds is encrypted with the same key, except the names of projects and files. Corrections and the runs of a team are not encrypted yet.
 
 ## Your system
 
