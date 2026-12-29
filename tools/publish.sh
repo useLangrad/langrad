@@ -10,6 +10,12 @@ from=useLangrad/langrad to=useLangrad/langrad-app version=$1
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 files=(Langrad-mac.dmg Langrad-windows-setup.exe Langrad-linux.AppImage Langrad-linux.deb)
 gh release download "$version" -R $from -D "$work/files"
+# For install.sh, install.ps1 and updates, if the release was signed.
+if [ -s "$work/files/langrad-files.txt" ]; then
+  for f in "$work/files"/{install.sh,install.ps1,langrad-*}; do files+=("${f##*/}"); done
+else
+  echo "not signed: no install scripts, updates or list of parts" >&2
+fi
 (cd "$work/files" && for f in "${files[@]}"; do [ -s "$f" ]; done && shasum -a 256 "${files[@]}" > SHA256SUMS && cat SHA256SUMS)
 
 git clone --quiet "https://github.com/$to.git" "$work/repo"

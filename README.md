@@ -56,7 +56,9 @@ The worker found this bug in our small example project in 32 seconds. It works i
 
 ## Start in five minutes
 
-You need [Rust](https://rustup.rs) 1.89 or newer. For the model in the pictures, 16 GB of memory and 4 GB of disk; there are much smaller ones.
+**[Download for Mac, Windows or Linux](https://uselangrad.github.io/langrad-app/)**, or read about [all ways to install](docs/install.md).
+
+To build it yourself, you need [Rust](https://rustup.rs) 1.89 or newer. For the model in the pictures, 16 GB of memory and 4 GB of disk; there are much smaller ones.
 
 ```sh
 cargo build --release -p langrad
@@ -220,7 +222,15 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                                # no model needed
 cargo test -p engine --test reference -- --ignored    # needs the imported model
+cargo run -p xtask -- doctor                          # is this computer ready
+cargo run -p xtask -- test-local-learning             # learning, with small made-up models
+cargo run -p xtask -- test-journeys                   # the tests for each way people use Langrad
+cargo run -p xtask -- test-economics                  # payments: not built here, so this fails
+cargo run -p xtask -- check-coverage FOLDER           # compares a list of features with the code
+cargo run -p xtask -- release-check --all             # format, clippy, tests, and what a release needs
 ```
+
+The last six list what they did not check and why, and fail if they checked nothing. The workflow `check` runs the first three on Mac, Windows and Linux when somebody starts it by hand.
 
 <details>
 <summary><b>Making installers and the web page</b></summary>
@@ -233,7 +243,9 @@ does this on all three, installs the result there, lets a model answer and opens
 A push to `main` that raises the version in `Cargo.toml` becomes a release with these files, if all of them work.
 `tools/publish.sh VERSION` then puts the files and the page into the public repository `langrad-app`.
 
-`tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on. `tools/web.sh FOLDER` builds a page that runs
+With a release key, a release also gets signed updates, install scripts and a list of all parts ([how](docs/releasing.md)).
+
+`tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on unless you have an Apple certificate. `tools/web.sh FOLDER` builds a page that runs
 a small model inside the browser itself; the first visit downloads the model.
 
 </details>

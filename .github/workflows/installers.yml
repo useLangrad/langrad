@@ -9,12 +9,17 @@ on:
     paths: [Cargo.toml]
 permissions:
   contents: read
+env:
+  # Both are public. Without the key, the programs say that updates are not set up.
+  LANGRAD_UPDATE_KEY: ${{ vars.LANGRAD_UPDATE_KEY }}
+  LANGRAD_UPDATE_URL: https://github.com/useLangrad/langrad-app/releases/latest/download
 jobs:
   version:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       new: ${{ steps.look.outputs.new }}
+      signed: ${{ steps.key.outputs.signed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,6 +32,16 @@ jobs:
           if [ "$GITHUB_REF" = refs/heads/main ] && ! grep -qxF "$tag" made; then echo "new=$tag" >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+      - id: key
+        name: Is there a key to sign with?
+        run: |
+          if [ "$SECRET" = true ] && [ -n "$LANGRAD_UPDATE_KEY" ]; then
+            echo "signed=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The secret LANGRAD_RELEASE_KEY or the variable LANGRAD_UPDATE_KEY is not set, so this release gets no list of parts, no signed updates and no install scripts. See docs/releasing.md."
+          fi
+        env:
+          SECRET: ${{ secrets.LANGRAD_RELEASE_KEY != '' }}
   build:
     needs: version
     if: github.event_name == 'workflow_dispatch' || needs.version.outputs.new
@@ -92,9 +107,84 @@ jobs:
           name: Langrad-${{ matrix.name }}
           path: out/*
           if-no-files-found: error
-  release:
+      # The programs that were just tried, for the signed updates. A tar keeps
+      # their permissions.
+      - name: Programs for signing
+        if: needs.version.outputs.new && needs.version.outputs.signed
+        run: |
+          mkdir programs
+          case $RUNNER_OS in
+            macOS) tar -cf programs/mac.tar -C /Applications Langrad.app ;;
+            Windows) tar -cf programs/windows.tar -C "$(cygpath "$LOCALAPPDATA")/Langrad" langrad.exe langrad-window.exe ;;
+            Linux) tar -cf programs/linux.tar -C /usr/bin langrad langrad-window ;;
+          esac
+        env:
+          COPYFILE_DISABLE: "1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: needs.version.outputs.new && needs.version.outputs.signed
+        with:
+          name: programs-${{ matrix.name }}
+          path: programs/*
+          if-no-files-found: error
+          retention-days: 3
+  sign:
     needs: [version, build]
-    if: needs.version.outputs.new
+    if: needs.version.outputs.new && needs.version.outputs.signed
+    # As old as the system the programs were built on, because one is tried here.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Langrad-*
+          path: signing/downloads
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: programs-*
+          path: programs
+          merge-multiple: true
+      - name: Rust
+        run: rustup toolchain install 1.96.0 --profile minimal && rustup default 1.96.0
+      - name: Pack, still without the key
+        run: |
+          cargo build --release --locked -p xtask
+          for s in mac windows linux; do mkdir "programs/$s" && tar -xf "programs/$s.tar" -C "programs/$s"; done
+          target/release/xtask package macos-aarch64 programs/mac signing
+          target/release/xtask package macos-x86_64 programs/mac signing
+          target/release/xtask package windows-x86_64 programs/windows signing
+          target/release/xtask package linux-x86_64 programs/linux signing
+          target/release/xtask sbom signing/downloads/langrad-parts.cdx.json
+          before=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          git log --reverse --format='- %s' ${before:+"$before.."}HEAD > signing/changes.txt
+      - name: Sign
+        run: |
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/release-key"' EXIT
+          printf %s "$KEY" | base64 --decode > "$RUNNER_TEMP/release-key"
+          target/release/xtask sign signing "$RUNNER_TEMP/release-key"
+          cp signing/downloads/langrad-parts.cdx.json signing/release/
+        env:
+          KEY: ${{ secrets.LANGRAD_RELEASE_KEY }}
+      - name: Install it once with the script
+        run: |
+          export HOME="$RUNNER_TEMP/home" && mkdir "$HOME"
+          sh signing/release/install.sh --from signing/release
+          "$HOME/.local/bin/langrad" --version
+          sh signing/release/install.sh --uninstall
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed
+          path: signing/release/*
+          if-no-files-found: error
+  release:
+    needs: [version, build, sign]
+    # Without a key `sign` is skipped, and the installers are published alone.
+    if: ${{ !cancelled() && needs.version.outputs.new && needs.build.result == 'success' && (needs.sign.result == 'success' || (needs.sign.result == 'skipped' && !needs.version.outputs.signed)) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -105,12 +195,14 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          pattern: "{Langrad-*,signed}"
           path: out
           merge-multiple: true
       - name: Publish the release
         run: |
           before=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
           git log --reverse --format='- %s' ${before:+"$before.."}HEAD > notes.md
+          [ ! -e out/langrad-files.txt ] || (cd out && sha256sum --check --strict langrad-files.txt)
           gh release create "$NEW" out/* --target "$GITHUB_SHA" --title "Langrad ${NEW#v}" --notes-file notes.md
         env:
           NEW: ${{ needs.version.outputs.new }}
