@@ -193,3 +193,10 @@ Sembra una chiave privata o una frase di recupero. Non darla mai a nessuno, nemm
 Questo indirizzo contiene un errore di battitura.
 Questo indirizzo è già osservato.
 Eventi
+Chatta con questo modello
+Le risposte migliori tra questi modelli. Richiede un computer con 16 GB di memoria.
+Più piccolo e veloce, con risposte più semplici.
+Fatto per domande di programmazione.
+Piccolo: per domande brevi e semplici, meglio in inglese.
+Il più piccolo e veloce. Sbaglia spesso, quindi solo per una prima prova. Meglio in inglese.
+Scaricane uno o più. Ognuno funziona su questo computer, anche senza internet. Scegline uno nella parte alta della finestra.

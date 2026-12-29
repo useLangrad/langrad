@@ -157,7 +157,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let place = "";        // "projects", "workers" or "crypto" when that page is on screen
+let place = "";        // "projects", "workers", "models" or "crypto" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -210,7 +210,7 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "workers", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "workers", "models", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
 }
 
@@ -598,11 +598,31 @@ function action(name, path, body, after, { quiet = true, sure = "", about = "" }
 
 const said = (text, look) => el("p", { className: "told" + (look ? " look" : ""), textContent: text });
 
+// What each offered model is good for, in one line.
+const purpose = (name) => ({
+  "qwen3-1.7b": () => t("The best answers of these models. Needs a computer with 16 GB of memory."),
+  "qwen3-0.6b": () => t("Smaller and faster, with simpler answers."),
+  "qwen2.5-coder-0.5b": () => t("Made for questions about programming."),
+  "smollm2-360m": () => t("Small: for short and simple questions, best in English."),
+  "smollm2-135m": () => t("The smallest and fastest. Often wrong, so only for a first try. Best in English."),
+})[name]?.();
+
 function modelCard(m, after) {
   const told = said(`${number(m.bytes / 1e9, 1)} GB · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
   const card = el("article", { className: "change", ariaLabel: m.name }, el("h3", { textContent: m.name }), told);
   if (m.name.endsWith("-uncensored")) card.append(said(t("Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.", { name: m.by })));
-  if (m.installed) return card;
+  const use = purpose(m.name);
+  if (use) card.append(said(use));
+  if (m.installed) {
+    const chat = el("button", { type: "button", className: "quiet", onclick: () => {
+      if (busy) return;
+      $("who").value = using = "model:" + m.name;
+      start(false);
+    } });
+    label(chat, t("Chat with this model"), m.name);
+    card.append(el("div", { className: "acts" }, chat));
+    return card;
+  }
   const go = el("button", { type: "button" });
   label(go, t("Download"), m.name);
   go.onclick = async () => {
@@ -721,10 +741,45 @@ async function drawWorkers() {
     parts.push(form);
     parts.push(el("h2", { textContent: t("Corrections") }));
     parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, redraw)) : [said(t("None yet. Use Correct under an answer, or change a repair in your editor."))]));
-    parts.push(el("h2", { textContent: t("Models") }));
   }
-  parts.push(...models.map((m) => modelCard(m, redraw)));
+  if (!ready.length) parts.push(...models.map((m) => modelCard(m, redraw)));
   here.replaceChildren(...parts);
+}
+
+// ---- models
+
+// All models, also those not downloaded yet. `name` is the one to go to.
+async function showModels(name) {
+  if (busy) return;
+  enter("models", t("Models"));
+  $("talk").replaceChildren(said(t("Loading…")));
+  await drawModels();
+  $("talk").scrollTop = 0;
+  if (name) goTo(name);
+  chats();
+}
+
+function goTo(name) {
+  const card = [...$("talk").children].find((c) => c.ariaLabel === name);
+  card?.scrollIntoView({ block: "center" });
+  card?.querySelector("button")?.focus({ preventScroll: true });
+}
+
+async function drawModels() {
+  const models = await get("models");
+  if (place !== "models") return; // the user went on
+  const redraw = async (from) => {
+    if (place !== "models") return;
+    const [at, name] = [$("talk").scrollTop, from.closest(".change").ariaLabel];
+    await fillWho();
+    await drawModels();
+    $("talk").scrollTop = at;
+    if (lost()) goTo(name);
+  };
+  $("talk").replaceChildren(
+    el("div", { className: "intro" }, el("h2", { textContent: t("Models") }),
+      el("p", { textContent: t("Download one or more. Each runs on this computer, also without internet. Choose one at the top of the window.") })),
+    ...models.map((m) => modelCard(m, redraw)));
 }
 
 // ---- public addresses on the chain
@@ -820,13 +875,28 @@ setInterval(() => {
   drawWatch().then(() => ($("talk").scrollTop = at)).catch(() => {});
 }, 30000);
 
+// The worker or model that answers. The list also shows models that are not
+// downloaded yet; choosing one of those opens its card instead.
+let using = "";
 async function fillWho() {
-  const all = await get("who");
-  const old = $("who").value;
-  $("who").replaceChildren(...all.map((w) => el("option", { value: w.id, textContent: w.id.startsWith("model:") ? `${w.id.slice(6)} (${t("Untrained model")})` : w.name })));
-  if (all.some((w) => w.id === old)) $("who").value = old;
+  const [all, models] = await Promise.all([get("who"), get("models")]);
+  const option = (w) => el("option", { value: w.id, textContent: w.id.startsWith("model:") ? `${w.id.slice(6)} (${t("Untrained model")})` : w.name });
+  const group = (name, options) => (options.length ? [el("optgroup", { label: name }, ...options)] : []);
+  const isModel = (w) => w.id.startsWith("model:");
+  $("who").replaceChildren(
+    ...all.filter((w) => !isModel(w)).map(option),
+    ...group(t("Installed"), all.filter(isModel).map(option)),
+    ...group(t("Download"), models.filter((m) => !m.installed).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${number(m.bytes / 1e9, 1)} GB` }))));
+  if (!all.some((w) => w.id === using)) using = all[0]?.id || "";
+  $("who").value = using;
   return all.length;
 }
+$("who").onchange = () => {
+  const chosen = $("who").value;
+  if (!chosen.startsWith("get:")) return void (using = chosen);
+  $("who").value = using;
+  page(() => showModels(chosen.slice(4)));
+};
 
 function save(name, text) {
   const link = el("a", { href: URL.createObjectURL(new Blob([text], { type: "text/markdown" })), download: name });
@@ -859,7 +929,7 @@ async function chats() {
       const r = await get("open", { chat: c.id });
       [chat, temporary, turns] = [c.id, false, r.exchanges];
       const who = "worker:" + r.worker;
-      if (r.worker && [...$("who").options].some((o) => o.value === who)) $("who").value = who;
+      if (r.worker && [...$("who").options].some((o) => o.value === who)) $("who").value = using = who;
       show();
       working(false);
       drawer(false);
@@ -920,6 +990,7 @@ $("text").oninput = () => {
 $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
 $("workers").onclick = () => page(showWorkers);
+$("models").onclick = () => page(() => showModels());
 $("projects").onclick = () => page(showProjects);
 $("crypto").onclick = () => page(showWatch);
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
@@ -948,7 +1019,7 @@ $("note-form").onsubmit = async (e) => {
     await speak();
     const count = await fillWho();
     start(false);
-    if (!count) await page(showWorkers);
+    if (!count) await page(() => showModels());
   } catch (err) {
     $("talk").replaceChildren(sorry(err.message, () => location.reload()));
   }

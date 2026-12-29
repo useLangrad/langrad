@@ -193,3 +193,10 @@ Esto parece una clave privada o una frase de recuperación. No se la des a nadie
 Esta dirección tiene un error de escritura.
 Esta dirección ya se vigila.
 Eventos
+Chatear con este modelo
+Las mejores respuestas de estos modelos. Necesita un ordenador con 16 GB de memoria.
+Más pequeño y rápido, con respuestas más sencillas.
+Hecho para preguntas de programación.
+Pequeño: para preguntas cortas y sencillas, mejor en inglés.
+El más pequeño y rápido. Se equivoca a menudo, así que solo sirve para una primera prueba. Mejor en inglés.
+Descarga uno o varios. Cada uno funciona en este ordenador, también sin internet. Elige uno en la parte superior de la ventana.

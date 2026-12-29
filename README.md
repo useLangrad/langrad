@@ -50,6 +50,9 @@ To chat, open Langrad in your browser. Everything stays on your computer:
 cargo run --release -p langrad -- app
 ```
 
+The Models page lists every model Langrad offers, with its size and what it is good for.
+Download one there, then choose it at the top of the window.
+
 `tools/web.sh FOLDER` builds a page that runs a small model inside the browser itself, without
 any program on the computer. The first visit downloads the model.
 
