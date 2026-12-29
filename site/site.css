@@ -107,6 +107,22 @@ footer { margin-top: 7rem; border-top: 1px solid var(--line); overflow: hidden; 
 .js .rise { opacity: 0; transform: translateY(34px); } .js .rise.in { opacity: 1; transform: none; transition: opacity .9s, transform 1s var(--out); transition-delay: calc(var(--i, 0) * 80ms); }
 @keyframes beat { 50% { opacity: .25; } } @keyframes flow { to { stroke-dashoffset: -18; } }
 
+/* The trailer while the page loads. trailer.js plays it; if that script never comes, the page shows by itself. */
+#trailer { display: none; } .trailer #trailer { display: block; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #000; cursor: pointer; animation: leave .6s 9s forwards; } .trailer #trailer.plays { animation: none; } .trailer #trailer.glass { background: none; }
+#trailer canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #trailer { --bar: clamp(56px, 11svh, 120px); }
+.t-top, .t-end { position: absolute; left: var(--side); right: var(--side); height: var(--bar); display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; transition: opacity .4s; } .t-top { top: 0; } .t-end { bottom: 0; }
+#skip { background: none; border: 0; color: #fff; padding: .8rem 0 .8rem 1.5rem; cursor: pointer; } .t-end i { flex: 1; height: 1px; background: linear-gradient(#fff, #fff) 0 / calc(var(--done, 0) * 100%) 100% no-repeat rgb(255 255 255 / .16); } .t-end b { font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.t-lines p { position: absolute; left: var(--side); bottom: calc(var(--bar) + clamp(1.4rem, 4vw, 3.4rem)); font-size: clamp(3rem, 9vw, 8.5rem); font-weight: 500; letter-spacing: -.05em; line-height: 1; } .t-lines span { display: inline-block; opacity: 0; filter: blur(16px); transform: translateY(.25em); }
+.t-lines .on span { opacity: 1; filter: none; transform: none; transition: .7s var(--out); transition-delay: calc(var(--i) * 70ms + .12s); } .t-lines .off span { opacity: 0; filter: blur(12px); transform: translateY(-.12em); transition: .28s ease-in; }
+.t-brand { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: .5em; font-weight: 600; font-size: clamp(2.8rem, 7vw, 6rem); line-height: 1.6; letter-spacing: -.035em; transform-origin: 0 0; } .t-brand svg { width: .99em; height: 1.354em; overflow: visible; }
+.t-brand path { fill: #fff; opacity: 0; transform: translate(-330px, 330px); } .t-brand path:last-child { transform: translate(330px, -330px); } .t-brand span { clip-path: inset(-10% 100% -10% 0); transform: translateX(-.35em); }
+.mark .t-brand path { opacity: 1; transform: none; transition: opacity .2s, transform .75s var(--out); transition-delay: calc(var(--i) * 75ms); } .mark .t-brand span { clip-path: inset(-10% -5% -10% 0); transform: none; transition: 1s .32s var(--out); }
+.opening .t-top, .opening .t-end { opacity: 0; } .opening #trailer { pointer-events: none; } .opening #trailer:not(.glass) { background: none; transition: background-color .8s; } .opening #trailer.skipped .t-brand { opacity: 0; } .opening .flies { visibility: hidden; }
+.opening .hero > .label, .opening .hero-text, .opening .hero-side { animation: arrive 1.2s .3s var(--out) both; } .opening .hero-side { animation-delay: .42s; }
+@keyframes leave { to { opacity: 0; visibility: hidden; } } @keyframes arrive { from { opacity: 0; transform: translateY(40px); } }
+/* Blurred glass below the trailer costs a third of its frames */
+.trailer header, .trailer .ghost { backdrop-filter: none; }
+
 @media (max-width: 900px) {
   #burger { display: grid; gap: 6px; place-content: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: #1f1f1e; cursor: pointer; } #burger i { width: 18px; height: 1.5px; background: #fff; transition: .4s var(--out); } #burger[aria-expanded=true] i:first-child { transform: translateY(3.75px) rotate(45deg); } #burger[aria-expanded=true] i:last-child { transform: translateY(-3.75px) rotate(-45deg); }
   header { gap: .7rem; } header .pill { margin-left: auto; }
