@@ -10,5 +10,10 @@ anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+flate2 = "1"
 ring = "0.17"
+rusqlite = { version = "0.37", features = ["bundled", "backup"] }
 semver = { version = "1", features = ["serde"] }
+tar = { version = "0.4", default-features = false }
+ureq = "3"

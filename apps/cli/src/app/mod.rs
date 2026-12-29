@@ -8,6 +8,7 @@ mod pictures;
 pub mod projects;
 mod records;
 mod sharing;
+pub mod system;
 
 use crate::{
     adult::{self, Kind, Part},
@@ -103,6 +104,7 @@ struct App {
     /// The voice, kept after its first use
     speaker: Mutex<Option<::media::speak::Speaker>>,
     stop: AtomicBool,
+    system: Arc<system::System>,
 }
 
 #[derive(Deserialize)]
@@ -151,10 +153,16 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         )
     })?;
     let port = server.server_addr().to_ip().context("no address")?.port();
+    // Before anything opens a database
+    let system = Arc::new(system::System::open(home, a.until_closed)?);
     let app = Arc::new(App {
+        system: system.clone(),
         fetch: download,
         home: home.to_path_buf(),
-        device: a.device,
+        device: match a.device {
+            Device::Auto => system::device(home),
+            chosen => chosen,
+        },
         address: format!("127.0.0.1:{port}"),
         key: new_key()?,
         loaded: Mutex::new(None),
@@ -164,13 +172,24 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
     sharing::begin(a.device);
     let url = format!("http://{}/#{}", app.address, app.key);
     println!("Langrad is open at {url}\nPress Ctrl-C here to close it.");
+    let hooks = {
+        let (stop, busy, room) = (app.clone(), app.clone(), app.clone());
+        system::Hooks {
+            stop: Box::new(move || stop.stop.store(true, Ordering::Relaxed)),
+            busy: Box::new(move || busy.loaded.try_lock().is_err()),
+            make_room: Box::new(move || match room.loaded.try_lock() {
+                Ok(mut loaded) => {
+                    *loaded = None;
+                    true
+                }
+                Err(_) => false,
+            }),
+        }
+    };
+    system.clone().watch(hooks);
     if a.until_closed {
-        std::thread::spawn(|| {
-            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
-            sandbox::stop_all();
-            code::project::remove_copies();
-            std::process::exit(0);
-        });
+        let system = system.clone();
+        system::end_with_input(move || system.end());
     }
     let folder = home.to_path_buf();
     std::thread::spawn(move || {
@@ -193,7 +212,9 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
     std::thread::spawn(move || {
         loop {
             // Told again on the page when the user looks there.
-            if let Ok(done) = watch::check(&folder) {
+            if system.may_work().is_ok()
+                && let Ok(done) = watch::check(&folder)
+            {
                 let told: Vec<_> = done.into_iter().flat_map(|c| c.told).collect();
                 watch::notify(&told);
             }
@@ -481,6 +502,10 @@ impl App {
 
     fn command(&self, name: &str, body: &str) -> Result<Value> {
         let v: Value = serde_json::from_str(body)?;
+        if let Some(answer) = self.system.command(name, &v) {
+            return answer;
+        }
+        self.system.may_open_data()?;
         let text = |k: &str| v[k].as_str().unwrap_or_default().to_string();
         let number = |k: &str| v[k].as_i64().with_context(|| format!("{k} is missing"));
         let chats = || Chats::open(&self.home);
@@ -720,6 +745,10 @@ impl App {
             let _ = request.respond(failure(409, &busy));
             return;
         };
+        if let Err(e) = self.system.may_work() {
+            let _ = request.respond(failure(409, &e));
+            return;
+        }
         self.stop.store(false, Ordering::Relaxed);
         // Errors here mean that the page was closed.
         let Ok(mut lines) = Lines::new(request) else {
@@ -1113,6 +1142,7 @@ mod tests {
         let home = std::env::temp_dir().join(format!("langrad-app-{}", std::process::id()));
         let server = Server::http("127.0.0.1:0").unwrap();
         let app = Arc::new(App {
+            system: Arc::new(system::System::open(&home, false).unwrap()),
             fetch: |_, _| Ok(Box::new(&b"not the model"[..])),
             home: home.clone(),
             device: Device::Cpu,

@@ -24,6 +24,7 @@ gateway = { path = "../../crates/gateway" }
 vault = { path = "../../crates/vault" }
 office = { path = "../../crates/office" }
 learn = { path = "../../crates/learn" }
+update = { path = "../../crates/update" }
 media = { path = "../../crates/media" }
 share = { path = "../../crates/share" }
 tokens = { path = "../../crates/tokens" }
