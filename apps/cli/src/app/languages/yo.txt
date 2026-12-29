@@ -317,3 +317,18 @@ Kọ́kọ́rọ́ àkáǹtì Pons rẹ. Ṣe ọ̀kan ní {url}
 Tẹ {symbol} láti ṣe ìfilọ́lẹ̀ rẹ̀
 Ṣe ìfilọ́lẹ̀
 Pa kọ́kọ́rọ́ náà rẹ́
+Ìwé ìforúkọsílẹ̀ gbogbogbò
+Jẹ́ kí àwọn mìíràn yẹ ẹni tó ṣe olùrànlọ́wọ́ kan àti ẹ̀yà tí wọ́n gbà wò. Ìwọ yóò fọwọ́ sí i nínú aṣàwákiri rẹ pẹ̀lú àpamọ́wọ́ tìrẹ. Àmì ẹ̀yà náà àti àdírẹ́sì àpamọ́wọ́ rẹ yóò di ti gbogbogbò títí láé.
+Ojú ìwé ìfọwọ́sí ti ṣí nínú aṣàwákiri rẹ. Fọwọ́ sí i níbẹ̀ pẹ̀lú àpamọ́wọ́ rẹ.
+Àdírẹ́sì ìwé ìforúkọsílẹ̀
+Nọ́mbà {n}
+Ti forúkọ sílẹ̀
+Kò tíì forúkọ sílẹ̀
+Ti fagi lé
+Forúkọ sílẹ̀
+Fagi lé
+Ṣé kí a fagi lé e títí láé?
+Kò sí olùrànlọ́wọ́ tó ní ẹ̀yà tí a ti kọ́ síbẹ̀.
+Kò sí ìwé ìforúkọsílẹ̀ àwọn olùrànlọ́wọ́ ní àdírẹ́sì yìí.
+A kò fọwọ́ sí ohunkóhun láàárín ìṣẹ́jú 15. A kò forúkọ ohunkóhun sílẹ̀.
+Wo inú àpamọ́wọ́ rẹ bóyá ó ṣàṣeyọrí. Lẹ́yìn náà tún gbìyànjú: Langrad máa ń kọ́kọ́ yẹ̀ ẹ́ wò, kì í forúkọ sílẹ̀ lẹ́ẹ̀mejì.

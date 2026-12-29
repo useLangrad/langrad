@@ -317,3 +317,18 @@ Cela crée une vraie cryptomonnaie sur Robinhood Chain, pour tout le monde et po
 Tapez {symbol} pour la lancer
 Lancer
 Effacer la clé
+Registre public
+Permettez aux autres de vérifier qui a créé un assistant et quelle version ils ont reçue. Vous signez dans votre navigateur avec votre propre portefeuille. Une empreinte de la version et l’adresse de votre portefeuille deviennent publiques pour toujours.
+Une page de signature est ouverte dans votre navigateur. Signez-y avec votre portefeuille.
+Adresse du registre
+Numéro {n}
+Enregistrée
+Non enregistrée
+Révoquée
+Enregistrer dans le registre
+Révoquer
+Révoquer pour toujours ?
+Aucun assistant n’a encore de version entraînée.
+Il n’y a pas de registre à cette adresse.
+Rien n’a été signé en 15 minutes. Rien n’a été enregistré.
+Regardez dans votre portefeuille si l’opération a abouti. Puis réessayez : Langrad vérifie d’abord et n’enregistre pas deux fois.

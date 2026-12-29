@@ -317,3 +317,18 @@ Isto cria uma moeda real na Robinhood Chain, para todos e para sempre. Não pode
 Escreva {symbol} para a lançar
 Lançar
 Apagar a chave
+Registo público
+Permita que outros verifiquem quem fez um assistente e qual versão receberam. Assina no navegador com a sua própria carteira. Uma impressão digital da versão e o endereço da sua carteira ficam públicos para sempre.
+Há uma página de assinatura aberta no seu navegador. Assine aí com a sua carteira.
+Endereço do registo
+Número {n}
+Registada
+Não registada
+Revogada
+Registar
+Revogar
+Revogar para sempre?
+Nenhum assistente tem ainda uma versão treinada.
+Não há registo de assistentes neste endereço.
+Nada foi assinado em 15 minutos. Nada foi registado.
+Veja na sua carteira se deu certo. Depois tente de novo: o Langrad verifica primeiro e não regista duas vezes.

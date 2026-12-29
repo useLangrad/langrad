@@ -317,3 +317,18 @@ Hii hutengeneza sarafu halisi kwenye Robinhood Chain, kwa kila mtu na milele. Ha
 Andika {symbol} ili kuizindua
 Zindua
 Futa ufunguo
+Rejista ya umma
+Waruhusu wengine kuangalia nani alitengeneza msaidizi na toleo gani walipata. Unatia sahihi kwenye kivinjari chako kwa pochi yako mwenyewe. Alama ya toleo na anwani ya pochi yako vinakuwa vya umma milele.
+Ukurasa wa kutia sahihi umefunguliwa kwenye kivinjari chako. Tia sahihi hapo kwa pochi yako.
+Anwani ya rejista
+Nambari {n}
+Limesajiliwa
+Halijasajiliwa
+Limebatilishwa
+Sajili
+Batilisha
+Ubatilishe milele?
+Bado hakuna msaidizi mwenye toleo lililofunzwa.
+Hakuna rejista ya wasaidizi kwenye anwani hii.
+Hakuna kilichotiwa sahihi ndani ya dakika 15. Hakuna kilichosajiliwa.
+Angalia kwenye pochi yako kama ilifanikiwa. Kisha jaribu tena: Langrad huangalia kwanza na haisajili mara mbili.

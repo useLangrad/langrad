@@ -317,3 +317,18 @@ Questo crea una moneta vera su Robinhood Chain, per tutti e per sempre. Non si p
 Scrivi {symbol} per lanciarla
 Lancia
 Cancella la chiave
+Registro pubblico
+Permetti ad altri di controllare chi ha creato un assistente e quale versione hanno ricevuto. Firmi nel browser con il tuo portafoglio. Un’impronta della versione e l’indirizzo del tuo portafoglio diventano pubblici per sempre.
+Nel tuo browser è aperta una pagina per firmare. Firma lì con il tuo portafoglio.
+Indirizzo del registro
+Numero {n}
+Registrata
+Non registrata
+Revocata
+Registra
+Revoca
+Revocare per sempre?
+Nessun assistente ha ancora una versione addestrata.
+A questo indirizzo non c’è alcun registro.
+Non è stato firmato nulla in 15 minuti. Non è stato registrato nulla.
+Guarda nel tuo portafoglio se è andata a buon fine. Poi riprova: Langrad controlla prima e non registra due volte.

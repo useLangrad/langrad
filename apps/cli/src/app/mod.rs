@@ -4,6 +4,7 @@
 mod coins;
 mod languages;
 mod pictures;
+mod records;
 mod sharing;
 
 use crate::{chatting, coding, conditions, download, media, night, teach, watch, workers};
@@ -623,6 +624,7 @@ impl App {
             "folder" => json!({"path": choose_folder()?}),
             n if n.starts_with("share-") => sharing::command(&self.home, n, &v)?,
             n if n.starts_with("token-") => coins::command(&self.home, n, &v)?,
+            n if n.starts_with("registry-") => records::command(&self.home, n, &v)?,
             "stop" => {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
@@ -1103,6 +1105,10 @@ mod tests {
             ("token-check", r#"{"address":"0x1"}"#, "not an address"),
             ("token-rules", r#"{"rules":{"ten":101}}"#, "100 percent"),
             ("token-status", "{}", "\"key\":false"),
+            ("registry-status", "{}", "\"contract\":null"),
+            ("registry-use", r#"{"address":"0x1"}"#, "not an address"),
+            ("registry-show", "{}", "choose the registry first"),
+            ("registry-sign", "{}", "version is missing"),
         ] {
             let said = ask(&app, host, key, &format!("/api/{path}"), body);
             assert!(said.contains(answer), "{path}: {said}");

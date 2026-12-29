@@ -317,3 +317,18 @@ This makes a real coin on Robinhood Chain, for everybody and for ever. It cannot
 Type {symbol} to launch it
 Launch
 Erase the key
+Public registry
+Let others check who made a worker and which version they got. You sign in your browser with your own wallet. A fingerprint of the version and the address of your wallet become public, for ever.
+A page for signing is open in your browser. Sign there with your wallet.
+Address of the registry
+Number {n}
+Registered
+Not registered
+Revoked
+Register
+Revoke
+Revoke for ever?
+No worker has a trained version yet.
+There is no registry of workers at this address.
+Nothing was signed within 15 minutes. Nothing was registered.
+Look in your wallet whether it went through. Then try again: Langrad looks first and does not register twice.

@@ -317,3 +317,18 @@ Wannan yana yin kuɗin kirifto na gaske a Robinhood Chain, ga kowa kuma har abad
 Rubuta {symbol} don ƙaddamar da shi
 Ƙaddamar
 Goge maɓallin
+Rajistar jama'a
+Bari wasu su duba wanda ya yi mataimaki da kuma sigar da suka samu. Za ka sa hannu a burauzarka da jakarka. Alamar sigar da adireshin jakarka za su zama na jama'a har abada.
+An buɗe shafin sa hannu a burauzarka. Sa hannu a can da jakarka.
+Adireshin rajistar
+Lamba {n}
+An yi rajista
+Ba a yi rajista ba
+An soke
+Yi rajista
+Soke
+A soke har abada?
+Babu mataimakin da yake da sigar da aka horar tukuna.
+Babu rajistar mataimaka a wannan adireshi.
+Ba a sa hannu a kan komai ba cikin minti 15. Ba a yi rajistar komai ba.
+Duba jakarka ko ya yi nasara. Sannan ka sake gwadawa: Langrad yana dubawa da farko kuma ba ya yin rajista sau biyu.

@@ -317,3 +317,18 @@ Ini membuat koin sungguhan di Robinhood Chain, untuk semua orang dan untuk selam
 Ketik {symbol} untuk meluncurkannya
 Luncurkan
 Hapus kunci
+Daftar publik
+Biarkan orang lain memeriksa siapa pembuat sebuah asisten dan versi mana yang mereka terima. Anda menandatangani di peramban dengan dompet Anda sendiri. Sidik jari versi dan alamat dompet Anda menjadi publik untuk selamanya.
+Halaman untuk menandatangani terbuka di peramban Anda. Tanda tangani di sana dengan dompet Anda.
+Alamat daftar
+Nomor {n}
+Terdaftar
+Tidak terdaftar
+Dicabut
+Daftarkan
+Cabut
+Cabut untuk selamanya?
+Belum ada asisten yang punya versi terlatih.
+Tidak ada daftar asisten di alamat ini.
+Tidak ada yang ditandatangani dalam 15 menit. Tidak ada yang didaftarkan.
+Lihat di dompet Anda apakah berhasil. Lalu coba lagi: Langrad memeriksa dulu dan tidak mendaftarkan dua kali.
