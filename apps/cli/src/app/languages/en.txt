@@ -345,3 +345,641 @@ A model does not see letters but these numbered pieces. All of it happened on th
 18+ roleplay and flirting, best in English and Spanish. Mixed by Novaciano. Built with Llama.
 18+ chat with a stricter tone, best in English and Spanish. Mixed by Novaciano. Built with Llama.
 A worker with an uncensored model or one for adults cannot be shared.
+The connection ended before the work was done.
+The program gave no reason.
+Something in this page broke. Load it again; saved work is kept.
+Models and workers from others
+Look at what was tested, and by whom, before you use one.
+The catalog has no models yet.
+Search
+Only with independent tests
+Not known
+{read} for a million tokens read, {written} written
+{n} tokens
+{passed} of {total} ({percent})
+tested by others
+tested by its creator
+There are no test results for it.
+Nothing
+Licence
+Price
+Longest conversation
+May use
+Compare
+Try it
+Not available at the moment
+Not tested
+Comparison
+These models did not take the same tests, so their results cannot be compared.
+This answer was made without the memory of the project, and the chat is not in the project.
+This chat is with {name}.
+This chat is in a project and uses the memory of that project:
+Project
+The browser did not allow copying.
+Messages: {n}
+A temporary chat does not use your memory.
+This chat is told these notes, and nothing else about you.
+Only in this project
+New note, only for this project
+All notes
+This needs a Langrad server, and none is set up here. Work on this computer does not need one.
+No Langrad server is set up here.
+Use models from your own programs
+One key works for all models of the catalog. What you send goes to the server, not only to this computer.
+Keys
+Playground
+Names of models
+Receipts
+Your new key
+It is shown only now. Keep it in a safe place, never in code that others see.
+Use it in the playground
+No keys yet.
+Create a key
+Never
+Ends
+Last used
+Replace
+Programs with the old key stop working. Replace it?
+Programs with this key stop working. Revoke it?
+Enter a key first.
+Write a message first.
+Enter how long the answer may be, in tokens.
+Key
+The key is forgotten when you leave this page.
+Model
+Longest answer, in tokens
+Show the answer while it is written
+Only what is included is used. A request here never spends money.
+Answer
+The request as a command
+Request
+The answer is not complete. Its receipt shows what it used.
+{read} read, {written} written
+No receipts yet.
+Receipt {id}
+Units
+{used} used of {reserved} set aside, {released} given back
+You pay
+Paid from
+Price list
+State
+The key or the sign-in is not valid any more.
+Can only look
+Can look, ask questions and start work
+Devices and privacy
+See who has access and what was done, take your data with you, erase it, or stop everything.
+Pair a browser
+Paired devices
+No device is paired. Only this computer has access.
+Remove all devices
+Take away all access?
+Devices removed: {n}
+Permissions
+What devices did
+Where your data is
+Take your data with you
+Erase data
+Everything is stopped, and Langrad has ended. Start it again to go on.
+Paused: no new work starts.
+Allow work again
+Work is allowed. A pause stops running work and starts nothing new.
+Pause
+Stop everything now
+End all work and close Langrad?
+A browser asks for access.
+On the other device, open Langrad's page, choose Use from elsewhere and type the code. Your work stays on this computer. A relay carries sealed messages that it cannot read. Without a relay for this computer, pairing does not work.
+Code for the other device
+Works once, for {time} more
+The code has expired. Make a new one.
+Cancel
+Make a code
+The code is on the screen.
+Is the number there the same?
+The device is paired.
+It calls itself
+Approve only if the browser shows the same number and you started this yourself.
+Time left: {time}
+This request has expired. Start again with a new code.
+Allow only looking
+Allow looking and working
+Not used yet
+Expired, because it was not used. It has no access until it is paired again.
+Allowed
+Paired
+Access ends, if not used
+Rename
+Remove
+Take away its access now?
+The device no longer has access.
+Workers, without asking
+Work in closed copies, run tests there, ask the model on this computer, undo their own changes
+Workers, only after your yes
+Change your files, delete, send, publish, pay
+Devices that only look
+Read chats, notes, workers, corrections, changes and watched addresses
+Devices that may work
+Also ask questions, start and stop work in projects already used here
+Only at this computer
+Use changes in your files, erase, settings, devices
+Nothing is recorded yet.
+Entries: {n}
+Not set up. Nothing is sent.
+Answers and training
+On this computer
+Chats, notes, corrections, projects and versions
+On this computer, in the folder .langrad of your user. Only your user can open it. It is not encrypted by Langrad.
+Connected apps
+Backup at another place
+What leaves this computer
+When you download a model: its name and your internet address, to the site that has it.
+Watched addresses, to the chain service: {n}
+Once a day a question for updates.
+When a paired device is used: sealed messages, through a relay that sees only times, sizes and internet addresses.
+Safety copies on this computer
+What you erase can still be in a copy until that copy is erased.
+There are no copies.
+Chats: {n}
+One readable file with chats, notes, corrections, workers, code changes, watched addresses, devices and lists of your projects. It is not encrypted.
+Not in it: models, trained versions and files inside projects. Export each project on its own page.
+Save my data
+Nothing could be read, so no file was made.
+Reading: {what}
+The file was given to your browser to save.
+The file was saved, but these parts could not be read:
+Notes
+Projects you own, with the files stored in them
+Watched addresses
+Access of paired devices
+What to erase
+Erased data cannot be brought back. Versions that already learned from a correction keep what they learned until you undo them.
+Erase the chosen data
+Choose something first.
+{n} erased
+Not everything was erased. Press the button again to go on.
+Erase everything, also workers, versions, models and the record
+Close Langrad and delete the folder .langrad in the folder of your user. Switch off nightly learning first. Files you exported and backups of your computer are not in that folder.
+Fits this computer.
+Works on this computer, but may be slow.
+Too large for the memory of this computer.
+Langrad cannot read the memory of this computer, so it cannot say whether this fits.
+Ask
+Your question
+Works without internet after one download. No account and no wallet are needed.
+In this browser
+Try a very small model without installing anything.
+Try in this browser
+In the cloud
+Not set up. Langrad has no cloud service yet, so nothing is sent to one.
+None yet
+Processor
+Graphics card
+The best one
+Notes used in every saved chat: {n}
+Worker
+Change
+Computer
+Look
+Privacy
+Chats, corrections and code stay on this computer. Langrad uses the internet only for downloads, updates and Crypto watch, when you ask for them.
+Version
+All work is paused.
+AI workers that run on your own computer
+This page is not connected to a Langrad. Open Langrad on your computer, connect to it from here, or try a small model in this browser.
+Use from elsewhere
+It is downloaded once and then runs on this computer, also without internet. Below each model you see its size, its licence and whether it fits.
+In use now
+Some saved data is damaged.
+Copies and recovery
+Repairing code does not work on this computer.
+Where work can be done
+Save the answer
+Do not change
+Change the answer
+A version already learned from what you erased. It keeps that until you undo or refuse it.
+{n} of {total} may be used for training. Nothing else is.
+Saved
+Done
+That did not work
+Started
+Last time: {time}
+Next time: {time}
+Learn now
+The system also starts this by itself.
+Learn at night while Langrad is open
+From
+Until
+{name} is learning since {time}.
+It waits: {reason}
+If you stop it, it goes on from its last saved point next time.
+Minutes
+Learned from
+Corrections not allowed for training
+Tasks left out, because a correction holds them
+Chance that this is only luck
+Compared with
+Pauses
+Questions it no longer answers right
+Failed now, solved before
+Solved now, failed before
+Saving. This can take a minute.
+Saved in {path} ({size}).
+Export {name}
+Saves the model with what it learned as a GGUF file for Ollama, llama.cpp and similar programs. The licence of the model still holds.
+New folder, whole path
+Chat and correct
+No morning report yet. It appears after the first night.
+Learning center
+Morning reports and versions
+Nights
+Limits for training
+Overview
+Files
+Workers and versions
+Tasks
+Members
+Chat
+Note
+Correction
+Code change
+File
+Task
+Owner
+Can edit
+Can look
+Nothing was left out.
+Left out:
+A project keeps files, chats, memory, workers and tasks together. Its memory is used only in its own chats.
+No projects yet. Create the first one below.
+Archived projects: {n}
+Search all projects
+New project
+Create project
+What it is about
+Restore a project from a file
+Contents: {n}
+Members: {n}
+Changed {when}
+Restore
+Whole path of the exported file
+New name, or empty to keep the old one
+{name} is restored.
+It always becomes a new project. Nothing you have now is changed.
+Entries checked and restored: {n}
+Open project
+All projects
+Archived. It can be read, searched and exported, but not changed.
+You can look at this project, but not change it.
+Parts of the project
+Take out of the archive
+Archive
+Archived
+Your role
+Created
+Changed
+Contents
+Delete project
+Delete {name}?
+Taken out of the project
+Stored only here and erased for good
+Linked chats, workers and files stay where they are.
+Delete for good?
+The project is deleted.
+Show
+Take out
+Take out of the project?
+Erased
+Taken out. The original is still there.
+Added {when}
+Stored in the project
+Linked
+The original was erased or cannot be read.
+Rights: {text}
+Rights
+Content
+What may be done with it, for example a license
+You
+This file is not text. Save a copy to open it.
+There is nothing more to link.
+Link
+No chats in this project yet.
+Open
+New chat in this project
+Link a saved chat
+A chat is in one project at a time. Linking takes it out of another one.
+Saved chat
+This file is larger than {size}. Add it by its path instead.
+The browser could not read this file.
+No files in this project yet.
+Add a file
+Add
+File from this device
+Choose a file first.
+Add a copy
+Or the whole path of a file, up to 16 MB
+Folders
+Files of an allowed folder can be linked without a copy. Nothing in the folder is changed.
+Take out the folder and its files?
+Link file
+Folder
+File in that folder, such as src/lib.rs
+Allow folder
+Whole path of the folder
+Save a copy
+Whole path of the new file
+Saved: {size}
+All workers
+This is everything a chat in this project is told. Other chats never see the notes of the project.
+Used in all chats
+For
+Use a note only here
+The note is then no longer used in other chats.
+No workers in this project yet.
+Link a worker, version, correction or code change
+What to link
+To do
+Being done
+Blocked
+Dropped
+No tasks yet.
+New task
+Add task
+Details
+Who does it, if known
+Edit
+A role decides what a person or paired device can do with this project on this computer. Sharing sends nothing.
+You, at this computer
+Remove from the project?
+Share or change a role
+Person or device
+Role
+Everybody known here
+Add person
+Allow again
+Block
+Take away access to all projects?
+Blocked: no access to any project.
+Your role does not allow an export.
+One file with everything in the project. It is not encrypted: whoever has it can read it.
+The project is exported.
+Checksum (SHA-256)
+Compare with an exported file
+Both are the same.
+They are different.
+Compared: {n}
+Write what to look for first.
+Found: {n}
+Everything
+Words
+Kind
+Added from
+Added until
+Also in archived projects
+There is too much text to search all of it. Use more filters.
+Search for {word}
+Show more
+Use this computer from elsewhere
+Open Langrad's page in the browser of your phone or another computer. It shows and starts work, and everything still runs here.
+Connecting to your computer…
+This code does not work
+It is wrong, was already used, or is older than five minutes. Make a new one on the computer.
+Refused at the computer
+Nobody has access through this browser. If that was a mistake, start again with a new code.
+This browser no longer has access
+It was removed at the computer. To use it again, pair it with a new code.
+The access has expired
+This browser was not used for 30 days. Pair it again with a new code.
+Your computer cannot be reached
+It is off, asleep or offline, or Langrad is not open there. Work that was saved is not lost.
+The relay cannot be reached
+Check the internet connection of this device. Your computer goes on working.
+The relay does not accept this page
+Open the page from the address that belongs to this relay.
+Too many at once
+Wait a moment, then try again.
+The connection was ended for safety
+Something arrived that your computer did not send in this form. If it happens again, do not use this relay.
+The connection was lost
+Your work is kept. Try again when it is back.
+Connected to your computer.
+My computer
+Use your computer from here
+All work is done on your own computer. This page only shows it, and what goes between them is sealed.
+Connect again
+Pair this browser
+On the computer, open Devices and privacy and make a code. It works once, for five minutes.
+This page has no relay of its own. Give the address of the relay that your computer uses.
+Pair
+Code from the computer
+What you call the computer
+Name of this browser, shown on the computer
+Address of the relay
+Type the 10 letters and digits shown on the computer.
+Give the address of the relay, such as https://relay.example
+What is safe, and what is not
+The relay cannot read or change anything. It sees when messages pass, how long they are, and internet addresses.
+The key of this browser is stored encrypted, with a key that the browser does not give out.
+Whoever can use this unlocked device, or a harmful browser extension, can still use the access. Do not pair a device that others use.
+This page comes from a web server. A changed page could misuse the access, so open it only from an address you trust.
+If this device is lost, remove it at the computer. That works at once.
+Forget this computer
+Forget it? You then need a new code.
+The number is {number}
+Compare the number
+The computer now shows a number too. Approve there only if both are the same. If they differ, refuse: somebody may be in between.
+Waiting for your answer at the computer
+Next try in {n} seconds
+Try now
+Everything runs on your computer {name}, not on this device.
+This browser may only look. To ask or start work here, pair it again and allow working.
+This browser did not save the access. After closing this page you need a new code.
+Parts of this page
+Work
+There is no worker or model on the computer yet.
+All tests pass already. Nothing was changed.
+No repair was found: {why}
+A change is ready. Look at it here and use it at the computer.
+Start work
+A worker repairs failing tests in a closed copy. Only projects already used at the computer can be chosen.
+No project was used yet. Start the first work at the computer.
+What should be done?
+Progress
+Changes
+Using, refusing and undoing a change is possible only at the computer.
+No changes yet.
+Show the change
+Relay
+Connection
+Sealed from this browser to the computer
+The computer is working for this browser.
+Nothing that was started here is running.
+There is no worker on the computer yet.
+Disconnect
+By itself
+Copy the project without secrets, run its tests in the closed copy, ask the model on this computer
+Only after your yes
+Change files of your project
+Use the internet, read other folders, send, publish or pay
+Paused
+Not started
+Working
+Being checked
+Ended
+Out of time
+Finds the place
+Repairs
+Checks safety
+Carries out
+Copy the project
+Run the tests
+Ask the model
+Change the project
+Delete
+Publish
+Pay
+A repair is ready. Look at it, then decide.
+A repair is ready, but some tests still fail.
+Paused. You can continue within a week.
+Choose one of your workers above. It leads the team; a model alone cannot.
+A team needs another worker that starts from {model}.
+Nobody
+Also proposes repairs
+The team only where it has proven better than one worker
+Always the team
+One worker
+Give a number of minutes from 1 to 1440.
+One worker leads, others propose repairs, and every repair is tested before you see it. The folder and the goal are those above.
+Start the team
+Who works
+Most minutes
+try {n} of {total}
+The check found: {text}
+What it wrote
+May: {actions}
+Allow
+{name} waits for your yes
+Answer before {time}. After that it counts as no.
+It stops after the present step.
+End
+End this run for good?
+Change the job and start again
+May do
+Minutes used
+{n} of {total}
+Tokens used
+Tests and questions used
+There is no plan yet.
+Plan
+Work with a team
+Earlier team runs
+Give a number of minutes from 0 to 240.
+Minutes without use before training starts
+Also train without the charger
+Training always waits when the computer is too warm or less than 5 GB of disk space is free.
+Do not open at login
+Open at login
+Run models on (from the next start)
+Stay in the menu bar when the window is closed
+Tell me about morning reports
+Tell me when something waits for my yes
+Look for updates once a day. This uses the internet.
+Version {n} is ready.
+Start it now
+Install
+Go back to version {n}
+Look for updates
+Your saved data is in order.
+Put back what was saved {time}?
+Put back
+Start empty? The damaged file is kept as a copy.
+Start empty
+Replace all saved data? What is there now is kept as a copy.
+Something you erase in Langrad can still be in a copy, until that copy is erased.
+There is no copy yet.
+Make a copy now
+This program
+Updates
+The graphics card works, so it is used.
+This browser does not offer the graphics card to pages, so the processor is used.
+This browser found no graphics card it can use, so the processor is used.
+The graphics card failed a small test, so the processor is used.
+This copy of the page was made without support for the graphics card, so the processor is used.
+The browser only imitates a graphics card, which is slower than the processor.
+This model is too large for what the browser gives of the graphics card.
+This browser does not tell how much memory there is, so a careful guess is used.
+There may be too little memory. The browser could close this page.
+There is too little memory for this model.
+A smaller model was chosen because of the memory.
+The smallest model was chosen because this is a phone or tablet.
+Slow: a large model on the processor.
+This browser keeps no files for this page, as in a private window. The model is gone when you close it.
+The browser may have too little free space to keep this model.
+This copy of the page has no models.
+This browser is too old to run a model. Update it, or use Langrad on a computer.
+The connection ended. What is here is kept; continue when it is back.
+Stopped. What is here is kept.
+The download ended too early. What is here is kept; continue to get the rest.
+The downloaded file does not match the original. It was erased; download it again.
+The server did not send the file.
+There is no free space left for this page. Erase another model or free some space.
+Another tab is downloading this model.
+The browser erased the model. Download it again.
+The memory ran out. Close other tabs, or choose a smaller model.
+The graphics card stopped, so the processor goes on.
+The question could not be answered.
+Work is done in this browser. Nothing you write leaves it.
+Looking at what this browser can do
+Writing
+Ready
+Another model or device
+Try a small model here
+No model fits this device well
+It is downloaded once and then runs in this browser, also without internet. It is small, so check what it says.
+Source
+Licence: {name}
+Text of the licence
+Download, {size}
+Continue the download
+{got} of {all}
+You can also install Langrad on a computer, and use it from this browser by pairing the two.
+Pair a computer
+How to install it
+The trial is not part of this copy of Langrad.
+Not allowed
+Change what is allowed, or do it another way.
+No connection
+This page is too old
+Open Langrad again. Your work is kept.
+Try again in {n} seconds.
+The browser did not save the file.
+The connection to your computer ended before the answer was complete.
+Work is done on this computer.
+Work is done in this browser.
+Work is done on your computer {name}. This page only shows it.
+Not connected to a computer. No work is done here.
+Pages
+Show pages
+Home
+Worker room
+Catalog
+Developer console
+Settings
+Can be reached from elsewhere
+Switched on, not connected
+Cannot be reached from elsewhere
+Switch off
+Look again
+Use this relay
+On the other device, open Langrad's page, choose Use from elsewhere and type the code. Your work stays on this computer. A relay carries sealed messages that it cannot read.
+Repair
+Answer in a chat
+Finished
+Running on your computer
+Older lines are no longer kept.
+Show progress
+Work from elsewhere
+Langrad {version} on your computer
+Nothing was started from another device.
+Stop everything
+Stop everything? Langrad on the computer closes too. Work can be allowed again only there.
+The connection to your computer ended. Work that was started goes on there; look under State.
+Very small and often wrong.

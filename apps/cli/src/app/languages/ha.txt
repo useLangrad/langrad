@@ -345,3 +345,641 @@ Samfuri ba ya ganin haruffa sai waɗannan guntaye masu lamba. Duk ya faru ne a w
 Wasan kwaikwayo da soyayya na 18+, ya fi kyau da Turanci da Sifaniyanci. Novaciano ya haɗa shi. Built with Llama.
 Hira ta 18+ mai tsauri, ta fi kyau da Turanci da Sifaniyanci. Novaciano ya haɗa shi. Built with Llama.
 Ba za a iya raba mataimaki mai samfuri marar tacewa ko na manya ba.
+Haɗin ya yanke kafin a gama aikin.
+Shirin bai faɗi dalili ba.
+Wani abu a wannan shafin ya lalace. Sake loda shi; aikin da aka ajiye yana nan.
+Samfura da mataimaka daga wasu
+Duba abin da aka gwada, da wanda ya gwada, kafin ka yi amfani da ɗaya.
+Har yanzu babu samfuri a kundin.
+Nema
+Masu gwaji mai zaman kansa kawai
+Ba a sani ba
+{read} ga token miliyan da aka karanta, {written} ga waɗanda aka rubuta
+Token {n}
+{passed} cikin {total} ({percent})
+wasu ne suka gwada
+mai yin sa ne ya gwada
+Babu sakamakon gwaji nasa.
+Babu komai
+Lasisi
+Farashi
+Hira mafi tsawo
+Zai iya amfani da
+Kwatanta
+Gwada shi
+Ba ya samuwa a halin yanzu
+Ba a gwada ba
+Kwatantawa
+Waɗannan samfuran ba su yi gwaje-gwaje iri ɗaya ba, don haka ba za a iya kwatanta sakamakonsu ba.
+An yi wannan amsar ba tare da ƙwaƙwalwar aikin ba, kuma hirar ba ta cikin aikin.
+Wannan hirar da {name} ce.
+Wannan hirar tana cikin wani aiki kuma tana amfani da ƙwaƙwalwar wannan aikin:
+Aiki
+Burauzar ba ta yarda a kwafa ba.
+Saƙonni: {n}
+Hirar wucin gadi ba ta amfani da ƙwaƙwalwarka.
+Ana gaya wa wannan hirar waɗannan bayanan, ba wani abu kuma game da kai.
+A cikin wannan aikin kawai
+Sabon bayani, don wannan aikin kawai
+Duk bayanai
+Wannan yana buƙatar sabar Langrad, kuma ba a saita ko ɗaya a nan ba. Aiki a wannan kwamfutar ba ya buƙatar sabar.
+Ba a saita sabar Langrad a nan ba.
+Yi amfani da samfura daga shirye-shiryenka
+Maɓalli ɗaya yana aiki ga duk samfuran kundin. Abin da ka aika yana zuwa sabar, ba a wannan kwamfutar kawai yake tsayawa ba.
+Maɓallai
+Filin gwaji
+Sunayen samfura
+Rasitai
+Sabon maɓallinka
+Yanzu kawai ake nuna shi. Ajiye shi a wuri mai aminci, kada ka taɓa sa shi a lambar shiri da wasu ke gani.
+Yi amfani da shi a filin gwaji
+Babu maɓalli tukuna.
+Ƙirƙiri maɓalli
+Babu
+Yana ƙarewa
+Amfani na ƙarshe
+Musanya
+Shirye-shirye masu tsohon maɓallin za su daina aiki. A musanya shi?
+Shirye-shirye masu wannan maɓallin za su daina aiki. A soke shi?
+Fara shigar da maɓalli.
+Fara rubuta saƙo.
+Shigar da iyakar tsawon amsar, a token.
+Maɓalli
+Ana manta maɓallin idan ka bar wannan shafin.
+Samfuri
+Amsa mafi tsawo, a token
+Nuna amsar yayin da ake rubuta ta
+Ana amfani ne da abin da aka haɗa a ciki kawai. Buƙata daga nan ba ta taɓa kashe kuɗi.
+Amsa
+Buƙatar a matsayin umarni
+Buƙata
+Amsar ba ta cika ba. Rasitinta yana nuna abin da ta yi amfani da shi.
+An karanta {read}, an rubuta {written}
+Babu rasit tukuna.
+Rasit {id}
+Raka'o'i
+An yi amfani da {used} cikin {reserved} da aka keɓe, an mayar da {released}
+Kana biya
+An biya daga
+Jerin farashi
+Hali
+Maɓallin ko shigar ba ya aiki yanzu.
+Zai iya kallo kawai
+Zai iya kallo, yin tambayoyi da fara aiki
+Na'urori da sirri
+Duba wanda yake da damar shiga da abin da aka yi, ɗauki data ɗinka, goge ta, ko tsayar da komai.
+Haɗa burauza
+Na'urorin da aka haɗa
+Babu na'urar da aka haɗa. Wannan kwamfutar kawai ke da damar shiga.
+Cire duk na'urori
+A ƙwace duk damar shiga?
+Na'urorin da aka cire: {n}
+Izini
+Abin da na'urori suka yi
+Inda data ɗinka take
+Ɗauki data ɗinka
+Goge data
+An tsayar da komai, kuma Langrad ya rufe. Sake kunna shi don ci gaba.
+An dakatar: ba sabon aikin da zai fara.
+Sake yarda da aiki
+An yarda da aiki. Dakatarwa tana tsayar da aikin da ake yi kuma ba ta fara wani sabo.
+Dakatar
+Tsayar da komai yanzu
+A ƙare duk aiki a rufe Langrad?
+Wata burauza tana neman damar shiga.
+A ɗayar na'urar, buɗe shafin Langrad, zaɓi "Yi amfani daga wani wuri" ka rubuta lambar. Aikinka yana nan a wannan kwamfutar. Relay yana ɗaukar saƙonnin da aka hatimce waɗanda ba zai iya karantawa ba. Idan babu relay na wannan kwamfutar, haɗawa ba ta aiki.
+Lamba don ɗayar na'urar
+Tana aiki sau ɗaya, nan da {time}
+Lokacin lambar ya ƙare. Yi sabuwa.
+Fasa
+Yi lamba
+Lambar tana kan allon.
+Shin adadin da ke can iri ɗaya ne?
+An haɗa na'urar.
+Tana kiran kanta
+Amince kawai idan burauzar ta nuna adadi iri ɗaya kuma kai da kanka ka fara wannan.
+Lokacin da ya rage: {time}
+Lokacin wannan buƙatar ya ƙare. Sake farawa da sabuwar lamba.
+Yarda da kallo kawai
+Yarda da kallo da aiki
+Ba a yi amfani da ita ba tukuna
+Lokacinta ya ƙare, saboda ba a yi amfani da ita ba. Ba ta da damar shiga sai an sake haɗa ta.
+An yarda da
+An haɗa
+Damar shiga tana ƙarewa, idan ba a yi amfani ba
+Sauya suna
+Cire
+A ƙwace damar shigarta yanzu?
+Na'urar ba ta da damar shiga yanzu.
+Mataimaka, ba tare da tambaya ba
+Yin aiki a kwafin da aka rufe, gudanar da gwaje-gwaje a can, tambayar samfurin da ke wannan kwamfutar, soke canje-canjen kansu
+Mataimaka, sai ka amince kawai
+Canza fayilolinka, sharewa, aikawa, wallafawa, biya
+Na'urorin da ke kallo kawai
+Karanta hirarraki, bayanai, mataimaka, gyare-gyare, canje-canje da adireshin da ake sa ido
+Na'urorin da za su iya aiki
+Haka kuma yin tambayoyi, fara aiki da tsayar da shi a ayyukan da aka riga aka yi amfani da su a nan
+A wannan kwamfutar kawai
+Amfani da canje-canje a fayilolinka, gogewa, saituna, na'urori
+Ba a rubuta komai ba tukuna.
+Shigarwa: {n}
+Ba a saita ba. Ba a aika komai.
+Amsoshi da horo
+A wannan kwamfutar
+Hirarraki, bayanai, gyare-gyare, ayyuka da sigogi
+A wannan kwamfutar, a babban fayil .langrad na mai amfaninka. Mai amfaninka kawai zai iya buɗe shi. Langrad ba ya ɓoye shi da lambar sirri.
+Manhajojin da aka jona
+Kwafin ajiya a wani wuri
+Abin da ke barin wannan kwamfutar
+Idan ka sauke samfuri: sunansa da adireshin intanet ɗinka, zuwa shafin da yake da shi.
+Adireshin da ake sa ido, zuwa sabis na sarkar: {n}
+Sau ɗaya a rana, tambaya game da sabuntawa.
+Idan aka yi amfani da na'urar da aka haɗa: saƙonnin da aka hatimce, ta hanyar relay da ke ganin lokuta, girma da adireshin intanet kawai.
+Kwafin tsaro a wannan kwamfutar
+Abin da ka goge zai iya kasancewa a cikin kwafi har sai an goge wannan kwafin.
+Babu kwafi.
+Hirarraki: {n}
+Fayil ɗaya mai karantuwa da hirarraki, bayanai, gyare-gyare, mataimaka, canje-canjen lambar shiri, adireshin da ake sa ido, na'urori da jerin ayyukanka. Ba a ɓoye shi da lambar sirri ba.
+Ba sa ciki: samfura, sigogin da aka horar da fayilolin da ke cikin ayyuka. Fitar da kowane aiki daga shafinsa.
+Ajiye data ta
+Ba a iya karanta komai ba, don haka ba a yi fayil ba.
+Ana karantawa: {what}
+An ba burauzarka fayil ɗin ta ajiye.
+An ajiye fayil ɗin, amma ba a iya karanta waɗannan sassan ba:
+Bayanai
+Ayyukan da kake da su, tare da fayilolin da aka ajiye a cikinsu
+Adireshin da ake sa ido
+Damar shiga ta na'urorin da aka haɗa
+Abin da za a goge
+Ba za a iya dawo da data da aka goge ba. Sigogin da suka riga suka koya daga wani gyara suna riƙe abin da suka koya har sai ka soke su.
+Goge data da aka zaɓa
+Fara zaɓar wani abu.
+An goge {n}
+Ba a goge komai duka ba. Sake danna maɓallin don ci gaba.
+Goge komai, har da mataimaka, sigogi, samfura da tarihin aiki
+Rufe Langrad ka share babban fayil .langrad da ke babban fayil na mai amfaninka. Fara kashe koyon dare. Fayilolin da ka fitar da kwafin ajiyar kwamfutarka ba sa cikin wannan babban fayil.
+Ya dace da wannan kwamfutar.
+Yana aiki a wannan kwamfutar, amma yana iya yin jinkiri.
+Ya yi girma da yawa ga memory na wannan kwamfutar.
+Langrad ba zai iya karanta memory na wannan kwamfutar ba, don haka ba zai iya cewa ko wannan ya dace ba.
+Tambaya
+Tambayarka
+Yana aiki babu intanet bayan saukewa ɗaya. Ba a buƙatar asusu ko jaka.
+A cikin wannan burauzar
+Gwada ƙaramin samfuri sosai ba tare da shigar da komai ba.
+Gwada a wannan burauzar
+A cloud
+Ba a saita ba. Langrad ba shi da sabis na cloud tukuna, don haka ba a aika masa komai.
+Babu tukuna
+Processor
+Katin graphics
+Mafi kyau
+Bayanan da ake amfani da su a kowace hirar da aka ajiye: {n}
+Mataimaki
+Canza
+Kwamfuta
+Duba
+Sirri
+Hirarraki, gyare-gyare da lambar shiri suna nan a wannan kwamfutar. Langrad yana amfani da intanet ne kawai don saukewa, sabuntawa da Sa ido kan kirifto, idan ka nema.
+Siga
+An dakatar da duk aiki.
+Mataimakan AI da ke aiki a kwamfutarka
+Wannan shafin ba a jona shi da wani Langrad ba. Buɗe Langrad a kwamfutarka, jona da shi daga nan, ko gwada ƙaramin samfuri a wannan burauzar.
+Yi amfani daga wani wuri
+Ana sauke shi sau ɗaya, sannan yana aiki a wannan kwamfutar, ko babu intanet. A ƙarƙashin kowane samfuri za ka ga girmansa, lasisinsa da ko ya dace.
+Ana amfani da shi yanzu
+Wasu data da aka ajiye sun lalace.
+Kwafi da dawowa
+Gyaran lambar shiri ba ya aiki a wannan kwamfutar.
+Inda za a iya yin aiki
+Ajiye amsar
+Kada a canza
+Canza amsar
+Wata siga ta riga ta koya daga abin da ka goge. Tana riƙe da shi har sai ka soke ta ko ka ƙi ta.
+Ana iya amfani da {n} cikin {total} wajen horo. Ba a amfani da wani abu kuma.
+An ajiye
+An gama
+Hakan bai yi nasara ba
+An fara
+Na ƙarshe: {time}
+Na gaba: {time}
+Koya yanzu
+Tsarin kuma yana fara wannan da kansa.
+Koya da dare yayin da Langrad yake buɗe
+Daga
+Har zuwa
+{name} yana koyo tun {time}.
+Yana jira: {reason}
+Idan ka tsayar da shi, zai ci gaba daga inda aka ajiye na ƙarshe a gaba.
+Mintuna
+Ya koya daga
+Gyare-gyaren da ba a yarda da su don horo ba
+Ayyukan gwaji da aka bari, saboda suna cikin wani gyara
+Yiwuwar cewa wannan sa'a ce kawai
+An kwatanta da
+Dakatarwa
+Tambayoyin da ba ya amsa daidai yanzu
+Sun faɗi yanzu, an warware su da
+An warware yanzu, sun faɗi da
+Ana ajiyewa. Wannan na iya ɗaukar minti ɗaya.
+An ajiye a {path} ({size}).
+Fitar da {name}
+Yana ajiye samfurin tare da abin da ya koya a matsayin fayil ɗin GGUF don Ollama, llama.cpp da makamantansu. Lasisin samfurin yana nan yana aiki.
+Sabon babban fayil, cikakkiyar hanya
+Yi hira ka gyara
+Babu rahoton safe tukuna. Yana bayyana bayan daren farko.
+Cibiyar koyo
+Rahotannin safe da sigogi
+Darare
+Iyakokin horo
+Taƙaitaccen bayani
+Fayiloli
+Mataimaka da sigogi
+Abubuwan yi
+Membobi
+Hira
+Bayani
+Gyara
+Canjin lambar shiri
+Fayil
+Abin yi
+Mai shi
+Zai iya gyarawa
+Zai iya kallo
+Ba a bar komai ba.
+An bari:
+Aiki yana haɗa fayiloli, hirarraki, ƙwaƙwalwa, mataimaka da abubuwan yi wuri ɗaya. Ana amfani da ƙwaƙwalwarsa ne kawai a hirarrakinsa.
+Babu ayyuka tukuna. Ƙirƙiri na farko a ƙasa.
+Ayyukan da ke rumbun ajiya: {n}
+Nema a duk ayyuka
+Sabon aiki
+Ƙirƙiri aiki
+Abin da yake game da shi
+Dawo da aiki daga fayil
+Abubuwan ciki: {n}
+Membobi: {n}
+An canza {when}
+Dawo da shi
+Cikakkiyar hanyar fayil ɗin da aka fitar
+Sabon suna, ko a bar shi babu komai don riƙe tsohon
+An dawo da {name}.
+Koyaushe yana zama sabon aiki. Ba a canza komai daga abin da kake da shi yanzu.
+Shigarwar da aka duba aka dawo da su: {n}
+Buɗe aiki
+Duk ayyuka
+Yana rumbun ajiya. Ana iya karanta shi, a nema a cikinsa a kuma fitar da shi, amma ba a iya canza shi.
+Za ka iya kallon wannan aikin, amma ba za ka iya canza shi ba.
+Sassan aikin
+Ciro daga rumbun ajiya
+Sa a rumbun ajiya
+Yana rumbun ajiya
+Matsayinka
+An ƙirƙira
+An canza
+Abubuwan ciki
+Share aiki
+A share {name}?
+Za a cire daga aikin
+A nan kawai aka ajiye, za a goge har abada
+Hirarraki, mataimaka da fayilolin da aka haɗa suna nan a inda suke.
+A share har abada?
+An share aikin.
+Nuna
+Cire
+A cire daga aikin?
+An goge
+An cire. Na asalin yana nan.
+An ƙara {when}
+An ajiye a cikin aikin
+An haɗa
+An goge na asalin ko ba a iya karanta shi.
+Haƙƙoƙi: {text}
+Haƙƙoƙi
+Abin ciki
+Abin da za a iya yi da shi, misali lasisi
+Kai
+Wannan fayil ba rubutu ba ne. Ajiye kwafi don buɗe shi.
+Babu sauran abin haɗawa.
+Haɗa
+Babu hira a wannan aikin tukuna.
+Buɗe
+Sabuwar hira a wannan aikin
+Haɗa hirar da aka ajiye
+Hira tana cikin aiki ɗaya ne a lokaci guda. Haɗa ta yana cire ta daga wani.
+Hirar da aka ajiye
+Wannan fayil ya fi {size} girma. Ƙara shi ta hanyarsa maimakon haka.
+Burauzar ba ta iya karanta wannan fayil ba.
+Babu fayil a wannan aikin tukuna.
+Ƙara fayil
+Ƙara
+Fayil daga wannan na'urar
+Fara zaɓar fayil.
+Ƙara kwafi
+Ko cikakkiyar hanyar fayil, har zuwa MB 16
+Manyan fayiloli
+Ana iya haɗa fayilolin babban fayil da aka yarda da shi ba tare da kwafi ba. Ba a canza komai a babban fayil ɗin.
+A cire babban fayil ɗin da fayilolinsa?
+Haɗa fayil
+Babban fayil
+Fayil a wannan babban fayil, misali src/lib.rs
+Yarda da babban fayil
+Cikakkiyar hanyar babban fayil
+Ajiye kwafi
+Cikakkiyar hanyar sabon fayil
+An ajiye: {size}
+Duk mataimaka
+Wannan shi ne duk abin da ake gaya wa hira a wannan aikin. Sauran hirarraki ba sa taɓa ganin bayanan aikin.
+Ana amfani da su a duk hirarraki
+Don
+Yi amfani da bayani a nan kawai
+Daga nan ba za a ƙara amfani da bayanin a wasu hirarraki ba.
+Babu mataimaka a wannan aikin tukuna.
+Haɗa mataimaki, siga, gyara ko canjin lambar shiri
+Abin da za a haɗa
+Za a yi
+Ana yi
+An tare
+An bari
+Babu abubuwan yi tukuna.
+Sabon abin yi
+Ƙara abin yi
+Cikakkun bayanai
+Wanda zai yi, idan an sani
+Gyara
+Matsayi yana ƙayyade abin da mutum ko na'urar da aka haɗa za ta iya yi da wannan aikin a wannan kwamfutar. Rabawa ba ta aika komai.
+Kai, a wannan kwamfutar
+A cire daga aikin?
+Raba ko sauya matsayi
+Mutum ko na'ura
+Matsayi
+Duk waɗanda aka sani a nan
+Ƙara mutum
+Sake yarda
+Toshe
+A ƙwace damar shiga duk ayyuka?
+An toshe: babu damar shiga kowane aiki.
+Matsayinka bai yarda da fitarwa ba.
+Fayil ɗaya mai duk abin da ke cikin aikin. Ba a ɓoye shi da lambar sirri ba: duk wanda yake da shi zai iya karanta shi.
+An fitar da aikin.
+Lambar tantancewa (SHA-256)
+Kwatanta da fayil da aka fitar
+Dukansu iri ɗaya ne.
+Sun bambanta.
+An kwatanta: {n}
+Fara rubuta abin da za a nema.
+An samu: {n}
+Komai
+Kalmomi
+Iri
+An ƙara daga
+An ƙara har zuwa
+Har da ayyukan da ke rumbun ajiya
+Rubutun ya yi yawa da za a nema a cikinsa duka. Yi amfani da ƙarin matatu.
+Nemi {word}
+Nuna ƙari
+Yi amfani da wannan kwamfutar daga wani wuri
+Buɗe shafin Langrad a burauzar wayarka ko wata kwamfuta. Yana nuna aiki yana kuma fara shi, amma har yanzu komai yana gudana a nan.
+Ana jona da kwamfutarka…
+Wannan lambar ba ta aiki
+Ba daidai ba ce, an riga an yi amfani da ita, ko ta wuce minti biyar. Yi sabuwa a kwamfutar.
+An ƙi a kwamfutar
+Babu wanda yake da damar shiga ta wannan burauzar. Idan kuskure ne, sake farawa da sabuwar lamba.
+Wannan burauzar ba ta da damar shiga yanzu
+An cire ta a kwamfutar. Don sake amfani da ita, haɗa ta da sabuwar lamba.
+Lokacin damar shiga ya ƙare
+Ba a yi amfani da wannan burauzar ba har kwana 30. Sake haɗa ta da sabuwar lamba.
+Ba a iya kaiwa ga kwamfutarka ba
+Tana kashe, tana barci ko babu intanet, ko Langrad ba a buɗe yake a can ba. Aikin da aka ajiye bai ɓace ba.
+Ba a iya kaiwa ga relay ba
+Duba haɗin intanet na wannan na'urar. Kwamfutarka tana ci gaba da aiki.
+Relay ɗin bai karɓi wannan shafin ba
+Buɗe shafin daga adireshin da yake na wannan relay.
+Sun yi yawa a lokaci guda
+Jira kaɗan, sannan ka sake gwadawa.
+An yanke haɗin saboda tsaro
+Wani abu ya iso wanda kwamfutarka ba ta aika a wannan siffar ba. Idan ya sake faruwa, kada ka yi amfani da wannan relay.
+Haɗin ya ɓace
+Aikinka yana nan. Sake gwadawa idan haɗin ya dawo.
+An jona da kwamfutarka.
+Kwamfutata
+Yi amfani da kwamfutarka daga nan
+Ana yin duk aiki a kwamfutarka. Wannan shafin yana nuna shi kawai, kuma abin da ke wucewa tsakaninsu an hatimce shi.
+Sake jonawa
+Haɗa wannan burauzar
+A kwamfutar, buɗe "Na'urori da sirri" ka yi lamba. Tana aiki sau ɗaya, na minti biyar.
+Wannan shafin ba shi da relay nasa. Ba da adireshin relay da kwamfutarka ke amfani da shi.
+Haɗa
+Lamba daga kwamfutar
+Sunan da kake kiran kwamfutar
+Sunan wannan burauzar, da ake nunawa a kwamfutar
+Adireshin relay
+Rubuta haruffa da lambobi 10 da aka nuna a kwamfutar.
+Ba da adireshin relay, misali https://relay.example
+Abin da yake da aminci, da wanda ba shi da shi
+Relay ba zai iya karanta ko canza komai ba. Yana ganin lokacin da saƙonni ke wucewa, tsawonsu, da adireshin intanet.
+Ana ajiye maɓallin wannan burauzar a ɓoye da lambar sirri, da maɓallin da burauzar ba ta bayarwa.
+Duk wanda zai iya amfani da wannan na'urar a buɗe, ko ƙarin burauza mai cutarwa, zai iya amfani da damar shigar. Kada ka haɗa na'urar da wasu ke amfani da ita.
+Wannan shafin yana zuwa ne daga sabar yanar gizo. Shafin da aka sauya zai iya yin amfani da damar shigar ba daidai ba, don haka buɗe shi kawai daga adireshin da ka amince da shi.
+Idan wannan na'urar ta ɓace, cire ta a kwamfutar. Hakan yana aiki nan take.
+Manta wannan kwamfutar
+A manta ta? Daga nan za ka buƙaci sabuwar lamba.
+Adadin shi ne {number}
+Kwatanta adadin
+Yanzu kwamfutar ma tana nuna adadi. Amince a can kawai idan duka biyun iri ɗaya ne. Idan sun bambanta, ƙi: wani zai iya kasancewa a tsakiya.
+Ana jiran amsarka a kwamfutar
+Gwaji na gaba nan da daƙiƙa {n}
+Gwada yanzu
+Komai yana gudana a kwamfutarka {name}, ba a wannan na'urar ba.
+Wannan burauzar za ta iya kallo kawai. Don yin tambaya ko fara aiki a nan, sake haɗa ta ka yarda da aiki.
+Wannan burauzar ba ta ajiye damar shigar ba. Bayan ka rufe wannan shafin za ka buƙaci sabuwar lamba.
+Sassan wannan shafin
+Aiki
+Babu mataimaki ko samfuri a kwamfutar tukuna.
+Duk gwaje-gwajen sun riga sun ci nasara. Ba a canza komai ba.
+Ba a sami gyara ba: {why}
+Wani canji ya shirya. Duba shi a nan ka yi amfani da shi a kwamfutar.
+Fara aiki
+Mataimaki yana gyara gwaje-gwajen da suka faɗi a kwafin da aka rufe. Ana iya zaɓar ayyukan da aka riga aka yi amfani da su a kwamfutar kawai.
+Ba a yi amfani da wani aiki ba tukuna. Fara aikin farko a kwamfutar.
+Me za a yi?
+Ci gaban aiki
+Canje-canje
+Amfani da canji, ƙin sa da soke shi suna yiwuwa ne a kwamfutar kawai.
+Babu canje-canje tukuna.
+Nuna canjin
+Relay
+Haɗi
+An hatimce daga wannan burauzar zuwa kwamfutar
+Kwamfutar tana aiki wa wannan burauzar.
+Babu abin da aka fara a nan da ke gudana.
+Babu mataimaki a kwamfutar tukuna.
+Yanke haɗi
+Da kansa
+Kwafin aikin ba tare da sirri ba, gudanar da gwaje-gwajensa a kwafin da aka rufe, tambayar samfurin da ke wannan kwamfutar
+Sai ka amince kawai
+Canza fayilolin aikinka
+Amfani da intanet, karanta wasu manyan fayiloli, aikawa, wallafawa ko biya
+An dakatar
+Ba a fara ba
+Yana aiki
+Ana dubawa
+An ƙare
+Lokaci ya ƙare
+Yana nemo wurin
+Yana gyarawa
+Yana duba tsaro
+Yana aiwatarwa
+Kwafa aikin
+Gudanar da gwaje-gwajen
+Tambayi samfurin
+Canza aikin
+Share
+Wallafa
+Biya
+Wani gyara ya shirya. Duba shi, sannan ka yanke shawara.
+Wani gyara ya shirya, amma har yanzu wasu gwaje-gwaje suna faɗuwa.
+An dakatar. Za ka iya ci gaba cikin mako ɗaya.
+Zaɓi ɗaya daga mataimakanka a sama. Shi ne yake jagorantar ƙungiyar; samfuri shi kaɗai ba zai iya ba.
+Ƙungiya tana buƙatar wani mataimaki da ke farawa daga {model}.
+Babu kowa
+Yana kuma ba da shawarar gyare-gyare
+Ƙungiyar kawai inda ta tabbata ta fi mataimaki ɗaya
+Ƙungiyar koyaushe
+Mataimaki ɗaya
+Ba da adadin mintuna daga 1 zuwa 1440.
+Mataimaki ɗaya yana jagoranta, wasu suna ba da shawarar gyare-gyare, kuma ana gwada kowane gyara kafin ka gan shi. Babban fayil da manufar su ne na sama.
+Fara ƙungiyar
+Wanda yake aiki
+Iyakar mintuna
+gwaji na {n} cikin {total}
+Binciken ya gano: {text}
+Abin da ya rubuta
+Zai iya: {actions}
+Yarda
+{name} yana jiran amincewarka
+Amsa kafin {time}. Bayan haka ana ɗaukar sa a matsayin a'a.
+Yana tsayawa bayan matakin yanzu.
+Ƙare
+A ƙare wannan gudanarwar har abada?
+Sauya aikin ka sake farawa
+Zai iya yin
+Mintunan da aka yi amfani da su
+{n} cikin {total}
+Token da aka yi amfani da su
+Gwaje-gwaje da tambayoyin da aka yi amfani da su
+Babu tsari tukuna.
+Tsari
+Yi aiki da ƙungiya
+Ayyukan ƙungiya na baya
+Ba da adadin mintuna daga 0 zuwa 240.
+Mintunan rashin amfani kafin horo ya fara
+A kuma yi horo ba tare da caja ba
+Horo koyaushe yana jira idan kwamfutar ta yi zafi da yawa ko idan sararin faifai ƙasa da GB 5 ya rage.
+Kada a buɗe lokacin shiga
+Buɗe lokacin shiga
+Gudanar da samfura a kan (daga kunnawa ta gaba)
+Tsaya a sandar menu idan an rufe taga
+Gaya mini game da rahotannin safe
+Gaya mini idan wani abu yana jiran amincewata
+Nemi sabuntawa sau ɗaya a rana. Wannan yana amfani da intanet.
+Siga ta {n} ta shirya.
+Kunna ta yanzu
+Shigar
+Koma siga ta {n}
+Nemi sabuntawa
+Data da ka ajiye tana lafiya.
+A mayar da abin da aka ajiye {time}?
+Mayar
+A fara babu komai? Ana riƙe fayil ɗin da ya lalace a matsayin kwafi.
+Fara babu komai
+A musanya duk data da aka ajiye? Ana riƙe abin da yake can yanzu a matsayin kwafi.
+Abin da ka goge a Langrad zai iya kasancewa a cikin kwafi, har sai an goge wannan kwafin.
+Babu kwafi tukuna.
+Yi kwafi yanzu
+Wannan shirin
+Sabuntawa
+Katin graphics yana aiki, don haka ana amfani da shi.
+Wannan burauzar ba ta ba shafuka katin graphics, don haka ana amfani da processor.
+Wannan burauzar ba ta sami katin graphics da za ta iya amfani da shi ba, don haka ana amfani da processor.
+Katin graphics ya faɗi ƙaramin gwaji, don haka ana amfani da processor.
+An yi wannan kwafin shafin ba tare da tallafin katin graphics ba, don haka ana amfani da processor.
+Burauzar tana kwaikwayon katin graphics ne kawai, wanda ya fi processor jinkiri.
+Wannan samfurin ya yi girma da yawa ga abin da burauzar ke bayarwa na katin graphics.
+Wannan burauzar ba ta faɗin yawan memory da ake da shi, don haka ana amfani da kiyasi na taka-tsantsan.
+Memory na iya yin kaɗan. Burauzar za ta iya rufe wannan shafin.
+Memory ya yi kaɗan ga wannan samfurin.
+An zaɓi ƙaramin samfuri saboda memory.
+An zaɓi samfuri mafi ƙanƙanta saboda wannan waya ce ko kwamfutar hannu.
+Mai jinkiri: babban samfuri a kan processor.
+Wannan burauzar ba ta ajiye fayiloli don wannan shafin, kamar a tagar sirri. Samfurin yana ɓacewa idan ka rufe ta.
+Mai yiwuwa burauzar ba ta da isasshen wuri don ajiye wannan samfurin.
+Wannan kwafin shafin ba shi da samfura.
+Wannan burauzar ta tsufa da yawa don gudanar da samfuri. Sabunta ta, ko yi amfani da Langrad a kwamfuta.
+Haɗin ya yanke. An ajiye abin da ke nan; ci gaba idan ya dawo.
+An tsayar. An ajiye abin da ke nan.
+Saukewar ta ƙare da wuri. An ajiye abin da ke nan; ci gaba don samun sauran.
+Fayil ɗin da aka sauke bai yi daidai da na asali ba. An goge shi; sake sauke shi.
+Sabar ba ta aika fayil ɗin ba.
+Babu sauran wuri ga wannan shafin. Goge wani samfuri ko ka samar da wuri.
+Wani shafin burauza yana sauke wannan samfurin.
+Burauzar ta goge samfurin. Sake sauke shi.
+Memory ya ƙare. Rufe wasu shafukan burauza, ko zaɓi ƙaramin samfuri.
+Katin graphics ya tsaya, don haka processor yana ci gaba.
+Ba a iya amsa tambayar ba.
+Ana yin aiki a wannan burauzar. Babu abin da ka rubuta da ke barin ta.
+Ana duba abin da wannan burauzar za ta iya yi
+Ana rubutu
+A shirye
+Wani samfuri ko na'ura
+Gwada ƙaramin samfuri a nan
+Babu samfurin da ya dace da wannan na'urar sosai
+Ana sauke shi sau ɗaya, sannan yana aiki a wannan burauzar, ko babu intanet. Ƙarami ne, don haka tabbatar da abin da yake faɗi.
+Tushe
+Lasisi: {name}
+Rubutun lasisin
+Sauke, {size}
+Ci gaba da saukewa
+{got} cikin {all}
+Za ka kuma iya shigar da Langrad a kwamfuta, ka yi amfani da shi daga wannan burauzar ta hanyar haɗa su biyun.
+Haɗa kwamfuta
+Yadda ake shigar da shi
+Gwajin ba ya cikin wannan kwafin Langrad.
+Ba a yarda ba
+Sauya abin da aka yarda da shi, ko yi shi ta wata hanya.
+Babu haɗi
+Wannan shafin ya tsufa da yawa
+Sake buɗe Langrad. Aikinka yana nan.
+Sake gwadawa nan da daƙiƙa {n}.
+Burauzar ba ta ajiye fayil ɗin ba.
+Haɗin da kwamfutarka ya yanke kafin amsar ta cika.
+Ana yin aiki a wannan kwamfutar.
+Ana yin aiki a wannan burauzar.
+Ana yin aiki a kwamfutarka {name}. Wannan shafin yana nuna shi kawai.
+Ba a jona da kwamfuta ba. Ba a yin aiki a nan.
+Shafuka
+Nuna shafuka
+Gida
+Ɗakin mataimaka
+Kundi
+Console na masu shirye-shirye
+Saituna
+Ana iya kaiwa gare ta daga wani wuri
+An kunna, ba a haɗa ba
+Ba a iya kaiwa gare ta daga wani wuri
+Kashe
+Sake dubawa
+Yi amfani da wannan relay
+A ɗayar na'urar, buɗe shafin Langrad, zaɓi "Yi amfani daga wani wuri" ka rubuta lambar. Aikinka yana nan a wannan kwamfutar. Relay yana ɗaukar saƙonnin da aka hatimce waɗanda ba zai iya karantawa ba.
+Gyara
+Amsa a cikin hira
+An gama
+Yana gudana a kwamfutarka
+Ba a ƙara ajiye tsofaffin layuka.
+Nuna ci gaba
+Aiki daga wani wuri
+Langrad {version} a kwamfutarka
+Ba a fara komai daga wata na'ura ba.
+Dakatar da komai
+A dakatar da komai? Langrad a kwamfutar ma zai rufe. A can kawai za a iya sake ba da izinin aiki.
+Haɗin da kwamfutarka ya ƙare. Aikin da aka fara yana ci gaba a can; duba ƙarƙashin "Hali".
+Ƙarami ne sosai kuma yakan yi kuskure sau da yawa.

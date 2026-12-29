@@ -345,3 +345,641 @@ A fi AES-256 pa á mọ́. Kọ́kọ́rọ́ náà wà nínú fáìlì mìírà
 Eré ipa àti ìfẹ́ 18+, ó dára jù ní Gẹ̀ẹ́sì àti Spanish. Novaciano ló pò ó pọ̀. Built with Llama.
 Ìjíròrò 18+ pẹ̀lú ohùn líle, ó dára jù ní Gẹ̀ẹ́sì àti Spanish. Novaciano ló pò ó pọ̀. Built with Llama.
 A kò lè pín olùrànlọ́wọ́ tó ní àwòṣe aláìní ìhámọ́ tàbí ti àgbàlagbà.
+Ìsopọ̀ náà parí kí iṣẹ́ tó parí.
+Ètò náà kò sọ ìdí kankan.
+Nǹkan kan bàjẹ́ nínú ojú ìwé yìí. Tún un gbé wọlé; iṣẹ́ tí a ti fi pamọ́ ṣì wà.
+Àwọn àwòṣe àti olùrànlọ́wọ́ ti àwọn ẹlòmíràn
+Wo ohun tí a ti dánwò, àti ẹni tó ṣe é, kí o tó lo ọ̀kan.
+Àkójọ náà kò tíì ní àwòṣe.
+Wá
+Àwọn tó ní ìdánwò olómìnira nìkan
+A kò mọ̀
+{read} fún token mílíọ̀nù kan tí a kà, {written} fún èyí tí a kọ
+Token {n}
+{passed} nínú {total} ({percent})
+àwọn ẹlòmíràn ló dán an wò
+ẹni tó ṣẹ̀dá rẹ̀ ló dán an wò
+Kò sí èsì ìdánwò fún un.
+Kò sí
+Ìwé àṣẹ
+Iye owó
+Ìjíròrò tó gùn jù
+Ó lè lo
+Fi wéra
+Dán an wò
+Kò sí lárọ̀ọ́wọ́tó báyìí
+A kò tíì dán an wò
+Ìfiwéra
+Àwọn àwòṣe wọ̀nyí kò ṣe ìdánwò kan náà, nítorí náà a kò lè fi èsì wọn wéra.
+A ṣe ìdáhùn yìí láìsí ìrántí iṣẹ́ àkànṣe náà, ìjíròrò náà kò sì sí nínú iṣẹ́ àkànṣe náà.
+Ìjíròrò yìí jẹ́ pẹ̀lú {name}.
+Ìjíròrò yìí wà nínú iṣẹ́ àkànṣe kan, ó sì ń lo ìrántí iṣẹ́ àkànṣe náà:
+Iṣẹ́ àkànṣe
+Aṣàwákiri náà kò gbà kí a ṣe àdàkọ.
+Àwọn ìfiránṣẹ́: {n}
+Ìjíròrò fún ìgbà díẹ̀ kì í lo ìrántí rẹ.
+A sọ àwọn àkọsílẹ̀ wọ̀nyí fún ìjíròrò yìí, kò sì sí ohun mìíràn nípa rẹ.
+Nínú iṣẹ́ àkànṣe yìí nìkan
+Àkọsílẹ̀ tuntun, fún iṣẹ́ àkànṣe yìí nìkan
+Gbogbo àkọsílẹ̀
+Èyí nílò sáfà Langrad, a kò sì tíì ṣètò ọ̀kan níbí. Iṣẹ́ lórí kọ̀ǹpútà yìí kò nílò rẹ̀.
+A kò tíì ṣètò sáfà Langrad kankan níbí.
+Lo àwọn àwòṣe láti inú ètò tìrẹ
+Kọ́kọ́rọ́ kan ń ṣiṣẹ́ fún gbogbo àwòṣe inú àkójọ náà. Ohun tí o bá fi ránṣẹ́ ń lọ sí sáfà náà, kì í ṣe sí kọ̀ǹpútà yìí nìkan.
+Àwọn kọ́kọ́rọ́
+Ibi ìdánrawò
+Orúkọ àwọn àwòṣe
+Àwọn rìsíìtì
+Kọ́kọ́rọ́ rẹ tuntun
+Ìsinsìnyí nìkan ni a ó fi hàn. Tọ́jú rẹ̀ sí ibi ààbò, má ṣe fi sínú kóòdù tí àwọn ẹlòmíràn ń rí láé.
+Lò ó ní ibi ìdánrawò
+Kò tíì sí kọ́kọ́rọ́.
+Ṣẹ̀dá kọ́kọ́rọ́
+Láéláé
+Yóò parí
+Ìgbà tí a lò ó kẹ́yìn
+Fi òmíràn rọ́pò
+Àwọn ètò tó ní kọ́kọ́rọ́ àtijọ́ kò ní ṣiṣẹ́ mọ́. Ṣé kí a fi òmíràn rọ́pò rẹ̀?
+Àwọn ètò tó ní kọ́kọ́rọ́ yìí kò ní ṣiṣẹ́ mọ́. Ṣé kí a fagi lé e?
+Kọ́kọ́ tẹ kọ́kọ́rọ́ kan sí i.
+Kọ́kọ́ kọ ìfiránṣẹ́ kan.
+Sọ bí ìdáhùn náà ṣe lè gùn tó, ní token.
+Kọ́kọ́rọ́
+A ó gbàgbé kọ́kọ́rọ́ náà nígbà tí o bá kúrò ní ojú ìwé yìí.
+Àwòṣe
+Ìdáhùn tó gùn jù, ní token
+Fi ìdáhùn hàn bí a ti ń kọ ọ́
+Ohun tó wà nínú rẹ̀ nìkan ni a ń lò. Ìbéèrè níbí kì í ná owó láé.
+Ìdáhùn
+Ìbéèrè náà gẹ́gẹ́ bí àṣẹ
+Ìbéèrè
+Ìdáhùn náà kò pé. Rìsíìtì rẹ̀ fi ohun tó lò hàn.
+{read} tí a kà, {written} tí a kọ
+Kò tíì sí rìsíìtì.
+Rìsíìtì {id}
+Àwọn ẹyọ
+A lo {used} nínú {reserved} tí a yà sọ́tọ̀, a dá {released} padà
+O san
+A san án láti inú
+Àkójọ iye owó
+Ipò
+Kọ́kọ́rọ́ tàbí ìwọlé náà kò wúlò mọ́.
+Ó lè wo nìkan
+Ó lè wo, béèrè ìbéèrè, kí ó sì bẹ̀rẹ̀ iṣẹ́
+Àwọn ẹ̀rọ àti ìpamọ́ àṣírí
+Wo ẹni tó ní ìráàyè àti ohun tí a ṣe, mú dátà rẹ lọ, pa á rẹ́, tàbí dá ohun gbogbo dúró.
+So aṣàwákiri kan pọ̀
+Àwọn ẹ̀rọ tí a so pọ̀
+A kò so ẹ̀rọ kankan pọ̀. Kọ̀ǹpútà yìí nìkan ló ní ìráàyè.
+Yọ gbogbo ẹ̀rọ kúrò
+Ṣé kí a gba gbogbo ìráàyè kúrò?
+Àwọn ẹ̀rọ tí a yọ kúrò: {n}
+Àwọn ìyọ̀ǹda
+Ohun tí àwọn ẹ̀rọ ṣe
+Ibi tí dátà rẹ wà
+Mú dátà rẹ lọ
+Pa dátà rẹ́
+A ti dá ohun gbogbo dúró, Langrad sì ti parí. Tún un bẹ̀rẹ̀ láti tẹ̀síwájú.
+Ó wà ní ìdádúró: iṣẹ́ tuntun kankan kò ní bẹ̀rẹ̀.
+Tún gba iṣẹ́ láàyè
+A gba iṣẹ́ láàyè. Ìdádúró ń dá iṣẹ́ tó ń lọ lọ́wọ́ dúró, kì í sì í bẹ̀rẹ̀ ohun tuntun.
+Dá dúró díẹ̀
+Dá ohun gbogbo dúró báyìí
+Ṣé kí a parí gbogbo iṣẹ́ kí a sì pa Langrad dé?
+Aṣàwákiri kan ń béèrè fún ìráàyè.
+Lórí ẹ̀rọ kejì, ṣí ojú ìwé Langrad, yan Lò ó láti ibòmíràn, kí o sì tẹ kóòdù náà. Iṣẹ́ rẹ ń dúró sórí kọ̀ǹpútà yìí. Relay ń gbé àwọn ìfiránṣẹ́ tí a fi èdìdì dì tí kò lè kà. Láìsí relay fún kọ̀ǹpútà yìí, ìsopọ̀ kò ní ṣiṣẹ́.
+Kóòdù fún ẹ̀rọ kejì
+Ó ń ṣiṣẹ́ lẹ́ẹ̀kan, fún {time} sí i
+Àkókò kóòdù náà ti kọjá. Ṣe tuntun.
+Fagi lé
+Ṣe kóòdù
+Kóòdù náà wà lójú ìbòjú.
+Ṣé nọ́ńbà kan náà ló wà níbẹ̀?
+A ti so ẹ̀rọ náà pọ̀.
+Ó pe ara rẹ̀ ní
+Fọwọ́ sí i kìkì bí aṣàwákiri náà bá fi nọ́ńbà kan náà hàn tí ìwọ fúnra rẹ sì bẹ̀rẹ̀ èyí.
+Àkókò tó kù: {time}
+Àkókò ìbéèrè yìí ti kọjá. Tún bẹ̀rẹ̀ pẹ̀lú kóòdù tuntun.
+Gba wíwò nìkan láàyè
+Gba wíwò àti iṣẹ́ láàyè
+A kò tíì lò ó
+Àkókò rẹ̀ ti kọjá, nítorí pé a kò lò ó. Kò ní ìráàyè títí a ó fi tún so ó pọ̀.
+A gbà á láàyè
+A so ó pọ̀
+Ìráàyè yóò parí, bí a kò bá lò ó
+Yí orúkọ padà
+Yọ kúrò
+Ṣé kí a gba ìráàyè rẹ̀ kúrò báyìí?
+Ẹ̀rọ náà kò ní ìráàyè mọ́.
+Àwọn olùrànlọ́wọ́, láìbéèrè
+Ṣiṣẹ́ nínú àdàkọ tí a tì, ṣe ìdánwò níbẹ̀, béèrè lọ́wọ́ àwòṣe lórí kọ̀ǹpútà yìí, dá àwọn àyípadà tiwọn padà
+Àwọn olùrànlọ́wọ́, lẹ́yìn tí o bá gbà nìkan
+Yí àwọn fáìlì rẹ padà, pa rẹ́, fi ránṣẹ́, tẹ̀ jáde, sanwó
+Àwọn ẹ̀rọ tó ń wo nìkan
+Ka àwọn ìjíròrò, àkọsílẹ̀, olùrànlọ́wọ́, àtúnṣe, àyípadà àti àdírẹ́sì tí a ń ṣọ́
+Àwọn ẹ̀rọ tó lè ṣiṣẹ́
+Bákan náà, béèrè ìbéèrè, bẹ̀rẹ̀ iṣẹ́ kí o sì dá a dúró nínú àwọn iṣẹ́ àkànṣe tí a ti lò níbí
+Lórí kọ̀ǹpútà yìí nìkan
+Lo àyípadà nínú àwọn fáìlì rẹ, pa rẹ́, ààtò, àwọn ẹ̀rọ
+A kò tíì ṣe àkọsílẹ̀ ohunkóhun.
+Àwọn àkọsílẹ̀ inú rẹ̀: {n}
+A kò tíì ṣètò rẹ̀. A kì í fi ohunkóhun ránṣẹ́.
+Àwọn ìdáhùn àti ìdánilẹ́kọ̀ọ́
+Lórí kọ̀ǹpútà yìí
+Àwọn ìjíròrò, àkọsílẹ̀, àtúnṣe, iṣẹ́ àkànṣe àti ẹ̀yà
+Lórí kọ̀ǹpútà yìí, nínú àpò .langrad ti aṣàmúlò rẹ. Aṣàmúlò rẹ nìkan ló lè ṣí i. Langrad kò pa á lárokò.
+Àwọn áàpù tí a so mọ́ ọn
+Ẹ̀dà ààbò ní ibòmíràn
+Ohun tó ń kúrò lórí kọ̀ǹpútà yìí
+Nígbà tí o bá gba àwòṣe sílẹ̀: orúkọ rẹ̀ àti àdírẹ́sì íńtánẹ́ẹ̀tì rẹ, sí ojúlé tó ní i.
+Àwọn àdírẹ́sì tí a ń ṣọ́, sí iṣẹ́ ẹ̀wọ̀n náà: {n}
+Lẹ́ẹ̀kan lójúmọ́, ìbéèrè fún ìmúdójúìwọ̀n.
+Nígbà tí a bá lo ẹ̀rọ tí a so pọ̀: àwọn ìfiránṣẹ́ tí a fi èdìdì dì, nípasẹ̀ relay tó ń rí àkókò, ìwọ̀n àti àdírẹ́sì íńtánẹ́ẹ̀tì nìkan.
+Àwọn àdàkọ ààbò lórí kọ̀ǹpútà yìí
+Ohun tí o bá pa rẹ́ ṣì lè wà nínú àdàkọ kan títí a ó fi pa àdàkọ náà rẹ́.
+Kò sí àdàkọ.
+Àwọn ìjíròrò: {n}
+Fáìlì kan tó ṣeé kà pẹ̀lú àwọn ìjíròrò, àkọsílẹ̀, àtúnṣe, olùrànlọ́wọ́, àyípadà kóòdù, àdírẹ́sì tí a ń ṣọ́, ẹ̀rọ àti àkójọ àwọn iṣẹ́ àkànṣe rẹ. A kò pa á lárokò.
+Kò sí nínú rẹ̀: àwọn àwòṣe, ẹ̀yà tí a ti dá lẹ́kọ̀ọ́ àti fáìlì inú àwọn iṣẹ́ àkànṣe. Gbé iṣẹ́ àkànṣe kọ̀ọ̀kan jáde ní ojú ìwé tirẹ̀.
+Fi dátà mi pamọ́
+A kò lè ka ohunkóhun, nítorí náà a kò ṣe fáìlì kankan.
+A ń ka: {what}
+A ti fún aṣàwákiri rẹ ní fáìlì náà láti fi pamọ́.
+A ti fi fáìlì náà pamọ́, ṣùgbọ́n a kò lè ka àwọn apá wọ̀nyí:
+Àwọn àkọsílẹ̀
+Àwọn iṣẹ́ àkànṣe tí o ni, pẹ̀lú àwọn fáìlì tí a fi pamọ́ sínú wọn
+Àwọn àdírẹ́sì tí a ń ṣọ́
+Ìráàyè àwọn ẹ̀rọ tí a so pọ̀
+Ohun tí a ó pa rẹ́
+A kò lè dá dátà tí a ti pa rẹ́ padà. Àwọn ẹ̀yà tó ti kẹ́kọ̀ọ́ láti inú àtúnṣe kan yóò di ohun tí wọ́n kọ́ mú títí o ó fi dá wọn padà.
+Pa dátà tí a yàn rẹ́
+Kọ́kọ́ yan nǹkan kan.
+a pa {n} rẹ́
+A kò pa gbogbo rẹ̀ rẹ́. Tún tẹ bọ́tìnnì náà láti tẹ̀síwájú.
+Pa ohun gbogbo rẹ́, pẹ̀lú àwọn olùrànlọ́wọ́, ẹ̀yà, àwòṣe àti àkọsílẹ̀ ìṣẹ̀lẹ̀
+Pa Langrad dé, kí o sì pa àpò .langrad rẹ́ nínú àpò aṣàmúlò rẹ. Kọ́kọ́ pa ẹ̀kọ́ alẹ́. Àwọn fáìlì tí o gbé jáde àti àwọn ẹ̀dà ààbò kọ̀ǹpútà rẹ kò sí nínú àpò náà.
+Ó bá kọ̀ǹpútà yìí mu.
+Ó ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí, ṣùgbọ́n ó lè lọ́ra.
+Ó tóbi jù fún memory kọ̀ǹpútà yìí.
+Langrad kò lè ka memory kọ̀ǹpútà yìí, nítorí náà kò lè sọ bóyá èyí bá a mu.
+Béèrè
+Ìbéèrè rẹ
+Ó ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì lẹ́yìn ìgbàsílẹ̀ kan. Kò nílò àkáǹtì tàbí àpamọ́wọ́.
+Nínú aṣàwákiri yìí
+Dán àwòṣe kékeré gan-an wò láì fi ohunkóhun sórí ẹ̀rọ.
+Dán an wò nínú aṣàwákiri yìí
+Nínú àwọsánmà
+A kò tíì ṣètò rẹ̀. Langrad kò tíì ní iṣẹ́ àwọsánmà, nítorí náà a kì í fi ohunkóhun ránṣẹ́ sí ọ̀kan.
+Kò tíì sí
+Pírósẹ́sọ̀
+Káàdì àwòrán
+Èyí tó dára jù
+Àkọsílẹ̀ tí a ń lò nínú gbogbo ìjíròrò tí a fi pamọ́: {n}
+Olùrànlọ́wọ́
+Yí padà
+Kọ̀ǹpútà
+Wò ó
+Ìpamọ́ àṣírí
+Àwọn ìjíròrò, àtúnṣe àti kóòdù ń dúró sórí kọ̀ǹpútà yìí. Langrad ń lo íńtánẹ́ẹ̀tì fún ìgbàsílẹ̀, ìmúdójúìwọ̀n àti Ìṣọ́ kírípítò nìkan, nígbà tí o bá béèrè fún wọn.
+Ẹ̀yà
+Gbogbo iṣẹ́ wà ní ìdádúró.
+Àwọn olùrànlọ́wọ́ AI tó ń ṣiṣẹ́ lórí kọ̀ǹpútà tìrẹ
+Ojú ìwé yìí kò so mọ́ Langrad kankan. Ṣí Langrad lórí kọ̀ǹpútà rẹ, so mọ́ ọn láti ibí, tàbí dán àwòṣe kékeré kan wò nínú aṣàwákiri yìí.
+Lò ó láti ibòmíràn
+Ẹ̀ẹ̀kan ni a ó gbà á sílẹ̀, lẹ́yìn náà yóò máa ṣiṣẹ́ lórí kọ̀ǹpútà yìí, kódà láìsí íńtánẹ́ẹ̀tì. Lábẹ́ àwòṣe kọ̀ọ̀kan o ó rí ìwọ̀n rẹ̀, ìwé àṣẹ rẹ̀ àti bóyá ó bá a mu.
+Èyí tí a ń lò báyìí
+Díẹ̀ nínú dátà tí a fi pamọ́ ti bàjẹ́.
+Àwọn àdàkọ àti ìgbàpadà
+Títún kóòdù ṣe kò ṣiṣẹ́ lórí kọ̀ǹpútà yìí.
+Ibi tí a ti lè ṣe iṣẹ́
+Fi ìdáhùn pamọ́
+Má ṣe yí i padà
+Yí ìdáhùn padà
+Ẹ̀yà kan ti kẹ́kọ̀ọ́ láti inú ohun tí o pa rẹ́. Yóò di í mú títí o ó fi dá a padà tàbí kọ̀ ọ́.
+A lè lo {n} nínú {total} fún ìdánilẹ́kọ̀ọ́. A kì í lo ohun mìíràn.
+A ti fi pamọ́
+Ó ti parí
+Ìyẹn kò ṣiṣẹ́
+Ó ti bẹ̀rẹ̀
+Ìgbà tó kọjá: {time}
+Ìgbà tó ń bọ̀: {time}
+Kẹ́kọ̀ọ́ báyìí
+Ètò náà tún máa ń bẹ̀rẹ̀ èyí fúnra rẹ̀.
+Kẹ́kọ̀ọ́ ní alẹ́ nígbà tí Langrad bá ṣí
+Láti
+Títí di
+{name} ti ń kẹ́kọ̀ọ́ láti {time}.
+Ó ń dúró: {reason}
+Bí o bá dá a dúró, yóò tẹ̀síwájú láti ibi tó fi pamọ́ kẹ́yìn nígbà tó ń bọ̀.
+Ìṣẹ́jú
+Ó kẹ́kọ̀ọ́ láti inú
+Àwọn àtúnṣe tí a kò gbà láàyè fún ìdánilẹ́kọ̀ọ́
+Àwọn iṣẹ́ ìdánwò tí a yọ sílẹ̀, nítorí pé àtúnṣe kan ní wọn nínú
+Bí ó ṣe ṣeé ṣe tó pé oríire lásán ni
+A fi wé
+Àwọn ìdádúró
+Àwọn ìbéèrè tí kò dáhùn dáadáa mọ́
+Ó kùnà báyìí, ó yanjú tẹ́lẹ̀
+Ó yanjú báyìí, ó kùnà tẹ́lẹ̀
+A ń fi pamọ́. Èyí lè gba ìṣẹ́jú kan.
+A ti fi pamọ́ sí {path} ({size}).
+Gbé {name} jáde
+Ó ń fi àwòṣe náà pamọ́ pẹ̀lú ohun tó kọ́ bí fáìlì GGUF fún Ollama, llama.cpp àti àwọn ètò tó jọ wọ́n. Ìwé àṣẹ àwòṣe náà ṣì ń ṣiṣẹ́.
+Àpò tuntun, ọ̀nà kíkún
+Jíròrò kí o sì ṣàtúnṣe
+Kò tíì sí ìròyìn òwúrọ̀. Yóò hàn lẹ́yìn alẹ́ àkọ́kọ́.
+Ibùdó ẹ̀kọ́
+Àwọn ìròyìn òwúrọ̀ àti ẹ̀yà
+Àwọn alẹ́
+Àwọn òpin fún ìdánilẹ́kọ̀ọ́
+Àkópọ̀
+Àwọn fáìlì
+Àwọn olùrànlọ́wọ́ àti ẹ̀yà
+Àwọn iṣẹ́
+Àwọn ọmọ ẹgbẹ́
+Ìjíròrò
+Àkọsílẹ̀
+Àtúnṣe
+Àyípadà kóòdù
+Fáìlì
+Iṣẹ́
+Ẹni tó ni ín
+Ó lè ṣàtúnkọ
+Ó lè wò ó
+A kò yọ ohunkóhun sílẹ̀.
+A yọ sílẹ̀:
+Iṣẹ́ àkànṣe ń kó àwọn fáìlì, ìjíròrò, ìrántí, olùrànlọ́wọ́ àti iṣẹ́ pọ̀. Àwọn ìjíròrò tirẹ̀ nìkan ló ń lo ìrántí rẹ̀.
+Kò tíì sí iṣẹ́ àkànṣe. Ṣẹ̀dá èyí àkọ́kọ́ nísàlẹ̀.
+Àwọn iṣẹ́ àkànṣe inú àkójọ àtijọ́: {n}
+Wá nínú gbogbo iṣẹ́ àkànṣe
+Iṣẹ́ àkànṣe tuntun
+Ṣẹ̀dá iṣẹ́ àkànṣe
+Ohun tó dá lé lórí
+Mú iṣẹ́ àkànṣe padà láti inú fáìlì
+Àwọn ohun inú rẹ̀: {n}
+Àwọn ọmọ ẹgbẹ́: {n}
+A yí i padà ní {when}
+Mú padà
+Ọ̀nà kíkún sí fáìlì tí a gbé jáde
+Orúkọ tuntun, tàbí fi í sílẹ̀ lófìfo láti di ti àtijọ́ mú
+A ti mú {name} padà.
+Ó máa ń di iṣẹ́ àkànṣe tuntun nígbà gbogbo. A kò yí ohunkóhun tí o ní báyìí padà.
+Àwọn ohun tí a ṣàyẹ̀wò tí a sì mú padà: {n}
+Ṣí iṣẹ́ àkànṣe
+Gbogbo iṣẹ́ àkànṣe
+Ó wà nínú àkójọ àtijọ́. A lè kà á, wá nǹkan nínú rẹ̀, kí a sì gbé e jáde, ṣùgbọ́n a kò lè yí i padà.
+O lè wo iṣẹ́ àkànṣe yìí, ṣùgbọ́n o kò lè yí i padà.
+Àwọn apá iṣẹ́ àkànṣe náà
+Mú kúrò nínú àkójọ àtijọ́
+Gbé sí àkójọ àtijọ́
+Nínú àkójọ àtijọ́
+Ipa rẹ
+A ṣẹ̀dá rẹ̀
+A yí i padà
+Àwọn ohun inú rẹ̀
+Pa iṣẹ́ àkànṣe rẹ́
+Ṣé kí a pa {name} rẹ́?
+A ó mú kúrò nínú iṣẹ́ àkànṣe náà
+Ó wà níbí nìkan, a ó sì pa á rẹ́ pátápátá
+Àwọn ìjíròrò, olùrànlọ́wọ́ àti fáìlì tí a so mọ́ ọn yóò dúró síbi tí wọ́n wà.
+Ṣé kí a pa á rẹ́ pátápátá?
+A ti pa iṣẹ́ àkànṣe náà rẹ́.
+Fi hàn
+Mú kúrò
+Ṣé kí a mú un kúrò nínú iṣẹ́ àkànṣe náà?
+A ti pa á rẹ́
+A ti mú un kúrò. Èyí ìpilẹ̀ṣẹ̀ ṣì wà níbẹ̀.
+A fi kún un ní {when}
+A fi pamọ́ sínú iṣẹ́ àkànṣe náà
+A so ó mọ́ ọn
+A ti pa ìpilẹ̀ṣẹ̀ rẹ̀ rẹ́ tàbí a kò lè kà á.
+Àwọn ẹ̀tọ́: {text}
+Àwọn ẹ̀tọ́
+Àkóónú
+Ohun tí a lè fi ṣe, fún àpẹẹrẹ ìwé àṣẹ
+Ìwọ
+Fáìlì yìí kì í ṣe ọ̀rọ̀ kíkọ. Fi àdàkọ kan pamọ́ láti ṣí i.
+Kò sí ohun mìíràn láti so mọ́ ọn.
+So mọ́ ọn
+Kò tíì sí ìjíròrò nínú iṣẹ́ àkànṣe yìí.
+Ṣí i
+Ìjíròrò tuntun nínú iṣẹ́ àkànṣe yìí
+So ìjíròrò tí a fi pamọ́ mọ́ ọn
+Inú iṣẹ́ àkànṣe kan ṣoṣo ni ìjíròrò lè wà lẹ́ẹ̀kan náà. Bí a bá so ó mọ́ ọn, a ó mú un kúrò nínú òmíràn.
+Ìjíròrò tí a fi pamọ́
+Fáìlì yìí tóbi ju {size} lọ. Fi ọ̀nà rẹ̀ fi í kún un dípò.
+Aṣàwákiri náà kò lè ka fáìlì yìí.
+Kò tíì sí fáìlì nínú iṣẹ́ àkànṣe yìí.
+Fi fáìlì kún un
+Fi kún un
+Fáìlì láti orí ẹ̀rọ yìí
+Kọ́kọ́ yan fáìlì kan.
+Fi àdàkọ kún un
+Tàbí ọ̀nà kíkún sí fáìlì kan, tó MB 16 ó pọ̀ jù
+Àwọn àpò
+A lè so àwọn fáìlì inú àpò tí a gbà láàyè mọ́ ọn láìṣe àdàkọ. A kì í yí ohunkóhun padà nínú àpò náà.
+Ṣé kí a mú àpò náà àti àwọn fáìlì rẹ̀ kúrò?
+So fáìlì mọ́ ọn
+Àpò
+Fáìlì nínú àpò náà, bíi src/lib.rs
+Gba àpò láàyè
+Ọ̀nà kíkún sí àpò náà
+Fi àdàkọ kan pamọ́
+Ọ̀nà kíkún sí fáìlì tuntun náà
+A ti fi pamọ́: {size}
+Gbogbo olùrànlọ́wọ́
+Èyí ni gbogbo ohun tí a ń sọ fún ìjíròrò inú iṣẹ́ àkànṣe yìí. Àwọn ìjíròrò mìíràn kì í rí àkọsílẹ̀ iṣẹ́ àkànṣe náà láé.
+A ń lò ó nínú gbogbo ìjíròrò
+Fún
+Lo àkọsílẹ̀ kan níbí nìkan
+Lẹ́yìn náà a kò ní lo àkọsílẹ̀ náà nínú àwọn ìjíròrò mìíràn mọ́.
+Kò tíì sí olùrànlọ́wọ́ nínú iṣẹ́ àkànṣe yìí.
+So olùrànlọ́wọ́, ẹ̀yà, àtúnṣe tàbí àyípadà kóòdù mọ́ ọn
+Ohun tí a ó so mọ́ ọn
+Láti ṣe
+A ń ṣe é lọ́wọ́
+Ó ní ìdènà
+A ti pa á tì
+Kò tíì sí iṣẹ́.
+Iṣẹ́ tuntun
+Fi iṣẹ́ kún un
+Àwọn àlàyé
+Ẹni tó ń ṣe é, bí a bá mọ̀ ọ́n
+Ṣàtúnkọ
+Ipa ló ń pinnu ohun tí ẹnì kan tàbí ẹ̀rọ tí a so pọ̀ lè fi iṣẹ́ àkànṣe yìí ṣe lórí kọ̀ǹpútà yìí. Pípín in kì í fi ohunkóhun ránṣẹ́.
+Ìwọ, lórí kọ̀ǹpútà yìí
+Ṣé kí a yọ ọ́ kúrò nínú iṣẹ́ àkànṣe náà?
+Pín in tàbí yí ipa kan padà
+Ènìyàn tàbí ẹ̀rọ
+Ipa
+Gbogbo ẹni tí a mọ̀ níbí
+Fi ènìyàn kún un
+Tún gbà á láàyè
+Dí i lọ́nà
+Ṣé kí a gba ìráàyè sí gbogbo iṣẹ́ àkànṣe kúrò?
+A ti dí i lọ́nà: kò ní ìráàyè sí iṣẹ́ àkànṣe kankan.
+Ipa rẹ kò gba gbígbé jáde láàyè.
+Fáìlì kan pẹ̀lú gbogbo ohun inú iṣẹ́ àkànṣe náà. A kò pa á lárokò: ẹnikẹ́ni tó bá ní i lè kà á.
+A ti gbé iṣẹ́ àkànṣe náà jáde.
+Nọ́ńbà àyẹ̀wò (SHA-256)
+Fi wé fáìlì tí a gbé jáde
+Ọ̀kan náà ni àwọn méjèèjì.
+Wọ́n yàtọ̀ síra.
+A ti fi wéra: {n}
+Kọ́kọ́ kọ ohun tí a ó wá.
+A rí: {n}
+Ohun gbogbo
+Àwọn ọ̀rọ̀
+Irú
+A fi kún un láti
+A fi kún un títí di
+Nínú àwọn iṣẹ́ àkànṣe inú àkójọ àtijọ́ pẹ̀lú
+Ọ̀rọ̀ náà pọ̀ jù láti wá nínú gbogbo rẹ̀. Lo àsẹ́ púpọ̀ sí i.
+Wá {word}
+Fi púpọ̀ sí i hàn
+Lo kọ̀ǹpútà yìí láti ibòmíràn
+Ṣí ojú ìwé Langrad nínú aṣàwákiri fóònù rẹ tàbí kọ̀ǹpútà mìíràn. Ó ń fi iṣẹ́ hàn, ó sì ń bẹ̀rẹ̀ rẹ̀, ibí ni ohun gbogbo ṣì ti ń ṣiṣẹ́.
+A ń so mọ́ kọ̀ǹpútà rẹ…
+Kóòdù yìí kò ṣiṣẹ́
+Kò tọ̀nà, a ti lò ó tẹ́lẹ̀, tàbí ó ti ju ìṣẹ́jú márùn-ún lọ. Ṣe tuntun lórí kọ̀ǹpútà náà.
+A kọ̀ ọ́ lórí kọ̀ǹpútà náà
+Kò sí ẹni tó ní ìráàyè nípasẹ̀ aṣàwákiri yìí. Bí ìyẹn bá jẹ́ àṣìṣe, tún bẹ̀rẹ̀ pẹ̀lú kóòdù tuntun.
+Aṣàwákiri yìí kò ní ìráàyè mọ́
+A yọ ọ́ kúrò lórí kọ̀ǹpútà náà. Láti tún lò ó, so ó pọ̀ pẹ̀lú kóòdù tuntun.
+Àkókò ìráàyè náà ti kọjá
+A kò lo aṣàwákiri yìí fún ọjọ́ 30. Tún so ó pọ̀ pẹ̀lú kóòdù tuntun.
+A kò lè kàn sí kọ̀ǹpútà rẹ
+A ti pa á, ó ń sùn tàbí kò sí lórí íńtánẹ́ẹ̀tì, tàbí Langrad kò ṣí níbẹ̀. Iṣẹ́ tí a ti fi pamọ́ kò sọnù.
+A kò lè kàn sí relay náà
+Ṣàyẹ̀wò ìsopọ̀ íńtánẹ́ẹ̀tì ẹ̀rọ yìí. Kọ̀ǹpútà rẹ ń bá iṣẹ́ lọ.
+Relay náà kò gba ojú ìwé yìí
+Ṣí ojú ìwé náà láti àdírẹ́sì tó jẹ́ ti relay yìí.
+Ó pọ̀ jù lẹ́ẹ̀kan náà
+Dúró díẹ̀, lẹ́yìn náà gbìyànjú lẹ́ẹ̀kan sí i.
+A parí ìsopọ̀ náà fún ààbò
+Ohun kan dé tí kọ̀ǹpútà rẹ kò fi ránṣẹ́ ní irú èyí. Bí ó bá tún ṣẹlẹ̀, má ṣe lo relay yìí.
+Ìsopọ̀ náà já
+Iṣẹ́ rẹ ṣì wà. Gbìyànjú lẹ́ẹ̀kan sí i nígbà tí ó bá padà.
+Ó ti so mọ́ kọ̀ǹpútà rẹ.
+Kọ̀ǹpútà mi
+Lo kọ̀ǹpútà rẹ láti ibí
+Orí kọ̀ǹpútà tìrẹ ni a ti ń ṣe gbogbo iṣẹ́. Ojú ìwé yìí kàn ń fi í hàn ni, a sì fi èdìdì di ohun tó ń kọjá láàárín wọn.
+Tún so mọ́ ọn
+So aṣàwákiri yìí pọ̀
+Lórí kọ̀ǹpútà náà, ṣí Àwọn ẹ̀rọ àti ìpamọ́ àṣírí, kí o sì ṣe kóòdù. Ó ń ṣiṣẹ́ lẹ́ẹ̀kan, fún ìṣẹ́jú márùn-ún.
+Ojú ìwé yìí kò ní relay tirẹ̀. Kọ àdírẹ́sì relay tí kọ̀ǹpútà rẹ ń lò.
+So pọ̀
+Kóòdù láti orí kọ̀ǹpútà náà
+Orúkọ tí o ń pe kọ̀ǹpútà náà
+Orúkọ aṣàwákiri yìí, tó ń hàn lórí kọ̀ǹpútà náà
+Àdírẹ́sì relay náà
+Tẹ lẹ́tà àti nọ́ńbà 10 tó hàn lórí kọ̀ǹpútà náà.
+Kọ àdírẹ́sì relay náà, bíi https://relay.example
+Ohun tó ní ààbò, àti ohun tí kò ní
+Relay náà kò lè ka ohunkóhun tàbí yí i padà. Ó ń rí ìgbà tí ìfiránṣẹ́ ń kọjá, bí wọ́n ṣe gùn tó, àti àdírẹ́sì íńtánẹ́ẹ̀tì.
+A pa kọ́kọ́rọ́ aṣàwákiri yìí lárokò kí a tó fi pamọ́, pẹ̀lú kọ́kọ́rọ́ tí aṣàwákiri náà kì í fún ẹnikẹ́ni.
+Ẹnikẹ́ni tó bá lè lo ẹ̀rọ yìí nígbà tó ṣí sílẹ̀, tàbí àfikún aṣàwákiri tó léwu, ṣì lè lo ìráàyè náà. Má ṣe so ẹ̀rọ tí àwọn ẹlòmíràn ń lò pọ̀.
+Ojú ìwé yìí wá láti sáfà wẹ́ẹ̀bù. Ojú ìwé tí a ti yí padà lè lo ìráàyè náà ní ìlòkulò, nítorí náà ṣí i láti àdírẹ́sì tí o fọkàn tán nìkan.
+Bí ẹ̀rọ yìí bá sọnù, yọ ọ́ kúrò lórí kọ̀ǹpútà náà. Ìyẹn ń ṣiṣẹ́ lẹ́sẹ̀kẹsẹ̀.
+Gbàgbé kọ̀ǹpútà yìí
+Ṣé kí a gbàgbé rẹ̀? Lẹ́yìn náà o ó nílò kóòdù tuntun.
+Nọ́ńbà náà ni {number}
+Fi nọ́ńbà náà wéra
+Kọ̀ǹpútà náà tún ń fi nọ́ńbà kan hàn báyìí. Fọwọ́ sí i níbẹ̀ kìkì bí méjèèjì bá jẹ́ ọ̀kan náà. Bí wọ́n bá yàtọ̀, kọ̀ ọ́: ẹnì kan lè wà láàárín.
+Ó ń dúró de ìdáhùn rẹ lórí kọ̀ǹpútà náà
+Ìgbìyànjú tó kàn ní ìṣẹ́jú àáyá {n}
+Gbìyànjú báyìí
+Ohun gbogbo ń ṣiṣẹ́ lórí kọ̀ǹpútà rẹ {name}, kì í ṣe lórí ẹ̀rọ yìí.
+Aṣàwákiri yìí lè wo nìkan. Láti béèrè tàbí bẹ̀rẹ̀ iṣẹ́ níbí, tún so ó pọ̀ kí o sì gba iṣẹ́ láàyè.
+Aṣàwákiri yìí kò fi ìráàyè náà pamọ́. Lẹ́yìn tí o bá pa ojú ìwé yìí dé, o ó nílò kóòdù tuntun.
+Àwọn apá ojú ìwé yìí
+Iṣẹ́
+Kò tíì sí olùrànlọ́wọ́ tàbí àwòṣe lórí kọ̀ǹpútà náà.
+Gbogbo ìdánwò ti ń yege. A kò yí ohunkóhun padà.
+A kò rí àtúnṣe: {why}
+Àyípadà kan ti ṣetán. Wò ó níbí, kí o sì lò ó lórí kọ̀ǹpútà náà.
+Bẹ̀rẹ̀ iṣẹ́
+Olùrànlọ́wọ́ ń tún àwọn ìdánwò tó ń kùnà ṣe nínú àdàkọ tí a tì. Àwọn iṣẹ́ àkànṣe tí a ti lò lórí kọ̀ǹpútà náà nìkan ni a lè yàn.
+A kò tíì lo iṣẹ́ àkànṣe kankan. Bẹ̀rẹ̀ iṣẹ́ àkọ́kọ́ lórí kọ̀ǹpútà náà.
+Kí ni kí a ṣe?
+Ìlọsíwájú
+Àwọn àyípadà
+Orí kọ̀ǹpútà náà nìkan ni a ti lè lo àyípadà, kọ̀ ọ́ tàbí dá a padà.
+Kò tíì sí àyípadà.
+Fi àyípadà náà hàn
+Relay
+Ìsopọ̀
+A fi èdìdì dì í láti aṣàwákiri yìí dé kọ̀ǹpútà náà
+Kọ̀ǹpútà náà ń ṣiṣẹ́ fún aṣàwákiri yìí.
+Kò sí ohun tí a bẹ̀rẹ̀ níbí tó ń ṣiṣẹ́ lọ́wọ́.
+Kò tíì sí olùrànlọ́wọ́ lórí kọ̀ǹpútà náà.
+Já ìsopọ̀
+Fúnra rẹ̀
+Ṣe àdàkọ iṣẹ́ àkànṣe náà láìsí àwọn àṣírí, ṣe àwọn ìdánwò rẹ̀ nínú àdàkọ tí a tì, béèrè lọ́wọ́ àwòṣe lórí kọ̀ǹpútà yìí
+Lẹ́yìn tí o bá gbà nìkan
+Yí àwọn fáìlì iṣẹ́ àkànṣe rẹ padà
+Lo íńtánẹ́ẹ̀tì, ka àwọn àpò mìíràn, fi ránṣẹ́, tẹ̀ jáde tàbí sanwó
+Ó wà ní ìdádúró
+Kò tíì bẹ̀rẹ̀
+Ó ń ṣiṣẹ́
+A ń ṣàyẹ̀wò rẹ̀
+A ti fòpin sí i
+Àkókò ti tán
+Ń wá ibi náà rí
+Ń ṣe àtúnṣe
+Ń ṣàyẹ̀wò ààbò
+Ń mú un ṣẹ
+Ṣe àdàkọ iṣẹ́ àkànṣe
+Ṣe àwọn ìdánwò
+Béèrè lọ́wọ́ àwòṣe
+Yí iṣẹ́ àkànṣe padà
+Pa rẹ́
+Tẹ̀ jáde
+Sanwó
+Àtúnṣe kan ti ṣetán. Wò ó, lẹ́yìn náà pinnu.
+Àtúnṣe kan ti ṣetán, ṣùgbọ́n àwọn ìdánwò kan ṣì ń kùnà.
+Ó wà ní ìdádúró. O lè tẹ̀síwájú láàárín ọ̀sẹ̀ kan.
+Yan ọ̀kan nínú àwọn olùrànlọ́wọ́ rẹ lókè. Òun ló ń darí ẹgbẹ́ náà; àwòṣe nìkan kò lè ṣe é.
+Ẹgbẹ́ nílò olùrànlọ́wọ́ mìíràn tó bẹ̀rẹ̀ láti {model}.
+Kò sí ẹnikẹ́ni
+Tún ń dábàá àtúnṣe
+Ẹgbẹ́ náà kìkì níbi tó ti hàn pé ó dára ju olùrànlọ́wọ́ kan lọ
+Ẹgbẹ́ náà nígbà gbogbo
+Olùrànlọ́wọ́ kan
+Kọ iye ìṣẹ́jú láti 1 sí 1440.
+Olùrànlọ́wọ́ kan ń darí, àwọn mìíràn ń dábàá àtúnṣe, a sì ń dán àtúnṣe kọ̀ọ̀kan wò kí o tó rí i. Àpò àti àfojúsùn ni àwọn tó wà lókè.
+Bẹ̀rẹ̀ ẹgbẹ́ náà
+Ẹni tó ń ṣiṣẹ́
+Ìṣẹ́jú tó pọ̀ jù
+ìgbìyànjú {n} nínú {total}
+Àyẹ̀wò náà rí: {text}
+Ohun tó kọ
+Ó lè: {actions}
+Gbà á láàyè
+{name} ń dúró de ìfọwọ́sí rẹ
+Dáhùn kí ó tó di {time}. Lẹ́yìn ìyẹn a ó kà á sí rárá.
+Yóò dúró lẹ́yìn ìgbésẹ̀ tó ń lọ lọ́wọ́.
+Fòpin sí i
+Ṣé kí a fòpin sí iṣẹ́ ẹgbẹ́ yìí pátápátá?
+Yí iṣẹ́ náà padà kí o sì tún bẹ̀rẹ̀
+Ó lè ṣe
+Ìṣẹ́jú tí a ti lò
+{n} nínú {total}
+Token tí a ti lò
+Ìdánwò àti ìbéèrè tí a ti lò
+Kò tíì sí ètò iṣẹ́.
+Ètò iṣẹ́
+Ṣiṣẹ́ pẹ̀lú ẹgbẹ́
+Àwọn iṣẹ́ ẹgbẹ́ ìṣáájú
+Kọ iye ìṣẹ́jú láti 0 sí 240.
+Ìṣẹ́jú láìlò kí ìdánilẹ́kọ̀ọ́ tó bẹ̀rẹ̀
+Dá a lẹ́kọ̀ọ́ láìsí ṣájà pẹ̀lú
+Ìdánilẹ́kọ̀ọ́ máa ń dúró nígbà gbogbo bí kọ̀ǹpútà bá gbóná jù tàbí bí àyè tó ṣófo lórí dísíìkì bá kéré sí GB 5.
+Má ṣe ṣí i nígbà ìwọlé
+Ṣí i nígbà ìwọlé
+Ibi tí àwọn àwòṣe ti ń ṣiṣẹ́ (láti ìbẹ̀rẹ̀ tó ń bọ̀)
+Dúró sí ọ̀pá àkójọ àṣàyàn nígbà tí a bá pa fèrèsé dé
+Sọ fún mi nípa àwọn ìròyìn òwúrọ̀
+Sọ fún mi nígbà tí nǹkan kan bá ń dúró de ìfọwọ́sí mi
+Wá ìmúdójúìwọ̀n lẹ́ẹ̀kan lójúmọ́. Èyí ń lo íńtánẹ́ẹ̀tì.
+Ẹ̀yà {n} ti ṣetán.
+Bẹ̀rẹ̀ rẹ̀ báyìí
+Fi sórí ẹ̀rọ
+Padà sí ẹ̀yà {n}
+Wá ìmúdójúìwọ̀n
+Dátà rẹ tí a fi pamọ́ wà létòlétò.
+Ṣé kí a dá ohun tí a fi pamọ́ ní {time} padà sípò?
+Dá padà sípò
+Ṣé kí a bẹ̀rẹ̀ lófìfo? A ó tọ́jú fáìlì tó bàjẹ́ náà bí àdàkọ.
+Bẹ̀rẹ̀ lófìfo
+Ṣé kí a fi òmíràn rọ́pò gbogbo dátà tí a fi pamọ́? A ó tọ́jú ohun tó wà níbẹ̀ báyìí bí àdàkọ.
+Ohun tí o bá pa rẹ́ nínú Langrad ṣì lè wà nínú àdàkọ kan, títí a ó fi pa àdàkọ náà rẹ́.
+Kò tíì sí àdàkọ kankan.
+Ṣe àdàkọ báyìí
+Ètò yìí
+Àwọn ìmúdójúìwọ̀n
+Káàdì àwòrán náà ń ṣiṣẹ́, nítorí náà a ń lò ó.
+Aṣàwákiri yìí kì í fún àwọn ojú ìwé ní káàdì àwòrán, nítorí náà a ń lo pírósẹ́sọ̀.
+Aṣàwákiri yìí kò rí káàdì àwòrán tó lè lò, nítorí náà a ń lo pírósẹ́sọ̀.
+Káàdì àwòrán náà kùnà nínú ìdánwò kékeré kan, nítorí náà a ń lo pírósẹ́sọ̀.
+A ṣe àdàkọ ojú ìwé yìí láìsí àtìlẹ́yìn fún káàdì àwòrán, nítorí náà a ń lo pírósẹ́sọ̀.
+Aṣàwákiri náà kàn ń ṣe àfarawé káàdì àwòrán ni, èyí sì lọ́ra ju pírósẹ́sọ̀ lọ.
+Àwòṣe yìí tóbi jù fún ohun tí aṣàwákiri náà fúnni nínú káàdì àwòrán.
+Aṣàwákiri yìí kì í sọ iye memory tó wà, nítorí náà a ń lo ìfojúbù oníṣọ̀ọ́ra.
+Memory lè kéré jù. Aṣàwákiri náà lè pa ojú ìwé yìí dé.
+Memory kéré jù fún àwòṣe yìí.
+A yan àwòṣe tó kéré sí i nítorí memory.
+A yan àwòṣe tó kéré jù lọ nítorí pé fóònù tàbí tábúlẹ́ẹ̀tì ni èyí.
+Ó lọ́ra: àwòṣe ńlá lórí pírósẹ́sọ̀.
+Aṣàwákiri yìí kì í tọ́jú fáìlì fún ojú ìwé yìí, bíi ti fèrèsé ìkọ̀kọ̀. Àwòṣe náà yóò lọ nígbà tí o bá pa á dé.
+Àyè tó ṣófo nínú aṣàwákiri náà lè kéré jù láti tọ́jú àwòṣe yìí.
+Àdàkọ ojú ìwé yìí kò ní àwòṣe.
+Aṣàwákiri yìí ti pẹ́ jù láti lo àwòṣe. Mú un dójú ìwọ̀n, tàbí lo Langrad lórí kọ̀ǹpútà.
+Ìsopọ̀ náà parí. Ohun tó wà níbí ṣì wà; tẹ̀síwájú nígbà tí ó bá padà.
+Ó ti dúró. Ohun tó wà níbí ṣì wà.
+Ìgbàsílẹ̀ náà parí láìtọ́jọ́. Ohun tó wà níbí ṣì wà; tẹ̀síwájú láti gba èyí tó kù.
+Fáìlì tí a gbà sílẹ̀ kò bá ti ìpilẹ̀ṣẹ̀ mu. A ti pa á rẹ́; tún un gbà sílẹ̀.
+Sáfà náà kò fi fáìlì náà ránṣẹ́.
+Kò sí àyè tó ṣófo mọ́ fún ojú ìwé yìí. Pa àwòṣe mìíràn rẹ́ tàbí wá àyè sí i.
+Táàbù mìíràn ń gba àwòṣe yìí sílẹ̀.
+Aṣàwákiri náà pa àwòṣe náà rẹ́. Tún un gbà sílẹ̀.
+Memory ti tán. Pa àwọn táàbù mìíràn dé, tàbí yan àwòṣe tó kéré sí i.
+Káàdì àwòrán náà dúró, nítorí náà pírósẹ́sọ̀ ń tẹ̀síwájú.
+A kò lè dáhùn ìbéèrè náà.
+Inú aṣàwákiri yìí ni a ti ń ṣe iṣẹ́. Ohunkóhun tí o bá kọ kì í jáde kúrò nínú rẹ̀.
+A ń wo ohun tí aṣàwákiri yìí lè ṣe
+Ó ń kọ̀wé
+Ó ti ṣetán
+Àwòṣe tàbí ẹ̀rọ mìíràn
+Dán àwòṣe kékeré kan wò níbí
+Kò sí àwòṣe tó bá ẹ̀rọ yìí mu dáadáa
+Ẹ̀ẹ̀kan ni a ó gbà á sílẹ̀, lẹ́yìn náà yóò máa ṣiṣẹ́ nínú aṣàwákiri yìí, kódà láìsí íńtánẹ́ẹ̀tì. Ó kéré, nítorí náà ṣàyẹ̀wò ohun tó bá sọ.
+Orísun
+Ìwé àṣẹ: {name}
+Ọ̀rọ̀ inú ìwé àṣẹ náà
+Gbà sílẹ̀, {size}
+Tẹ̀síwájú nínú ìgbàsílẹ̀
+{got} nínú {all}
+O tún lè fi Langrad sórí kọ̀ǹpútà kan, kí o sì lò ó láti inú aṣàwákiri yìí nípa síso àwọn méjèèjì pọ̀.
+So kọ̀ǹpútà kan pọ̀
+Bí a ṣe ń fi sórí ẹ̀rọ
+Ìdánwò àwòṣe kékeré kò sí nínú àdàkọ Langrad yìí.
+A kò gbà á láàyè
+Yí ohun tí a gbà láàyè padà, tàbí ṣe é lọ́nà mìíràn.
+Kò sí ìsopọ̀
+Ojú ìwé yìí ti pẹ́ jù
+Tún Langrad ṣí. Iṣẹ́ rẹ ṣì wà.
+Gbìyànjú lẹ́ẹ̀kan sí i ní ìṣẹ́jú àáyá {n}.
+Aṣàwákiri náà kò fi fáìlì náà pamọ́.
+Ìsopọ̀ mọ́ kọ̀ǹpútà rẹ parí kí ìdáhùn náà tó pé.
+Orí kọ̀ǹpútà yìí ni a ti ń ṣe iṣẹ́.
+Inú aṣàwákiri yìí ni a ti ń ṣe iṣẹ́.
+Orí kọ̀ǹpútà rẹ {name} ni a ti ń ṣe iṣẹ́. Ojú ìwé yìí kàn ń fi í hàn ni.
+Kò so mọ́ kọ̀ǹpútà kankan. A kì í ṣe iṣẹ́ kankan níbí.
+Àwọn ojú ìwé
+Fi àwọn ojú ìwé hàn
+Ojú ìwé àkọ́kọ́
+Yàrá àwọn olùrànlọ́wọ́
+Àkójọ àwòṣe
+Ibi iṣẹ́ olùgbéètò
+Ààtò
+A lè kàn sí i láti ibòmíràn
+Ó wà ní títàn, kò tíì sopọ̀
+A kò lè kàn sí i láti ibòmíràn
+Pa á
+Tún wò ó
+Lo relay yìí
+Lórí ẹ̀rọ kejì, ṣí ojú ìwé Langrad, yan Lò ó láti ibòmíràn, kí o sì tẹ kóòdù náà. Iṣẹ́ rẹ ń dúró sórí kọ̀ǹpútà yìí. Relay ń gbé àwọn ìfiránṣẹ́ tí a fi èdìdì dì tí kò lè kà.
+Àtúnṣe
+Ìdáhùn nínú ìfọ̀rọ̀wérọ̀
+Ó ti parí
+Ó ń ṣiṣẹ́ lórí kọ̀ǹpútà rẹ
+A kò tọ́jú àwọn ìlà àtijọ́ mọ́.
+Fi ìtẹ̀síwájú hàn
+Iṣẹ́ láti ibòmíràn
+Langrad {version} lórí kọ̀ǹpútà rẹ
+A kò bẹ̀rẹ̀ ohunkóhun láti orí ẹ̀rọ mìíràn.
+Dá gbogbo rẹ̀ dúró
+Ṣé kí a dá gbogbo rẹ̀ dúró? Langrad tó wà lórí kọ̀ǹpútà náà yóò pa pẹ̀lú. Ibẹ̀ nìkan ni a ti lè tún gba iṣẹ́ láàyè.
+Ìsopọ̀ mọ́ kọ̀ǹpútà rẹ ti parí. Iṣẹ́ tí a ti bẹ̀rẹ̀ ń lọ lọ́wọ́ níbẹ̀; wo abẹ́ “Ipò”.
+Ó kéré gan-an, ó sì máa ń ṣàṣìṣe lọ́pọ̀ ìgbà.
