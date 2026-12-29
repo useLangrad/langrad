@@ -193,3 +193,10 @@ Isto parece uma chave privada ou uma frase de recuperação. Nunca a dê a ningu
 Este endereço tem um erro de digitação.
 Este endereço já é vigiado.
 Eventos
+Conversar com este modelo
+As melhores respostas destes modelos. Precisa de um computador com 16 GB de memória.
+Mais pequeno e rápido, com respostas mais simples.
+Feito para perguntas sobre programação.
+Pequeno: para perguntas curtas e simples, melhor em inglês.
+O mais pequeno e rápido. Erra muitas vezes, por isso serve só para uma primeira experiência. Melhor em inglês.
+Transfira um ou mais. Cada um funciona neste computador, também sem internet. Escolha um no topo da janela.

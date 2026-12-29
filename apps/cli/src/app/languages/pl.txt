@@ -193,3 +193,10 @@ To wygląda na klucz prywatny lub frazę odzyskiwania. Nigdy nikomu tego nie pod
 W tym adresie jest literówka.
 Ten adres jest już obserwowany.
 Zdarzenia
+Rozmawiaj z tym modelem
+Najlepsze odpowiedzi z tych modeli. Wymaga komputera z 16 GB pamięci.
+Mniejszy i szybszy, z prostszymi odpowiedziami.
+Stworzony do pytań o programowanie.
+Mały: do krótkich i prostych pytań, najlepiej po angielsku.
+Najmniejszy i najszybszy. Często się myli, więc tylko na pierwszą próbę. Najlepiej po angielsku.
+Pobierz jeden lub więcej. Każdy działa na tym komputerze, także bez internetu. Wybierz jeden u góry okna.
