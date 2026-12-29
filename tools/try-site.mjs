@@ -48,7 +48,7 @@ const open = (path) => ask(`${at}/url`, { url: site + path });
 console.log(`${session.capabilities.browserName} ${session.capabilities.browserVersion}`);
 await check("home", async () => {
   await open("/");
-  await run(`document.querySelector('#menu a[href="/try/"]').click()`);
+  await run(`document.querySelector('#menu a[href="try/"]').click()`);
   return until(`location.pathname === "/try/" && document.querySelector('.site [aria-current]').textContent`, 15);
 });
 await check("server", async () => {
