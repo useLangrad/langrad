@@ -3,8 +3,9 @@
 
 mod languages;
 
-use crate::{chatting, coding, download, night, workers};
+use crate::{chatting, coding, download, night, watch, workers};
 use anyhow::{Context, Result, ensure};
+use chain::{Watch, node::Network};
 use clap::Args;
 use code::{
     Limits, Outcome,
@@ -143,6 +144,18 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
             std::process::exit(0);
         });
     }
+    // Look at the watched addresses for as long as Langrad is open.
+    let folder = home.to_path_buf();
+    std::thread::spawn(move || {
+        loop {
+            // Told again on the page when the user looks there.
+            if let Ok(done) = watch::check(&folder) {
+                let told: Vec<_> = done.into_iter().flat_map(|c| c.told).collect();
+                watch::notify(&told);
+            }
+            std::thread::sleep(Duration::from_secs(60));
+        }
+    });
     if !a.no_open {
         let _ = open_page(home, &url);
     }
@@ -348,6 +361,27 @@ impl App {
                     json!({"id": format!("model:{}", m.name), "name": format!("{} (untrained)", m.name)})
                 }));
                 json!(all)
+            }
+            "watch" => {
+                let w = Watch::open(&self.home)?;
+                json!({"watched": w.list()?, "events": w.events(v["all"] == json!(true), 100)?})
+            }
+            "watch-add" => {
+                let network = if v["test"] == json!(true) {
+                    Network::Test
+                } else {
+                    Network::Main
+                };
+                let w = Watch::open(&self.home)?;
+                json!({"id": w.add(network, &text("address"), &text("name"), &text("eth"))?})
+            }
+            "watch-remove" => {
+                Watch::open(&self.home)?.remove(number("id")?)?;
+                json!({})
+            }
+            "watch-check" => {
+                watch::check(&self.home)?;
+                json!({})
             }
             "chats" => json!(chats()?.list(&text("words"))?),
             "open" => {
@@ -767,6 +801,13 @@ mod tests {
         };
         assert!(install("qwen3-0.6b").contains("does not match"));
         assert!(install("other").contains("not offered"));
+        let place = "0x1111111111111111111111111111111111111111";
+        let add = json!({"address": place, "name": "savings", "eth": "1"}).to_string();
+        assert!(ask(&app, host, key, "/api/watch-add", &add).contains("\"id\":1"));
+        assert!(ask(&app, host, key, "/api/watch-add", &add).contains("already watched"));
+        assert!(ask(&app, host, key, "/api/watch", "{}").contains("savings"));
+        ask(&app, host, key, "/api/watch-remove", r#"{"id":1}"#);
+        assert!(!ask(&app, host, key, "/api/watch", "{}").contains("savings"));
         assert!(Store::new(&home).list().unwrap().is_empty());
         let new = r#"{"name":"w","model":"qwen3-0.6b"}"#;
         assert!(ask(&app, host, key, "/api/worker-new", new).contains("not installed"));

@@ -158,3 +158,38 @@ Catatan tersimpan.
 Jawaban sudah siap.
 Ke bagian utama
 Tanpa sensor: lebih jarang menolak pertanyaan. Diubah oleh {name}, bukan oleh Qwen. Jawabannya bisa salah atau menyinggung.
+Pantau kripto
+Memantau alamat publik di Robinhood Chain dan memberi tahu Anda tentang transfer, izin, dan kontrak yang berubah. Hanya melihat: tidak pernah butuh kunci dan tidak bisa memindahkan uang.
+Layanan jaringan melihat alamat mana yang Anda pantau.
+Alamat yang dipantau
+Nama
+Beri tahu saya bila ETH-nya berubah sebesar
+Alamat ini ada di jaringan uji
+Pantau
+Periksa sekarang
+Berhenti memantau
+Berhenti dan hapus yang ditemukan?
+Belum ada yang dipantau.
+Belum ada yang ditemukan. Kejadian baru muncul di sini selama Langrad terbuka.
+{name} menerima {amount}
+{name} mengirim {amount}
+{other} kini boleh memakai {amount} milik {name}
+{other} kini boleh memakai SEMUA {coin} milik {name}
+{other} tidak boleh lagi memakai {coin} milik {name}
+ETH milik {name} berubah sebesar {amount}
+Transaksi baru yang dikirim oleh {name}: {n}
+{name} tadinya dompet biasa dan kini punya kode program
+Kontrak {name} telah diubah
+Belum final
+Ditarik kembali: akhirnya ini tidak terjadi
+Jika ini bukan Anda, dompet Anda mungkin dalam bahaya. Pindahkan sisanya ke dompet baru.
+Siapa pun bisa memberi token nama apa saja. Bandingkan alamat kontraknya.
+Alamat lain: {address}
+Kontrak token: {address}
+Transaksi: {id}
+Layanan jaringan tidak menjawab. Pemeriksaan berikutnya berlanjut dari sini.
+Ini bukan alamat. Alamat terdiri dari 0x dan 40 huruf atau angka.
+Ini tampak seperti kunci privat atau frasa pemulihan. Jangan pernah berikan kepada siapa pun, juga tidak di sini.
+Alamat ini salah ketik.
+Alamat ini sudah dipantau.
+Kejadian

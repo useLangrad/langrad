@@ -158,3 +158,38 @@ The note is saved.
 The answer is ready.
 Go to the main area
 Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.
+Crypto watch
+Watches public addresses on Robinhood Chain and tells you about transfers, permissions and changed contracts. It only looks: it never needs a key and cannot move money.
+The chain service sees which addresses you watch.
+Address to watch
+Name
+Tell me when its ETH changes by
+This address is on the test network
+Watch
+Check now
+Stop watching
+Stop and erase what was found?
+Nothing is watched yet.
+Nothing found yet. New events appear here while Langrad is open.
+{name} received {amount}
+{name} sent {amount}
+{other} may now spend {amount} of {name}
+{other} may now spend ALL {coin} of {name}
+{other} may no longer spend {coin} of {name}
+The ETH of {name} changed by {amount}
+New transactions sent by {name}: {n}
+{name} was a plain wallet and now has program code
+The contract {name} was changed
+Not final yet
+Taken back: this did not happen in the end
+If you did not do this, your wallet may be in danger. Move what is left to a new wallet.
+Anyone can give a token any name. Compare the contract address.
+Other address: {address}
+Token contract: {address}
+Transaction: {id}
+The chain service did not answer. The next check continues from here.
+This is not an address. An address is 0x and 40 letters or digits.
+This looks like a private key or a recovery phrase. Never give it to anyone, not even here.
+This address has a typing mistake.
+This address is already watched.
+Events

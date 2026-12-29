@@ -240,6 +240,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | js-sys | 0.3.108 | MIT OR Apache-2.0 |
 | json-patch | 3.0.1 | MIT/Apache-2.0 |
 | jsonptr | 0.6.3 | MIT OR Apache-2.0 |
+| keccak | 0.1.6 | Apache-2.0 OR MIT |
 | keyboard-types | 0.7.0 | MIT OR Apache-2.0 |
 | khronos-egl | 6.0.0 | MIT/Apache-2.0 |
 | khronos_api | 3.1.0 | Apache-2.0 |
@@ -378,6 +379,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | serialize-to-javascript-impl | 0.1.2 | MIT OR Apache-2.0 |
 | servo_arc | 0.4.3 | MIT OR Apache-2.0 |
 | sha2 | 0.10.9 | MIT OR Apache-2.0 |
+| sha3 | 0.10.9 | MIT OR Apache-2.0 |
 | shlex | 2.0.1 | MIT OR Apache-2.0 |
 | simd-adler32 | 0.3.10 | MIT |
 | siphasher | 1.0.6 | MIT OR Apache-2.0 |

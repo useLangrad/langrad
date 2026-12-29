@@ -158,3 +158,38 @@ La nota è salvata.
 La risposta è pronta.
 Vai all'area principale
 Senza censura: rifiuta meno domande. Modificato da {name}, non da Qwen. Le risposte possono essere sbagliate o offensive.
+Osservatorio cripto
+Osserva indirizzi pubblici su Robinhood Chain e ti segnala trasferimenti, permessi e contratti modificati. Guarda soltanto: non ha mai bisogno di una chiave e non può spostare denaro.
+Il servizio della catena vede quali indirizzi osservi.
+Indirizzo da osservare
+Nome
+Avvisami quando il suo ETH cambia di
+Questo indirizzo è sulla rete di prova
+Osserva
+Controlla ora
+Smetti di osservare
+Smettere e cancellare ciò che è stato trovato?
+Non si osserva ancora nulla.
+Ancora nulla. I nuovi eventi compaiono qui finché Langrad è aperto.
+{name} ha ricevuto {amount}
+{name} ha inviato {amount}
+{other} ora può spendere {amount} di {name}
+{other} ora può spendere TUTTI i {coin} di {name}
+{other} non può più spendere {coin} di {name}
+L’ETH di {name} è cambiato di {amount}
+Nuove transazioni inviate da {name}: {n}
+{name} era un semplice portafoglio e ora contiene codice
+Il contratto {name} è stato modificato
+Non ancora definitivo
+Annullato: alla fine non è avvenuto
+Se non sei stato tu, il tuo portafoglio potrebbe essere in pericolo. Sposta ciò che resta in un nuovo portafoglio.
+Chiunque può dare qualsiasi nome a un token. Confronta l’indirizzo del contratto.
+Altro indirizzo: {address}
+Contratto del token: {address}
+Transazione: {id}
+Il servizio della catena non ha risposto. Il prossimo controllo riprende da qui.
+Questo non è un indirizzo. Un indirizzo è 0x e 40 lettere o cifre.
+Sembra una chiave privata o una frase di recupero. Non darla mai a nessuno, nemmeno qui.
+Questo indirizzo contiene un errore di battitura.
+Questo indirizzo è già osservato.
+Eventi

@@ -158,3 +158,38 @@ An ajiye bayanin.
 Amsar ta shirya.
 Je zuwa babban sashe
 Ba a tace shi ba: yana ƙin tambayoyi kaɗan. {name} ne ya sauya shi, ba Qwen ba. Amsoshinsa na iya zama kuskure ko na ɓatanci.
+Sa ido kan kirifto
+Yana sa ido kan adireshi na jama'a a Robinhood Chain kuma yana gaya maka game da tura kuɗi, izini da kwangilolin da aka sauya. Kallo kawai yake yi: ba ya buƙatar maɓalli kuma ba zai iya motsa kuɗi ba.
+Sabis na sarkar yana ganin adireshin da kake sa ido a kai.
+Adireshin da za a sa ido
+Suna
+Gaya mini idan ETH ɗinsa ya canza da
+Wannan adireshi yana kan hanyar sadarwar gwaji
+Sa ido
+Duba yanzu
+Daina sa ido
+A daina a goge abin da aka samu?
+Ba a sa ido kan komai ba tukuna.
+Ba a samu komai ba tukuna. Sababbin abubuwa suna bayyana a nan yayin da Langrad yake buɗe.
+{name} ya karɓi {amount}
+{name} ya tura {amount}
+{other} yanzu zai iya kashe {amount} na {name}
+{other} yanzu zai iya kashe DUK {coin} na {name}
+{other} ba zai iya kashe {coin} na {name} ba kuma
+ETH na {name} ya canza da {amount}
+Sababbin ma'amaloli da {name} ya tura: {n}
+{name} jaka ce ta yau da kullum, yanzu tana da lambar shiri
+An sauya kwangilar {name}
+Ba na ƙarshe ba tukuna
+An janye: a ƙarshe wannan bai faru ba
+Idan ba kai ka yi wannan ba, jakarka na iya kasancewa cikin haɗari. Matsar da abin da ya rage zuwa sabuwar jaka.
+Kowa na iya ba token kowane suna. Kwatanta adireshin kwangilar.
+Ɗayan adireshin: {address}
+Kwangilar token: {address}
+Ma'amala: {id}
+Sabis na sarkar bai amsa ba. Dubawa ta gaba za ta ci gaba daga nan.
+Wannan ba adireshi ba ne. Adireshi shi ne 0x da haruffa ko lambobi 40.
+Wannan ya yi kama da maɓallin sirri ko kalmomin dawowa. Kada ka taɓa ba kowa, ko a nan.
+Akwai kuskuren rubutu a wannan adireshi.
+An riga an sa ido kan wannan adireshi.
+Abubuwan da suka faru

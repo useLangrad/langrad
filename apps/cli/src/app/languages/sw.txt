@@ -158,3 +158,38 @@ Maelezo yamehifadhiwa.
 Jibu liko tayari.
 Nenda kwenye sehemu kuu
 Bila udhibiti: hukataa maswali machache. Imebadilishwa na {name}, si Qwen. Majibu yake yanaweza kuwa na makosa au ya kuudhi.
+Ufuatiliaji wa kripto
+Hufuatilia anwani za umma kwenye Robinhood Chain na kukuambia kuhusu uhamisho, ruhusa na mikataba iliyobadilishwa. Hutazama tu: haihitaji ufunguo kamwe na haiwezi kuhamisha pesa.
+Huduma ya mtandao huona anwani unazofuatilia.
+Anwani ya kufuatilia
+Jina
+Niambie ETH yake ikibadilika kwa
+Anwani hii iko kwenye mtandao wa majaribio
+Fuatilia
+Angalia sasa
+Acha kufuatilia
+Uache na kufuta kilichopatikana?
+Hakuna kinachofuatiliwa bado.
+Hakuna kilichopatikana bado. Matukio mapya huonekana hapa Langrad ikiwa wazi.
+{name} imepokea {amount}
+{name} imetuma {amount}
+{other} sasa inaweza kutumia {amount} ya {name}
+{other} sasa inaweza kutumia {coin} YOTE ya {name}
+{other} haiwezi tena kutumia {coin} ya {name}
+ETH ya {name} imebadilika kwa {amount}
+Miamala mipya iliyotumwa na {name}: {n}
+{name} ilikuwa pochi ya kawaida na sasa ina msimbo wa programu
+Mkataba {name} umebadilishwa
+Bado si ya mwisho
+Imeondolewa: mwishowe hili halikutokea
+Kama si wewe uliyefanya hivi, pochi yako inaweza kuwa hatarini. Hamisha kilichobaki kwenye pochi mpya.
+Mtu yeyote anaweza kuipa tokeni jina lolote. Linganisha anwani ya mkataba.
+Anwani nyingine: {address}
+Mkataba wa tokeni: {address}
+Muamala: {id}
+Huduma ya mtandao haikujibu. Ukaguzi ujao utaendelea kutoka hapa.
+Hii si anwani. Anwani ni 0x na herufi au tarakimu 40.
+Hii inaonekana kama ufunguo wa siri au maneno ya kurejesha. Usimpe mtu yeyote kamwe, hata hapa.
+Anwani hii ina kosa la uchapaji.
+Anwani hii tayari inafuatiliwa.
+Matukio

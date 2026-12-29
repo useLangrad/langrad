@@ -158,3 +158,38 @@ A nota está guardada.
 A resposta está pronta.
 Ir para a área principal
 Sem censura: recusa menos perguntas. Modificado por {name}, não pela Qwen. As respostas podem estar erradas ou ser ofensivas.
+Vigia de cripto
+Vigia endereços públicos na Robinhood Chain e avisa sobre transferências, permissões e contratos alterados. Só observa: nunca precisa de uma chave e não pode mover dinheiro.
+O serviço da rede vê quais endereços você vigia.
+Endereço a vigiar
+Nome
+Avisar quando o ETH mudar em
+Este endereço está na rede de teste
+Vigiar
+Verificar agora
+Parar de vigiar
+Parar e apagar o que foi encontrado?
+Nada é vigiado ainda.
+Nada encontrado ainda. Novos eventos aparecem aqui enquanto o Langrad estiver aberto.
+{name} recebeu {amount}
+{name} enviou {amount}
+{other} agora pode gastar {amount} de {name}
+{other} agora pode gastar TODO o {coin} de {name}
+{other} não pode mais gastar {coin} de {name}
+O ETH de {name} mudou em {amount}
+Novas transações enviadas por {name}: {n}
+{name} era uma carteira simples e agora tem código de programa
+O contrato {name} foi alterado
+Ainda não é definitivo
+Retirado: isto acabou por não acontecer
+Se não foi você, sua carteira pode estar em perigo. Mova o que resta para uma nova carteira.
+Qualquer pessoa pode dar qualquer nome a um token. Compare o endereço do contrato.
+Outro endereço: {address}
+Contrato do token: {address}
+Transação: {id}
+O serviço da rede não respondeu. A próxima verificação continua daqui.
+Isto não é um endereço. Um endereço é 0x e 40 letras ou algarismos.
+Isto parece uma chave privada ou uma frase de recuperação. Nunca a dê a ninguém, nem mesmo aqui.
+Este endereço tem um erro de digitação.
+Este endereço já é vigiado.
+Eventos

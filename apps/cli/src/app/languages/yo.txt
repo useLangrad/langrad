@@ -158,3 +158,38 @@ A ti fi àkọsílẹ̀ náà pamọ́.
 Ìdáhùn ti ṣetán.
 Lọ sí apá pàtàkì
 Láìsí ìdènà: kì í kọ ìbéèrè púpọ̀. {name} ló yí i padà, kì í ṣe Qwen. Ìdáhùn rẹ̀ lè jẹ́ àṣìṣe tàbí kí ó múni bínú.
+Ìṣọ́ kírípítò
+Ó ń ṣọ́ àwọn àdírẹ́sì gbogbogbò lórí Robinhood Chain, ó sì ń sọ fún ọ nípa ìfiránṣẹ́ owó, ìyọ̀ǹda àti àdéhùn tó yí padà. Wíwò nìkan ló ń ṣe: kò nílò kọ́kọ́rọ́ rárá, kò sì lè gbé owó.
+Iṣẹ́ ẹ̀wọ̀n náà ń rí àwọn àdírẹ́sì tí o ń ṣọ́.
+Àdírẹ́sì láti ṣọ́
+Orúkọ
+Sọ fún mi nígbà tí ETH rẹ̀ bá yí padà ní
+Àdírẹ́sì yìí wà lórí nẹ́tíwọ́ọ̀kì ìdánwò
+Ṣọ́
+Ṣàyẹ̀wò báyìí
+Dá ìṣọ́ dúró
+Ṣé kí a dúró kí a sì pa ohun tí a rí rẹ́?
+A kò tíì ṣọ́ ohunkóhun.
+A kò tíì rí ohunkóhun. Àwọn ìṣẹ̀lẹ̀ tuntun máa hàn níbí nígbà tí Langrad bá ṣí.
+{name} gba {amount}
+{name} fi {amount} ránṣẹ́
+{other} lè ná {amount} ti {name} báyìí
+{other} lè ná GBOGBO {coin} ti {name} báyìí
+{other} kò lè ná {coin} ti {name} mọ́
+ETH ti {name} yí padà ní {amount}
+Ìdúnàádúrà tuntun tí {name} fi ránṣẹ́: {n}
+{name} jẹ́ àpamọ́wọ́ lásán tẹ́lẹ̀, ó ti ní kóòdù ètò báyìí
+A ti yí àdéhùn {name} padà
+Kò tíì parí
+A ti yọ ọ́: èyí kò ṣẹlẹ̀ níkẹyìn
+Bí kì í bá ṣe ìwọ ló ṣe èyí, àpamọ́wọ́ rẹ lè wà nínú ewu. Gbé ohun tó kù lọ sí àpamọ́wọ́ tuntun.
+Ẹnikẹ́ni lè fún tókìnì ní orúkọ èyíkéyìí. Fi àdírẹ́sì àdéhùn náà wéra.
+Àdírẹ́sì kejì: {address}
+Àdéhùn tókìnì: {address}
+Ìdúnàádúrà: {id}
+Iṣẹ́ ẹ̀wọ̀n náà kò dáhùn. Àyẹ̀wò tó kàn máa tẹ̀síwájú láti ibí.
+Èyí kì í ṣe àdírẹ́sì. Àdírẹ́sì jẹ́ 0x àti lẹ́tà tàbí nọ́ńbà 40.
+Èyí jọ kọ́kọ́rọ́ àṣírí tàbí gbólóhùn ìgbàpadà. Má ṣe fún ẹnikẹ́ni láé, kódà níbí.
+Àṣìṣe títẹ̀ wà nínú àdírẹ́sì yìí.
+A ti ń ṣọ́ àdírẹ́sì yìí tẹ́lẹ̀.
+Àwọn ìṣẹ̀lẹ̀

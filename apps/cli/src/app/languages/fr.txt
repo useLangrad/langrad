@@ -158,3 +158,38 @@ La note est enregistrée.
 La réponse est prête.
 Aller à la zone principale
 Non censuré : refuse moins de questions. Modifié par {name}, pas par Qwen. Ses réponses peuvent être fausses ou choquantes.
+Veille crypto
+Surveille des adresses publiques sur Robinhood Chain et vous signale les transferts, les autorisations et les contrats modifiés. Elle ne fait que regarder : elle n’a jamais besoin d’une clé et ne peut pas déplacer d’argent.
+Le service de la chaîne voit quelles adresses vous surveillez.
+Adresse à surveiller
+Nom
+Me prévenir quand son ETH change de
+Cette adresse est sur le réseau de test
+Surveiller
+Vérifier maintenant
+Ne plus surveiller
+Arrêter et effacer ce qui a été trouvé ?
+Rien n’est encore surveillé.
+Rien trouvé pour l’instant. Les nouveaux événements apparaissent ici tant que Langrad est ouvert.
+{name} a reçu {amount}
+{name} a envoyé {amount}
+{other} peut maintenant dépenser {amount} de {name}
+{other} peut maintenant dépenser TOUS les {coin} de {name}
+{other} ne peut plus dépenser les {coin} de {name}
+L’ETH de {name} a changé de {amount}
+Nouvelles transactions envoyées par {name} : {n}
+{name} était un simple portefeuille et contient maintenant du code
+Le contrat {name} a été modifié
+Pas encore définitif
+Annulé : finalement, cela n’a pas eu lieu
+Si ce n’était pas vous, votre portefeuille est peut-être en danger. Déplacez ce qui reste vers un nouveau portefeuille.
+N’importe qui peut donner n’importe quel nom à un jeton. Comparez l’adresse du contrat.
+Autre adresse : {address}
+Contrat du jeton : {address}
+Transaction : {id}
+Le service de la chaîne n’a pas répondu. La prochaine vérification reprendra ici.
+Ce n’est pas une adresse. Une adresse est 0x suivi de 40 lettres ou chiffres.
+Cela ressemble à une clé privée ou à une phrase de récupération. Ne la donnez à personne, même pas ici.
+Cette adresse contient une faute de frappe.
+Cette adresse est déjà surveillée.
+Événements

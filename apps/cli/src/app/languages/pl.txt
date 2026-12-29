@@ -158,3 +158,38 @@ Notatka jest zapisana.
 Odpowiedź jest gotowa.
 Przejdź do głównej części
 Bez cenzury: odrzuca mniej pytań. Zmieniony przez {name}, nie przez Qwen. Odpowiedzi mogą być błędne lub obraźliwe.
+Obserwacja krypto
+Obserwuje publiczne adresy w Robinhood Chain i informuje o przelewach, uprawnieniach i zmienionych kontraktach. Tylko patrzy: nigdy nie potrzebuje klucza i nie może przenosić pieniędzy.
+Usługa sieci widzi, które adresy obserwujesz.
+Adres do obserwowania
+Nazwa
+Powiadom, gdy ETH zmieni się o
+Ten adres jest w sieci testowej
+Obserwuj
+Sprawdź teraz
+Przestań obserwować
+Zakończyć i usunąć to, co znaleziono?
+Nic jeszcze nie jest obserwowane.
+Nic jeszcze nie znaleziono. Nowe zdarzenia pojawiają się tutaj, gdy Langrad jest otwarty.
+{name}: otrzymano {amount}
+{name}: wysłano {amount}
+{other} może teraz wydać {amount} z {name}
+{other} może teraz wydać WSZYSTKIE {coin} z {name}
+{other} nie może już wydawać {coin} z {name}
+ETH na {name} zmieniło się o {amount}
+Nowe transakcje wysłane przez {name}: {n}
+{name}: zwykły portfel ma teraz kod programu
+Kontrakt {name} został zmieniony
+Jeszcze nieostateczne
+Cofnięte: ostatecznie to się nie wydarzyło
+Jeśli to nie Ty, Twój portfel może być zagrożony. Przenieś to, co zostało, do nowego portfela.
+Każdy może nadać tokenowi dowolną nazwę. Porównaj adres kontraktu.
+Drugi adres: {address}
+Kontrakt tokena: {address}
+Transakcja: {id}
+Usługa sieci nie odpowiedziała. Następne sprawdzenie zacznie się od tego miejsca.
+To nie jest adres. Adres to 0x i 40 liter lub cyfr.
+To wygląda na klucz prywatny lub frazę odzyskiwania. Nigdy nikomu tego nie podawaj, nawet tutaj.
+W tym adresie jest literówka.
+Ten adres jest już obserwowany.
+Zdarzenia
