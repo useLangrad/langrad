@@ -1,0 +1,3 @@
+# The same bytes on every system: models are checked against their digests.
+* text=auto eol=lf
+models/** -text
