@@ -163,15 +163,15 @@ try {
 
 <section id="results">
   <div class="head">
-    <div><p class="label">What we measured</p><h2>We publish the bad results too.</h2></div>
-    <p>The rules are written down before each test. Qwen3 1.7B, trained three times. Bars show the untrained model and the average after training.</p>
+    <div><p class="label">What we measured</p><h2>Small Rust bugs fixed: from 50% to 73%.</h2></div>
+    <p>The rules are written down before each test, and we publish the bad results too. Qwen3 1.7B, trained three times. Bars show the untrained model and the average after training.</p>
   </div>
   <div class="ledger">
-    <article class="rise"><h3>Small Rust bugs it had never seen</h3><div class="bars"><p style="--v:.5"><i></i><span>Before</span><b>30 of 60</b></p><p style="--v:.733" class="new"><i></i><span>After</span><b>41, 45, 46</b></p></div><p class="verdict">Better</p></article>
-    <article class="rise"><h3>General questions</h3><div class="bars"><p style="--v:.91"><i></i><span>Before</span><b>91 of 100</b></p><p style="--v:.837" class="new"><i></i><span>After</span><b>87, 81, 83</b></p></div><p class="verdict">Worse</p></article>
-    <article class="rise"><h3>Real bugs from open source projects</h3><div class="bars"><p style="--v:0"><i></i><span>Before</span><b>0 of 56</b></p><p style="--v:.036" class="new"><i></i><span>After</span><b>2, 2, 2</b></p></div><p class="verdict">Not passed</p></article>
+    <article class="rise"><h3>Small Rust bugs it had never seen</h3><div class="bars"><p style="--v:.5"><i></i><span>Before</span><b>30 of 60</b></p><p style="--v:.733" class="new"><i></i><span>After</span><b>44 of 60</b></p></div><p class="verdict">Better</p></article>
+    <article class="rise"><h3>General questions</h3><div class="bars"><p style="--v:.91"><i></i><span>Before</span><b>91 of 100</b></p><p style="--v:.837" class="new"><i></i><span>After</span><b>84 of 100</b></p></div><p class="verdict">Worse</p></article>
+    <article class="rise"><h3>Real bugs from open source projects</h3><div class="bars"><p style="--v:0"><i></i><span>Before</span><b>0 of 56</b></p><p style="--v:.036" class="new"><i></i><span>After</span><b>2 of 56</b></p></div><p class="verdict">Not passed</p></article>
   </div>
-  <p class="note">Training makes a worker better at the job it was trained for and a bit worse at others. Part of the first gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.</p>
+  <p class="note">The three runs: 41, 45 and 46 small Rust bugs; 87, 81 and 83 general questions; 2, 2 and 2 real bugs. Training makes a worker better at the job it was trained for and a bit worse at others. Part of the first gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.</p>
 </section>
 
 <section id="models">
