@@ -205,7 +205,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "automate"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -514,7 +514,7 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "chain"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "learn",
@@ -604,7 +604,7 @@ dependencies = [
 
 [[package]]
 name = "code"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "eval",
@@ -930,7 +930,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "tauri",
@@ -1127,7 +1127,7 @@ checksum = "4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7"
 
 [[package]]
 name = "engine"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1161,7 +1161,7 @@ dependencies = [
 
 [[package]]
 name = "eval"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "sandbox",
@@ -1361,7 +1361,7 @@ dependencies = [
 
 [[package]]
 name = "gateway"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -2370,7 +2370,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "langrad"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "automate",
@@ -2397,7 +2397,7 @@ dependencies = [
 
 [[package]]
 name = "learn"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "regex",
@@ -2548,7 +2548,7 @@ dependencies = [
 
 [[package]]
 name = "media"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "engine",
@@ -2958,7 +2958,7 @@ dependencies = [
 
 [[package]]
 name = "office"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "csv",
@@ -3180,7 +3180,7 @@ dependencies = [
 
 [[package]]
 name = "policy"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "learn",
@@ -3616,7 +3616,7 @@ dependencies = [
 
 [[package]]
 name = "sandbox"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
 ]
@@ -4838,7 +4838,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "update"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "ring",
@@ -4943,7 +4943,7 @@ dependencies = [
 
 [[package]]
 name = "vault"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -5113,7 +5113,7 @@ dependencies = [
 
 [[package]]
 name = "web"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "anyhow",
  "engine",
