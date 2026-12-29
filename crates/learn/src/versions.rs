@@ -156,7 +156,10 @@ impl Workers {
         )?;
         let partial = folder.join("new.partial");
         fs::copy(adapter, &partial).with_context(|| format!("copying {}", adapter.display()))?;
-        fs::File::open(&partial)?.sync_all()?;
+        // Windows only writes a file out that was opened for writing.
+        let copied = fs::OpenOptions::new().write(true).open(&partial)?;
+        copied.sync_all()?;
+        drop(copied);
         let sha256 = digest(&partial)?;
         fs::rename(&partial, folder.join(format!("{number}.safetensors")))?;
         tx.execute(
