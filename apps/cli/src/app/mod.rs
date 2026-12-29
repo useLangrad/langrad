@@ -202,8 +202,8 @@ fn header(name: &str, value: &str) -> Header {
     Header::from_bytes(name, value).expect("fixed text")
 }
 
-fn page(kind: &str, text: &str) -> Response<std::io::Cursor<Vec<u8>>> {
-    Response::from_string(text)
+fn page(kind: &str, content: impl Into<Vec<u8>>) -> Response<std::io::Cursor<Vec<u8>>> {
+    Response::from_data(content)
         .with_header(header("Content-Type", kind))
         .with_header(header("Cache-Control", "no-store"))
         .with_header(header("X-Content-Type-Options", "nosniff"))
@@ -211,13 +211,13 @@ fn page(kind: &str, text: &str) -> Response<std::io::Cursor<Vec<u8>>> {
         .with_header(header(
             "Content-Security-Policy",
             "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
-             img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+             img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
         ))
 }
 
 fn failure(code: u16, e: &anyhow::Error) -> Response<std::io::Cursor<Vec<u8>>> {
     let body = json!({ "error": format!("{e:#}") }).to_string();
-    page("application/json", &body).with_status_code(StatusCode(code))
+    page("application/json", body).with_status_code(StatusCode(code))
 }
 
 /// Sends the answer piece by piece, one JSON object per line. Written by hand
@@ -327,6 +327,23 @@ impl App {
             (Method::Get, "/app.css") => Ok(page("text/css", include_str!("app.css"))),
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
             (Method::Get, "/icon.svg") => Ok(page("image/svg+xml", include_str!("icon.svg"))),
+            // The fonts and pictures of the website, so that both look the same.
+            (Method::Get, "/text.woff2") => Ok(page(
+                "font/woff2",
+                include_bytes!("../../../../site/fonts/geist-latin-wght-normal.woff2"),
+            )),
+            (Method::Get, "/code.woff2") => Ok(page(
+                "font/woff2",
+                include_bytes!("../../../../site/fonts/geist-mono-latin-wght-normal.woff2"),
+            )),
+            (Method::Get, "/person.webp") => Ok(page(
+                "image/webp",
+                include_bytes!("../../../../site/img/person.webp"),
+            )),
+            (Method::Get, "/wave.webp") => Ok(page(
+                "image/webp",
+                include_bytes!("../../../../site/img/wave.webp"),
+            )),
             (Method::Post, p) if p.starts_with("/api/") => {
                 if key {
                     let mut body = String::new();
@@ -364,7 +381,7 @@ impl App {
                         },
                         (_, name) => self
                             .command(name, &body)
-                            .map(|v| page("application/json", &v.to_string()))
+                            .map(|v| page("application/json", v.to_string()))
                             .map_err(|e| (400, e)),
                     }
                 } else {
