@@ -1,0 +1,29 @@
+[package]
+name = "sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+getrandom = "0.4"
+snow = { version = "0.10.3", default-features = false, features = [
+    "std",
+    "default-resolver",
+    "use-curve25519",
+    "use-chacha20poly1305",
+    "use-sha2",
+    "use-getrandom",
+] }
+
+# The browser has no files, so only the computer keeps the list of devices.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+learn = { path = "../learn" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
