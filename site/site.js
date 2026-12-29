@@ -106,12 +106,14 @@ for (let i = 0; i < 84; i++) {
 }
 
 // Models: sizes in MB as downloaded, with 8 bits, with 4 bits. Those for speech
-// and pictures have no smaller copies. The last word is shown beside the name.
+// and pictures have no smaller copies, and the Llama ones already are such. The last word is shown beside the name.
 const models = [
   ["qwen3-1.7b", "The best answers here", 4100, 1800, 1100],
   ["qwen3-0.6b", "Faster, simpler answers", 1500, 645, 424],
   ["qwen3-1.7b-uncensored", "Refuses far less. For adults", 3453, 1800, 1100, "18+"],
   ["qwen3-0.6b-uncensored", "Refuses far less, and faster. For adults", 1204, 645, 424, "18+"],
+  ["llama-3.2-1b-roleplay", "Adult roleplay and flirting. Built with Llama", 1123, 0, 0, "18+"],
+  ["llama-3.2-1b-dominatrix", "Adult chat, stricter tone. Built with Llama", 1123, 0, 0, "18+"],
   ["qwen2.5-coder-0.5b", "Questions about programming", 988, 532, 353],
   ["smollm2-360m", "Older computers", 724, 386, 229],
   ["smollm2-135m", "Trying it out", 269, 145, 92],
