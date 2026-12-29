@@ -201,6 +201,23 @@ fn nothing_readable_is_in_the_backup() {
 }
 
 #[test]
+fn the_store_opens_without_a_backup_and_keeps_one() {
+    let p = Place::new();
+    let empty = p.at("empty");
+    open_store(&empty).unwrap();
+    open_store(&empty).unwrap();
+    assert!(empty.join("vault.db").exists());
+    assert!(!Vault::is_set_up(&empty).unwrap());
+
+    let (p, v, ..) = setup();
+    let (home, folder) = (v.home.clone(), v.folder().unwrap());
+    drop(v);
+    open_store(&home).unwrap();
+    assert_eq!(Vault::open(&home).unwrap().folder().unwrap(), folder);
+    drop(p);
+}
+
+#[test]
 fn nothing_happens_before_it_is_set_up() {
     let p = Place::new();
     assert!(!Vault::is_set_up(&p.at("a")).unwrap());

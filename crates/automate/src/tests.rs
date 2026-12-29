@@ -758,6 +758,38 @@ fn a_revoked_connector_gets_nothing_more() {
 }
 
 #[test]
+fn an_older_copy_put_back_does_nothing_by_itself() {
+    let home = Home::new();
+    let mut a = home.open();
+    a.connect("team", "telegram", 1).unwrap();
+    let (id, _) = ran(&mut a, vec![send("approved"), send("waiting")], 100);
+    let p = a.proposals(true, 9).unwrap();
+    a.approve(p[0].id, &p[0].digest, 100).unwrap();
+    let timed = a
+        .add(
+            &flow(Trigger::Schedule(daily("08:00")), vec![note("x")]),
+            100,
+        )
+        .unwrap();
+    let open = a.start(id, "two", &json!({}), 100).unwrap();
+
+    a.after_restore(200).unwrap();
+    let r = Recorder::default();
+    assert_eq!(a.deliver_next(&|| 201, &r).unwrap(), None);
+    assert!(r.sent.borrow().is_empty());
+    assert!(a.run_next(&|| 201, &NotSetUp).unwrap().is_none());
+    assert!(a.plan(100 + 9 * 86_400).unwrap().is_empty());
+    assert_eq!(a.run(open).unwrap().state, "cancelled");
+    assert!(a.list().unwrap().iter().all(|w| w.paused));
+    assert!(a.connectors().unwrap().iter().all(|c| c.revoked.is_some()));
+    assert!(a.proposals(true, 9).unwrap().is_empty());
+    assert!(a.approve(p[1].id, &p[1].digest, 201).is_err());
+    // A person can switch it on again.
+    a.resume(timed, 202).unwrap();
+    assert!(!a.get(timed).unwrap().paused);
+}
+
+#[test]
 fn a_failed_run_is_tried_again_where_it_stopped() {
     let home = Home::new();
     let mut a = home.open();
