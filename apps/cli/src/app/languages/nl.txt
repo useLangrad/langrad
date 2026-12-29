@@ -231,3 +231,89 @@ Maakt in seconden afbeeldingen van een korte beschrijving in het Engels.
 Download eerst dit model.
 Gestopt. Er is geen afbeelding gemaakt.
 Alleen Engels en Hindi kunnen worden voorgelezen.
+Delen
+Tokens
+Dit is geen sleutel van Pons. Die begint met pons_. Plak nooit de sleutel van een wallet.
+De ticker komt niet overeen. Er is niets gelanceerd.
+De openbare lijst accepteert geen links en geen naam waar Langrad in staat.
+Hallo! Vraag me iets.
+Medewerker om te delen
+Naam die bezoekers zien
+Je naam, als je die wilt tonen
+De eerste woorden
+Instructies voor de antwoorden. Bezoekers kunnen die misschien achterhalen.
+Antwoorden per uur, voor alle bezoekers samen
+Ook in de openbare lijst tonen, voor iedereen
+Een nieuwe link maken; de oude werkt nooit meer
+Doorgaan
+Verbinden…
+Gegeven antwoorden: {n}
+Geweigerde vragen: {n}
+{name} wordt gedeeld
+Link kopiëren
+Stoppen met delen
+Nu delen
+Iedereen kan hem in de openbare lijst vinden en vragen stellen.
+Iedereen met de link kan vragen stellen.
+Hij heeft van je correcties geleerd en kan herhalen wat erin staat. Deel hem niet als er iets privés in staat.
+Terug
+De openbare lijst tonen
+Deze namen en antwoorden komen van vreemden en niemand controleert ze. Wie een medewerker deelt, kan lezen wat je die vraagt.
+Op dit moment deelt niemand een medewerker met iedereen.
+Een medewerker delen
+Anderen kunnen er via een link mee praten. Hij draait op deze computer en antwoordt alleen zolang Langrad open is. Bezoekers krijgen zijn woorden en verder niets: geen bestanden, notities of chats.
+Gedeeld door anderen
+Grootste houder
+Tien grootste houders
+Grootste groep gekoppelde wallets
+Nog in bezit van de eerste kopers
+Aantal houders
+Het contract heeft een eigenaar
+De code kan worden gewijzigd
+Er zijn later tokens bijgemaakt
+In bezit van de maker
+Andere tokens van de maker in 13 dagen
+De pool kan worden leeggehaald
+Wallet
+Contract
+Maker
+Pool
+Nog niet verkocht
+Vergrendeld
+Lanceerplatform
+Verbrand
+Ja
+Nee
+hoogstens {value}
+minstens {value}
+Jouw regel: {limit}
+Aantal van je regels dat dit token breekt: {n}.
+Het breekt geen van je regels. Dat maakt het niet veilig.
+In de pool of nog niet verkocht: {n}%
+Grootste houders
+Niet bekend: {text}
+Onderzoeken
+Adres van het token
+De chaindienst ziet naar welk token je vraagt.
+Alle overboekingen van het token worden gelezen. Dit kan enkele minuten duren.
+Nieuwe tokens tonen
+Gelanceerd in het afgelopen uur: {n}
+Bewaard. Ze gelden vanaf het volgende token dat je onderzoekt.
+Een token onderzoeken
+Bekijk wie een token op Robinhood Chain bezit en wat je eigen regels breekt. Dit is geen advies: een token dat geen regel breekt, kan nog steeds al zijn waarde verliezen.
+Jouw regels
+Een munt lanceren
+Dit gaat via Pons, dat de munt verstuurt en de kosten betaalt. Je hebt daar een account nodig en de sleutel ervan, nooit de sleutel van een wallet.
+Pons is de munt aan het lanceren. Dit kan minuten duren.
+{symbol} is gelanceerd
+Sleutel van je Pons-account. Maak er een via {url}
+Controleren zonder te lanceren
+Ticker
+Afbeelding, van de pagina Afbeeldingen
+Jouw deel van elke transactie in procenten, 0 tot 10
+Website
+Jouw deel van elke transactie: {n}%
+Dit maakt een echte munt op Robinhood Chain, voor iedereen en voor altijd. Dat kan niet worden teruggedraaid of gewijzigd. Misschien staat de wet waar je woont het niet toe; dat moet je zelf uitzoeken.
+Typ {symbol} om te lanceren
+Lanceren
+De sleutel wissen

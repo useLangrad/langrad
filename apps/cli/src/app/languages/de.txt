@@ -231,3 +231,89 @@ Erstellt in Sekunden Bilder nach einer kurzen Beschreibung auf Englisch.
 Lade zuerst dieses Modell herunter.
 Angehalten. Es wurde kein Bild erstellt.
 Nur Englisch und Hindi können vorgelesen werden.
+Teilen
+Tokens
+Das ist kein Schlüssel von Pons. Er beginnt mit pons_. Füge niemals den Schlüssel einer Wallet ein.
+Der Ticker stimmt nicht überein. Es wurde nichts gestartet.
+Die öffentliche Liste nimmt keine Links an und keinen Namen, der Langrad enthält.
+Hallo! Frag mich etwas.
+Mitarbeiter zum Teilen
+Name, den Besucher sehen
+Dein Name, wenn du ihn zeigen möchtest
+Seine ersten Worte
+Anweisungen für seine Antworten. Besucher können sie ihm vielleicht entlocken.
+Antworten pro Stunde, für alle Besucher zusammen
+Auch in der öffentlichen Liste zeigen, für alle
+Einen neuen Link erstellen; der alte funktioniert nie wieder
+Weiter
+Verbindung wird hergestellt …
+Gegebene Antworten: {n}
+Abgelehnte Fragen: {n}
+{name} ist geteilt
+Link kopieren
+Nicht mehr teilen
+Jetzt teilen
+Alle können ihn in der öffentlichen Liste finden und ihm Fragen stellen.
+Alle mit dem Link können ihm Fragen stellen.
+Er hat aus deinen Korrekturen gelernt und kann wiedergeben, was darin steht. Teile ihn nicht, wenn sie etwas Privates enthalten.
+Zurück
+Öffentliche Liste anzeigen
+Fremde schreiben diese Namen und Antworten, und niemand prüft sie. Wer einen Mitarbeiter teilt, kann lesen, was du ihn fragst.
+Gerade teilt niemand einen Mitarbeiter mit allen.
+Einen Mitarbeiter teilen
+Andere können über einen Link mit ihm sprechen. Er läuft auf diesem Computer und antwortet nur, solange Langrad offen ist. Besucher bekommen seine Worte und sonst nichts: keine Dateien, Notizen oder Chats.
+Von anderen geteilt
+Größter Inhaber
+Die zehn größten Inhaber
+Größte Gruppe verbundener Wallets
+Noch im Besitz der ersten Käufer
+Anzahl der Inhaber
+Der Vertrag hat einen Eigentümer
+Der Code kann geändert werden
+Später wurden weitere Tokens erzeugt
+Im Besitz des Erstellers
+Andere Tokens des Erstellers in 13 Tagen
+Der Pool kann geleert werden
+Wallet
+Vertrag
+Ersteller
+Pool
+Noch nicht verkauft
+Gesperrt
+Launchpad
+Verbrannt
+Ja
+Nein
+höchstens {value}
+mindestens {value}
+Deine Regel: {limit}
+Er verstößt gegen {n} deiner Regeln.
+Er verstößt gegen keine deiner Regeln. Das macht ihn nicht sicher.
+Im Pool oder noch nicht verkauft: {n}%
+Größte Inhaber
+Nicht bekannt: {text}
+Untersuchen
+Adresse des Tokens
+Der Chain-Dienst sieht, nach welchem Token du fragst.
+Alle Überweisungen des Tokens werden gelesen. Das kann einige Minuten dauern.
+Neue Tokens anzeigen
+In der letzten Stunde gestartet: {n}
+Gespeichert. Sie gelten ab dem nächsten Token, den du untersuchst.
+Einen Token untersuchen
+Sieh nach, wer einen Token auf Robinhood Chain hält und was gegen deine eigenen Regeln verstößt. Das ist keine Beratung: Auch ein Token, der gegen keine Regel verstößt, kann seinen ganzen Wert verlieren.
+Deine Regeln
+Einen Coin starten
+Es läuft über Pons, das den Coin sendet und die Gebühr bezahlt. Du brauchst dort ein Konto und dessen Schlüssel, niemals den Schlüssel einer Wallet.
+Pons startet ihn gerade. Das kann Minuten dauern.
+{symbol} ist gestartet
+Schlüssel deines Pons-Kontos. Erstelle einen auf {url}
+Prüfen, ohne zu starten
+Ticker
+Bild, von der Seite „Bilder“
+Dein Anteil an jedem Handel in Prozent, 0 bis 10
+Website
+Dein Anteil an jedem Handel: {n}%
+Das erzeugt einen echten Coin auf Robinhood Chain, für alle und für immer. Es kann nicht zurückgenommen oder geändert werden. Das Recht an deinem Wohnort erlaubt es vielleicht nicht; das musst du selbst herausfinden.
+Gib {symbol} ein, um ihn zu starten
+Starten
+Schlüssel löschen

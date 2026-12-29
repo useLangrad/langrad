@@ -9,6 +9,8 @@ langrad share developer --public           # also in the list for everybody
 langrad share developer --new-link         # the old link never works again
 ```
 
+In the window, open **Share**: choose the worker, look at what visitors will see, and press Share it now. It ends with Stop sharing, or when you close Langrad. The window shares one worker at a time, through the usual relays.
+
 Visitors open the link, or use the terminal:
 
 ```
@@ -16,7 +18,7 @@ langrad network                            # who shares with everybody right now
 langrad talk https://langrad.com/talk/#…
 ```
 
-It answers only while `langrad share` runs. It gives 60 answers an hour at most, for all visitors together (`--most`), one after the other.
+It answers only while `langrad share` runs or the window is open. It gives 60 answers an hour at most, for all visitors together (`--most`), one after the other.
 
 ## What visitors can reach
 
@@ -43,6 +45,5 @@ Anybody can put a worker there, and nobody checks the names or the answers. Entr
 - The relays belong to others. They can be slow, refuse messages or end; several are used at the same time.
 - If somebody gets the secret key later, they can read old messages that a relay kept against our request.
 - Somebody who records the messages today could read them with a large quantum computer, if one is ever built.
-- The window has no button for this yet.
 
 The page is built with `tools/talk.sh FOLDER`.

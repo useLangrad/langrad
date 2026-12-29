@@ -231,3 +231,89 @@ Tworzy obrazy w kilka sekund na podstawie krótkiego opisu po angielsku.
 Najpierw pobierz ten model.
 Zatrzymano. Nie utworzono obrazu.
 Na głos można czytać tylko po angielsku i w hindi.
+Udostępnianie
+Tokeny
+To nie jest klucz Pons. Taki klucz zaczyna się od pons_. Nigdy nie wklejaj klucza portfela.
+Ticker się nie zgadza. Niczego nie wyemitowano.
+Lista publiczna nie przyjmuje linków ani nazw zawierających Langrad.
+Cześć! Zapytaj mnie o coś.
+Asystent do udostępnienia
+Nazwa widoczna dla odwiedzających
+Twoje imię, jeśli chcesz je pokazać
+Jego pierwsze słowa
+Instrukcje dla jego odpowiedzi. Odwiedzający mogą je z niego wydobyć.
+Odpowiedzi na godzinę, łącznie dla wszystkich odwiedzających
+Pokaż go też na liście publicznej, dla wszystkich
+Utwórz nowy link; stary już nigdy nie zadziała
+Kontynuuj
+Łączenie…
+Udzielone odpowiedzi: {n}
+Odrzucone pytania: {n}
+Udostępniasz: {name}
+Kopiuj link
+Przestań udostępniać
+Udostępnij teraz
+Każdy może znaleźć go na liście publicznej i zadawać mu pytania.
+Każdy, kto ma link, może zadawać mu pytania.
+Uczył się z twoich poprawek i może powtórzyć to, co w nich jest. Nie udostępniaj go, jeśli zawierają coś prywatnego.
+Wstecz
+Pokaż listę publiczną
+Te nazwy i odpowiedzi piszą obcy ludzie i nikt ich nie sprawdza. Kto udostępnia asystenta, może czytać, o co go pytasz.
+Nikt teraz nie udostępnia asystenta wszystkim.
+Udostępnij asystenta
+Inni mogą z nim rozmawiać przez link. Działa na tym komputerze i odpowiada tylko wtedy, gdy Langrad jest otwarty. Odwiedzający dostają jego słowa i nic więcej: żadnych plików, notatek ani czatów.
+Udostępnione przez innych
+Największy posiadacz
+Dziesięciu największych posiadaczy
+Największa grupa powiązanych portfeli
+Nadal w rękach pierwszych kupujących
+Liczba posiadaczy
+Kontrakt ma właściciela
+Kod można zmienić
+Później utworzono więcej tokenów
+W posiadaniu twórcy
+Inne tokeny tego twórcy w ciągu 13 dni
+Pulę można opróżnić
+Portfel
+Kontrakt
+Twórca
+Pula
+Jeszcze niesprzedane
+Zablokowane
+Platforma startowa
+Spalone
+Tak
+Nie
+najwyżej {value}
+co najmniej {value}
+Twoja reguła: {limit}
+Liczba twoich reguł, które łamie: {n}.
+Nie łamie żadnej z twoich reguł. To nie znaczy, że jest bezpieczny.
+W puli lub jeszcze niesprzedane: {n}%
+Najwięksi posiadacze
+Nie wiadomo: {text}
+Zbadaj
+Adres tokena
+Usługa sieci widzi, o który token pytasz.
+Odczytywanie wszystkich przelewów tokena. To może potrwać kilka minut.
+Pokaż nowe tokeny
+Wyemitowane w ciągu ostatniej godziny: {n}
+Zapisano. Reguły obowiązują od następnego tokena, który zbadasz.
+Zbadaj token
+Zobacz, kto posiada token w Robinhood Chain i co łamie twoje własne reguły. To nie jest porada: token, który nie łamie żadnej reguły, nadal może stracić całą wartość.
+Twoje reguły
+Wyemituj monetę
+Odbywa się to przez Pons, który ją wysyła i płaci opłatę. Potrzebujesz tam konta i jego klucza, nigdy klucza portfela.
+Pons emituje monetę. To może potrwać kilka minut.
+Wyemitowano {symbol}
+Klucz twojego konta Pons. Utwórz go na {url}
+Sprawdź bez emisji
+Ticker
+Obraz, ze strony Obrazy
+Twoja część każdej transakcji w procentach, od 0 do 10
+Strona internetowa
+Twoja część każdej transakcji: {n}%
+To tworzy prawdziwą monetę w Robinhood Chain, dla wszystkich i na zawsze. Nie można tego cofnąć ani zmienić. Prawo w miejscu, gdzie mieszkasz, może na to nie pozwalać; musisz to sprawdzić samodzielnie.
+Wpisz {symbol}, aby wyemitować monetę
+Wyemituj
+Usuń klucz

@@ -231,3 +231,89 @@ Crée des images en quelques secondes à partir d’une courte description en an
 Téléchargez d’abord ce modèle.
 Arrêté. Aucune image n’a été créée.
 Seuls l’anglais et le hindi peuvent être lus à voix haute.
+Partager
+Jetons
+Ce n’est pas une clé de Pons. Elle commence par pons_. Ne collez jamais la clé d’un portefeuille.
+Le ticker ne correspond pas. Rien n’a été lancé.
+La liste publique n’accepte ni les liens, ni les noms qui contiennent Langrad.
+Bonjour ! Posez-moi une question.
+Assistant à partager
+Nom que voient les visiteurs
+Votre nom, si vous voulez le montrer
+Ses premiers mots
+Instructions pour ses réponses. Les visiteurs peuvent réussir à les lui faire dire.
+Réponses par heure, pour tous les visiteurs ensemble
+L’afficher aussi dans la liste publique, pour tout le monde
+Créer un nouveau lien ; l’ancien ne fonctionnera plus jamais
+Continuer
+Connexion…
+Réponses données : {n}
+Questions refusées : {n}
+{name} est partagé
+Copier le lien
+Ne plus partager
+Le partager maintenant
+Tout le monde peut le trouver dans la liste publique et lui poser des questions.
+Toute personne qui a le lien peut lui poser des questions.
+Il a appris de vos corrections et peut répéter ce qu’elles contiennent. Ne le partagez pas si elles contiennent quoi que ce soit de privé.
+Retour
+Afficher la liste publique
+Des inconnus écrivent ces noms et ces réponses, et personne ne les vérifie. La personne qui partage un assistant peut lire ce que vous lui demandez.
+Personne ne partage d’assistant avec tout le monde en ce moment.
+Partager un assistant
+D’autres personnes peuvent lui parler grâce à un lien. Il fonctionne sur cet ordinateur et ne répond que tant que Langrad est ouvert. Les visiteurs reçoivent ses mots et rien d’autre : ni fichiers, ni notes, ni discussions.
+Partagés par d’autres
+Plus gros détenteur
+Les dix plus gros détenteurs
+Plus grand groupe de portefeuilles liés
+Encore détenu par les premiers acheteurs
+Nombre de détenteurs
+Le contrat a un propriétaire
+Le code peut être modifié
+D’autres jetons ont été créés plus tard
+Détenu par son créateur
+Autres jetons de son créateur en 13 jours
+Le pool peut être vidé
+Portefeuille
+Contrat
+Créateur
+Pool
+Pas encore vendu
+Verrouillé
+Launchpad
+Brûlé
+Oui
+Non
+au plus {value}
+au moins {value}
+Votre règle : {limit}
+Il enfreint {n} de vos règles.
+Il n’enfreint aucune de vos règles. Cela ne veut pas dire qu’il est sûr.
+Dans le pool ou pas encore vendu : {n}%
+Plus gros détenteurs
+Inconnu : {text}
+Examiner
+Adresse du jeton
+Le service de la chaîne voit sur quel jeton porte votre demande.
+Lecture de tous les transferts du jeton. Cela peut prendre quelques minutes.
+Afficher les nouveaux jetons
+Lancés durant la dernière heure : {n}
+Enregistrées. Elles s’appliquent à partir du prochain jeton que vous examinez.
+Examiner un jeton
+Voyez qui détient un jeton sur Robinhood Chain et ce qui enfreint vos propres règles. Ceci n’est pas un conseil : un jeton qui n’enfreint aucune règle peut quand même perdre toute sa valeur.
+Vos règles
+Lancer une cryptomonnaie
+Cela passe par Pons, qui l’envoie et paie les frais. Il vous faut un compte chez Pons et sa clé, jamais la clé d’un portefeuille.
+Pons est en train de la lancer. Cela peut prendre des minutes.
+{symbol} est lancé
+Clé de votre compte Pons. Créez-en une sur {url}
+Vérifier sans lancer
+Ticker
+Image, depuis la page Images
+Votre part de chaque échange en pour cent, de 0 à 10
+Site web
+Votre part de chaque échange : {n}%
+Cela crée une vraie cryptomonnaie sur Robinhood Chain, pour tout le monde et pour toujours. Il est impossible de l’annuler ou de la modifier. La loi de l’endroit où vous vivez ne le permet peut-être pas ; c’est à vous de le vérifier.
+Tapez {symbol} pour la lancer
+Lancer
+Effacer la clé

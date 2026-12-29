@@ -231,3 +231,89 @@ Hutengeneza picha kwa sekunde chache kutokana na maelezo mafupi kwa Kiingereza.
 Pakua modeli hii kwanza.
 Imesimamishwa. Hakuna picha iliyotengenezwa.
 Ni Kiingereza na Kihindi tu vinavyoweza kusomwa kwa sauti.
+Shiriki
+Tokeni
+Huu si ufunguo wa Pons. Huanza na pons_. Usibandike kamwe ufunguo wa pochi.
+Alama fupi hailingani. Hakuna kilichozinduliwa.
+Orodha ya umma haikubali viungo, wala jina lenye neno Langrad.
+Habari! Niulize chochote.
+Msaidizi wa kushiriki
+Jina ambalo wageni wanaona
+Jina lako, ukitaka lionekane
+Maneno yake ya kwanza
+Maagizo kuhusu majibu yake. Wageni wanaweza kumfanya ayafichue.
+Majibu kwa saa, kwa wageni wote kwa pamoja
+Mwonyeshe pia kwenye orodha ya umma, kwa kila mtu
+Tengeneza kiungo kipya; cha zamani hakitafanya kazi tena kamwe
+Endelea
+Inaunganisha…
+Majibu yaliyotolewa: {n}
+Maswali yaliyokataliwa: {n}
+{name} ameshirikiwa
+Nakili kiungo
+Acha kushiriki
+Shiriki sasa
+Kila mtu anaweza kumpata kwenye orodha ya umma na kumuuliza.
+Kila mtu mwenye kiungo anaweza kumuuliza.
+Amejifunza kutoka kwa masahihisho yako na anaweza kurudia yaliyomo. Usimshiriki ikiwa yana jambo lolote la faragha.
+Rudi
+Onyesha orodha ya umma
+Watu usiowajua huandika majina na majibu haya, na hakuna anayeyakagua. Yeyote anayeshiriki msaidizi anaweza kusoma unachomuuliza.
+Hakuna anayeshiriki msaidizi na kila mtu kwa sasa.
+Shiriki msaidizi
+Wengine wanaweza kuzungumza naye kupitia kiungo. Anafanya kazi kwenye kompyuta hii na hujibu tu Langrad ikiwa wazi. Wageni hupata maneno yake tu na si kitu kingine: hakuna faili, maelezo wala mazungumzo.
+Walioshirikiwa na wengine
+Mwenye tokeni nyingi zaidi
+Wenye tokeni nyingi zaidi, kumi wa kwanza
+Kundi kubwa zaidi la pochi zinazohusiana
+Bado zinashikiliwa na wanunuzi wa kwanza
+Idadi ya wenye tokeni
+Mkataba una mmiliki
+Msimbo unaweza kubadilishwa
+Tokeni zaidi zilitengenezwa baadaye
+Zinazoshikiliwa na muundaji wake
+Tokeni nyingine za muundaji wake katika siku 13
+Mfuko wa biashara (pool) unaweza kumalizwa
+Pochi
+Mkataba
+Muundaji
+Mfuko wa biashara (pool)
+Bado hazijauzwa
+Zimefungwa
+Jukwaa la uzinduzi
+Zimechomwa
+Ndiyo
+Hapana
+{value} kwa wingi zaidi
+angalau {value}
+Kanuni yako: {limit}
+Inavunja kanuni zako {n}.
+Haivunji kanuni yako yoyote. Hilo haliifanyi kuwa salama.
+Kwenye mfuko wa biashara (pool) au bado hazijauzwa: {n}%
+Wenye tokeni nyingi zaidi
+Haijulikani: {text}
+Ichunguze
+Anwani ya tokeni
+Huduma ya mtandao huona ni tokeni gani unayouliza.
+Inasoma kila uhamisho wa tokeni. Hii inaweza kuchukua dakika chache.
+Onyesha tokeni mpya
+Zilizozinduliwa katika saa iliyopita: {n}
+Zimehifadhiwa. Zitatumika kuanzia tokeni inayofuata utakayochunguza.
+Chunguza tokeni
+Ona nani anashikilia tokeni kwenye Robinhood Chain na nini kinavunja kanuni zako mwenyewe. Huu si ushauri: tokeni isiyovunja kanuni yoyote bado inaweza kupoteza thamani yake yote.
+Kanuni zako
+Zindua sarafu
+Hupitia Pons, ambayo huituma na kulipa ada. Unahitaji akaunti huko na ufunguo wake, kamwe si ufunguo wa pochi.
+Pons inaizindua. Hii inaweza kuchukua dakika kadhaa.
+{symbol} imezinduliwa
+Ufunguo wa akaunti yako ya Pons. Tengeneza mmoja kwenye {url}
+Kagua bila kuzindua
+Alama fupi
+Picha, kutoka ukurasa wa Picha
+Sehemu yako ya kila biashara kwa asilimia, 0 hadi 10
+Tovuti
+Sehemu yako ya kila biashara: {n}%
+Hii hutengeneza sarafu halisi kwenye Robinhood Chain, kwa kila mtu na milele. Haiwezi kurudishwa wala kubadilishwa. Huenda sheria ya mahali unapoishi hairuhusu; ni jukumu lako kujua hilo.
+Andika {symbol} ili kuizindua
+Zindua
+Futa ufunguo

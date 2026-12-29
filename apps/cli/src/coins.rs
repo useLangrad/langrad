@@ -9,6 +9,7 @@ use chain::{
 use clap::{Args, Subcommand};
 use engine::{Device, SamplerConfig, store::Store};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 use std::{
     fs,
     io::{BufRead, IsTerminal, Read, Write},
@@ -18,12 +19,12 @@ use std::{
 };
 use tokens::{
     Report, Rules,
-    launch::{self, Decided, KEYS, Plan, Pons},
+    launch::{self, Decided, Desk, KEYS, Launched, Plan, Pons},
     look, new_launches,
 };
 
 /// The chain makes about nine blocks a second.
-const BLOCKS_IN_AN_HOUR: u64 = 31_000;
+pub const BLOCKS_IN_AN_HOUR: u64 = 31_000;
 
 #[derive(Subcommand)]
 pub enum Token {
@@ -85,6 +86,79 @@ fn key_file(home: &Path) -> PathBuf {
     home.join("pons.key")
 }
 
+pub fn has_key(home: &Path) -> bool {
+    key_file(home).exists()
+}
+
+pub fn save_key(home: &Path, key: &str) -> Result<()> {
+    Pons::new(key)?;
+    Ok(private_file(&key_file(home), true)?.write_all(key.trim().as_bytes())?)
+}
+
+pub fn forget_key(home: &Path) -> Result<()> {
+    if has_key(home) {
+        fs::remove_file(key_file(home))?;
+    }
+    Ok(())
+}
+
+/// The connection to Pons with the saved key
+pub fn desk(home: &Path) -> Result<Pons> {
+    let key = fs::read_to_string(key_file(home)).ok().with_context(|| {
+        format!("make a key at {KEYS} and save it first with `langrad token key`")
+    })?;
+    Pons::new(&key)
+}
+
+/// What a yes to a launch is bound to: every detail, and the picture
+pub fn subject(plan: &Plan) -> Result<String> {
+    let picture: String = Sha256::digest(&plan.image)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    Ok(format!("launch {} {picture}", serde_json::to_string(plan)?))
+}
+
+/// Launch for real, if `code` approves exactly this plan.
+pub fn launch(
+    home: &Path,
+    desk: &dyn Desk,
+    plan: &Plan,
+    code: &str,
+    say: impl FnMut(&str),
+) -> Result<Launched> {
+    let gate = policy::Gate::open(home, "launch a coin")?;
+    let detail = format!("{} ({}) on Robinhood Chain", plan.name, plan.symbol);
+    gate.act_approved(
+        policy::Action::Publish,
+        &detail,
+        &subject(plan)?,
+        code,
+        || send(home, desk, plan, say),
+    )
+}
+
+fn send(home: &Path, desk: &dyn Desk, plan: &Plan, say: impl FnMut(&str)) -> Result<Launched> {
+    // Kept until the launch is decided, so that running this again after a
+    // break asks about the same launch and does not make a second coin.
+    let file = home.join("launch.try");
+    let number = match fs::read_to_string(&file) {
+        Ok(n) => n,
+        Err(_) => {
+            let mut raw = [0u8; 16];
+            getrandom::fill(&mut raw).map_err(|e| anyhow::anyhow!("no random numbers: {e}"))?;
+            let n: String = raw.iter().map(|b| format!("{b:02x}")).collect();
+            private_file(&file, true)?.write_all(n.as_bytes())?;
+            n
+        }
+    };
+    let done = launch::launch(desk, plan, &number, Duration::from_secs(180), say);
+    if done.as_ref().map_or_else(|e| e.is::<Decided>(), |_| true) {
+        fs::remove_file(&file)?;
+    }
+    done
+}
+
 pub fn run(home: &Path, store: &Store, command: Token, as_json: bool) -> Result<()> {
     let node = || Service::new(&Watch::open(home)?.service(Network::Main)?);
     match command {
@@ -124,19 +198,15 @@ pub fn run(home: &Path, store: &Store, command: Token, as_json: bool) -> Result<
             println!("{}", serde_json::to_string_pretty(&rules)?);
         }
         Token::Key { forget } => {
-            let file = key_file(home);
             if forget {
-                if file.exists() {
-                    fs::remove_file(&file)?;
-                }
+                forget_key(home)?;
                 eprintln!("erased here. Also end the key at {KEYS}");
                 return Ok(());
             }
             eprintln!("make a key at {KEYS} and paste it here:");
             let mut key = String::new();
             std::io::stdin().lock().take(1000).read_line(&mut key)?;
-            Pons::new(&key)?;
-            private_file(&file, true)?.write_all(key.trim().as_bytes())?;
+            save_key(home, &key)?;
             eprintln!("saved in your private folder on this computer");
         }
         Token::Launch(a) => start(home, store, &a, as_json)?,
@@ -236,10 +306,7 @@ fn invent(store: &Store, a: &LaunchArgs, idea: &str) -> Result<(String, String)>
 }
 
 fn start(home: &Path, store: &Store, a: &LaunchArgs, as_json: bool) -> Result<()> {
-    let key = fs::read_to_string(key_file(home)).ok().with_context(|| {
-        format!("make a key at {KEYS} and save it first with `langrad token key`")
-    })?;
-    let desk = Pons::new(&key)?;
+    let desk = desk(home)?;
     let (name, symbol) = match (&a.name, &a.symbol, &a.idea) {
         (Some(n), Some(s), _) => (n.clone(), s.clone()),
         (n, s, Some(idea)) => {
@@ -297,26 +364,8 @@ fn start(home: &Path, store: &Store, a: &LaunchArgs, as_json: bool) -> Result<()
     std::io::stdin().lock().read_line(&mut said)?;
     ensure!(said.trim() == plan.symbol, "nothing was launched");
 
-    // Kept until the launch is decided, so that running this again after a
-    // break asks about the same launch and does not make a second coin.
-    let file = home.join("launch.try");
-    let number = match fs::read_to_string(&file) {
-        Ok(n) => n,
-        Err(_) => {
-            let mut raw = [0u8; 16];
-            getrandom::fill(&mut raw).map_err(|e| anyhow::anyhow!("no random numbers: {e}"))?;
-            let n: String = raw.iter().map(|b| format!("{b:02x}")).collect();
-            private_file(&file, true)?.write_all(n.as_bytes())?;
-            n
-        }
-    };
-    let done = launch::launch(&desk, &plan, &number, Duration::from_secs(180), |s| {
-        eprintln!("{s}")
-    });
-    if done.as_ref().map_or_else(|e| e.is::<Decided>(), |_| true) {
-        fs::remove_file(&file)?;
-    }
-    let done = done?;
+    let code = policy::approval(policy::Action::Publish, &subject(&plan)?);
+    let done = launch(home, &desk, &plan, &code, |s| eprintln!("{s}"))?;
     if as_json {
         println!("{}", serde_json::to_string(&done)?);
     } else {
@@ -329,6 +378,53 @@ fn start(home: &Path, store: &Store, a: &LaunchArgs, as_json: bool) -> Result<()
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::Value;
+    use std::cell::Cell;
+
+    struct Pretended(Cell<usize>);
+
+    impl Desk for Pretended {
+        fn ask(&self, _: &str, body: Option<&Value>, _: Option<&str>) -> Result<(u16, Value)> {
+            self.0.set(self.0.get() + 1);
+            let token = format!("0x{}", "1".repeat(40));
+            Ok(match body {
+                Some(_) => (202, json!({"id": "l1", "poll_after_ms": 1})),
+                None => (
+                    200,
+                    json!({"status": "confirmed", "token": token, "tx_hash": "0x2"}),
+                ),
+            })
+        }
+    }
+
+    #[test]
+    fn a_launch_needs_a_yes_to_exactly_this_coin() {
+        let home = std::env::temp_dir().join(format!("langrad-coin-{}", std::process::id()));
+        fs::create_dir_all(&home).unwrap();
+        let desk = Pretended(Cell::new(0));
+        let plan = Plan {
+            name: "Night Cat".into(),
+            symbol: "NCAT".into(),
+            image: b"\x89PNG 1".to_vec(),
+            ..Plan::default()
+        };
+        let yes = |p: &Plan| policy::approval(policy::Action::Publish, &subject(p).unwrap());
+        let mut other_picture = plan.clone();
+        other_picture.image = b"\x89PNG 2".to_vec();
+        let mut other_part = plan.clone();
+        other_part.creator_tax = 9.0;
+        for code in [String::new(), yes(&other_picture), yes(&other_part)] {
+            let e = launch(&home, &desk, &plan, &code, |_| ()).unwrap_err();
+            assert!(e.to_string().contains("not approved"), "{e}");
+        }
+        assert_eq!(desk.0.get(), 0, "Pons was asked without a yes");
+        launch(&home, &desk, &plan, &yes(&plan), |_| ()).unwrap();
+        assert!(!home.join("launch.try").exists());
+        let seen = policy::activity(&home, 9).unwrap();
+        let results: Vec<_> = seen.iter().map(|e| e.result.as_str()).collect();
+        assert_eq!(results, ["refused", "refused", "refused", "done"]);
+        fs::remove_dir_all(&home).unwrap();
+    }
 
     #[test]
     fn a_proposal_is_made_to_fit() {

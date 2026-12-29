@@ -231,3 +231,89 @@ Yí àwòrán yìí padà
 Kọ́kọ́ gba àwòṣe yìí sílẹ̀.
 Ó ti dúró. A kò ṣe àwòrán kankan.
 Gẹ̀ẹ́sì àti Hindi nìkan ni a lè kà sókè.
+Pín
+Àwọn tókìnì
+Èyí kì í ṣe kọ́kọ́rọ́ Pons. Ó máa ń bẹ̀rẹ̀ pẹ̀lú pons_. Má ṣe lẹ kọ́kọ́rọ́ àpamọ́wọ́ mọ́ ibí láé.
+Àmì kúkúrú náà kò bá a mu. A kò ṣe ìfilọ́lẹ̀ ohunkóhun.
+Àkójọ gbogbogbò kì í gba ìjápọ̀, kì í sì í gba orúkọ tó ní Langrad nínú.
+Báwo ni! Bi mí ní nǹkan kan.
+Olùrànlọ́wọ́ tí a ó pín
+Orúkọ tí àwọn àlejò yóò rí
+Orúkọ rẹ, bí o bá fẹ́ fi hàn
+Ọ̀rọ̀ àkọ́kọ́ rẹ̀
+Ìtọ́ni fún àwọn ìdáhùn rẹ̀. Àwọn àlejò lè mú kó sọ wọ́n jáde.
+Iye ìdáhùn ní wákàtí kan, fún gbogbo àlejò lápapọ̀
+Fi hàn nínú àkójọ gbogbogbò pẹ̀lú, fún gbogbo ènìyàn
+Ṣe ìjápọ̀ tuntun; ti àtijọ́ kò ní ṣiṣẹ́ mọ́ láé
+Tẹ̀síwájú
+Ó ń sopọ̀…
+Ìdáhùn tí a ti fún wọn: {n}
+Ìbéèrè tí a kọ̀: {n}
+A ti pín {name}
+Ṣe àdàkọ ìjápọ̀
+Dá pínpín dúró
+Pín in báyìí
+Gbogbo ènìyàn lè rí i nínú àkójọ gbogbogbò, kí wọ́n sì bi í ní ìbéèrè.
+Gbogbo ẹni tó ní ìjápọ̀ náà lè bi í ní ìbéèrè.
+Ó ti kẹ́kọ̀ọ́ láti inú àwọn àtúnṣe rẹ, ó sì lè tún ohun tó wà nínú wọn sọ. Má ṣe pín in bí ohun àṣírí kankan bá wà nínú wọn.
+Padà
+Fi àkójọ gbogbogbò hàn
+Àwọn àjèjì ló ń kọ àwọn orúkọ àti ìdáhùn wọ̀nyí, kò sì sí ẹni tó ń yẹ̀ wọ́n wò. Ẹnikẹ́ni tó bá pín olùrànlọ́wọ́ lè ka ohun tí o bá bi í.
+Kò sí ẹni tó ń pín olùrànlọ́wọ́ fún gbogbo ènìyàn báyìí.
+Pín olùrànlọ́wọ́ kan
+Àwọn ẹlòmíràn lè bá a sọ̀rọ̀ nípasẹ̀ ìjápọ̀ kan. Ó ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí, ó sì ń dáhùn nígbà tí Langrad bá ṣí nìkan. Ọ̀rọ̀ rẹ̀ nìkan ni àwọn àlejò ń rí gbà, kò sí ohun mìíràn: kò sí fáìlì, àkọsílẹ̀ tàbí ìjíròrò.
+Èyí tí àwọn ẹlòmíràn pín
+Ẹni tó ní jù lọ
+Àwọn mẹ́wàá tó ní jù lọ
+Ẹgbẹ́ àpamọ́wọ́ tó so pọ̀ tó tóbi jù
+Èyí tó ṣì wà lọ́wọ́ àwọn tó kọ́kọ́ rà á
+Iye àwọn tó ní in
+Àdéhùn náà ní ẹni tó ni ín
+Kóòdù náà ṣeé yí padà
+A ṣe tókìnì sí i lẹ́yìn náà
+Èyí tó wà lọ́wọ́ ẹni tó ṣẹ̀dá rẹ̀
+Àwọn tókìnì mìíràn ti ẹni tó ṣẹ̀dá rẹ̀ láàárín ọjọ́ 13
+A lè kó gbogbo ohun tó wà nínú àpò òwò (pool) náà
+Àpamọ́wọ́
+Àdéhùn
+Ẹni tó ṣẹ̀dá rẹ̀
+Àpò òwò (pool)
+A kò tíì tà á
+A ti tì í pa
+Pẹpẹ ìfilọ́lẹ̀
+A ti jó o
+Bẹ́ẹ̀ ni
+Rárá
+{value} ó pọ̀ jù
+{value} ó kéré jù
+Òfin rẹ: {limit}
+Ó rú {n} nínú àwọn òfin rẹ.
+Kò rú ìkankan nínú àwọn òfin rẹ. Ìyẹn kò sọ pé ó wà láìléwu.
+Nínú àpò òwò (pool) tàbí tí a kò tíì tà: {n}%
+Àwọn tó ní jù lọ
+A kò mọ̀: {text}
+Ṣèwádìí rẹ̀
+Àdírẹ́sì tókìnì náà
+Iṣẹ́ ẹ̀wọ̀n náà ń rí tókìnì tí o ń béèrè nípa rẹ̀.
+A ń ka gbogbo ìfiránṣẹ́ tókìnì náà. Èyí lè gba ìṣẹ́jú díẹ̀.
+Fi àwọn tókìnì tuntun hàn
+Èyí tí a fi lọ́lẹ̀ ní wákàtí tó kọjá: {n}
+A ti fi pamọ́. Wọn yóò bẹ̀rẹ̀ iṣẹ́ láti orí tókìnì tó kàn tí o bá ṣèwádìí.
+Ṣèwádìí tókìnì kan
+Wo àwọn tó ní tókìnì kan lórí Robinhood Chain àti ohun tó rú àwọn òfin tìrẹ. Èyí kì í ṣe ìmọ̀ràn: tókìnì tí kò rú òfin kankan ṣì lè pàdánù gbogbo iye rẹ̀.
+Àwọn òfin rẹ
+Ṣe ìfilọ́lẹ̀ kọ́ìnì kan
+Ó ń gba ọ̀dọ̀ Pons, tó ń fi ránṣẹ́ tó sì ń san owó iṣẹ́ náà. O nílò àkáǹtì níbẹ̀ àti kọ́kọ́rọ́ rẹ̀, kì í ṣe kọ́kọ́rọ́ àpamọ́wọ́ láé.
+Pons ń ṣe ìfilọ́lẹ̀ rẹ̀. Èyí lè gba ìṣẹ́jú mélòó kan.
+A ti ṣe ìfilọ́lẹ̀ {symbol}
+Kọ́kọ́rọ́ àkáǹtì Pons rẹ. Ṣe ọ̀kan ní {url}
+Ṣàyẹ̀wò láìṣe ìfilọ́lẹ̀
+Àmì kúkúrú
+Àwòrán, láti ojú ìwé Àwọn àwòrán
+Ìpín rẹ nínú òwò kọ̀ọ̀kan ní ìdá ọgọ́rùn-ún, 0 sí 10
+Ìkànnì ayélujára
+Ìpín rẹ nínú òwò kọ̀ọ̀kan: {n}%
+Èyí ń ṣẹ̀dá kọ́ìnì gidi lórí Robinhood Chain, fún gbogbo ènìyàn àti títí láé. A kò lè dá a padà tàbí yí i padà. Òfin ibi tí o ń gbé lè má gbà á láàyè; ìwọ ni yóò wádìí ìyẹn.
+Tẹ {symbol} láti ṣe ìfilọ́lẹ̀ rẹ̀
+Ṣe ìfilọ́lẹ̀
+Pa kọ́kọ́rọ́ náà rẹ́

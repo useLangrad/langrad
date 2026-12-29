@@ -4,6 +4,7 @@ use crate::{chatting::clean, corrections::private_file, open_chat, workers};
 use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{Device, store::Store};
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use share::{
     Card, Key, PAGE, RELAYS, check_relay,
@@ -59,8 +60,57 @@ pub struct ShareArgs {
     device: Device,
 }
 
+/// Everything a person says yes to when sharing
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Wanted {
+    pub worker: String,
+    /// The name visitors see
+    pub name: String,
+    pub by: String,
+    pub hello: String,
+    pub about: String,
+    pub public: bool,
+    /// Answers in an hour, for all visitors together
+    pub most: usize,
+    pub new_link: bool,
+}
+
+impl Wanted {
+    /// What the yes is bound to
+    pub fn subject(&self) -> Result<String> {
+        Ok(format!("share {}", serde_json::to_string(self)?))
+    }
+}
+
+/// What visitors will see, and whether the worker learned from corrections
+pub fn prepare(home: &Path, w: &Wanted) -> Result<(Card, bool)> {
+    let active = workers::active(home, &w.worker)?;
+    let name = if w.name.trim().is_empty() {
+        &w.worker
+    } else {
+        &w.name
+    };
+    let card = Card {
+        name: name.clone(),
+        by: w.by.clone(),
+        hello: w.hello.clone(),
+        model: active.model.clone(),
+        terms: String::new(),
+    }
+    .cleaned();
+    ensure!(
+        !w.public || card.fit_for_list(),
+        "the public list takes no links, and no name that contains Langrad"
+    );
+    ensure!(
+        (1..=1000).contains(&w.most),
+        "the answers in an hour are between 1 and 1000"
+    );
+    Ok((card, active.adapter.is_some()))
+}
+
 /// The key behind the link of a worker, so that the link stays the same.
-fn key(home: &Path, worker: &str, new: bool) -> Result<Key> {
+pub fn key(home: &Path, worker: &str, new: bool) -> Result<Key> {
     let folder = home.join("workers").join(worker);
     fs::create_dir_all(&folder)?;
     let file = folder.join("share.key");
@@ -83,20 +133,20 @@ pub fn share(home: &Path, store: &Store, a: &ShareArgs, as_json: bool) -> Result
     } else {
         a.relay.clone()
     };
-    let card = Card {
-        name: a.name.clone().unwrap_or_else(|| a.worker.clone()),
+    let wanted = Wanted {
+        worker: a.worker.clone(),
+        name: a.name.clone().unwrap_or_default(),
         by: a.by.clone(),
         hello: a.hello.clone(),
-        model: active.model.clone(),
-        terms: String::new(),
+        about: a.about.clone(),
+        public: a.public,
+        most: a.most,
+        new_link: a.new_link,
     };
-    ensure!(
-        !a.public || card.fit_for_list(),
-        "the public list takes no links, and no name that contains Langrad"
-    );
+    let (card, learned) = prepare(home, &wanted)?;
     if !a.yes {
         eprintln!("Everybody with the link can ask {}.", a.worker);
-        if active.adapter.is_some() {
+        if learned {
             eprintln!(
                 "It learned from your corrections and can repeat what is in them.\n\
                  Do not share it if they hold anything private."
@@ -111,12 +161,26 @@ pub fn share(home: &Path, store: &Store, a: &ShareArgs, as_json: bool) -> Result
         std::io::stdin().lock().read_line(&mut said)?;
         ensure!(said.trim().eq_ignore_ascii_case("y"), "not shared");
     }
-    let shared = Shared {
-        key: key(home, &a.worker, a.new_link)?,
-        card,
-        relays,
-        listed: a.public,
-    };
+    let subject = wanted.subject()?;
+    let code = policy::approval(policy::Action::Publish, &subject);
+    let shared = policy::Gate::open(home, &format!("share {}", a.worker))?.act_approved(
+        policy::Action::Publish,
+        if a.public {
+            "through a link and in the public list"
+        } else {
+            "through a link"
+        },
+        &subject,
+        &code,
+        || {
+            Ok(Shared {
+                key: key(home, &a.worker, a.new_link)?,
+                card,
+                relays,
+                listed: a.public,
+            })
+        },
+    )?;
     let answerer = ModelAnswerer {
         chat: open_chat(
             store,

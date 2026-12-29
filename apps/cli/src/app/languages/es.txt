@@ -231,3 +231,89 @@ Crea imágenes en segundos a partir de una breve descripción en inglés.
 Descarga primero este modelo.
 Detenido. No se creó ninguna imagen.
 Solo se puede leer en voz alta en inglés e hindi.
+Compartir
+Tokens
+Esta no es una clave de Pons. Empieza por pons_. No pegues nunca la clave de una cartera.
+El ticker no coincide. No se ha lanzado nada.
+La lista pública no admite enlaces ni nombres que contengan Langrad.
+¡Hola! Pregúntame algo.
+Asistente que compartir
+Nombre que ven los visitantes
+Tu nombre, si quieres mostrarlo
+Sus primeras palabras
+Instrucciones para sus respuestas. Es posible que los visitantes logren sacárselas.
+Respuestas por hora, para todos los visitantes juntos
+Mostrarlo también en la lista pública, para todo el mundo
+Crear un enlace nuevo; el antiguo no volverá a funcionar nunca
+Continuar
+Conectando…
+Respuestas dadas: {n}
+Preguntas rechazadas: {n}
+{name} está compartido
+Copiar enlace
+Dejar de compartir
+Compartirlo ahora
+Todo el mundo puede encontrarlo en la lista pública y hacerle preguntas.
+Cualquiera que tenga el enlace puede hacerle preguntas.
+Ha aprendido de tus correcciones y puede repetir lo que contienen. No lo compartas si hay algo privado en ellas.
+Atrás
+Mostrar la lista pública
+Estos nombres y respuestas los escriben desconocidos, y nadie los revisa. Quien comparte un asistente puede leer lo que le preguntas.
+Ahora mismo nadie comparte un asistente con todo el mundo.
+Compartir un asistente
+Otras personas pueden hablar con él mediante un enlace. Funciona en este ordenador y solo responde mientras Langrad está abierto. Los visitantes reciben sus palabras y nada más: ni archivos, ni notas, ni chats.
+Compartidos por otros
+Mayor titular
+Los diez mayores titulares
+Mayor grupo de carteras vinculadas
+Aún en manos de los primeros compradores
+Número de titulares
+El contrato tiene un propietario
+El código se puede cambiar
+Se crearon más tokens después
+En manos de su creador
+Otros tokens de su creador en 13 días
+El pool se puede vaciar
+Cartera
+Contrato
+Creador
+Pool
+Aún sin vender
+Bloqueado
+Launchpad
+Quemado
+Sí
+No
+como máximo {value}
+como mínimo {value}
+Tu regla: {limit}
+Incumple {n} de tus reglas.
+No incumple ninguna de tus reglas. Eso no significa que sea seguro.
+En el pool o aún sin vender: {n}%
+Mayores titulares
+No se sabe: {text}
+Examinar
+Dirección del token
+El servicio de la cadena ve por qué token preguntas.
+Leyendo todas las transferencias del token. Puede tardar unos minutos.
+Mostrar tokens nuevos
+Lanzados en la última hora: {n}
+Guardadas. Se aplican a partir del próximo token que examines.
+Examinar un token
+Mira quién tiene un token en Robinhood Chain y qué incumple tus propias reglas. Esto no es un consejo: un token que no incumple ninguna regla también puede perder todo su valor.
+Tus reglas
+Lanzar una moneda
+Se hace a través de Pons, que la envía y paga la comisión. Necesitas una cuenta allí y su clave, nunca la clave de una cartera.
+Pons la está lanzando. Puede tardar minutos.
+{symbol} se ha lanzado
+Clave de tu cuenta de Pons. Crea una en {url}
+Comprobar sin lanzar
+Ticker
+Imagen, de la página Imágenes
+Tu parte de cada operación en porcentaje, de 0 a 10
+Sitio web
+Tu parte de cada operación: {n}%
+Esto crea una moneda real en Robinhood Chain, para todo el mundo y para siempre. No se puede deshacer ni cambiar. Puede que la ley del lugar donde vives no lo permita; te corresponde a ti averiguarlo.
+Escribe {symbol} para lanzarla
+Lanzar
+Borrar la clave

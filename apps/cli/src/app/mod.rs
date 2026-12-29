@@ -1,8 +1,10 @@
 //! `app` shows the chat in the user's browser. The server answers only this
 //! computer, and only pages that know the key made at each start.
 
+mod coins;
 mod languages;
 mod pictures;
+mod sharing;
 
 use crate::{chatting, coding, conditions, download, media, night, teach, watch, workers};
 use anyhow::{Context, Result, ensure};
@@ -143,6 +145,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         speaker: Mutex::new(None),
         stop: AtomicBool::new(false),
     });
+    sharing::begin(a.device);
     let url = format!("http://{}/#{}", app.address, app.key);
     println!("Langrad is open at {url}\nPress Ctrl-C here to close it.");
     if a.until_closed {
@@ -618,6 +621,8 @@ impl App {
                 json!({})
             }
             "folder" => json!({"path": choose_folder()?}),
+            n if n.starts_with("share-") => sharing::command(&self.home, n, &v)?,
+            n if n.starts_with("token-") => coins::command(&self.home, n, &v)?,
             "stop" => {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
@@ -1082,6 +1087,27 @@ mod tests {
         assert!(ask(&app, host, key, "/api/pictures", "{}").contains("\"all\":[]"));
         assert!(ask(&app, host, key, "/api/picture-add", "no picture").contains(" 400 "));
         assert!(ask(&app, host, key, "/api/picture", r#"{"id":"../language"}"#).contains(" 400 "));
+        // Nothing is shared or launched without a look at exactly that first,
+        // and the key of a wallet is refused without being repeated.
+        for (path, body, answer) in [
+            ("share-start", r#"{"approval":"x"}"#, "look at it again"),
+            ("share-ask", r#"{"worker":"w"}"#, " 400 "),
+            ("share-status", "{}", "\"running\":null"),
+            ("token-launch", r#"{"approval":"x"}"#, "look at it again"),
+            (
+                "token-ask",
+                r#"{"name":"A","symbol":"A"}"#,
+                "choose a picture",
+            ),
+            ("token-key", r#"{"key":"0xabc123"}"#, "not a key of Pons"),
+            ("token-check", r#"{"address":"0x1"}"#, "not an address"),
+            ("token-rules", r#"{"rules":{"ten":101}}"#, "100 percent"),
+            ("token-status", "{}", "\"key\":false"),
+        ] {
+            let said = ask(&app, host, key, &format!("/api/{path}"), body);
+            assert!(said.contains(answer), "{path}: {said}");
+            assert!(!said.contains("abc123"), "{said}");
+        }
         let place = "0x1111111111111111111111111111111111111111";
         let add = json!({"address": place, "name": "savings", "eth": "1"}).to_string();
         assert!(ask(&app, host, key, "/api/watch-add", &add).contains("\"id\":1"));

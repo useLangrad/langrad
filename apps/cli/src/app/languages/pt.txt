@@ -231,3 +231,89 @@ Cria imagens em segundos a partir de uma breve descrição em inglês.
 Descarregue primeiro este modelo.
 Parado. Nenhuma imagem foi criada.
 Só inglês e hindi podem ser lidos em voz alta.
+Partilhar
+Tokens
+Isto não é uma chave da Pons. Essa começa por pons_. Nunca cole a chave de uma carteira.
+O ticker não corresponde. Nada foi lançado.
+A lista pública não aceita links nem nomes que contenham Langrad.
+Olá! Pergunte-me algo.
+Assistente a partilhar
+Nome que os visitantes veem
+O seu nome, se o quiser mostrar
+As primeiras palavras dele
+Instruções para as respostas dele. Os visitantes podem conseguir descobri-las.
+Respostas por hora, para todos os visitantes em conjunto
+Mostrar também na lista pública, para todos
+Criar um novo link; o antigo nunca mais funciona
+Continuar
+A ligar…
+Respostas dadas: {n}
+Perguntas recusadas: {n}
+{name} está a ser partilhado
+Copiar link
+Parar de partilhar
+Partilhar agora
+Todos podem encontrá-lo na lista pública e fazer-lhe perguntas.
+Todos os que têm o link podem fazer-lhe perguntas.
+Aprendeu com as suas correções e pode repetir o que elas contêm. Não o partilhe se tiverem algo privado.
+Voltar
+Mostrar a lista pública
+Estes nomes e respostas são escritos por desconhecidos e ninguém os verifica. Quem partilha um assistente pode ler o que lhe pergunta.
+Neste momento ninguém partilha um assistente com todos.
+Partilhar um assistente
+Outras pessoas podem conversar com ele através de um link. Funciona neste computador e só responde enquanto o Langrad estiver aberto. Os visitantes recebem as palavras dele e nada mais: nem ficheiros, nem notas, nem conversas.
+Partilhados por outros
+Maior detentor
+Dez maiores detentores
+Maior grupo de carteiras ligadas
+Ainda nas mãos dos primeiros compradores
+Número de detentores
+O contrato tem um proprietário
+O código pode ser alterado
+Foram criados mais tokens depois
+Nas mãos do criador
+Outros tokens do criador em 13 dias
+A pool pode ser esvaziada
+Carteira
+Contrato
+Criador
+Pool
+Ainda não vendidos
+Bloqueados
+Plataforma de lançamento
+Queimados
+Sim
+Não
+no máximo {value}
+no mínimo {value}
+A sua regra: {limit}
+Número de regras suas que quebra: {n}.
+Não quebra nenhuma das suas regras. Isso não o torna seguro.
+Na pool ou ainda não vendidos: {n}%
+Maiores detentores
+Não se sabe: {text}
+Analisar
+Endereço do token
+O serviço da rede vê sobre que token pergunta.
+A ler todas as transferências do token. Isto pode demorar alguns minutos.
+Mostrar tokens novos
+Lançados na última hora: {n}
+Guardado. As regras contam a partir do próximo token que analisar.
+Analisar um token
+Veja quem detém um token na Robinhood Chain e o que quebra as suas próprias regras. Isto não é aconselhamento: um token que não quebra nenhuma regra pode mesmo assim perder todo o valor.
+As suas regras
+Lançar uma moeda
+É feito através da Pons, que a envia e paga a taxa. Precisa de uma conta lá e da chave dessa conta, nunca da chave de uma carteira.
+A Pons está a lançá-la. Isto pode demorar minutos.
+{symbol} foi lançada
+Chave da sua conta Pons. Crie uma em {url}
+Verificar sem lançar
+Ticker
+Imagem, da página Imagens
+A sua parte de cada transação em percentagem, de 0 a 10
+Site
+A sua parte de cada transação: {n}%
+Isto cria uma moeda real na Robinhood Chain, para todos e para sempre. Não pode ser anulada nem alterada. A lei do lugar onde vive pode não o permitir; cabe-lhe a si informar-se.
+Escreva {symbol} para a lançar
+Lançar
+Apagar a chave
