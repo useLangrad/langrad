@@ -1,6 +1,7 @@
 import { card as coinCard, early } from "./card.js";
 import { addressIn, look, told } from "./chain.js";
 import { RULES, concerns, facts } from "./market.js";
+import { unlooped } from "./loop.js";
 import { REFUSED, forbidden, refused } from "./limit.js";
 import { IN_APP, MODELS } from "./models.js";
 import { seal, unseal } from "./vault.js";
@@ -514,8 +515,16 @@ async function ask(question) {
   show();
   let text = "";
   let drawn = false;
+  let looped = false;
   const more = (piece) => {
+    if (looped) return; // what still comes after "stop"
     text += piece;
+    const whole = (MODELS[where].free || MODELS[where].adult) && unlooped(text);
+    if (whole) {
+      looped = true;
+      text = whole;
+      order({ do: "stop" });
+    }
     if (drawn) return;
     drawn = true;
     requestAnimationFrame(() => {
@@ -553,6 +562,7 @@ async function ask(question) {
       stop.signal.throwIfAborted();
       warmer++;
       text = "";
+      looped = false;
       await answer();
     }
   } catch (e) {
