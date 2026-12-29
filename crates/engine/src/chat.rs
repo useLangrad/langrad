@@ -1,11 +1,12 @@
 //! Questions and conversations, with streamed answers.
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::gpu::GpuModel;
+use crate::train::Example;
 use crate::{
     Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter,
     tensors::Checkpoint,
 };
-#[cfg(not(target_arch = "wasm32"))]
-use crate::{gpu::GpuModel, train::Example};
 use anyhow::{Context, Result, ensure};
 use serde::Serialize;
 #[cfg(not(target_arch = "wasm32"))]
@@ -146,7 +147,6 @@ pub fn conversation_tokens(
 }
 
 /// A question and its right answer, laid out exactly as `ask` lays them out.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
     let mut tokens = about_tokens(t, "")?;
     tokens.extend(question_tokens(t, question)?);
@@ -238,6 +238,31 @@ impl Chat {
             note,
             stops,
             writing: None,
+        }
+    }
+
+    /// The model and its tokenizer, for lessons. Only on the CPU.
+    pub fn for_lessons(&self) -> Result<(&Model, &Tokenizer)> {
+        match &self.backend {
+            Backend::Cpu(m, _) => Ok((m, &self.tokenizer)),
+            #[cfg(not(target_arch = "wasm32"))]
+            Backend::Gpu(_) => anyhow::bail!("open the model on the CPU for lessons"),
+        }
+    }
+
+    /// Answer with this add-on from now on, or without one.
+    pub fn use_adapter(&mut self, adapter: Option<Adapter>) -> Result<()> {
+        self.writing = None;
+        match &mut self.backend {
+            Backend::Cpu(m, _) => {
+                if let Some(a) = &adapter {
+                    a.check(&m.config)?;
+                }
+                m.adapter = adapter;
+                Ok(())
+            }
+            #[cfg(not(target_arch = "wasm32"))]
+            Backend::Gpu(_) => anyhow::bail!("open the model on the CPU for lessons"),
         }
     }
 

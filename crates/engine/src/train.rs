@@ -3,10 +3,11 @@
 //! This is the reference the graphics card trainer is checked against, and its
 //! own gradients are checked against finite differences.
 
+#[cfg(not(target_arch = "wasm32"))]
+use crate::gpu::train::GpuGradients;
 use crate::{
     Model,
     adapter::{Adapter, Lora, SLOTS, Shape, Slot},
-    gpu::train::GpuGradients,
     model::{add, dot, matmul, rms_norm, softmax},
     tensors::{Matrix, load_f32, save_f32},
 };
@@ -52,6 +53,7 @@ pub struct Trainer {
     second: Adapter,
     step: u64,
     /// Computes gradients when present; otherwise the CPU does.
+    #[cfg(not(target_arch = "wasm32"))]
     gpu: Option<GpuGradients>,
 }
 
@@ -73,10 +75,12 @@ impl Trainer {
             first: zeros.clone(),
             second: zeros,
             step: 0,
+            #[cfg(not(target_arch = "wasm32"))]
             gpu: None,
         })
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
     /// Compute gradients on the graphics card, for examples up to `max_tokens`.
     pub fn use_gpu(&mut self, max_tokens: usize) -> Result<String> {
         let gpu = GpuGradients::new(&self.model, self.adapter(), max_tokens)?;
@@ -93,60 +97,27 @@ impl Trainer {
     /// conversations on which the model should go on predicting what it did
     /// before training; it may be empty.
     pub fn step(&mut self, batch: &[Example], keep: &[Example]) -> Result<Step> {
-        let Slope {
-            loss,
-            drift,
-            mut grads,
-        } = match &self.gpu {
+        #[cfg(not(target_arch = "wasm32"))]
+        let slope = match &self.gpu {
             Some(gpu) => gpu.gradients(&self.model, self.adapter(), batch, keep)?,
             None => gradients(&self.model, self.adapter(), batch, keep)?,
         };
-        let norm = grads
-            .parts()
-            .iter()
-            .flat_map(|p| p.iter())
-            .map(|v| f64::from(*v) * f64::from(*v))
-            .sum::<f64>()
-            .sqrt() as f32;
-        // Stop before damaged numbers reach the weights.
-        ensure!(
-            loss.is_finite() && drift.is_finite() && norm.is_finite(),
-            "training became unstable at step {}; nothing was changed",
-            self.step + 1
-        );
-        let clip = (self.settings.max_grad_norm / norm.max(1e-12)).min(1.0);
+        #[cfg(target_arch = "wasm32")]
+        let slope = gradients(&self.model, self.adapter(), batch, keep)?;
+        let weights = self.model.adapter.as_mut().expect("set in new");
+        let moments = (&mut self.first, &mut self.second);
+        let step = update(&self.settings, self.step + 1, slope, weights, moments)?;
         self.step += 1;
-        let t = self.step as i32;
-        let (fix1, fix2) = (1.0 - BETA1.powi(t), 1.0 - BETA2.powi(t));
-        let (rate, decay) = (self.settings.learning_rate, self.settings.weight_decay);
-        let weights = self.model.adapter.as_mut().expect("set in new").parts_mut();
-        let moments = self
-            .first
-            .parts_mut()
-            .into_iter()
-            .zip(self.second.parts_mut());
-        for ((w, (m, v)), g) in weights.into_iter().zip(moments).zip(grads.parts_mut()) {
-            for (((w, m), v), g) in w.iter_mut().zip(m).zip(v).zip(g) {
-                let g = *g * clip;
-                *m = BETA1 * *m + (1.0 - BETA1) * g;
-                *v = BETA2 * *v + (1.0 - BETA2) * g * g;
-                *w -= rate * (*m / fix1 / ((*v / fix2).sqrt() + 1e-8) + decay * *w);
-            }
-        }
-        Ok(Step {
-            number: self.step,
-            loss,
-            drift,
-            grad_norm: norm,
-        })
+        Ok(step)
     }
 
     /// Mean loss per learned token of each example, as the model is now.
     pub fn losses(&self, examples: &[Example]) -> Result<Vec<f32>> {
-        match &self.gpu {
-            Some(gpu) => gpu.losses(&self.model, self.adapter(), examples),
-            None => losses(&self.model, self.adapter(), examples),
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(gpu) = &self.gpu {
+            return gpu.losses(&self.model, self.adapter(), examples);
         }
+        losses(&self.model, self.adapter(), examples)
     }
 
     /// Updates made so far, earlier sessions included.
@@ -182,6 +153,54 @@ impl Trainer {
         t.step = step;
         Ok(t)
     }
+}
+
+/// Moves the weights one AdamW step against the slope. `moments` are the
+/// running means of the gradient and of its square.
+pub(crate) fn update(
+    settings: &Settings,
+    number: u64,
+    slope: Slope,
+    weights: &mut Adapter,
+    moments: (&mut Adapter, &mut Adapter),
+) -> Result<Step> {
+    let Slope {
+        loss,
+        drift,
+        mut grads,
+    } = slope;
+    let norm = grads
+        .parts()
+        .iter()
+        .flat_map(|p| p.iter())
+        .map(|v| f64::from(*v) * f64::from(*v))
+        .sum::<f64>()
+        .sqrt() as f32;
+    // Stop before damaged numbers reach the weights.
+    ensure!(
+        loss.is_finite() && drift.is_finite() && norm.is_finite(),
+        "training became unstable at step {number}; nothing was changed"
+    );
+    let clip = (settings.max_grad_norm / norm.max(1e-12)).min(1.0);
+    let t = number as i32;
+    let (fix1, fix2) = (1.0 - BETA1.powi(t), 1.0 - BETA2.powi(t));
+    let (rate, decay) = (settings.learning_rate, settings.weight_decay);
+    let moments = moments.0.parts_mut().into_iter().zip(moments.1.parts_mut());
+    let weights = weights.parts_mut();
+    for ((w, (m, v)), g) in weights.into_iter().zip(moments).zip(grads.parts_mut()) {
+        for (((w, m), v), g) in w.iter_mut().zip(m).zip(v).zip(g) {
+            let g = *g * clip;
+            *m = BETA1 * *m + (1.0 - BETA1) * g;
+            *v = BETA2 * *v + (1.0 - BETA2) * g * g;
+            *w -= rate * (*m / fix1 / ((*v / fix2).sqrt() + 1e-8) + decay * *w);
+        }
+    }
+    Ok(Step {
+        number,
+        loss,
+        drift,
+        grad_norm: norm,
+    })
 }
 
 /// Every batch of the whole run, as positions in the example list. Each pass
@@ -278,7 +297,7 @@ struct Line {
     z: Vec<f32>,
 }
 
-struct LayerTape {
+pub(crate) struct LayerTape {
     x: Vec<f32>,
     lines: [Line; SLOTS],
     q_raw: Vec<f32>,
@@ -291,12 +310,14 @@ struct LayerTape {
     up: Vec<f32>,
 }
 
-struct Pass {
+pub(crate) struct Pass {
+    /// The first layer on the tape; those before it are not trained
+    from: usize,
     tape: Vec<LayerTape>,
     last: Vec<f32>,
     /// Raw scores for each learned position. `learn` and `stay` replace them
     /// with their gradient, before averaging.
-    scores: Vec<f32>,
+    pub(crate) scores: Vec<f32>,
     angles: Vec<(f32, f32)>,
     answer_from: usize,
 }
@@ -396,91 +417,56 @@ fn line_back(
 
 impl Pass {
     fn forward(m: &Model, adapter: &Adapter, e: &Example) -> Self {
-        let c = &m.config;
-        let (h, d, eps) = (c.hidden_size, c.head_dim, c.rms_norm_eps);
-        let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
-        // The final token is only ever a target, never an input.
-        let inputs = &e.tokens[..e.tokens.len() - 1];
-        let half = d / 2;
-        let angles: Vec<(f32, f32)> = (0..inputs.len())
+        Self::forward_from(m, adapter, e, 0, Self::embedded(m, e))
+    }
+
+    /// What the first layer reads. The final token is only ever a target,
+    /// never an input.
+    fn embedded(m: &Model, e: &Example) -> Vec<f32> {
+        let inputs = e.tokens[..e.tokens.len() - 1].iter();
+        inputs.flat_map(|t| m.embed.row(*t as usize)).collect()
+    }
+
+    /// What layer `to` reads, if no layer before it is trained.
+    pub(crate) fn before(m: &Model, untrained: &Adapter, e: &Example, to: usize) -> Vec<f32> {
+        let angles = Self::angles(m, e);
+        let mut x = Self::embedded(m, e);
+        for i in 0..to {
+            Self::layer(m, untrained, i, &mut x, &angles);
+        }
+        x
+    }
+
+    fn angles(m: &Model, e: &Example) -> Vec<(f32, f32)> {
+        let half = m.config.head_dim / 2;
+        (0..e.tokens.len() - 1)
             .flat_map(|p| {
                 (0..half).map(move |i| {
-                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
+                    let a = p as f64 / m.config.rope_theta.powf(i as f64 / half as f64);
                     (a.cos() as f32, a.sin() as f32)
                 })
             })
-            .collect();
-        let scale = adapter.scale();
-        let mut x: Vec<f32> = inputs
-            .iter()
-            .flat_map(|t| m.embed.row(*t as usize))
-            .collect();
-        let mut tape = Vec::with_capacity(m.layers.len());
-        for (l, lora) in m.layers.iter().zip(&adapter.layers) {
-            let line = |slot: Slot, w: &Matrix, x: &[f32]| {
-                let mut y = matmul(x, w);
-                let z = lora[slot as usize].add_to(&mut y, x, scale);
-                l.add_bias(slot, &mut y);
-                (y, Line { x: x.to_vec(), z })
-            };
-            let start = x.clone();
-            let mut n = x.clone();
-            rms_norm(&mut n, &l.input_norm, eps);
-            let (q_raw, lq) = line(Slot::Q, &l.q, &n);
-            let (k_raw, lk) = line(Slot::K, &l.k, &n);
-            let (v, lv) = line(Slot::V, &l.v, &n);
-            let (mut q, mut k) = (q_raw.clone(), k_raw.clone());
-            if let Some([q_norm, k_norm]) = &l.head_norms {
-                rms_norm(&mut q, q_norm, eps);
-                rms_norm(&mut k, k_norm, eps);
-            }
-            rotate(&mut q, heads, d, &angles, 1.0);
-            rotate(&mut k, kv_heads, d, &angles, 1.0);
-            let mut mixed = vec![0f32; q.len()];
-            mixed
-                .par_chunks_exact_mut(d)
-                .enumerate()
-                .for_each(|(i, out)| {
-                    let (w, at) = attention_weights(i, &q, &k, d, heads, kv_heads);
-                    for (p, w) in w.iter().enumerate() {
-                        for (o, v) in out.iter_mut().zip(&v[at(p)..at(p) + d]) {
-                            *o += w * v;
-                        }
-                    }
-                });
-            let (o, lo) = line(Slot::O, &l.o, &mixed);
-            add(&mut x, &o);
+            .collect()
+    }
 
-            let middle = x.clone();
-            let mut n = x.clone();
-            rms_norm(&mut n, &l.post_norm, eps);
-            let (gate, lg) = line(Slot::Gate, &l.gate, &n);
-            let (up, lu) = line(Slot::Up, &l.up, &n);
-            let joined: Vec<f32> = gate
-                .iter()
-                .zip(&up)
-                .map(|(g, u)| g / (1.0 + (-g).exp()) * u)
-                .collect();
-            let (down, ld) = line(Slot::Down, &l.down, &joined);
-            add(&mut x, &down);
-            tape.push(LayerTape {
-                x: start,
-                lines: [lq, lk, lv, lo, lg, lu, ld],
-                q_raw,
-                k_raw,
-                q,
-                k,
-                v,
-                middle,
-                gate,
-                up,
-            });
-        }
+    /// Runs the layers from `from` on; `x` is what that layer reads.
+    pub(crate) fn forward_from(
+        m: &Model,
+        adapter: &Adapter,
+        e: &Example,
+        from: usize,
+        mut x: Vec<f32>,
+    ) -> Self {
+        let angles = Self::angles(m, e);
+        let tape = (from..m.layers.len())
+            .map(|i| Self::layer(m, adapter, i, &mut x, &angles))
+            .collect();
         // Position i predicts token i + 1.
-        let last = x.split_off((e.answer_from - 1) * h);
+        let last = x.split_off((e.answer_from - 1) * m.config.hidden_size);
         let mut n = last.clone();
-        rms_norm(&mut n, &m.norm, eps);
+        rms_norm(&mut n, &m.norm, m.config.rms_norm_eps);
         Self {
+            from,
             tape,
             last,
             scores: matmul(&n, &m.head),
@@ -489,8 +475,92 @@ impl Pass {
         }
     }
 
+    /// One layer, with everything its backward pass needs.
+    fn layer(
+        m: &Model,
+        adapter: &Adapter,
+        i: usize,
+        x: &mut Vec<f32>,
+        angles: &[(f32, f32)],
+    ) -> LayerTape {
+        let (c, l, lora) = (&m.config, &m.layers[i], &adapter.layers[i]);
+        let (d, eps, scale) = (c.head_dim, c.rms_norm_eps, adapter.scale());
+        let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
+        let line = |slot: Slot, w: &Matrix, x: &[f32]| {
+            let mut y = matmul(x, w);
+            let z = lora[slot as usize].add_to(&mut y, x, scale);
+            l.add_bias(slot, &mut y);
+            (y, Line { x: x.to_vec(), z })
+        };
+        let start = x.clone();
+        let mut n = x.clone();
+        rms_norm(&mut n, &l.input_norm, eps);
+        let (q_raw, lq) = line(Slot::Q, &l.q, &n);
+        let (k_raw, lk) = line(Slot::K, &l.k, &n);
+        let (v, lv) = line(Slot::V, &l.v, &n);
+        let (mut q, mut k) = (q_raw.clone(), k_raw.clone());
+        if let Some([q_norm, k_norm]) = &l.head_norms {
+            rms_norm(&mut q, q_norm, eps);
+            rms_norm(&mut k, k_norm, eps);
+        }
+        rotate(&mut q, heads, d, angles, 1.0);
+        rotate(&mut k, kv_heads, d, angles, 1.0);
+        let mut mixed = vec![0f32; q.len()];
+        mixed
+            .par_chunks_exact_mut(d)
+            .enumerate()
+            .for_each(|(i, out)| {
+                let (w, at) = attention_weights(i, &q, &k, d, heads, kv_heads);
+                for (p, w) in w.iter().enumerate() {
+                    for (o, v) in out.iter_mut().zip(&v[at(p)..at(p) + d]) {
+                        *o += w * v;
+                    }
+                }
+            });
+        let (o, lo) = line(Slot::O, &l.o, &mixed);
+        add(x, &o);
+
+        let middle = x.clone();
+        let mut n = x.clone();
+        rms_norm(&mut n, &l.post_norm, eps);
+        let (gate, lg) = line(Slot::Gate, &l.gate, &n);
+        let (up, lu) = line(Slot::Up, &l.up, &n);
+        let joined: Vec<f32> = gate
+            .iter()
+            .zip(&up)
+            .map(|(g, u)| g / (1.0 + (-g).exp()) * u)
+            .collect();
+        let (down, ld) = line(Slot::Down, &l.down, &joined);
+        add(x, &down);
+        LayerTape {
+            x: start,
+            lines: [lq, lk, lv, lo, lg, lu, ld],
+            q_raw,
+            k_raw,
+            q,
+            k,
+            v,
+            middle,
+            gate,
+            up,
+        }
+    }
+
+    /// How many words, or parts of words, are looked at
+    pub(crate) fn words(&self, m: &Model) -> usize {
+        self.scores.len() / m.config.vocab_size
+    }
+
+    pub(crate) fn drop_faint(&mut self, below: f32) {
+        for s in &mut self.scores {
+            if s.abs() < below {
+                *s = 0.0;
+            }
+        }
+    }
+
     /// Loss of the wanted answer, summed over its tokens.
-    fn learn(&mut self, e: &Example) -> f64 {
+    pub(crate) fn learn(&mut self, e: &Example) -> f64 {
         let wanted = &e.tokens[e.answer_from..];
         let vocab = self.scores.len() / wanted.len();
         let mut loss = 0.0;
@@ -506,7 +576,7 @@ impl Pass {
     /// Kullback-Leibler divergence from the untrained model's predictions,
     /// summed over tokens. Unlike learning its most likely words, this has no
     /// pull at all while nothing has changed.
-    fn stay(&mut self, before: &[f32], vocab: usize) -> f64 {
+    pub(crate) fn stay(&mut self, before: &[f32], vocab: usize) -> f64 {
         let mut moved = 0.0;
         for (row, before) in self
             .scores
@@ -522,7 +592,13 @@ impl Pass {
         moved
     }
 
-    fn backward(mut self, m: &Model, adapter: &Adapter, weight: f32, grads: &mut Adapter) {
+    pub(crate) fn backward(
+        mut self,
+        m: &Model,
+        adapter: &Adapter,
+        weight: f32,
+        grads: &mut Adapter,
+    ) {
         let c = &m.config;
         let (h, d, eps) = (c.hidden_size, c.head_dim, c.rms_norm_eps);
         let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
@@ -536,6 +612,7 @@ impl Pass {
         g.extend(tail);
 
         for (i, t) in self.tape.iter().enumerate().rev() {
+            let i = i + self.from;
             let (l, lora) = (&m.layers[i], &adapter.layers[i]);
             let into = &mut grads.layers[i];
             let mut back = |slot: Slot, w: &Matrix, g: &[f32]| {
@@ -727,6 +804,67 @@ mod tests {
             tokens: vec![2, 9, 33, 14, 21, 40],
             answer_from: 2,
         }]
+    }
+
+    #[test]
+    fn last_layers_get_the_same_slope_from_the_kept_start() {
+        let (_dir, m) = tiny("tail-slope");
+        let mut a = Adapter::new(&m.config, settings().shape, 5).unwrap();
+        // The last layer already learned something; the first did not.
+        for l in &mut a.layers[1] {
+            for (i, v) in l.b.iter_mut().enumerate() {
+                *v = (i % 7) as f32 * 0.01 - 0.03;
+            }
+        }
+        let e = &batch()[0];
+        let whole = gradients(&m, &a, std::slice::from_ref(e), &[]).unwrap();
+        let x = Pass::before(&m, &a.zeros_like(), e, 1);
+        let mut pass = Pass::forward_from(&m, &a, e, 1, x);
+        let count = pass.words(&m);
+        pass.learn(e);
+        let mut grads = a.zeros_like();
+        pass.backward(&m, &a, 1.0 / count as f32, &mut grads);
+        for (one, two) in whole.grads.layers[1].iter().zip(&grads.layers[1]) {
+            assert_eq!(one, two);
+        }
+        assert!(
+            grads.layers[0]
+                .iter()
+                .all(|l| l.b.iter().all(|v| *v == 0.0))
+        );
+    }
+
+    #[test]
+    fn the_last_layer_alone_learns_a_lesson() {
+        let (_dir, m) = tiny("tail-learn");
+        let run = |keep: bool| {
+            let mut t = crate::tail::Tail::new(&m, 1, settings(), None).unwrap();
+            assert!(t.step(&m).is_err());
+            for e in batch() {
+                t.add_lesson(&m, e).unwrap();
+            }
+            if keep {
+                t.add_ordinary(&m, ordinary().remove(0)).unwrap();
+            }
+            assert!(!t.knows_all(&m, 1e9));
+            for _ in 0..200 {
+                t.step(&m).unwrap();
+            }
+            t.finish()
+        };
+        let known = run(true);
+        let start = losses(&m, &known.zeros_like(), &batch()).unwrap();
+        let end = losses(&m, &known, &batch()).unwrap();
+        for (a, b) in start.iter().zip(&end) {
+            assert!(*b < a * 0.5, "{start:?} -> {end:?}");
+        }
+        let drift = |a: &Adapter| gradients(&m, a, &batch(), &ordinary()).unwrap().drift;
+        assert!(drift(&known) < drift(&run(false)));
+        // An add-on of the whole model cannot go on with the last layer.
+        let mut other = known.clone();
+        other.layers[0][0].b[0] = 1.0;
+        assert!(crate::tail::Tail::new(&m, 1, settings(), Some(known)).is_ok());
+        assert!(crate::tail::Tail::new(&m, 1, settings(), Some(other)).is_err());
     }
 
     #[test]
