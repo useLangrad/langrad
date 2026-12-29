@@ -1,0 +1,28 @@
+{
+  "name": "langrad-tiny",
+  "license": "Apache-2.0",
+  "source": "built-in",
+  "revision": "4",
+  "files": [
+    {
+      "path": "config.json",
+      "size": 527,
+      "sha256": "0adc361d2f32101abd96d16795c17551e1b8a2aeeabeccd7cd52860b4b0fbf79"
+    },
+    {
+      "path": "model.safetensors",
+      "size": 10498424,
+      "sha256": "169619f94410c1ecf9a90201900420841a16223134fdc75c8487097d200d9185"
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 48505,
+      "sha256": "96ee9a3efeb090ad1b28cc5e29cc8c4d8a6580024bc0d3791097b8955273853f"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 404,
+      "sha256": "9bfb49220f78ffe2bdb214c8c72875464ac66a1d266668857c51637c34abe744"
+    }
+  ]
+}

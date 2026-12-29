@@ -2,6 +2,7 @@ mod api;
 mod app;
 mod automation;
 mod backup;
+mod builtin;
 mod chatting;
 mod coding;
 mod conditions;
@@ -579,9 +580,12 @@ fn run(cli: Cli) -> Result<()> {
     }
 }
 
-/// Uses the network, and only when asked to install. The only other place that
+/// Uses the network, and only when asked to install a model that is not built in. The only other place that
 /// does is the crate `chain`, for addresses the user asked to watch.
 fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
+    if let Some(bytes) = builtin::file(m, f) {
+        return Ok(Box::new(bytes));
+    }
     let url = match &f.from {
         Some(full) if full.contains("://") => full.clone(),
         other => {

@@ -206,6 +206,7 @@ Smaller and faster, with simpler answers.
 Made for questions about programming.
 Small: for short and simple questions, best in English.
 The smallest and fastest. Often wrong, so only for a first try. Best in English.
+Langrad's own model, inside the app: no download. Very small and fast, for simple facts, sums and short Rust fixes. Best in English.
 Download one or more. Each runs on this computer, also without internet. Choose one at the top of the window.
 Pictures
 Dictate

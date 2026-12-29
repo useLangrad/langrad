@@ -206,6 +206,7 @@ Ndogo na ya haraka zaidi, yenye majibu rahisi zaidi.
 Imetengenezwa kwa maswali ya uandishi wa programu.
 Ndogo: kwa maswali mafupi na rahisi, bora zaidi kwa Kiingereza.
 Ndogo na ya haraka kuliko zote. Hukosea mara nyingi, kwa hiyo ni ya jaribio la kwanza tu. Bora zaidi kwa Kiingereza.
+Modeli ya Langrad yenyewe, ndani ya programu: hakuna kupakua. Ndogo sana na ya haraka, kwa ukweli rahisi, hesabu na marekebisho mafupi ya Rust. Bora kwa Kiingereza.
 Pakua moja au zaidi. Kila moja hufanya kazi kwenye kompyuta hii, hata bila intaneti. Chagua moja juu ya dirisha.
 Picha
 Imla

@@ -206,6 +206,7 @@ Bá àwòṣe yìí sọ̀rọ̀
 A ṣe é fún ìbéèrè nípa kíkọ ètò kọ̀ǹpútà.
 Kékeré: fún ìbéèrè kúkúrú tó rọrùn, ó dára jù ní èdè Gẹ̀ẹ́sì.
 Èyí tó kéré jù tó sì yára jù. Ó máa ń ṣàṣìṣe lọ́pọ̀ ìgbà, nítorí náà fún ìdánwò àkọ́kọ́ nìkan ni. Ó dára jù ní èdè Gẹ̀ẹ́sì.
+Àwòṣe Langrad fúnra rẹ̀, nínú áàpù náà: kò sí ìgbàsílẹ̀. Ó kéré gan-an ó sì yára, fún òtítọ́ rírọrùn, ìṣirò àti àtúnṣe Rust kúkúrú. Ó dára jù ní èdè Gẹ̀ẹ́sì.
 Gba ọ̀kan tàbí jù bẹ́ẹ̀ lọ sílẹ̀. Ọ̀kọ̀ọ̀kan ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí, kódà láìsí íńtánẹ́ẹ̀tì. Yan ọ̀kan ní òkè fèrèsé náà.
 Àwọn àwòrán
 Sọ ọ́ kí a kọ ọ́

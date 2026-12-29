@@ -206,6 +206,7 @@ Mais pequeno e rápido, com respostas mais simples.
 Feito para perguntas sobre programação.
 Pequeno: para perguntas curtas e simples, melhor em inglês.
 O mais pequeno e rápido. Erra muitas vezes, por isso serve só para uma primeira experiência. Melhor em inglês.
+O modelo próprio do Langrad, dentro do app: sem download. Muito pequeno e rápido, para fatos simples, contas e correções curtas em Rust. Melhor em inglês.
 Transfira um ou mais. Cada um funciona neste computador, também sem internet. Escolha um no topo da janela.
 Imagens
 Ditar

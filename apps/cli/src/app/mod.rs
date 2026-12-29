@@ -61,12 +61,13 @@ pub struct AppArgs {
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
 /// Models a new user can choose from, the most capable one first.
-const OFFERED: [&str; 10] = [
+const OFFERED: [&str; 11] = [
     include_str!("../../../../fixtures/qwen3-1.7b.json"),
     include_str!("../../../../fixtures/qwen3-0.6b.json"),
     include_str!("../../../../fixtures/qwen2.5-coder-0.5b.json"),
     include_str!("../../../../fixtures/smollm2-360m.json"),
     include_str!("../../../../fixtures/smollm2-135m.json"),
+    include_str!("../../../../fixtures/langrad-tiny.json"),
     include_str!("../../../../fixtures/qwen3-1.7b-uncensored.json"),
     include_str!("../../../../fixtures/qwen3-0.6b-uncensored.json"),
     include_str!("../../../../fixtures/whisper-small.json"),
