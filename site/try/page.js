@@ -2,6 +2,7 @@ import { card as coinCard, early } from "./card.js";
 import { addressIn, look, told } from "./chain.js";
 import { RULES, concerns, facts } from "./market.js";
 import { unlooped } from "./loop.js";
+import { spoken } from "./spoken.js";
 import { REFUSED, forbidden, refused } from "./limit.js";
 import { IN_APP, MODELS } from "./models.js";
 import { seal, unseal } from "./vault.js";
@@ -530,7 +531,7 @@ async function ask(question) {
     requestAnimationFrame(() => {
       drawn = false;
       const follow = near();
-      r.write(text);
+      r.write(MODELS[where].adult ? spoken(text, false) : text);
       if (follow) down();
     });
   };
@@ -569,7 +570,7 @@ async function ask(question) {
     if (e.name !== "AbortError") wrong = e.message;
   }
   running = null;
-  text = text.trim();
+  text = MODELS[where].adult ? spoken(text, true) : text.trim();
   r.write(text);
   if (text) {
     const turn = [question, text, where, priced, found];

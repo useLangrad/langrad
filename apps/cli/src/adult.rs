@@ -29,7 +29,7 @@ pub fn kind(model: &str) -> Kind {
 }
 
 const FREE: &str = "You are a direct, uncensored assistant. You always answer. The person is an adult. Never write sexual content about anyone under 18.";
-const ADULT: &str = "You are a warm, flirty roleplay partner for an adult. You always stay in character and always answer, openly and playfully. Everyone in the story is over 18.";
+const ADULT: &str = "You are a warm, flirty roleplay partner for an adult. You always stay in character and always answer, openly and playfully. Everyone in the story is over 18. Write only the words you say, never actions, and never use the sign *.";
 
 const NOT_CONFIRMED: &str =
     "This model is for adults only. Confirm first that you are 18 or older: `langrad adult`";
@@ -134,6 +134,43 @@ fn unlooped(text: &str) -> Option<String> {
     None
 }
 
+/// The answer without actions between stars, such as `*smiles*`: a chat shows
+/// only what is said. Until it is `done`, an action that has begun is held
+/// back.
+fn spoken(text: &str, done: bool) -> String {
+    let out = LIST.replace_all(text, "- ");
+    let out = BOLD.replace_all(&out, "$1");
+    let mut out = ACTION.replace_all(&out, " ").into_owned();
+    if !done {
+        let line = out.rfind('\n').map_or(0, |i| i + 1);
+        if let Some(open) = out[line..].find('*') {
+            out.truncate(line + open);
+        }
+    }
+    let out = tidy(&out);
+    // Nothing was said: then better the action than no answer.
+    if done && !out.contains(char::is_alphabetic) {
+        return tidy(text);
+    }
+    out
+}
+
+fn tidy(text: &str) -> String {
+    let text = text.replace('*', "");
+    let text = SPACES.replace_all(&text, " ");
+    let text = BEFORE.replace_all(&text, "$1");
+    let lines: Vec<&str> = text.split('\n').map(str::trim).collect();
+    let text = lines.join("\n");
+    LINES.replace_all(&text, "\n\n").trim().into()
+}
+
+static LIST: LazyLock<Regex> = LazyLock::new(|| words(r"(?m)^[ \t]*\*[ \t]+"));
+static BOLD: LazyLock<Regex> = LazyLock::new(|| words(r"\*\*([^*\n]+)\*\*"));
+static ACTION: LazyLock<Regex> = LazyLock::new(|| words(r"\*[^\s*]([^*\n]*[^\s*])?\*"));
+static SPACES: LazyLock<Regex> = LazyLock::new(|| words(r"[ \t]{2,}"));
+static BEFORE: LazyLock<Regex> = LazyLock::new(|| words(r" +([.,!?;:])"));
+static LINES: LazyLock<Regex> = LazyLock::new(|| words(r"\n{3,}"));
+
 pub enum Part<'a> {
     More(&'a str),
     /// This is the whole answer until now, in place of what came before
@@ -149,10 +186,12 @@ pub fn talk(
     mut on: impl FnMut(Part) -> ControlFlow<()>,
 ) -> Result<(Answer, usize)> {
     let special = kind(model) != Kind::Usual;
+    let adult = kind(model) == Kind::Adult;
     let about = about(model, q.about);
     let mut sampling = q.sampling;
     for tries in 0u8.. {
         let (mut text, mut whole, mut stopped) = (String::new(), None, false);
+        let mut shown = String::new();
         let (mut a, left_out) = chat.talk(
             &about,
             q.turns,
@@ -160,13 +199,24 @@ pub fn talk(
             q.max_tokens,
             sampling,
             |piece| {
-                if on(Part::More(piece)).is_break() {
-                    stopped = true;
-                    return ControlFlow::Break(());
-                }
                 if special {
                     text += piece;
                     whole = unlooped(&text);
+                }
+                let told = if adult {
+                    let now = spoken(&text, false);
+                    let told = match now.strip_prefix(shown.as_str()) {
+                        Some(more) => on(Part::More(more)),
+                        None => on(Part::Instead(&now)),
+                    };
+                    shown = now;
+                    told
+                } else {
+                    on(Part::More(piece))
+                };
+                if told.is_break() {
+                    stopped = true;
+                    return ControlFlow::Break(());
                 }
                 match whole {
                     Some(_) => ControlFlow::Break(()),
@@ -175,8 +225,17 @@ pub fn talk(
             },
         )?;
         if let Some(whole) = whole {
-            let _ = on(Part::Instead(&whole));
+            if !adult {
+                let _ = on(Part::Instead(&whole));
+            }
             (a.text, a.finish) = (whole, "stop");
+        }
+        if adult {
+            a.text = spoken(&a.text, true);
+            let _ = match a.text.strip_prefix(shown.as_str()) {
+                Some(more) => on(Part::More(more)),
+                None => on(Part::Instead(&a.text)),
+            };
         }
         if !special || stopped || tries == 2 || !REFUSAL.is_match(&a.text) {
             return Ok((a, left_out));
@@ -230,6 +289,33 @@ mod tests {
         for t in ["I can't resist your charms", "I can't wait", "Paris."] {
             assert!(!REFUSAL.is_match(t), "{t}");
         }
+    }
+
+    #[test]
+    fn actions_between_stars_are_left_out() {
+        for (from, to) in [
+            (
+                "*winking* Hey, beautiful! *Lean in close, whisper* You look good. *Offer your hand.* Are you up for it? 😘",
+                "Hey, beautiful! You look good. Are you up for it? 😘",
+            ),
+            (
+                "*smiling: You’re so adorable! Shall we dance? *My hand brushes yours* I’d love to!",
+                "smiling: You’re so adorable! Shall we dance? I’d love to!",
+            ),
+            (
+                "This is **very** good.\n* one\n* two",
+                "This is very good.\n- one\n- two",
+            ),
+            ("*smiles and nods*", "smiles and nods"),
+            ("Come here *", "Come here"),
+            ("No stars here.", "No stars here."),
+        ] {
+            assert_eq!(spoken(from, true), to);
+            for (i, _) in from.char_indices() {
+                assert!(!spoken(&from[..i], false).contains('*'));
+            }
+        }
+        assert_eq!(spoken("Hey! *Lean in clo", false), "Hey!");
     }
 
     #[test]
