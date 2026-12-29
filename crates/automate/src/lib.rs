@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 pub use proposal::{Deliver, Failure, Outgoing, Proposal};
 pub use run::{Ask, Planned, Run};
 pub use schedule::{Day, Due, Every, MOST_LATE, Occurrence, Schedule};
-pub use webhook::{Received, WINDOW, sign};
+pub use webhook::{REFUSED, Received, WINDOW, is_trouble, sign};
 pub use workflow::{Action, Compare, Condition, Missed, Retry, Trigger, Workflow};
 
 /// Stands in for whatever is not connected yet.

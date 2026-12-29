@@ -2,7 +2,7 @@
 
 use crate::mind::{Mind, Question, STEADY};
 use anyhow::{Context, Result, ensure};
-use automate::{Ask, Automations, Deliver, Failure, Outgoing, Proposal, Workflow};
+use automate::{Ask, Automations, Deliver, Failure, Outgoing, Proposal, Trigger, Workflow};
 use clap::Subcommand;
 use engine::chat::Device;
 use serde_json::{Value, json};
@@ -11,6 +11,7 @@ use std::{
     fs::File,
     io::Write,
     path::{Path, PathBuf},
+    sync::mpsc::channel,
     time::{Duration, Instant},
 };
 
@@ -53,11 +54,21 @@ pub enum Auto {
     Approve { id: i64, code: String },
     /// Do not do it. Also takes back an approval, as long as nothing was done.
     Reject { id: i64 },
+    /// Show the secret for the program that may start this workflow
+    Secret {
+        id: i64,
+        /// Make a new one; the old one stops working at once
+        #[arg(long)]
+        new: bool,
+    },
     /// Do what is due, again and again, until Ctrl-C
     Run {
         /// Only once
         #[arg(long)]
         once: bool,
+        /// Also take signed messages from programs on this computer, on this port
+        #[arg(long, value_name = "PORT", conflicts_with = "once")]
+        listen: Option<u16>,
         /// auto, cpu or gpu
         #[arg(long, default_value = "auto")]
         device: Device,
@@ -196,6 +207,7 @@ pub fn run(home: &Path, c: Auto, as_json: bool) -> Result<()> {
                 let next = match (s.paused, a.next(s.id, now)?) {
                     (true, _) => "paused".into(),
                     (_, Some(o)) => format!("next {}", o.name),
+                    _ if s.workflow.trigger == Trigger::Webhook => "starts by a message".into(),
                     _ => "starts by hand".into(),
                 };
                 println!(
@@ -307,7 +319,28 @@ pub fn run(home: &Path, c: Auto, as_json: bool) -> Result<()> {
             a.reject(id, now)?;
             say(json!({"rejected": id}), format!("rejected {id}"))
         }
-        Auto::Run { once, device } => {
+        Auto::Secret { id, new } => {
+            ensure!(
+                a.get(id)?.workflow.trigger == Trigger::Webhook,
+                "this workflow is not started by messages"
+            );
+            let secret = if new {
+                a.new_webhook_secret(id, now)?
+            } else {
+                a.webhook_secret(id)?
+            };
+            say(json!({"workflow": id, "secret": secret}), secret.clone())
+        }
+        Auto::Run {
+            once,
+            listen,
+            device,
+        } => {
+            let (woken, wakes) = channel();
+            if let Some(port) = listen {
+                let at = crate::listen::start(home, port, woken.clone())?;
+                eprintln!("taking messages at http://{at}/workflows/NUMBER");
+            }
             let ask = Workers {
                 home,
                 device,
@@ -318,7 +351,8 @@ pub fn run(home: &Path, c: Auto, as_json: bool) -> Result<()> {
                 if once {
                     return Ok(());
                 }
-                std::thread::sleep(Duration::from_secs(20));
+                // `woken` lives on, so this only ends early for a message.
+                let _ = wakes.recv_timeout(Duration::from_secs(20));
             }
         }
     }
