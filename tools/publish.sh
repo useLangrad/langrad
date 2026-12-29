@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Makes a finished release public: its installers and the page in `site` go to
+# the public repository. Nothing else of this repository is sent.
+#
+# usage: tools/publish.sh v0.7.0
+set -euo pipefail
+[ $# = 1 ] || { sed -n '5p' "$0"; exit 2; }
+cd "$(dirname "$0")/.."
+from=useLangrad/langrad to=useLangrad/langrad-app version=$1
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+files=(Langrad-mac.dmg Langrad-windows-setup.exe Langrad-linux.AppImage Langrad-linux.deb)
+gh release download "$version" -R $from -D "$work/files"
+(cd "$work/files" && for f in "${files[@]}"; do [ -s "$f" ]; done && shasum -a 256 "${files[@]}" > SHA256SUMS && cat SHA256SUMS)
+
+git clone --quiet "https://github.com/$to.git" "$work/repo"
+git show "$version:site/index.html" >/dev/null # the page of this version, not of the working folder
+rm -f "$work/repo"/*.{html,css,js,svg}
+git archive "$version" site | tar -x -C "$work" && cp "$work"/site/* "$work/repo/"
+touch "$work/repo/.nojekyll"
+cat > "$work/repo/README.md" <<R
+# Langrad
+
+AI that runs on your own computer, also without internet.
+
+**[Download for Mac, Windows or Linux](https://uselangrad.github.io/langrad-app/)**
+
+This repository holds the download page and the installers.
+R
+for who in user.name user.email; do git -C "$work/repo" config $who "$(git config $who)"; done
+git -C "$work/repo" add -A
+git -C "$work/repo" diff --cached --quiet || git -C "$work/repo" commit --quiet -m "Page for ${version#v}"
+git -C "$work/repo" push --quiet origin HEAD:main
+gh release create "$version" "${files[@]/#/$work/files/}" "$work/files/SHA256SUMS" -R $to --target main \
+  --title "Langrad ${version#v}" --notes "Choose your system on the [download page](https://uselangrad.github.io/langrad-app/)."

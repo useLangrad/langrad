@@ -78,6 +78,9 @@ to spend and changed contracts. It only looks: it needs no key and cannot move m
 does this on all three, installs the result there, lets a model answer and opens the window.
 `site` is the page where users choose their system.
 
+A push to `main` that raises the version in `Cargo.toml` becomes a release with these files, if all of them work.
+`tools/publish.sh VERSION` then puts the files and the page into the public repository `langrad-app`.
+
 The files are not signed with an Apple or Windows certificate yet, so both systems warn at the first start.
 `tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on.
 
