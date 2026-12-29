@@ -258,18 +258,28 @@ fn gpu_gradients_match_cpu_on_the_real_model() {
             tokens,
             answer_from: run.ids.len(),
         }];
-        let (cpu_loss, cpu) = gradients(&m, &a, &batch).unwrap();
+        let cpu = gradients(&m, &a, &batch, &batch).unwrap();
         let gpu = GpuGradients::new(&m, &a, 128).unwrap();
         let start = std::time::Instant::now();
-        let (gpu_loss, got) = gpu.gradients(&m, &a, &batch).unwrap();
+        let got = gpu.gradients(&m, &a, &batch, &batch).unwrap();
         println!(
-            "loss {cpu_loss} on CPU, {gpu_loss} on {}; {:?}",
+            "loss {} on CPU, {} on {}; drift {} and {}; {:?}",
+            cpu.loss,
+            got.loss,
             gpu.adapter_name,
+            cpu.drift,
+            got.drift,
             start.elapsed()
         );
-        assert!((cpu_loss - gpu_loss).abs() < 1e-3);
+        assert!((cpu.loss - got.loss).abs() < 1e-3);
+        assert!((cpu.drift - got.drift).abs() < 1e-3);
         let mut worst = 0f32;
-        for (x, y) in cpu.layers.iter().flatten().zip(got.layers.iter().flatten()) {
+        let layers = |s: &engine::train::Slope| s.grads.layers.clone();
+        for (x, y) in layers(&cpu)
+            .iter()
+            .flatten()
+            .zip(layers(&got).iter().flatten())
+        {
             for (x, y) in [(&x.a, &y.a), (&x.b, &y.b)] {
                 let size = x.iter().map(|v| v * v).sum::<f32>().sqrt();
                 let off = x

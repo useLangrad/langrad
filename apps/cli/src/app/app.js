@@ -290,6 +290,7 @@ function fix(bar, turn, from) {
       const r = await get("correct", { who: $("who").value, question: turn.question, wrong: turn.answer, right: text.value, may_train: may.checked });
       const done = t("Correction {n} is saved.", { n: r.id }) + " " + (may.checked ? t("Your worker may use it the next time it trains.") : t("It will not be used for training."));
       form.replaceChildren(el("p", { className: "told", textContent: done }));
+      if (may.checked) form.append(teachButton($("who").value, fillWho));
       from.focus({ preventScroll: true });
       say(done);
     } catch (err) {
@@ -575,6 +576,59 @@ async function showProjects() {
 
 // ---- workers, versions and corrections
 
+// Trains on the allowed corrections now, shows the new answer, and lets the
+// user decide about the new version. A plain model gets a worker for it.
+function teachButton(who, after) {
+  const go = el("button", { type: "button", textContent: t("Teach now") });
+  const told = said("");
+  const bar = el("progress", { max: 1, value: 0, hidden: true, ariaLabel: t("Teach now") });
+  const all = el("div", { className: "teach" }, el("div", { className: "acts" }, go), bar, told);
+  go.onclick = async () => {
+    if (go.textContent === t("Stop")) return void call("stop");
+    if (busy) return;
+    working(true);
+    go.textContent = t("Stop");
+    told.className = "told";
+    bar.hidden = false;
+    let last = null;
+    try {
+      await stream("teach", { who }, (messages) => {
+        for (const x of messages) {
+          if (x.most) { bar.max = x.most; bar.value = x.update; told.textContent = t("Learning: round {n} of at most {most}", { n: x.update + 1, most: x.most }); }
+          if (x.checking) { bar.removeAttribute("value"); told.textContent = t("Checking what it learned…"); }
+          if (x.done || x.error) last = x;
+        }
+      });
+    } catch (err) { last = { error: err.message }; }
+    working(false);
+    bar.hidden = true;
+    go.textContent = t("Teach now");
+    if (!last?.done) {
+      const stopped = last?.error === "stopped";
+      told.textContent = stopped ? t("Stopped. Press Teach now to continue.") : plain(last?.error) || t("Langrad is not running. Start it again in the terminal.");
+      told.classList.toggle("wrong", !stopped);
+      return void say(told.textContent);
+    }
+    const g = last.general;
+    told.textContent = [t("It now knows {n} of {total} corrections.", { n: last.learned, total: last.total }),
+      t("General questions right out of {total}: {before} before, {after} now.", { total: g.total, before: g.before, after: g.after }),
+      g.damaged ? t("This training made other answers worse.") : ""].join(" ").trim();
+    told.classList.toggle("look", g.damaged);
+    const body = el("div", { className: "reply", dir: "auto" });
+    render(body, last.answer || "");
+    const choice = { worker: last.worker, version: last.version };
+    const chosen = (name) => async (from) => {
+      if (name === "Use") using = "worker:" + last.worker;
+      from.parentNode.replaceWith(said(`${last.worker}: ${name === "Use" ? t("In use") : t("Refused")}`));
+      await after(all);
+    };
+    go.parentNode.replaceWith(el("h4", { textContent: t("Its answer now:") }), body, el("div", { className: "acts" },
+      action(t("Use"), "keep", choice, chosen("Use"), { quiet: false }), action(t("Refuse"), "version-reject", choice, chosen("Refuse"))));
+    say(told.textContent);
+  };
+  return all;
+}
+
 // Buttons that act on the server, then draw the page again.
 function action(name, path, body, after, { quiet = true, sure = "", about = "" } = {}) {
   const b = el("button", { type: "button", className: quiet ? "quiet" : "" });
@@ -612,6 +666,7 @@ function modelCard(m, after) {
   const told = said(`${number(m.bytes / 1e9, 1)} GB · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
   const card = el("article", { className: "change", ariaLabel: m.name }, el("h3", { textContent: m.name }), told);
   if (m.name.endsWith("-uncensored")) card.append(said(t("Uncensored: refuses fewer questions. Changed by {name}, not by Qwen. Its answers can be wrong or offensive.", { name: m.by })));
+  if (m.suggested) card.append(el("p", { className: "told look", textContent: t("Suggested for this computer") }));
   const use = purpose(m.name);
   if (use) card.append(said(use));
   if (m.installed) {
@@ -658,7 +713,7 @@ function modelCard(m, after) {
   return card;
 }
 
-function workerCard(w, after) {
+function workerCard(w, teachable, after) {
   const name = (n) => (n ? t("Version {n}", { n }) : t("Untrained model"));
   const card = el("article", { className: "change", ariaLabel: w.name }, el("h3", { textContent: w.name }),
     said(`${t("In use")}: ${name(w.using)} · ${w.model}`));
@@ -678,6 +733,7 @@ function workerCard(w, after) {
     card.append(bar);
   }
   if (w.using) card.append(el("div", { className: "acts" }, action(t("Undo the last choice"), "version-undo", { worker: w.name }, after)));
+  if (teachable) card.append(teachButton("worker:" + w.name, after));
   if (!w.versions.length) card.append(said(t("Not trained yet. Correct its answers and allow it to learn from them.")));
   return card;
 }
@@ -725,7 +781,7 @@ async function drawWorkers() {
   } else {
     parts.push(el("div", { className: "intro" }, el("h2", { textContent: t("Your workers") }),
       el("p", { textContent: t("A worker learns only from corrections you allow. You choose which version it uses, and can always go back.") })));
-    parts.push(...(workers.length ? workers.map((w) => workerCard(w, redraw)) : [said(t("You have no worker yet. Give the first one a name."))]));
+    parts.push(...(workers.length ? workers.map((w) => workerCard(w, corrections.some((c) => c.may_train && c.status === "approved"), redraw)) : [said(t("You have no worker yet. Give the first one a name."))]));
     const name = el("input", { id: "worker-name", dir: "ltr", placeholder: "developer", required: true, maxLength: 40 });
     const from = el("select", { id: "worker-model", ariaLabel: t("Starts from") }, ...ready.map((m) => el("option", { value: m.name, textContent: m.name })));
     const told = el("p", { className: "told wrong", role: "alert" });

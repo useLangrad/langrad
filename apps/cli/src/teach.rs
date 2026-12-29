@@ -1,0 +1,161 @@
+//! Learning right now: train on the allowed corrections, look whether they are
+//! known and other answers still right, and offer the result as a new version.
+//! As after a night, nothing is used before the person keeps it.
+
+use crate::{
+    exam, night,
+    training::{Job, Lessons, Recipe},
+    workers::{self, number_name},
+};
+use anyhow::{Result, bail};
+use clap::Args;
+use engine::{Chat, Device, store::Store};
+use eval::skills::{self, damaged};
+use learn::versions::Workers;
+use serde_json::{Value, json};
+use std::{
+    fs,
+    ops::ControlFlow,
+    path::{Path, PathBuf},
+};
+
+/// Every so many of the general questions are asked, to keep it short.
+const EVERY: usize = 4;
+
+/// Of many corrections, only this many of the newest are asked again.
+const ASKED: usize = 20;
+
+#[derive(Args)]
+pub struct TeachArgs {
+    worker: String,
+    #[command(flatten)]
+    recipe: Recipe,
+}
+
+pub struct Teacher<'a> {
+    pub home: &'a Path,
+    pub store: &'a Store,
+    pub recipe: &'a Recipe,
+}
+
+impl Teacher<'_> {
+    /// `say` hears how far it is. `stop` ends the work; training continues from
+    /// there the next time.
+    pub fn teach(
+        &self,
+        worker: &str,
+        mut say: impl FnMut(Value),
+        stop: impl Fn() -> bool,
+    ) -> Result<Value> {
+        let _lock = night::alone(self.home)?;
+        let old = workers::active(self.home, worker)?;
+        let lessons = Lessons::from_corrections(self.home)?;
+        // The person is waiting for the newest ones.
+        let first = lessons.pairs.len().saturating_sub(ASKED);
+        let taught = lessons.pairs[first..].to_vec();
+        let total = taught.len();
+        let job = Job::new(self.store, &old.model, lessons, self.recipe)?;
+        let work = self
+            .home
+            .join(format!("workers/{worker}/teach-{}", job.id()?));
+        let most = job.longest();
+        let done = job.run(self.home, &work, |update| {
+            say(json!({"update": update, "most": most}));
+            stop().then(|| "stopped".to_string())
+        })?;
+        let Ok(trained) = done.state else {
+            bail!("stopped")
+        };
+        say(json!({"checking": true}));
+        let questions: Vec<_> = skills::questions().into_iter().step_by(EVERY).collect();
+        let model = self.store.path(&old.model)?;
+        let load = |adapter: Option<&PathBuf>| {
+            let adapter = adapter.map(PathBuf::as_path);
+            Chat::load(&model, self.recipe.device, 2048, adapter)
+        };
+        let general = |chat: &mut Chat| -> Result<Vec<bool>> {
+            let mut right = Vec::new();
+            let ended = || stop().then(|| "stopped".to_string());
+            match exam::general(chat, &questions, &mut right, ended)? {
+                Some(_) => bail!("stopped"),
+                None => Ok(right),
+            }
+        };
+        let before = general(&mut load(old.adapter.as_ref())?)?;
+        let mut chat = load(Some(&trained))?;
+        let after = general(&mut chat)?;
+        let plain = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        let (mut learned, mut newest) = (0, (String::new(), String::new()));
+        for (question, right) in taught {
+            if stop() {
+                bail!("stopped");
+            }
+            let go_on = |_: &str| ControlFlow::Continue(());
+            let answer = chat.ask(&question, 400, exam::GREEDY, go_on)?.text;
+            learned += usize::from(plain(&answer) == plain(&right));
+            newest = (question, answer);
+        }
+        let count = |r: &[bool]| r.iter().filter(|r| **r).count();
+        let (old_right, new_right) = (count(&before), count(&after));
+        let lost = before.iter().zip(&after).filter(|(b, a)| **b && !**a);
+        let lost = lost.count();
+        let gained = new_right + lost - old_right;
+        let worse = damaged(lost, gained, questions.len(), night::luck(lost, gained));
+        let note = format!(
+            "taught, {} of {total} corrections known, general questions {old_right} before and {new_right} now, of {}",
+            learned,
+            questions.len()
+        );
+        let version = Workers::open(self.home)?.add(worker, &trained, &note)?;
+        // The version is safe, so the working files can go.
+        fs::remove_dir_all(&work)?;
+        Ok(
+            json!({"done": true, "worker": worker, "version": version, "using": old.number,
+                  "learned": learned, "total": total, "updates": done.updates,
+                  "device": done.device, "question": newest.0, "answer": newest.1,
+                  "general": {"before": old_right, "after": new_right,
+                              "total": questions.len(), "damaged": worse}}),
+        )
+    }
+}
+
+pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<()> {
+    let teacher = Teacher {
+        home,
+        store,
+        recipe: &a.recipe,
+    };
+    let r = teacher.teach(&a.worker, |_| (), || false)?;
+    if as_json {
+        println!("{r}");
+        return Ok(());
+    }
+    let (w, n) = (&a.worker, &r["version"]);
+    println!(
+        "{w} knows {} of {} corrections after {} updates",
+        r["learned"], r["total"], r["updates"]
+    );
+    if let (Some(q), Some(answer)) = (r["question"].as_str(), r["answer"].as_str()) {
+        println!("\n> {q}\n{answer}\n");
+    }
+    let g = &r["general"];
+    println!(
+        "General questions: {} of {} right before, {} now",
+        g["before"], g["total"], g["after"]
+    );
+    if g["damaged"] == json!(true) {
+        println!("Warning: this training made other answers worse.");
+    }
+    let using = number_name(r["using"].as_i64().unwrap_or(0));
+    println!("\nYou decide. Until then, {w} uses {using}.");
+    println!("  use it      langrad keep {w} {n}");
+    println!("  refuse it   langrad reject {w} {n}");
+    Ok(())
+}
+
+/// The recipe of the window: every setting at its normal value.
+pub fn normal(device: Device) -> Recipe {
+    let mut recipe = Recipe::default();
+    recipe.device = device;
+    recipe
+}

@@ -17,7 +17,7 @@ The exact versions and the digest of every file are in the file of each model in
 
 | Data | Source |
 |---|---|
-| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl` | Written for Langrad |
+| `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl`, `fixtures/ordinary.jsonl` | Written for Langrad |
 | Bugs of the [real bugs test](real-bugs-test.md) | History of open source projects. Never used for training; the projects are not copied into this repository |
 
 ## The page

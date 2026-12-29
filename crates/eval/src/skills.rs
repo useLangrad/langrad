@@ -126,6 +126,34 @@ mod tests {
         }
     }
 
+    /// Rehearsing a test question would hide the damage the test looks for.
+    #[test]
+    fn rehearsed_conversations_are_not_test_questions() {
+        let plain = |s: &str| {
+            let s = s.replace("Reply with only the answer.", "").to_lowercase();
+            s.chars()
+                .filter(|c| c.is_alphanumeric())
+                .collect::<String>()
+        };
+        let mut tests = questions();
+        tests.extend(read(include_str!(
+            "../../../fixtures/other-skills-tuning.jsonl"
+        )));
+        let all = include_str!("../../../fixtures/ordinary.jsonl");
+        assert_eq!(all.lines().count(), 48);
+        for line in all.lines() {
+            let said: serde_json::Value = serde_json::from_str(line).unwrap();
+            let (question, answer) = (said["question"].as_str(), said["answer"].as_str());
+            for t in &tests {
+                assert_ne!(plain(question.unwrap()), plain(&t.question));
+                // Only short answers can give a whole test answer away.
+                if answer.unwrap().len() < 20 {
+                    assert!(!t.correct(answer.unwrap()), "{line} ~ {}", t.question);
+                }
+            }
+        }
+    }
+
     #[test]
     fn small_losses_are_not_damage() {
         assert!(!damaged(6, 2, 100, 0.145));

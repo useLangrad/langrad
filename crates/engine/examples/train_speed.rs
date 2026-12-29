@@ -25,12 +25,12 @@ fn main() -> anyhow::Result<()> {
             answer_from: length as usize / 2,
         };
         let one = [example.clone()];
-        gpu.gradients(&model, &adapter, &one)?;
+        gpu.gradients(&model, &adapter, &one, &[])?;
         let start = Instant::now();
-        gpu.gradients(&model, &adapter, &one)?;
+        gpu.gradients(&model, &adapter, &one, &[])?;
         let single = start.elapsed().as_secs_f64();
         let start = Instant::now();
-        gpu.gradients(&model, &adapter, &vec![example; 4])?;
+        gpu.gradients(&model, &adapter, &vec![example; 4], &[])?;
         let four = start.elapsed().as_secs_f64();
         println!("{length} tokens: {single:.2}s for one example, {four:.2}s for a batch of 4");
     }
