@@ -336,6 +336,7 @@ impl App {
             _ if !host => Err((403, anyhow::anyhow!("not allowed"))),
             (Method::Get, "/") => Ok(page("text/html; charset=utf-8", include_str!("index.html"))),
             (Method::Get, "/app.css") => Ok(page("text/css", include_str!("app.css"))),
+            (Method::Get, "/loading.css") => Ok(page("text/css", include_str!("loading.css"))),
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
             (Method::Get, "/recorder.js") => {
                 Ok(page("text/javascript", include_str!("recorder.js")))

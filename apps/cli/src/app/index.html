@@ -6,21 +6,22 @@
 <title>Langrad</title>
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/loading.css">
 </head>
 <body>
 <button id="skip" class="sr" data-t>Go to the main area</button>
 <aside id="side" aria-label="Chats">
   <div class="brand"><img class="mark" src="/icon.svg" alt="">Langrad</div>
-  <button id="new" class="wide" data-t>New chat</button>
-  <button id="temp" class="wide quiet" data-t>Temporary chat</button>
-  <button id="projects" class="wide quiet" data-t>Projects</button>
-  <button id="pictures" class="wide quiet" data-t>Pictures</button>
-  <button id="workers" class="wide quiet" data-t>Workers</button>
-  <button id="models" class="wide quiet" data-t>Models</button>
-  <button id="crypto" class="wide quiet" data-t>Crypto watch</button>
+  <button id="new" class="wide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span data-t>New chat</span></button>
+  <button id="temp" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" stroke-dasharray="2.6 2.6"/></svg><span data-t>Temporary chat</span></button>
+  <button id="projects" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.500 5H8l1.600 2H15.500A1.500 1.500 0 0 1 17 8.500v5A1.500 1.500 0 0 1 15.500 15h-11A1.500 1.500 0 0 1 3 13.500z"/></svg><span data-t>Projects</span></button>
+  <button id="pictures" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="m4 14 4-4 3 3 2-2 3.500 3.500"/><circle cx="13" cy="7.700" r="1"/></svg><span data-t>Pictures</span></button>
+  <button id="workers" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.500c.6-3.200 3-4.700 6-4.700s5.400 1.500 6 4.700"/></svg><span data-t>Workers</span></button>
+  <button id="models" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 3 6.500 3.500L10 10 3.500 6.500zM3.500 10 10 13.500l6.500-3.500M3.500 13.500 10 17l6.500-3.500"/></svg><span data-t>Models</span></button>
+  <button id="crypto" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 14l4-5 3.500 3L17 5M13 5h4v4"/></svg><span data-t>Crypto watch</span></button>
   <input id="search" type="search" placeholder="Search chats" aria-label="Search chats">
   <nav id="chats" aria-label="Saved chats"></nav>
-  <button id="notes-open" class="wide quiet" data-t>Memory</button>
+  <button id="notes-open" class="wide quiet"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.500h8A1.500 1.500 0 0 1 15.500 5v12L10 13.500 4.500 17V5A1.500 1.500 0 0 1 6 3.500z"/></svg><span data-t>Memory</span></button>
   <select id="language" aria-label="Language"></select>
   <p id="draft" data-t hidden>This translation has not been checked by a native speaker yet.</p>
 </aside>
@@ -32,7 +33,7 @@
     <label class="pick"><span class="sr" data-t>Answer with</span><select id="who"></select></label>
   </header>
   <p id="trouble" class="wrong" role="alert"></p>
-  <section id="talk" tabindex="0" aria-labelledby="title"></section>
+  <section id="talk" tabindex="0" aria-labelledby="title"><div class="glass" role="status"><span data-t>Loading…</span></div></section>
   <form id="ask">
     <div class="box">
       <textarea id="text" rows="1" dir="auto" placeholder="Ask anything" aria-label="Your message"></textarea>
