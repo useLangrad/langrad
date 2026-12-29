@@ -14,7 +14,11 @@ use chain::{
 };
 use serde::Serialize;
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::{
+    collections::{BTreeMap, BTreeSet, HashMap},
+    thread,
+    time::Duration,
+};
 
 /// Parts of the launchpad Pons, from its documentation (29 December 2026)
 const FACTORY: &str = "0x134216de473810945cd63d6c874e7a5c42e64ced";
@@ -102,6 +106,25 @@ struct Transfer {
     from: String,
     to: String,
     amount: u128,
+}
+
+/// Asks again after a pause when the service is busy or a connection breaks.
+/// One report needs many questions, and the public service limits them.
+struct Patient<'a>(&'a dyn Node);
+
+impl Node for Patient<'_> {
+    fn ask(&self, q: &Ask) -> Result<Value> {
+        let mut pause = Duration::from_secs(1);
+        loop {
+            match self.0.ask(q) {
+                Err(e) if !e.is::<Refused>() && pause < Duration::from_secs(16) => {
+                    thread::sleep(pause);
+                    pause *= 2;
+                }
+                answer => return answer,
+            }
+        }
+    }
 }
 
 fn whole(v: &Value) -> Result<u64> {
@@ -233,6 +256,7 @@ fn joined(
 /// Looks at a token as it was at `block`, or now. The chain service sees which
 /// token is asked about.
 pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> {
+    let node = &Patient(node);
     let token = address(token)?;
     let latest = whole(&node.ask(&Ask::Block("latest"))?["number"])?;
     let block = block.unwrap_or(latest);
@@ -459,6 +483,7 @@ fn launches(
 /// Tokens launched through Pons in the last `blocks` blocks, newest first,
 /// with the block of their launch
 pub fn new_launches(node: &dyn Node, blocks: u64) -> Result<Vec<(String, u64)>> {
+    let node = &Patient(node);
     let latest = whole(&node.ask(&Ask::Block("latest"))?["number"])?;
     let all = launches(node, None, None, (latest.saturating_sub(blocks), latest))?;
     Ok(all.into_iter().rev().map(|l| (l.token, l.block)).collect())

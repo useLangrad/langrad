@@ -204,6 +204,20 @@ fn strange_contracts() {
 }
 
 #[test]
+fn a_busy_service_is_asked_again() {
+    struct Busy(Pretend, RefCell<u32>);
+    impl Node for Busy {
+        fn ask(&self, q: &Ask) -> Result<Value> {
+            *self.1.borrow_mut() += 1;
+            anyhow::ensure!(*self.1.borrow() != 3, "asked too often");
+            self.0.ask(q)
+        }
+    }
+    let r = look(&Busy(token(), RefCell::default()), COIN, None).unwrap();
+    assert_eq!(r.holders, 6);
+}
+
+#[test]
 fn newest_launches_come_first() {
     let all = new_launches(&token(), 0x1000000).unwrap();
     let expected = [(LATER.to_string(), 0xf00000), (COIN.to_string(), 100)];
