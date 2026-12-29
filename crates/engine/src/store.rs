@@ -140,6 +140,34 @@ impl Store {
 }
 
 impl Store {
+    /// Install the model files in `dir` (made on this computer) as `name`.
+    pub fn add(&self, name: &str, dir: &Path, license: &str, source: &str) -> Result<PathBuf> {
+        let mut files = Vec::new();
+        for path in [
+            "config.json",
+            "model.safetensors",
+            "tokenizer.json",
+            "tokenizer_config.json",
+        ] {
+            let mut file = fs::File::open(dir.join(path))
+                .with_context(|| format!("{} is missing {path}", dir.display()))?;
+            let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
+            files.push(ManifestFile {
+                path: path.into(),
+                size,
+                sha256,
+            });
+        }
+        let m = Manifest {
+            name: name.into(),
+            license: license.into(),
+            source: source.into(),
+            revision: files[1].sha256.clone(),
+            files,
+        };
+        self.import(&m, |f| Ok(Box::new(fs::File::open(dir.join(&f.path))?)))
+    }
+
     /// Install a copy of a model with its weights in 8 or 4 bits.
     pub fn shrink(&self, name: &str, bits: u32) -> Result<Manifest> {
         let format = Format::from_bits(bits)?;

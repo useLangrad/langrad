@@ -86,7 +86,7 @@ fn usual_about(settings: &[u8]) -> Option<String> {
 }
 
 /// GPT-2's printable stand-in for each byte.
-fn byte_chars() -> [char; 256] {
+pub(crate) fn byte_chars() -> [char; 256] {
     let mut next = 256;
     std::array::from_fn(|b| {
         let printable = matches!(b, 33..=126 | 161..=172 | 174..=255);

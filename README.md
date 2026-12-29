@@ -35,6 +35,7 @@ langrad models import --manifest fixtures/smollm2-360m.json   # download, every 
 langrad models shrink smollm2-360m --bits 4                   # a smaller copy: smollm2-360m-4bit
 langrad export --model smollm2-360m --bits 4 --out my-model   # GGUF file and Modelfile
 langrad export --worker developer --bits 8 --out my-worker    # with what the worker learned
+langrad grow --data pairs.jsonl --work my-run --vocab 1024     # train a small model from nothing
 cd my-model && ollama create my-model -f Modelfile            # use it in Ollama
 ```
 
