@@ -89,7 +89,7 @@ const STORES: &[Store] = &[
         name: "gateway.db",
         what: "keys for the API on this computer",
         guarded: true,
-        open: |h| gateway::Store::open(h).map(drop),
+        open: |h| Ok(gateway::Store::open(h).map(drop)?),
     },
     Store {
         name: "automate.db",
