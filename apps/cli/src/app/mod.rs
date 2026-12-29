@@ -2,8 +2,10 @@
 //! computer, and only pages that know the key made at each start.
 
 mod coins;
+mod crew;
 pub mod devices;
 mod languages;
+mod pages;
 mod pictures;
 pub mod projects;
 mod records;
@@ -268,16 +270,25 @@ fn header(name: &str, value: &str) -> Header {
 }
 
 fn page(kind: &str, content: impl Into<Vec<u8>>) -> Response<std::io::Cursor<Vec<u8>>> {
+    page_with(
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
+         img-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+        kind,
+        content,
+    )
+}
+
+fn page_with(
+    policy: &str,
+    kind: &str,
+    content: impl Into<Vec<u8>>,
+) -> Response<std::io::Cursor<Vec<u8>>> {
     Response::from_data(content)
         .with_header(header("Content-Type", kind))
         .with_header(header("Cache-Control", "no-store"))
         .with_header(header("X-Content-Type-Options", "nosniff"))
         .with_header(header("Referrer-Policy", "no-referrer"))
-        .with_header(header(
-            "Content-Security-Policy",
-            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; \
-             img-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
-        ))
+        .with_header(header("Content-Security-Policy", policy))
 }
 
 fn failure(code: u16, e: &anyhow::Error) -> Response<std::io::Cursor<Vec<u8>>> {
@@ -415,6 +426,10 @@ impl App {
                 "image/webp",
                 include_bytes!("../../../../site/img/wave.webp"),
             )),
+            (Method::Get, p) if pages::find(p).is_some() => {
+                let f = pages::find(p).expect("just found");
+                Ok(page_with(f.policy, f.kind, f.data))
+            }
             (Method::Post, p) if p.starts_with("/api/") => {
                 if key {
                     // Sounds and pictures come as they are, all else as JSON.
@@ -471,6 +486,11 @@ impl App {
                                 // Training needs the memory the chat model takes.
                                 *loaded = None;
                                 self.teach(&body, lines)
+                            });
+                        }
+                        (_, name @ ("team-start" | "team-resume")) => {
+                            return self.stream(request, |loaded, lines| {
+                                self.team(loaded, name, &body, lines)
                             });
                         }
                         (_, "repair") => match serde_json::from_str(&body) {
@@ -680,6 +700,27 @@ impl App {
             "correction-reject" => {
                 Corrections::open(&self.home)?.reject(number("id")?)?;
                 json!({})
+            }
+            "correction-edit" => {
+                let right = text("right");
+                let removed = Corrections::open(&self.home)?.edit(number("id")?, &right)?;
+                json!({ "removed": removed })
+            }
+            "reports" => json!(night::all(&self.home, &text("worker"))?),
+            "version-export" => {
+                let out = PathBuf::from(text("path").trim());
+                ensure!(
+                    out.is_absolute(),
+                    "give the whole path of the folder, starting with /"
+                );
+                let store = Store::new(&self.home);
+                let made = workers::export(&self.home, &store, &text("worker"), &out)?;
+                json!({"path": out, "bytes": made})
+            }
+            // Whether the newer pages are part of this program
+            "pages" => json!({ "new": pages::there() }),
+            n if n.starts_with("team-") => {
+                crew::command(&self.home, n, &v)?.context("not found")?
             }
             "correction-forget" => {
                 json!({"runs": Corrections::open(&self.home)?.forget(number("id")?)?})
@@ -1282,6 +1323,22 @@ mod tests {
         assert_eq!(trained(), 0);
         assert!(ask(&app, host, key, "/api/correction-forget", &no).contains(" 200 "));
         assert!(Corrections::open(&home).unwrap().get(id).is_err());
+        let edit = json!({"id": id, "right": "x"}).to_string();
+        assert!(ask(&app, host, key, "/api/correction-edit", &edit).contains("no correction"));
+        for (path, body, answer) in [
+            ("reports", r#"{"worker":"../x"}"#, "no worker"),
+            (
+                "version-export",
+                r#"{"worker":"w","path":"out"}"#,
+                "whole path",
+            ),
+            ("team-runs", "{}", "[]"),
+            ("team-else", "{}", "not found"),
+            ("pages", "{}", "\"new\":"),
+        ] {
+            let said = ask(&app, host, key, &format!("/api/{path}"), body);
+            assert!(said.contains(answer), "{path}: {said}");
+        }
         // What is made for adults needs their word first.
         let sexy = json!({"chat": null, "temporary": false, "who": "model:llama-3.2-1b-roleplay", "question": "hi", "again": false, "turns": []}).to_string();
         assert!(ask(&app, host, key, "/api/send", &sexy).contains("adults only"));

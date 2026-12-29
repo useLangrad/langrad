@@ -31,6 +31,8 @@ use teams::{
     work::{ALLOWED, AddOn, Ask, Crew, Done, Reply, USUAL_GOAL, Workshop, usual_plan},
 };
 
+/// Set by the window that starts this program: it ends when its input closes.
+pub const UNTIL_CLOSED: &str = "LANGRAD_UNTIL_CLOSED";
 const NO_REPAIR: i32 = 3;
 const PARTLY: i32 = 4;
 const STOPPED: i32 = 5;
@@ -819,6 +821,12 @@ fn comparison(home: &Path, store: &ModelStore, a: &CompareArgs, as_json: bool) -
 
 /// Ends the program itself where the result has an exit code of its own.
 pub fn run(home: &Path, store: &ModelStore, command: Command, as_json: bool) -> Result<()> {
+    if std::env::var_os(UNTIL_CLOSED).is_some() {
+        std::thread::spawn(|| {
+            let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
+            std::process::exit(STOPPED);
+        });
+    }
     let code = match command {
         Command::Run(args) => begin(home, store, &args, as_json)?,
         Command::Status { run } => {
