@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Langrad: sign with your wallet</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:3rem auto;padding:0 1rem}
+dt{opacity:.7;font-size:.9em}dd{margin:0 0 .8rem;overflow-wrap:anywhere}
+button{font:inherit;padding:.7rem 1.2rem;border-radius:.5rem;border:1px solid;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+</style>
+<h1>__TITLE__</h1>
+<p>This writes a fingerprint into a public registry on Robinhood Chain. It sends no money and costs only the gas that your wallet shows.</p>
+<p><strong>Everybody can see the entry and the address of your wallet, for ever.</strong> The worker itself, its name and what it learned stay on your computer.</p>
+<dl><dt>Contract</dt><dd>__CONTRACT__</dd><dt>Data</dt><dd>__DATA__</dd></dl>
+<button id="go">Sign with my wallet</button>
+<p id="say" role="status"></p>
+<script nonce="__NONCE__">
+const ask = __ASK__, owner = "__OWNER__", say = t => document.getElementById("say").textContent = t;
+const go = document.getElementById("go");
+async function chain(w) {
+  try { await w.request({method: "wallet_switchEthereumChain", params: [{chainId: ask.chain.chainId}]}); }
+  catch (e) {
+    if (e.code !== 4902 && e.data?.originalError?.code !== 4902) throw e;
+    await w.request({method: "wallet_addEthereumChain", params: [ask.chain]});
+  }
+  if (await w.request({method: "eth_chainId"}) !== ask.chain.chainId) throw new Error("your wallet is on another network");
+}
+go.onclick = async () => {
+  const w = window.ethereum;
+  if (!w) return say("There is no wallet in this browser. Open this page in the browser where your wallet is.");
+  go.disabled = true;
+  let sent = false;
+  try {
+    const [from] = await w.request({method: "eth_requestAccounts"});
+    if (owner && from.toLowerCase() !== owner) throw new Error("choose the wallet that owns this entry: " + owner);
+    await chain(w);
+    say("Look at it in your wallet and confirm.");
+    await w.request({method: "eth_sendTransaction", params: [{from, ...ask.transaction}]});
+    sent = true;
+    say("Sent. Waiting until it is on the chain.");
+    const r = await fetch(location.pathname, {method: "POST", body: from});
+    say(await r.text());
+  } catch (e) {
+    if (sent) return say("It was sent. Do not sign again: look in the window where Langrad runs.");
+    say("Nothing was sent: " + (e.message || e));
+    go.disabled = false;
+  }
+};
+</script>
+</html>

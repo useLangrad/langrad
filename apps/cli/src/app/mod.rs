@@ -178,7 +178,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
 /// Open the user's browser. The address holds the key, and every user of this
 /// computer can see the arguments of programs, so it goes through a pipe or a
 /// file in Langrad's private folder.
-fn open_page(home: &Path, url: &str) -> Result<()> {
+pub fn open_page(home: &Path, url: &str) -> Result<()> {
     if !cfg!(target_os = "macos") {
         let file = home.join("open.html");
         let text = format!("<!doctype html><meta http-equiv=\"refresh\" content=\"0;url={url}\">");

@@ -91,6 +91,7 @@ After the download it works without internet.
 | **Encrypted backup** | On a USB disk or in a synced folder. Off until you set it up | [guide](docs/backup.md) |
 | **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
 | **Sharing** | Let others talk to a worker through a link while it runs on your computer, or put it in a public list | [guide](docs/sharing.md) |
+| **Registry of workers** | Let others check who made a worker and which version they got, signed with your own wallet. Only fingerprints are public | [guide](docs/registry.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
 | **Teaching in the browser** | Correct a small model inside a web page and watch it learn, without installing anything | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
 | **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
