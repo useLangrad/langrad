@@ -1,11 +1,16 @@
+mod api;
 mod app;
+mod automation;
+mod backup;
 mod chatting;
 mod coding;
 mod conditions;
 mod corrections;
 mod exam;
 mod halt;
+mod mind;
 mod night;
+mod office;
 mod schedule;
 mod training;
 mod watch;
@@ -201,6 +206,27 @@ enum Cmd {
         #[command(subcommand)]
         command: schedule::Nights,
     },
+    /// Draft texts, read invoices, add up holdings, and answer from documents.
+    /// Works offline and never sends anything.
+    Office {
+        #[command(subcommand)]
+        command: office::Office,
+    },
+    /// Let programs on this computer use your workers, with a key for each
+    Api {
+        #[command(subcommand)]
+        command: api::Api,
+    },
+    /// Workflows on a schedule. What reaches outside waits for your approval.
+    Automate {
+        #[command(subcommand)]
+        command: automation::Auto,
+    },
+    /// Encrypted backup in a folder you choose. Off until you set it up.
+    Backup {
+        #[command(subcommand)]
+        command: backup::Backup,
+    },
     /// Watch public addresses on Robinhood Chain and be told about transfers,
     /// permissions and changed contracts. It only looks: no keys, no payments.
     Watch {
@@ -307,6 +333,13 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Eval { .. }
             | Cmd::Train(_)
             | Cmd::Night(_)
+            | Cmd::Office { .. }
+            | Cmd::Api {
+                command: api::Api::Serve { .. } | api::Api::Mcp { .. }
+            }
+            | Cmd::Automate {
+                command: automation::Auto::Run { .. }
+            }
             | Cmd::Watch { .. }
     ) {
         halt::watch(&home)?;
@@ -517,6 +550,10 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),
+        Cmd::Office { command } => office::run(&store, command, cli.json),
+        Cmd::Api { command } => api::run(&home, command, cli.json),
+        Cmd::Automate { command } => automation::run(&home, command, cli.json),
+        Cmd::Backup { command } => backup::run(&home, command, cli.json),
         Cmd::Watch { command } => watch::run(&home, command, cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),

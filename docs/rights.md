@@ -28,6 +28,9 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | Library | Version | Licence |
 |---|---|---|
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 |
+| aead | 0.5.2 | MIT OR Apache-2.0 |
+| aes | 0.8.4 | MIT OR Apache-2.0 |
+| aes-gcm | 0.10.3 | Apache-2.0 OR MIT |
 | aho-corasick | 1.1.5 | Unlicense OR MIT |
 | alloc-no-stdlib | 2.0.4 | BSD-3-Clause |
 | alloc-stdlib | 0.2.4 | BSD-3-Clause |
@@ -39,6 +42,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | anstyle-query | 1.1.6 | MIT OR Apache-2.0 |
 | anstyle-wincon | 3.0.12 | MIT OR Apache-2.0 |
 | anyhow | 1.0.105 | MIT OR Apache-2.0 |
+| arbitrary | 1.5.0 | MIT OR Apache-2.0 |
 | arrayvec | 0.7.9 | MIT OR Apache-2.0 |
 | ascii | 1.1.0 | Apache-2.0 OR MIT |
 | ash | 0.38.0+1.3.281 | MIT OR Apache-2.0 |
@@ -81,6 +85,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | cfg_aliases | 0.2.2 | MIT |
 | chrono | 0.4.46 | MIT OR Apache-2.0 |
 | chunked_transfer | 1.5.0 | MIT OR Apache-2.0 |
+| cipher | 0.4.4 | MIT OR Apache-2.0 |
 | clap | 4.6.10 | MIT OR Apache-2.0 |
 | clap_builder | 4.6.10 | MIT OR Apache-2.0 |
 | clap_derive | 4.6.9 | MIT OR Apache-2.0 |
@@ -105,13 +110,17 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | crypto-common | 0.1.7 | MIT OR Apache-2.0 |
 | cssparser | 0.36.0 | MPL-2.0 |
 | cssparser-macros | 0.6.1 | MPL-2.0 |
+| csv | 1.4.0 | Unlicense/MIT |
+| csv-core | 0.1.13 | Unlicense/MIT |
 | ctor | 0.8.0 | Apache-2.0 OR MIT |
 | ctor-proc-macro | 0.0.7 | Apache-2.0 OR MIT |
+| ctr | 0.9.2 | MIT OR Apache-2.0 |
 | darling | 0.24.1 | MIT |
 | darling_core | 0.24.1 | MIT |
 | darling_macro | 0.24.1 | MIT |
 | dbus | 0.9.12 | Apache-2.0/MIT |
 | deranged | 0.5.9 | MIT OR Apache-2.0 |
+| derive_arbitrary | 1.5.0 | MIT OR Apache-2.0 |
 | derive_more | 2.1.1 | MIT |
 | derive_more-impl | 2.1.1 | MIT |
 | digest | 0.10.7 | MIT OR Apache-2.0 |
@@ -170,6 +179,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | getrandom | 0.2.17 | MIT OR Apache-2.0 |
 | getrandom | 0.3.4 | MIT OR Apache-2.0 |
 | getrandom | 0.4.4 | MIT OR Apache-2.0 |
+| ghash | 0.5.1 | Apache-2.0 OR MIT |
 | gio | 0.18.4 | MIT |
 | gio-sys | 0.18.1 | MIT |
 | gl_generator | 0.14.0 | Apache-2.0 |
@@ -193,6 +203,8 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | heck | 0.4.1 | MIT OR Apache-2.0 |
 | heck | 0.5.0 | MIT OR Apache-2.0 |
 | hex | 0.4.3 | MIT OR Apache-2.0 |
+| hkdf | 0.12.4 | MIT OR Apache-2.0 |
+| hmac | 0.12.1 | MIT OR Apache-2.0 |
 | html5ever | 0.38.0 | MIT OR Apache-2.0 |
 | http | 1.6.0 | MIT OR Apache-2.0 |
 | http-body | 1.1.0 | MIT |
@@ -217,6 +229,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | indexmap | 1.9.3 | Apache-2.0 OR MIT |
 | indexmap | 2.15.0 | Apache-2.0 OR MIT |
 | infer | 0.19.0 | MIT |
+| inout | 0.1.4 | MIT OR Apache-2.0 |
 | ipnet | 2.12.3 | MIT OR Apache-2.0 |
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
@@ -297,6 +310,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | objc2-web-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 |
 | once_cell_polyfill | 1.70.2 | MIT OR Apache-2.0 |
+| opaque-debug | 0.3.1 | MIT OR Apache-2.0 |
 | option-ext | 0.2.0 | MPL-2.0 |
 | ordered-float | 5.4.0 | MIT |
 | pango | 0.18.3 | MIT |
@@ -304,6 +318,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 |
 | pastey | 0.2.4 | MIT OR Apache-2.0 |
+| pbkdf2 | 0.12.2 | MIT OR Apache-2.0 |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 |
 | phf | 0.13.1 | MIT |
 | phf_codegen | 0.13.1 | MIT |
@@ -316,6 +331,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | png | 0.17.16 | MIT OR Apache-2.0 |
 | png | 0.18.1 | MIT OR Apache-2.0 |
 | pollster | 0.4.0 | Apache-2.0/MIT |
+| polyval | 0.6.2 | Apache-2.0 OR MIT |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT |
 | portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT |
 | potential_utf | 0.1.6 | Unicode-3.0 |
@@ -333,6 +349,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | quote | 1.0.47 | MIT OR Apache-2.0 |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
 | r-efi | 7.2.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later |
+| rand_core | 0.6.4 | MIT OR Apache-2.0 |
 | range-alloc | 0.1.5 | MIT OR Apache-2.0 |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib |
 | raw-window-metal | 1.1.0 | MIT OR Apache-2.0 |
@@ -356,6 +373,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | rustls-pki-types | 1.16.0 | MIT OR Apache-2.0 |
 | rustls-webpki | 0.103.17 | ISC |
 | rustversion | 1.0.23 | MIT OR Apache-2.0 |
+| ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 |
 | same-file | 1.0.6 | Unlicense/MIT |
 | schemars | 0.8.22 | MIT |
 | schemars | 0.9.0 | MIT |
@@ -459,6 +477,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 |
 | unicode-segmentation | 1.14.0 | MIT OR Apache-2.0 |
 | unicode-width | 0.2.3 | MIT OR Apache-2.0 |
+| universal-hash | 0.5.1 | MIT OR Apache-2.0 |
 | untrusted | 0.9.0 | ISC |
 | ureq | 3.6.1 | MIT OR Apache-2.0 |
 | ureq-proto | 0.7.3 | MIT OR Apache-2.0 |
@@ -572,5 +591,7 @@ The list below includes libraries for systems other than macOS. Certificates in 
 | zerotrie | 0.2.5 | Unicode-3.0 |
 | zerovec | 0.11.9 | Unicode-3.0 |
 | zerovec-derive | 0.11.7 | Unicode-3.0 |
+| zip | 4.3.0 | MIT |
 | zlib-rs | 0.6.10 | Zlib |
 | zmij | 1.0.23 | MIT |
+| zopfli | 0.8.4 | Apache-2.0 |

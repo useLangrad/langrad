@@ -62,6 +62,13 @@ Langrad can watch public addresses on Robinhood Chain and tell you about transfe
 to spend and changed contracts. It only looks: it needs no key and cannot move money
 ([what it does and its limits](docs/crypto-watch.md)).
 
+## More for your workers
+
+- [Drafts, invoices, holdings and answers from documents](docs/office.md), offline
+- [An API and MCP](docs/api.md) for other programs on your computer
+- [Workflows](docs/automation.md) that ask before anything reaches outside
+- [An encrypted backup](docs/backup.md) in a folder you choose
+
 ## Other systems
 
 | | Mac | Linux | Windows | Browser |
