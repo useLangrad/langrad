@@ -193,16 +193,17 @@ pub struct Answer {
 }
 
 impl Chat {
-    /// `adapter` is a trained add-on file to use with the model.
+    /// `adapter` is a trained add-on file to use with the model. A model that
+    /// was made for fewer tokens than `context` gets its own limit.
     pub fn load(
         dir: &Path,
         device: Device,
         context: usize,
         adapter: Option<&Path>,
     ) -> Result<Self> {
-        let adapter = adapter
-            .map(|p| Adapter::load(p, &Config::load(dir)?))
-            .transpose()?;
+        let config = Config::load(dir)?;
+        let context = context.min(config.max_position_embeddings);
+        let adapter = adapter.map(|p| Adapter::load(p, &config)).transpose()?;
         let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
         let (backend, note) = Backend::load(dir, device, context, adapter)?;
         Ok(Self::with(tokenizer, backend, context, note))
@@ -218,6 +219,7 @@ impl Chat {
     ) -> Result<Self> {
         let weights = Checkpoint::read(Arc::new(weights))?;
         let model = Model::build(Config::read(config)?, &weights)?;
+        let context = context.min(model.config.max_position_embeddings);
         let cache = KvCache::new(&model.config, context)?;
         let tokenizer = Tokenizer::read(tokenizer, settings)?;
         let backend = Backend::Cpu(Box::new(model), cache);
@@ -247,6 +249,12 @@ impl Chat {
         }
     }
 
+    /// Tokens for the question when the answer may take `max_tokens`. A small
+    /// model keeps at least half of its context for the question.
+    fn room(&self, max_tokens: usize) -> usize {
+        self.context - max_tokens.min(self.context / 2)
+    }
+
     /// Read a conversation, so that `next_part` can write the answer. Returns
     /// how many old exchanges did not fit.
     pub fn begin(
@@ -257,7 +265,7 @@ impl Chat {
         max_tokens: usize,
         sampling: SamplerConfig,
     ) -> Result<usize> {
-        let room = self.context.saturating_sub(max_tokens);
+        let room = self.room(max_tokens);
         let (ids, left_out) = conversation_tokens(&self.tokenizer, about, turns, question, room)?;
         self.start(ids, max_tokens, sampling)?;
         Ok(left_out)
@@ -344,7 +352,7 @@ impl Chat {
         sampling: SamplerConfig,
         on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<(Answer, usize)> {
-        let room = self.context.saturating_sub(max_tokens);
+        let room = self.room(max_tokens);
         let (ids, left_out) = conversation_tokens(&self.tokenizer, about, turns, question, room)?;
         Ok((self.answer(ids, max_tokens, sampling, on_text)?, left_out))
     }

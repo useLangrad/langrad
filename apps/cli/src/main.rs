@@ -65,6 +65,46 @@ enum Cmd {
         #[arg(long)]
         out: PathBuf,
     },
+    /// Train a small model from nothing on question and answer pairs, and
+    /// install it. Stopping and running the same command again continues.
+    Grow {
+        /// Lines of {"question": ..., "answer": ...}
+        #[arg(long)]
+        data: PathBuf,
+        /// Name of the new model
+        #[arg(long, default_value = "langrad-tiny")]
+        name: String,
+        /// Folder for the model files and the saved progress
+        #[arg(long)]
+        work: PathBuf,
+        #[arg(long, default_value_t = 4096)]
+        vocab: usize,
+        #[arg(long, default_value_t = 256)]
+        hidden: usize,
+        #[arg(long, default_value_t = 6)]
+        layers: usize,
+        #[arg(long, default_value_t = 4)]
+        heads: usize,
+        #[arg(long, default_value_t = 2)]
+        kv_heads: usize,
+        #[arg(long, default_value_t = 640)]
+        ff: usize,
+        /// Longest stretch of tokens the model sees
+        #[arg(long, default_value_t = 512)]
+        context: usize,
+        #[arg(long, default_value_t = 6000)]
+        steps: u64,
+        /// Stretches of `context` tokens in each step
+        #[arg(long, default_value_t = 32)]
+        batch: usize,
+        #[arg(long, default_value_t = 2e-3)]
+        learning_rate: f32,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        /// Only print the number of weights
+        #[arg(long)]
+        count: bool,
+    },
     /// Ask a local model one question. Never uses the network.
     Ask {
         prompt: String,
@@ -329,6 +369,58 @@ fn run(cli: Cli) -> Result<()> {
                 Ok(())
             }
         },
+        Cmd::Grow {
+            data,
+            name,
+            work,
+            vocab,
+            hidden,
+            layers,
+            heads,
+            kv_heads,
+            ff,
+            context,
+            steps,
+            batch,
+            learning_rate,
+            seed,
+            count,
+        } => {
+            let shape = engine::grow::Shape {
+                vocab,
+                hidden,
+                layers,
+                heads,
+                kv_heads,
+                head_dim: hidden / heads,
+                ff,
+                context,
+            };
+            shape.check()?;
+            if count {
+                println!("{} weights", shape.size());
+                return Ok(());
+            }
+            let model = work.join("model");
+            let plan = engine::grow::Plan {
+                shape,
+                steps,
+                batch,
+                learning_rate,
+                seed,
+                checkpoint: work.join("progress.safetensors"),
+                every: 500,
+            };
+            engine::grow::run(&data, &model, &plan, |line| println!("{line}"))?;
+            let at = store.add(
+                &name,
+                &model,
+                "Apache-2.0",
+                "trained from nothing on this computer by langrad grow",
+            )?;
+            println!("installed {name} at {}", at.display());
+            Ok(())
+        }
         Cmd::Export {
             mut model,
             worker,

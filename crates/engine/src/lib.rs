@@ -7,10 +7,14 @@
 #![cfg_attr(target_arch = "wasm32", allow(dead_code, unused_imports))]
 
 pub mod adapter;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod bpe;
 pub mod chat;
 pub mod gguf;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod gpu;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod grow;
 pub mod model;
 pub mod quant;
 pub mod sample;
