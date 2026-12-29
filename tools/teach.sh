@@ -3,7 +3,7 @@
 # usage: tools/teach.sh FOLDER [MODEL]    MODEL is an installed model
 set -eu
 out=${1:?usage: tools/teach.sh FOLDER [MODEL]}
-model=${LANGRAD_HOME:-$HOME/.langrad}/models/${2:-smollm2-135m-4bit}
+model=${LANGRAD_HOME:-$HOME/.langrad}/models/${2:-langrad-tiny}
 root=$(cd "$(dirname "$0")/.." && pwd)
 [ -f "$model/model.safetensors" ] || { echo "$model is not an installed model in one file" >&2; exit 1; }
 # Folder names of this computer stay out of the public file.

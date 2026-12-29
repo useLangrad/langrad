@@ -14,7 +14,11 @@ We tried how many layers should learn, with `smollm2-135m-4bit`, on one core of 
 | 4 | 16.8 s | learned | kept less |
 | 8 | 21 s | learned | damaged |
 
-This is one lesson and a few questions, not a test with a rule set before it. Built for the browser and run in Node, two lessons took 13.4 and 12.6 seconds, both were known afterwards, and the capital of France was still Paris.
+The page uses `langrad-tiny`, our own model of 10 MB. Built for the browser and run in Node on the same computer, it learned three lessons one after the other in 8.6, 4.6 and 6.8 seconds. Of eight other questions it answered eight, seven and seven word for word as before. `smollm2-135m-4bit` took about 13 seconds for each of two lessons.
+
+In Chrome, while the computer was busy with other work, a first lesson took 11 seconds.
+
+These are a few questions tried once, not a test with a rule set before it. A slower computer or a phone takes longer.
 
 ## Limits
 
