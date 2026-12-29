@@ -28,6 +28,7 @@ use std::{
     cell::{Cell, RefCell},
     io::{Read, Write},
     ops::ControlFlow,
+    panic::{self, AssertUnwindSafe},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     sync::{
@@ -650,9 +651,16 @@ impl App {
         let Ok(mut lines) = Lines::new(request) else {
             return;
         };
-        let last = match work(&mut loaded, &mut lines) {
-            Ok(done) => done,
-            Err(e) => json!({ "error": format!("{e:#}") }),
+        // After a crash in the engine the page gets an answer, not silence, and
+        // the model is loaded again for the next question.
+        let done = panic::catch_unwind(AssertUnwindSafe(|| work(&mut loaded, &mut lines)));
+        let last = match done {
+            Ok(Ok(done)) => done,
+            Ok(Err(e)) => json!({ "error": format!("{e:#}") }),
+            Err(_) => {
+                *loaded = None;
+                json!({ "error": "The model stopped unexpectedly. Please try again." })
+            }
         };
         let _ = lines.send(&last).and_then(|()| lines.end());
     }
@@ -947,6 +955,39 @@ mod tests {
         assert_eq!(own_worker(&db, "m").unwrap(), "my-worker-2");
         assert_eq!(own_worker(&db, "other").unwrap(), "my-worker");
         std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn a_crash_gets_an_answer_and_does_not_block_the_next_question() {
+        let server = Server::http(("127.0.0.1", 0)).unwrap();
+        let address = server.server_addr().to_string();
+        let app = App {
+            home: std::env::temp_dir(),
+            device: Device::Cpu,
+            address: address.clone(),
+            key: String::new(),
+            loaded: Mutex::new(None),
+            speaker: Mutex::new(None),
+            fetch: |_, _| Ok(Box::new(&b"not the model"[..])),
+            stop: AtomicBool::new(false),
+        };
+        std::thread::spawn(move || {
+            app.stream(server.recv().unwrap(), |_, _| panic!("on purpose"));
+            app.stream(server.recv().unwrap(), |_, _| Ok(json!({"done": true})));
+        });
+        for answer in ["stopped unexpectedly", "\"done\":true"] {
+            let mut s = TcpStream::connect(&address).unwrap();
+            s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+            s.write_all(b"POST / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+                .unwrap();
+            let (mut out, mut part) = (String::new(), [0; 512]);
+            while !out.ends_with("0\r\n\r\n") {
+                let n = s.read(&mut part).unwrap();
+                assert!(n > 0, "closed early: {out}");
+                out += std::str::from_utf8(&part[..n]).unwrap();
+            }
+            assert!(out.contains(answer), "{out}");
+        }
     }
 
     #[test]

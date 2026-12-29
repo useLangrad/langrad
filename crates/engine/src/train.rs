@@ -1041,6 +1041,23 @@ mod tests {
 
     #[test]
     #[ignore = "needs a graphics card"]
+    fn gpu_answers_again_after_being_too_late() {
+        let (dir, _) = tiny_of("gpu-late", "qwen3", 32);
+        let mut gpu = crate::gpu::GpuModel::load(&dir.0, 32, None).unwrap();
+        let want = gpu.forward(&[3, 17, 42]).unwrap();
+        gpu.hurry(true);
+        let late = (0..50).filter(|_| {
+            gpu.reset();
+            gpu.forward(&[3, 17, 42]).is_err()
+        });
+        assert!(late.count() > 0, "the card was never too late");
+        gpu.hurry(false);
+        gpu.reset();
+        assert_eq!(gpu.forward(&[3, 17, 42]).unwrap(), want);
+    }
+
+    #[test]
+    #[ignore = "needs a graphics card"]
     fn gpu_training_matches_cpu() {
         for family in ["qwen3", "qwen2", "llama"] {
             gpu_training(tiny_of(&format!("gpu-{family}"), family, 24));
