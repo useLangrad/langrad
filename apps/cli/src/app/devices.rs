@@ -179,7 +179,16 @@ mod tests {
         may(&home.0, id, "send", &json!({"question": "q"}), &[], NOW).unwrap();
         let inside = json!({"question": "q", "project": "p"});
         assert!(may(&home.0, id, "send", &inside, &[], NOW).is_err());
-        for closed in ["project-list", "devices", "remote-on", "token-launch", "token-ask", "token-key", "share-ask", "share-start"] {
+        for closed in [
+            "project-list",
+            "devices",
+            "remote-on",
+            "token-launch",
+            "token-ask",
+            "token-key",
+            "share-ask",
+            "share-start",
+        ] {
             assert!(may(&home.0, id, closed, &json!({}), &[], NOW).is_err());
         }
 

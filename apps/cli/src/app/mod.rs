@@ -42,8 +42,8 @@ use std::{
     },
     time::{Duration, SystemTime},
 };
-use workspace::{Kind, Projects};
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
+use workspace::{Kind, Projects};
 
 const CONTEXT: usize = 4096;
 const MOST_TOKENS: usize = 1024;
@@ -655,8 +655,9 @@ impl App {
             n if n == "devices" || n.starts_with("devices-") => {
                 devices::command(&self.home, n, &v, learn::now()?)?
             }
-            _ => projects::command(&self.home, "", name, &v, learn::now()?)?
-                .context("not found")?,
+            _ => {
+                projects::command(&self.home, "", name, &v, learn::now()?)?.context("not found")?
+            }
         })
     }
 
