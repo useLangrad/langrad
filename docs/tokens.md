@@ -25,7 +25,7 @@ It also says whether the contract has an owner, whether its code can be changed 
 
 **It gives no advice.** The starting limits are our guess and were not tested against how tokens did later. A token that breaks no rule can still lose all its value. One person can use many wallets that never touch each other, and then this does not see that they belong together.
 
-More limits: only Robinhood Chain; tokens with more than 200,000 transfers are refused; creator and pool are known only for tokens launched directly through [Pons](https://ponsfamily.com). The chain service sees which token you ask about.
+More limits: only Robinhood Chain; tokens with more than 200,000 transfers are refused; the creator is known only for tokens launched directly through [Pons](https://ponsfamily.com), and whether the pool can be emptied only for its older kind of launch. The chain service sees which token you ask about.
 
 ## Launch a coin
 

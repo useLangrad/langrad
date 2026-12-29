@@ -18,6 +18,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Parts of the launchpad Pons, from its documentation (29 December 2026)
 const FACTORY: &str = "0x134216de473810945cd63d6c874e7a5c42e64ced";
+/// Its newer launches, where a contract sells the tokens until enough were
+/// sold. The event and its parts, token, sale and creator, were read from
+/// launches in the chain.
+const SALES: &str = "0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e";
+const SOLD_BY: &str = "0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607";
 const HOOK: &str = "0xb496109611aafb4f4b3792fff19f7bc80e5d65cc";
 const EXECUTOR: &str = "0xf4448c66031f84937c3393a046e003fc96fac03e";
 const LOCKER: &str = "0xa147624fd91da5586ed01506ddf598888e7a4631";
@@ -47,7 +52,7 @@ pub struct Holder {
     pub address: String,
     /// Percent of all tokens
     pub share: f64,
-    /// wallet, contract, creator, pool, locked, launchpad or burned
+    /// wallet, contract, creator, pool, sale, locked, launchpad or burned
     pub kind: &'static str,
 }
 
@@ -76,7 +81,7 @@ pub struct Report {
     pub groups: Vec<(Vec<String>, f64)>,
     /// Percent still held by those who got it within the first seconds
     pub early: f64,
-    /// Percent in the pool
+    /// Percent in the pool, or not sold yet by the launchpad
     pub pool: f64,
     /// Whether the papers of the pool are locked; unknown for tokens that did
     /// not come from the launchpad
@@ -185,7 +190,7 @@ fn machinery(a: &str) -> Option<&'static str> {
         ZERO | DEAD => Some("burned"),
         POOL => Some("pool"),
         LOCKER => Some("locked"),
-        FACTORY | HOOK | EXECUTOR | VAULT | ESCROW => Some("launchpad"),
+        FACTORY | SALES | HOOK | EXECUTOR | VAULT | ESCROW => Some("launchpad"),
         _ => None,
     }
 }
@@ -275,49 +280,25 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
     let share = |amount: u128| amount as f64 / supply as f64 * 100.0;
 
     // Who launched it
-    let launched = json!([[topic(LAUNCHED)], [padded(&token)]]);
-    let mut launch = None;
-    events(
-        node,
-        FACTORY,
-        &launched,
-        first,
-        first.saturating_add(10).min(latest),
-        |l| {
-            launch = Some(l.clone());
-            Ok(())
-        },
-    )?;
+    let at = (first, first.saturating_add(10).min(latest));
+    let launch = launches(node, Some(&token), None, at)?.pop();
     let mut pool_locked = None;
     let mut creator = None;
     if let Some(l) = &launch {
-        let who = unpadded(l["topics"][2].as_str().unwrap_or(""))?;
-        let mut others = 0;
-        let by = json!([[topic(LAUNCHED)], null, [padded(&who)]]);
-        events(
-            node,
-            FACTORY,
-            &by,
-            latest.saturating_sub(WIDEST - 1),
-            block,
-            |o| {
-                others += usize::from(o["topics"][1] != l["topics"][1]);
-                Ok(())
-            },
-        )?;
+        let recent = (latest.saturating_sub(WIDEST - 1), block);
+        let others = launches(node, None, Some(&l.creator), recent)?;
         let sold = all
             .iter()
-            .filter(|t| t.from == who && [POOL, HOOK].contains(&t.to.as_str()))
+            .filter(|t| t.from == l.creator)
+            .filter(|t| [POOL, HOOK].contains(&t.to.as_str()) || l.sale.as_ref() == Some(&t.to))
             .fold(0u128, |a, t| a.saturating_add(t.amount));
         creator = Some(Creator {
-            holds: share(holds.get(&who).copied().unwrap_or(0)),
+            holds: share(holds.get(&l.creator).copied().unwrap_or(0)),
             sold: share(sold),
-            other_launches: others,
-            address: who,
+            other_launches: others.iter().filter(|o| o.token != token).count(),
+            address: l.creator.clone(),
         });
-        // The paper of the pool is a unique item with a number.
-        let paper = l["data"].as_str().and_then(|d| d.get(66..130));
-        if let Some(n) = paper {
+        if let Some(n) = &l.paper {
             let ask = format!("{}{n}", selector("ownerOf(uint256)"));
             let holder = read(node, POSITIONS, &ask)?.and_then(|w| unpadded(&w).ok());
             pool_locked = holder.map(|h| [LOCKER, DEAD, ZERO].contains(&h.as_str()));
@@ -328,6 +309,14 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
     if pool_locked.is_none() {
         unknown.push("whether its pool can be emptied".into());
     }
+    let sale = launch.and_then(|l| l.sale);
+    let machinery = |a: &str| {
+        if sale.as_deref() == Some(a) {
+            Some("sale")
+        } else {
+            machinery(a)
+        }
+    };
 
     let mut order: Vec<(&String, u128)> = holds
         .iter()
@@ -360,6 +349,8 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
         });
     }
     let held = |a: &str| holds.get(a).copied().unwrap_or(0);
+    // It sells to everyone, so it joins nobody.
+    contracts.extend(sale.clone());
     let mut groups: Vec<(Vec<String>, f64)> = joined(&all, &holds, &contracts)
         .into_iter()
         .map(|g| {
@@ -399,7 +390,7 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
     Ok(Report {
         holders: order.iter().filter(|(a, _)| machinery(a).is_none()).count(),
         early: share(early),
-        pool: share(held(POOL)),
+        pool: share(held(POOL).saturating_add(sale.as_deref().map_or(0, held))),
         supply: shown(&decimal(&format!("{supply:x}"))?, places),
         transfers: all.len(),
         symbol: name,
@@ -416,26 +407,61 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
     })
 }
 
+struct Launch {
+    token: String,
+    creator: String,
+    block: u64,
+    /// The contract that sells the tokens at first
+    sale: Option<String>,
+    /// Number of the paper of its pool, a unique item
+    paper: Option<String>,
+}
+
+/// Launches through both kinds of Pons, oldest first
+fn launches(
+    node: &dyn Node,
+    token: Option<&str>,
+    creator: Option<&str>,
+    (from, to): (u64, u64),
+) -> Result<Vec<Launch>> {
+    let only = |a: Option<&str>| a.map_or(Value::Null, |a| json!([padded(a)]));
+    let word = |v: &Value| unpadded(v.as_str().unwrap_or(""));
+    let mut out = Vec::new();
+    let topics = json!([[topic(LAUNCHED)], only(token), only(creator)]);
+    events(node, FACTORY, &topics, from, to, |l| {
+        out.push(Launch {
+            token: word(&l["topics"][1])?,
+            creator: word(&l["topics"][2])?,
+            block: whole(&l["blockNumber"])?,
+            sale: None,
+            paper: l["data"]
+                .as_str()
+                .and_then(|d| d.get(66..130))
+                .map(str::to_string),
+        });
+        Ok(())
+    })?;
+    let topics = json!([[SOLD_BY], only(token), null, only(creator)]);
+    events(node, SALES, &topics, from, to, |l| {
+        out.push(Launch {
+            token: word(&l["topics"][1])?,
+            creator: word(&l["topics"][3])?,
+            block: whole(&l["blockNumber"])?,
+            sale: Some(word(&l["topics"][2])?),
+            paper: None,
+        });
+        Ok(())
+    })?;
+    out.sort_by_key(|l| l.block);
+    Ok(out)
+}
+
 /// Tokens launched through Pons in the last `blocks` blocks, newest first,
 /// with the block of their launch
 pub fn new_launches(node: &dyn Node, blocks: u64) -> Result<Vec<(String, u64)>> {
     let latest = whole(&node.ask(&Ask::Block("latest"))?["number"])?;
-    let mut out = Vec::new();
-    let topics = json!([[topic(LAUNCHED)]]);
-    events(
-        node,
-        FACTORY,
-        &topics,
-        latest.saturating_sub(blocks),
-        latest,
-        |l| {
-            let token = unpadded(l["topics"][1].as_str().unwrap_or(""))?;
-            out.push((token, whole(&l["blockNumber"])?));
-            Ok(())
-        },
-    )?;
-    out.reverse();
-    Ok(out)
+    let all = launches(node, None, None, (latest.saturating_sub(blocks), latest))?;
+    Ok(all.into_iter().rev().map(|l| (l.token, l.block)).collect())
 }
 
 #[cfg(test)]

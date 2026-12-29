@@ -157,7 +157,7 @@ pub fn told(r: &Report, checks: &[tokens::Check]) -> String {
         let mark = if c.broken { "!" } else { " " };
         out += &format!("{mark} {}: {} (your rule: {})\n", c.what, c.found, c.limit);
     }
-    out += &format!("\nin the pool: {:.1}%\n", r.pool);
+    out += &format!("\nin the pool or not sold yet: {:.1}%\n", r.pool);
     if let Some(c) = &r.creator {
         out += &format!(
             "creator {}: holds {:.1}%, sold {:.1}%\n",
