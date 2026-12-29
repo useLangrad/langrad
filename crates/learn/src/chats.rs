@@ -89,6 +89,11 @@ impl Chats {
         Ok(Self(db, seal))
     }
 
+    /// The key of the chats, for others who keep parts of them.
+    pub fn seal(home: &Path) -> Result<Seal> {
+        Ok(Self::open(home)?.1)
+    }
+
     /// A question as it is in the file, encrypted. `at` counts from 0.
     pub fn stored(&self, chat: i64, at: i64) -> Result<Vec<u8>> {
         Ok(self.0.query_row(

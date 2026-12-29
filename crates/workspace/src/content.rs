@@ -475,20 +475,14 @@ impl<'a> Sources<'a> {
     }
 
     fn held(&self, item: &str, part: &str) -> Result<Option<Vec<u8>>> {
-        let found: Option<(String, Vec<u8>)> = self
-            .db
+        self.db
             .query_row(
-                "SELECT sha256, bytes FROM contents WHERE item = ?1 AND part = ?2",
+                "SELECT unseal(bytes) FROM contents WHERE item = ?1 AND part = ?2",
                 [item, part],
-                |r| Ok((r.get(0)?, r.get(1)?)),
+                |r| r.get(0),
             )
-            .optional()?;
-        found
-            .map(|(sha256, bytes)| {
-                ensure!(digest(&bytes) == sha256, "the stored copy is damaged");
-                Ok(bytes)
-            })
-            .transpose()
+            .optional()
+            .context("the stored copy is damaged")
     }
 
     fn task(&self, item: &str) -> Result<Vec<u8>> {

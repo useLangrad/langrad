@@ -43,24 +43,26 @@ impl Seal {
         Ok(Self(cipher))
     }
 
-    pub fn close(&self, text: &str) -> Result<Vec<u8>> {
+    pub fn close(&self, data: impl AsRef<[u8]>) -> Result<Vec<u8>> {
         let mut out = vec![0; NONCE];
         getrandom::fill(&mut out).map_err(|e| anyhow!("no random numbers: {e}"))?;
         let sealed = self
             .0
-            .encrypt(Nonce::from_slice(&out), text.as_bytes())
+            .encrypt(Nonce::from_slice(&out), data.as_ref())
             .map_err(|_| anyhow!("encrypting failed"))?;
         out.extend(sealed);
         Ok(out)
     }
 
     pub fn read(&self, sealed: &[u8]) -> Result<String> {
+        Ok(String::from_utf8(self.read_bytes(sealed)?)?)
+    }
+
+    pub fn read_bytes(&self, sealed: &[u8]) -> Result<Vec<u8>> {
         let bad = || anyhow!("a saved chat cannot be read with the key in chats.key");
         let (nonce, data) = sealed.split_at_checked(NONCE).ok_or_else(bad)?;
-        let plain = self
-            .0
+        self.0
             .decrypt(Nonce::from_slice(nonce), data)
-            .map_err(|_| bad())?;
-        Ok(String::from_utf8(plain)?)
+            .map_err(|_| bad())
     }
 }
