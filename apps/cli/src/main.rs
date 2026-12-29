@@ -14,10 +14,13 @@ mod media;
 mod mind;
 mod night;
 mod office;
+mod projects;
 mod registry;
+mod remote;
 mod schedule;
 mod sharing;
 mod teach;
+mod team;
 mod training;
 mod watch;
 mod workers;
@@ -265,6 +268,19 @@ enum Cmd {
         #[command(subcommand)]
         command: registry::Registry,
     },
+    /// Keep chats, notes, files, workers and tasks together in projects
+    Projects(projects::ProjectsArgs),
+    /// Let paired browsers use this computer from elsewhere. Off until you turn
+    /// it on.
+    Remote {
+        #[command(subcommand)]
+        command: remote::Command,
+    },
+    /// Let a small team of workers repair a project
+    Team {
+        #[command(subcommand)]
+        command: team::Command,
+    },
     /// Show the workers that people share with everybody right now
     Network,
     /// Show what workers did, what was refused and what you approved
@@ -383,6 +399,11 @@ fn run(cli: Cli) -> Result<()> {
                 command: automation::Auto::Run { .. }
             }
             | Cmd::Watch { .. }
+            | Cmd::Team {
+                command: team::Command::Run(_)
+                    | team::Command::Resume { .. }
+                    | team::Command::Compare(_)
+            }
     ) {
         halt::watch(&home)?;
     }
@@ -605,6 +626,9 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Talk { link } => sharing::talk(&link, cli.json),
         Cmd::Token { command } => coins::run(&home, &store, command, cli.json),
         Cmd::Registry { command } => registry::run(&home, command, cli.json),
+        Cmd::Projects(args) => projects::run(&home, args, cli.json, learn::now()?),
+        Cmd::Remote { command } => remote::run(&home, command, cli.json),
+        Cmd::Team { command } => team::run(&home, &store, command, cli.json),
         Cmd::Network => sharing::network(cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),

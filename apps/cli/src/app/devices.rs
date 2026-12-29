@@ -83,6 +83,11 @@ pub fn may(
         need = Need::Computer;
     }
     devices.allow(device, need, what, now)?;
+    // It would bring the notes of any project into the answer.
+    ensure!(
+        what != "send" || body["project"].is_null(),
+        "Start a chat in a project on the computer. Then it can go on from here."
+    );
     if what == "repair" {
         let folder = body["workspace"].as_str().unwrap_or_default();
         ensure!(
@@ -171,6 +176,12 @@ mod tests {
         assert!(matches!(step, LinkStep::Ready { .. }));
         assert_eq!(link.device(), Some(id));
         may(&home.0, id, "chats", &json!({}), &[], NOW).unwrap();
+        may(&home.0, id, "send", &json!({"question": "q"}), &[], NOW).unwrap();
+        let inside = json!({"question": "q", "project": "p"});
+        assert!(may(&home.0, id, "send", &inside, &[], NOW).is_err());
+        for closed in ["project-list", "devices", "remote-on", "token-launch", "token-ask", "token-key", "share-ask", "share-start"] {
+            assert!(may(&home.0, id, closed, &json!({}), &[], NOW).is_err());
+        }
 
         home.ask("devices-revoke", json!({"id": id})).unwrap();
         assert!(may(&home.0, id, "chats", &json!({}), &[], NOW).is_err());

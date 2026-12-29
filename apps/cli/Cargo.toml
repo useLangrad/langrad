@@ -27,6 +27,17 @@ learn = { path = "../../crates/learn" }
 media = { path = "../../crates/media" }
 share = { path = "../../crates/share" }
 tokens = { path = "../../crates/tokens" }
+teams = { path = "../../crates/teams" }
+workspace = { path = "../../crates/workspace" }
+sync = { path = "../../crates/sync" }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tungstenite = "0.29"
+webpki-roots = "1"
 tiny_http = "0.12"
 zeroize = "1"
 ureq = "3"
+
+[dev-dependencies]
+relay = { path = "../../services/relay" }
+rcgen = "0.13"
+tokio = { version = "1", features = ["rt-multi-thread"] }

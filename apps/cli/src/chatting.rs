@@ -14,6 +14,7 @@ use std::{
     ops::ControlFlow,
     path::{Path, PathBuf},
 };
+use workspace::Projects;
 
 #[derive(Args)]
 pub struct ChatArgs {
@@ -89,6 +90,8 @@ struct Session<'a> {
     chat: Chat,
     model: String,
     worker: String,
+    /// The project this saved chat belongs to
+    project: Option<String>,
     about: String,
     turns: Vec<Turn>,
     /// Number of the saved chat, once there is one
@@ -122,16 +125,18 @@ pub fn chat(home: &Path, store: &Store, a: &ChatArgs) -> Result<()> {
         let active = workers::active(home, &worker)?;
         (active.model, active.adapter)
     };
+    let project = project_of(home, a.resume)?;
     let about = if a.temporary || a.no_memory {
         String::new()
     } else {
-        about_user(home, &worker)?
+        about_user(home, &worker, project.as_deref())?
     };
     let mut s = Session {
         home,
         chat: open_chat(store, &model, a.device, a.context, adapter.as_deref())?,
         model,
         worker,
+        project,
         about,
         turns,
         saved: a.resume,
@@ -180,11 +185,20 @@ pub fn clean(text: &str) -> String {
         .collect()
 }
 
-pub fn about_user(home: &Path, worker: &str) -> Result<String> {
-    let notes: Vec<String> = Chats::open(home)?
-        .notes()?
+/// The project of a saved chat.
+pub fn project_of(home: &Path, chat: Option<i64>) -> Result<Option<String>> {
+    let Some(chat) = chat else { return Ok(None) };
+    let projects = Projects::open(home, learn::now()?)?;
+    projects.project_of_chat(&projects.here()?, chat)
+}
+
+/// What the user asked to remember, for a chat in this project or outside all
+/// of them. The notes of a project never reach another chat.
+pub fn about_user(home: &Path, worker: &str, project: Option<&str>) -> Result<String> {
+    let projects = Projects::open(home, learn::now()?)?;
+    let notes: Vec<String> = projects
+        .memory(&projects.here()?, project, worker)?
         .into_iter()
-        .filter(|n| n.worker.is_empty() || n.worker == worker)
         .map(|n| format!("- {}", n.text))
         .collect();
     if notes.is_empty() {
@@ -228,9 +242,17 @@ impl Session<'_> {
             "/correct" => self.correct(rest),
             "/remember" => {
                 ensure!(!self.temporary, "a temporary chat remembers nothing");
-                let id = Chats::open(self.home)?.remember(&self.worker, rest)?;
-                self.about = about_user(self.home, &self.worker)?;
-                println!("remembered; erase it with `langrad memory forget {id}`");
+                if let Some(project) = &self.project {
+                    let now = learn::now()?;
+                    let mut projects = Projects::open(self.home, now)?;
+                    let me = projects.here()?;
+                    projects.add_note(&me, project, &self.worker, rest, now)?;
+                    println!("remembered for the chats of this project");
+                } else {
+                    let id = Chats::open(self.home)?.remember(&self.worker, rest)?;
+                    println!("remembered; erase it with `langrad memory forget {id}`");
+                }
+                self.about = about_user(self.home, &self.worker, self.project.as_deref())?;
                 Ok(())
             }
             c if c.starts_with('/') => anyhow::bail!("unknown command {c}; type /help"),
@@ -418,4 +440,46 @@ pub fn memory(home: &Path, command: Memory, as_json: bool) -> Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use workspace::Kind;
+
+    #[test]
+    fn notes_of_a_project_stay_in_its_chats() {
+        let home = std::env::temp_dir().join(format!("langrad-notes-{}", std::process::id()));
+        let said = Exchange {
+            question: "q".into(),
+            answer: "a".into(),
+        };
+        let mut chats = Chats::open(&home).unwrap();
+        let inside = chats.start("", &said).unwrap();
+        let outside = chats.start("", &said).unwrap();
+        chats.remember("", "likes tea").unwrap();
+        chats.remember("ann", "only for ann").unwrap();
+        let mut p = Projects::open(&home, 1).unwrap();
+        let me = p.here().unwrap();
+        let one = p.create(&me, "One", "", 1).unwrap();
+        let two = p.create(&me, "Two", "", 1).unwrap();
+        p.add_note(&me, &one, "", "secret of one", 1).unwrap();
+        p.link(&me, &one, Kind::Chat, &inside.to_string(), 1)
+            .unwrap();
+        let about = |chat: Option<i64>| {
+            let project = project_of(&home, chat).unwrap();
+            about_user(&home, "", project.as_deref()).unwrap()
+        };
+        assert!(about(Some(inside)).contains("secret of one"));
+        assert!(about(Some(inside)).contains("likes tea"));
+        for chat in [Some(outside), None] {
+            assert!(about(chat).contains("likes tea"));
+            assert!(!about(chat).contains("secret"));
+            assert!(!about(chat).contains("only for ann"));
+        }
+        let other = about_user(&home, "", Some(&two)).unwrap();
+        assert!(!other.contains("secret"));
+        assert!(about_user(&home, "", Some("no such project")).is_err());
+        std::fs::remove_dir_all(&home).unwrap();
+    }
 }
