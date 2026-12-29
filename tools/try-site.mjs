@@ -13,7 +13,7 @@ const driver = {
 const child = spawn(driver[0], driver[1], { stdio: "ignore" });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ask = async (path, body, method = body ? "POST" : "GET") => {
-  const r = await fetch("http://127.0.0.1:4477" + path, { method, body: body && JSON.stringify(body) });
+  const r = await fetch("http://127.0.0.1:4477" + path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body && JSON.stringify(body) });
   const { value } = await r.json();
   if (!r.ok) throw new Error(`${value.error}: ${value.message}`);
   return value;
@@ -61,7 +61,7 @@ await check("server", async () => {
 await check("device", async () => {
   await run(`document.querySelector("#new").click(); document.querySelector('#models [data-place="device"]').click()`);
   // Either the download is offered, or the page says why it cannot be.
-  return (await until(`document.querySelector(".get h2, .get")?.innerText`, 20)).replace(/\n+/g, " | ").slice(0, 200);
+  return (await until(`(t => t && !t.startsWith("Looking") && t)(document.querySelector(".get")?.innerText)`, 20)).replace(/\n+/g, " | ").slice(0, 200);
 });
 await check("teach", async () => {
   await open("/teach/");
