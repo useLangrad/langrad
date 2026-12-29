@@ -984,3 +984,59 @@ Tout arrêter ? Langrad se ferme aussi sur l'ordinateur. Le travail ne peut êtr
 La connexion à votre ordinateur est terminée. Le travail lancé y continue ; regardez sous « État ».
 Très petit et se trompe souvent.
 Cette langue n’est pas prise en charge.
+Choisissez d'abord votre nom de créateur sur la page du marché.
+Les autres ne peuvent pas obtenir ce modèle, donc un assistant entraîné dessus ne peut pas être vendu.
+Essai en cours…
+Test en cours… {percent}%
+Un dossier sur cet ordinateur ou un modèle sur Hugging Face comme Qwen/Qwen3-0.6B
+Sa licence, si elle n'est pas sur sa page
+Ajouter votre propre modèle
+Seuls les modèles des types qwen2, qwen3 et llama fonctionnent ici. Chacun est essayé une fois avant de rester.
+Mesuré par son créateur : {after} questions générales justes sur {total}, {before} avant l'entraînement.
+Mesuré par un vérificateur : {after} questions générales justes sur {total}, {before} avant l'entraînement.
+Marché
+Trouvez des assistants entraînés par d'autres ou proposez un des vôtres. Un vérificateur teste d'abord chacun d'eux. Cela ne promet pas qu'il soit bon ou sûr pour votre travail.
+Adresse du marché
+Utiliser ce marché
+Connecté à {site}
+Ouvrir la page du marché
+Rien trouvé.
+Chercher des assistants
+Connecter cet ordinateur
+Autorisez-le sur la page qui s'est ouverte dans votre navigateur, si le code affiché est {code}.
+Ajouter à mes assistants
+Ajouté sous le nom {name}. Choisissez-le en haut de la fenêtre.
+Entraîné sur {name}
+Ce que les autres peuvent en faire
+Gratuit
+Coûte ${price}. Achetez-le sur la page du marché, puis ajoutez-le ici.
+Le modèle {name} est d'abord téléchargé : {size}, licence {license}.
+Vos licences
+Bloqué, car il n'est pas sûr
+Jusqu'au {date}
+Proposer un assistant
+En attente d'une vérification
+Sur le marché
+Retiré du marché
+Votre travail
+Gagné : ${paid} versés, ${ready} prêts, ${waiting} en attente.
+En attente de votre test
+Nom sur le marché, en minuscules
+Ce qu'il fait et comment vous l'avez testé
+Prix en dollars ; 0 signifie gratuit
+Durée d'une licence en jours ; vide signifie pour toujours
+Les autres peuvent aussi l'utiliser pour un travail payé
+Le tester et tout me montrer
+Le proposer
+Proposé. Les autres pourront l'obtenir après une vérification.
+Vous devez avoir le droit de vendre un travail basé sur {name}, licence {license}.
+Toute personne qui obtient cet assistant peut faire ressortir ce qu'il a appris. Lisez tout.
+Regardez bien : cela peut être personnel.
+Il a aussi appris de {n} corrections que vous avez effacées depuis. Entraînez-le de nouveau pour être sûr.
+Langrad ne sait pas tout ce dont cette version a appris. Vous devez le savoir.
+Une correction modifiée après l'entraînement est montrée telle qu'elle est maintenant, pas telle qu'elle a été apprise.
+Posez-lui aussi cette question, avec et sans ce qu'il a appris
+Le tester
+Sans : {text}
+Avec : {text}
+Autorisez-le ou refusez-le sur la page du marché.

@@ -984,3 +984,59 @@ Usimamishe kila kitu? Langrad kwenye kompyuta itafungwa pia. Kazi inaweza kuruhu
 Muunganisho na kompyuta yako umeisha. Kazi iliyoanzishwa inaendelea huko; angalia chini ya “Hali”.
 Ndogo sana na hukosea mara nyingi.
 Lugha hii haitumiki.
+Kwanza chagua jina lako la mtengenezaji kwenye ukurasa wa soko.
+Wengine hawawezi kupata modeli hii, kwa hiyo msaidizi aliyefunzwa nayo hawezi kuuzwa.
+Inajaribiwa…
+Inapimwa… {percent}%
+Folda kwenye kompyuta hii, au modeli kwenye Hugging Face kama Qwen/Qwen3-0.6B
+Leseni yake, kama haipo kwenye ukurasa wake
+Ongeza modeli yako mwenyewe
+Modeli za aina za qwen2, qwen3 na llama pekee ndizo hufanya kazi hapa. Kila moja hujaribiwa mara moja kabla ya kubaki.
+Imepimwa na mtengenezaji: maswali ya jumla {after} kati ya {total} ni sahihi, {before} kabla ya mafunzo.
+Imepimwa na mkaguzi: maswali ya jumla {after} kati ya {total} ni sahihi, {before} kabla ya mafunzo.
+Soko
+Tafuta wasaidizi waliofunzwa na wengine, au wasilisha wako. Mkaguzi hupima kila mmoja kwanza. Hiyo si ahadi kwamba ni mzuri au salama kwa kazi yako.
+Anwani ya soko
+Tumia soko hili
+Imeunganishwa na {site}
+Fungua ukurasa wa soko
+Hakuna kilichopatikana.
+Tafuta wasaidizi
+Unganisha kompyuta hii
+Iruhusu kwenye ukurasa uliofunguka katika kivinjari chako, ikiwa msimbo uliopo ni {code}.
+Ongeza kwa wasaidizi wangu
+Ameongezwa kama {name}. Mchague juu ya dirisha.
+Amefunzwa kwa {name}
+Wengine wanaruhusiwa kufanya nini naye
+Bure
+Gharama ni ${price}. Mnunue kwenye ukurasa wa soko, kisha umwongeze hapa.
+Modeli {name} hupakuliwa kwanza: {size}, leseni {license}.
+Leseni zako
+Amezuiwa kwa sababu si salama
+Hadi {date}
+Wasilisha msaidizi
+Anasubiri ukaguzi
+Yuko sokoni
+Ameondolewa sokoni
+Kazi yako
+Mapato: ${paid} yamelipwa, ${ready} yako tayari, ${waiting} yanasubiri.
+Wanasubiri upimaji wako
+Jina sokoni, kwa herufi ndogo
+Anafanya nini, na ulimpimaje
+Bei kwa dola; 0 ni bure
+Siku ambazo leseni hudumu; tupu maana yake ni milele
+Wengine wanaweza pia kumtumia kwa kazi ya malipo
+Mpime na unionyeshe kila kitu
+Wasilisha
+Amewasilishwa. Wengine wanaweza kumpata baada ya ukaguzi.
+Lazima uwe na ruhusa ya kuuza kazi inayotokana na {name}, leseni {license}.
+Yeyote anayempata msaidizi huyu anaweza kutoa alichojifunza. Soma yote.
+Angalia kwa makini: hii inaweza kuwa ya kibinafsi.
+Pia alijifunza kutoka kwa masahihisho {n} ambayo umeyafuta tangu wakati huo. Mfundishe tena ili kuwa na uhakika.
+Langrad haijui yote ambayo toleo hili lilijifunza. Ni lazima wewe ujue.
+Sahihisho ulilobadilisha baada ya mafunzo linaonyeshwa lilivyo sasa, si lilivyofunzwa.
+Muulize hili pia, akiwa na alichojifunza na bila hicho
+Mpime
+Bila: {text}
+Pamoja na: {text}
+Mruhusu au mkatae kwenye ukurasa wa soko.

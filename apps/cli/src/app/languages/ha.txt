@@ -984,3 +984,59 @@ A dakatar da komai? Langrad a kwamfutar ma zai rufe. A can kawai za a iya sake b
 Haɗin da kwamfutarka ya ƙare. Aikin da aka fara yana ci gaba a can; duba ƙarƙashin "Hali".
 Ƙarami ne sosai kuma yakan yi kuskure sau da yawa.
 Ba a tallafa wa wannan harshe ba.
+Da farko ka zaɓi sunanka na mai ƙirƙira a shafin kasuwa.
+Wasu ba za su iya samun wannan samfurin ba, don haka ba za a iya sayar da mataimakin da aka horar da shi ba.
+Ana gwada shi…
+Ana gwaji… {percent}%
+Babban fayil a wannan kwamfuta, ko samfuri a Hugging Face kamar Qwen/Qwen3-0.6B
+Lasisinsa, idan ba ya shafinsa
+Ƙara samfurinka
+Samfuran nau'in qwen2, qwen3 da llama kaɗai ke aiki a nan. Ana gwada kowanne sau ɗaya kafin ya zauna.
+Mai ƙirƙira ya auna: tambayoyi {after} cikin {total} na gaba ɗaya daidai, {before} kafin horo.
+Mai dubawa ya auna: tambayoyi {after} cikin {total} na gaba ɗaya daidai, {before} kafin horo.
+Kasuwa
+Nemo mataimakan da wasu suka horar, ko ka miƙa naka. Mai dubawa yana gwada kowanne da farko. Wannan ba alkawari ba ne cewa yana da kyau ko aminci ga aikinka.
+Adireshin kasuwa
+Yi amfani da wannan kasuwa
+An haɗa da {site}
+Buɗe shafin kasuwa
+Ba a sami komai ba.
+Nemi mataimaka
+Haɗa wannan kwamfuta
+Ka yarda a shafin da ya buɗe a burauzarka, idan lambar da ke can ita ce {code}.
+Ƙara cikin mataimakana
+An ƙara shi da sunan {name}. Zaɓe shi a saman taga.
+An horar da shi a kan {name}
+Abin da wasu za su iya yi da shi
+Kyauta
+Farashinsa ${price}. Saye shi a shafin kasuwa, sannan ka ƙara shi a nan.
+Ana fara sauke samfurin {name}: {size}, lasisi {license}.
+Lasisinka
+An toshe shi, domin ba shi da aminci
+Har zuwa {date}
+Miƙa mataimaki
+Yana jiran dubawa
+Yana kasuwa
+An cire shi daga kasuwa
+Aikinka
+Abin da ka samu: ${paid} an biya, ${ready} a shirye, ${waiting} ana jira.
+Yana jiran gwajinka
+Suna a kasuwa, da ƙananan haruffa
+Abin da yake yi, da yadda ka gwada shi
+Farashi da dala; 0 kyauta ne
+Kwanakin da lasisi ke ɗauka; idan babu komai, har abada ne
+Wasu za su iya amfani da shi don aikin da ake biya
+Gwada shi ka nuna mini komai
+Miƙa shi
+An miƙa shi. Wasu za su iya samunsa bayan dubawa.
+Dole ne ka sami izinin sayar da aikin da ya dogara da {name}, lasisi {license}.
+Duk wanda ya sami wannan mataimaki zai iya fito da abin da ya koya. Karanta duka.
+Duba da kyau: wannan na iya zama na sirri.
+Ya kuma koya daga gyare-gyare {n} da ka goge tun daga lokacin. Sake koya masa don tabbatarwa.
+Langrad bai san duk abin da wannan sigar ta koya daga gare shi ba. Dole ne kai ka sani.
+Gyaran da ka canza bayan horo ana nuna shi yadda yake yanzu, ba yadda aka koya ba.
+Yi masa wannan tambayar ma, da abin da ya koya da kuma ba tare da shi ba
+Gwada shi
+Ba tare da shi ba: {text}
+Tare da shi: {text}
+Ka yarda da shi ko ka ƙi shi a shafin kasuwa.

@@ -132,7 +132,8 @@ article.reply::before { content: ""; position: absolute; inset-block-start: 0; i
 #talk .intro h2 { font-size: clamp(1.75rem, 4vw, 2.375rem); letter-spacing: -.045em; line-height: 1.08; margin-bottom: 8px; }
 .intro p { color: #d2d2cf; margin: 0; max-width: 60ch; }
 .job { display: grid; gap: 6px; margin-bottom: 18px; }
-.told + .job { margin-top: 20px; }
+.told + .job, .acts + .job { margin-top: 20px; }
+#talk > div > h2 { margin-top: 26px; }
 .job label { font-size: 0.90625rem; font-weight: 550; }
 .job input { width: 100%; margin-bottom: 10px; }
 .job .check { font-weight: 450; }

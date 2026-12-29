@@ -984,3 +984,59 @@ Detener todo
 La conexión con tu ordenador ha terminado. El trabajo iniciado continúa allí; mira en «Estado».
 Muy pequeño y se equivoca a menudo.
 Este idioma no es compatible.
+Primero elige tu nombre de creador en la página del mercado.
+Otros no pueden obtener este modelo, así que un asistente entrenado con él no se puede vender.
+Probándolo…
+Probando… {percent}%
+Una carpeta de este ordenador o un modelo de Hugging Face como Qwen/Qwen3-0.6B
+Su licencia, si no está en su página
+Añade tu propio modelo
+Aquí solo funcionan modelos de los tipos qwen2, qwen3 y llama. Cada uno se prueba una vez antes de quedarse.
+Medido por su creador: {after} de {total} preguntas generales correctas, {before} antes del entrenamiento.
+Medido por un revisor: {after} de {total} preguntas generales correctas, {before} antes del entrenamiento.
+Mercado
+Encuentra asistentes que otros entrenaron o entrega uno tuyo. Un revisor prueba antes cada uno. Eso no promete que sea bueno o seguro para tu trabajo.
+Dirección del mercado
+Usar este mercado
+Conectado a {site}
+Abrir la página del mercado
+No se encontró nada.
+Buscar asistentes
+Conectar este ordenador
+Permítelo en la página que se abrió en tu navegador, si el código allí es {code}.
+Añadir a mis asistentes
+Añadido como {name}. Elígelo en la parte superior de la ventana.
+Entrenado con {name}
+Lo que otros pueden hacer con él
+Gratis
+Cuesta ${price}. Cómpralo en la página del mercado y añádelo después aquí.
+Primero se descarga el modelo {name}: {size}, licencia {license}.
+Tus licencias
+Bloqueado porque no es seguro
+Hasta el {date}
+Entregar un asistente
+Espera una revisión
+En el mercado
+Retirado del mercado
+Tu trabajo
+Ganado: ${paid} pagados, ${ready} listos, ${waiting} en espera.
+Esperan tu prueba
+Nombre en el mercado, en minúsculas
+Qué hace y cómo lo probaste
+Precio en dólares; 0 es gratis
+Días que dura una licencia; vacío significa para siempre
+Otros también pueden usarlo para trabajo pagado
+Probarlo y mostrarme todo
+Entregarlo
+Entregado. Otros podrán obtenerlo después de una revisión.
+Debes tener permiso para vender trabajo basado en {name}, licencia {license}.
+Cualquiera que obtenga este asistente puede sacar lo que aprendió. Léelo todo.
+Míralo bien: puede ser personal.
+También aprendió de {n} correcciones que has borrado desde entonces. Enséñale otra vez para estar seguro.
+Langrad no sabe todo de lo que aprendió esta versión. Tú debes saberlo.
+Una corrección que cambiaste después del entrenamiento se muestra como es ahora, no como se aprendió.
+Pregúntale también esto, con y sin lo que aprendió
+Probarlo
+Sin: {text}
+Con: {text}
+Permítelo o recházalo en la página del mercado.

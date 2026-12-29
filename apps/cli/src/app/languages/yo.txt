@@ -984,3 +984,59 @@ Dá gbogbo rẹ̀ dúró
 Ìsopọ̀ mọ́ kọ̀ǹpútà rẹ ti parí. Iṣẹ́ tí a ti bẹ̀rẹ̀ ń lọ lọ́wọ́ níbẹ̀; wo abẹ́ “Ipò”.
 Ó kéré gan-an, ó sì máa ń ṣàṣìṣe lọ́pọ̀ ìgbà.
 A kò ṣe àtìlẹ́yìn fún èdè yìí.
+Kọ́kọ́ yan orúkọ rẹ gẹ́gẹ́ bí olùṣẹ̀dá ní ojú ìwé ọjà.
+Àwọn mìíràn kò lè rí àwòṣe yìí gbà, nítorí náà a kò lè ta olùrànlọ́wọ́ tí a fi kọ́.
+A ń dán an wò…
+A ń ṣe ìdánwò… {percent}%
+Àpò fáìlì kan lórí kọ̀ǹpútà yìí, tàbí àwòṣe kan ní Hugging Face bíi Qwen/Qwen3-0.6B
+Ìwé àṣẹ rẹ̀, bí kò bá sí ní ojú ìwé rẹ̀
+Fi àwòṣe tìrẹ kún un
+Àwòṣe irú qwen2, qwen3 àti llama nìkan ló ń ṣiṣẹ́ níbí. A ń dán ọ̀kọ̀ọ̀kan wò lẹ́ẹ̀kan kí ó tó dúró.
+Olùṣẹ̀dá rẹ̀ wọ̀n ọ́n: ìbéèrè gbogbogbò {after} nínú {total} tọ̀nà, {before} ṣáájú ẹ̀kọ́.
+Olùyẹ̀wò kan wọ̀n ọ́n: ìbéèrè gbogbogbò {after} nínú {total} tọ̀nà, {before} ṣáájú ẹ̀kọ́.
+Ọjà
+Wá àwọn olùrànlọ́wọ́ tí àwọn mìíràn kọ́, tàbí fi ọ̀kan tìrẹ sílẹ̀. Olùyẹ̀wò kan ń kọ́kọ́ dán ọ̀kọ̀ọ̀kan wò. Èyí kì í ṣe ìlérí pé ó dára tàbí pé ó láàbò fún iṣẹ́ rẹ.
+Àdírẹ́sì ọjà
+Lo ọjà yìí
+A ti so ó pọ̀ mọ́ {site}
+Ṣí ojú ìwé ọjà
+A kò rí nǹkan kan.
+Wá àwọn olùrànlọ́wọ́
+So kọ̀ǹpútà yìí pọ̀
+Gbà á láàyè ní ojú ìwé tó ṣí nínú aṣàwákiri rẹ, bí kóòdù tó wà níbẹ̀ bá jẹ́ {code}.
+Fi kún àwọn olùrànlọ́wọ́ mi
+A ti fi kún un gẹ́gẹ́ bí {name}. Yàn án ní òkè fèrèsé.
+A kọ́ ọ lórí {name}
+Ohun tí àwọn mìíràn lè fi ṣe
+Ọ̀fẹ́
+Iye rẹ̀ jẹ́ ${price}. Rà á ní ojú ìwé ọjà, lẹ́yìn náà fi kún un níbí.
+A ó kọ́kọ́ gba àwòṣe {name}: {size}, ìwé àṣẹ {license}.
+Àwọn ìwé àṣẹ rẹ
+A ti dí i, nítorí pé kò láàbò
+Títí di {date}
+Fi olùrànlọ́wọ́ kan sílẹ̀
+Ó ń dúró de àyẹ̀wò
+Ó wà lọ́jà
+A ti mú un kúrò lọ́jà
+Iṣẹ́ rẹ
+Owó tí o rí: ${paid} ti san, ${ready} ti ṣetán, ${waiting} ń dúró.
+Ó ń dúró de ìdánwò rẹ
+Orúkọ lọ́jà, ní lẹ́tà kékeré
+Ohun tí ó ń ṣe, àti bí o ṣe dán an wò
+Iye owó ní dọ́là; 0 jẹ́ ọ̀fẹ́
+Ọjọ́ tí ìwé àṣẹ kan ń pẹ́; òfìfo túmọ̀ sí títí láé
+Àwọn mìíràn tún lè lò ó fún iṣẹ́ tí a ń san owó fún
+Dán an wò kí o sì fi gbogbo rẹ̀ hàn mí
+Fi í sílẹ̀
+A ti fi í sílẹ̀. Àwọn mìíràn lè rí i gbà lẹ́yìn àyẹ̀wò.
+O gbọ́dọ̀ ní ẹ̀tọ́ láti ta iṣẹ́ tó dá lórí {name}, ìwé àṣẹ {license}.
+Ẹnikẹ́ni tó bá gba olùrànlọ́wọ́ yìí lè mú ohun tó kọ́ jáde. Ka gbogbo rẹ̀.
+Wò ó dáadáa: èyí lè jẹ́ ohun ti ara ẹni.
+Ó tún kẹ́kọ̀ọ́ láti inú àtúnṣe {n} tí o ti pa rẹ́ láti ìgbà náà. Tún kọ́ ọ kí ó lè dá ọ lójú.
+Langrad kò mọ gbogbo ohun tí ẹ̀yà yìí ti kẹ́kọ̀ọ́. Ìwọ gbọ́dọ̀ mọ̀ ọ́n.
+Àtúnṣe tí o yí padà lẹ́yìn ẹ̀kọ́ ni a fi hàn bí ó ti rí báyìí, kì í ṣe bí a ti kọ́ ọ.
+Béèrè èyí náà lọ́wọ́ rẹ̀, pẹ̀lú ohun tó kọ́ àti láìsí i
+Dán an wò
+Láìsí i: {text}
+Pẹ̀lú rẹ̀: {text}
+Gbà á láàyè tàbí kọ̀ ọ́ ní ojú ìwé ọjà.

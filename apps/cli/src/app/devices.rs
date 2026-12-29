@@ -188,6 +188,11 @@ mod tests {
             "token-key",
             "share-ask",
             "share-start",
+            "model-add",
+            "market-get",
+            "market-connect",
+            "market-look",
+            "market-publish",
         ] {
             assert!(may(&home.0, id, closed, &json!({}), &[], NOW).is_err());
         }

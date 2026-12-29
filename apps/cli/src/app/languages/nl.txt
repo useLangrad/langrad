@@ -984,3 +984,59 @@ Alles stoppen? Langrad op de computer sluit ook. Werk kan alleen daar weer worde
 De verbinding met je computer is verbroken. Gestart werk gaat daar door; kijk onder ‘Status’.
 Heel klein en vaak fout.
 Deze taal wordt niet ondersteund.
+Kies eerst je naam als maker op de pagina van de markt.
+Anderen kunnen dit model niet krijgen, dus een medewerker die erop getraind is, kan niet worden verkocht.
+Wordt geprobeerd…
+Wordt getest… {percent}%
+Een map op deze computer of een model op Hugging Face zoals Qwen/Qwen3-0.6B
+De licentie, als die niet op de pagina staat
+Je eigen model toevoegen
+Hier werken alleen modellen van de soorten qwen2, qwen3 en llama. Elk model wordt één keer geprobeerd voordat het blijft.
+Gemeten door de maker: {after} van {total} algemene vragen goed, {before} voor de training.
+Gemeten door een beoordelaar: {after} van {total} algemene vragen goed, {before} voor de training.
+Markt
+Vind medewerkers die anderen hebben getraind, of lever er zelf een in. Een beoordelaar test ze eerst. Dat belooft niet dat hij goed of veilig is voor jouw werk.
+Adres van de markt
+Deze markt gebruiken
+Verbonden met {site}
+Pagina van de markt openen
+Niets gevonden.
+Medewerkers zoeken
+Deze computer verbinden
+Sta het toe op de pagina die in je browser is geopend, als de code daar {code} is.
+Toevoegen aan mijn medewerkers
+Toegevoegd als {name}. Kies hem boven in het venster.
+Getraind op {name}
+Wat anderen ermee mogen doen
+Gratis
+Kost ${price}. Koop hem op de pagina van de markt en voeg hem daarna hier toe.
+Eerst wordt het model {name} gedownload: {size}, licentie {license}.
+Je licenties
+Geblokkeerd, omdat hij niet veilig is
+Tot {date}
+Een medewerker inleveren
+Wacht op een beoordeling
+Op de markt
+Van de markt gehaald
+Jouw werk
+Verdiend: ${paid} uitbetaald, ${ready} klaar, ${waiting} in wachttijd.
+Wacht op jouw test
+Naam op de markt, in kleine letters
+Wat hij doet en hoe je hem hebt getest
+Prijs in dollar; 0 is gratis
+Dagen dat een licentie geldt; leeg betekent voor altijd
+Anderen mogen hem ook voor betaald werk gebruiken
+Testen en mij alles laten zien
+Inleveren
+Ingeleverd. Anderen kunnen hem na een beoordeling krijgen.
+Je moet werk mogen verkopen dat op {name} is gebaseerd, licentie {license}.
+Iedereen die deze medewerker krijgt, kan naar boven halen wat hij heeft geleerd. Lees alles.
+Kijk goed: dit kan persoonlijk zijn.
+Hij heeft ook geleerd van {n} correcties die je sindsdien hebt gewist. Leer het hem opnieuw om zeker te zijn.
+Langrad weet niet alles waarvan deze versie heeft geleerd. Jij moet dat weten.
+Een correctie die je na de training hebt veranderd, wordt getoond zoals die nu is, niet zoals die is geleerd.
+Vraag hem ook dit, met en zonder wat hij heeft geleerd
+Testen
+Zonder: {text}
+Met: {text}
+Sta hem toe of weiger hem op de pagina van de markt.

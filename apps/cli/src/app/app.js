@@ -59,6 +59,8 @@ const known = [
   [/^the question is \d+ tokens/, () => t("The message is too long for this model.")],
   [/^this is not a key of Pons/, () => t("This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.")],
   [/^nothing was launched/, () => t("The ticker does not match. Nothing was launched.")],
+  [/^choose your name as a creator/, () => t("Choose your name as a creator on the market's page first.")],
+  [/^others cannot get the model/, () => t("Others cannot get this model, so a worker trained on it cannot be sold.")],
   [/^the public list takes no links/, () => t("The public list takes no links, and no name that contains Langrad.")],
   [/^there is no registry of workers/, () => t("There is no registry of workers at this address.")],
   [/^nothing was signed within/, () => t("Nothing was signed within 15 minutes. Nothing was registered.")],
@@ -171,7 +173,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let place = "";        // "projects", "pictures", "workers", "models", "share", "crypto" or "tokens" when that page is on screen
+let place = "";        // "projects", "pictures", "workers", "models", "share", "market", "crypto" or "tokens" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -224,7 +226,7 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "pictures", "workers", "models", "share", "crypto", "tokens"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "pictures", "workers", "models", "share", "market", "crypto", "tokens"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
 }
 
@@ -1190,7 +1192,242 @@ async function drawModels() {
   $("talk").replaceChildren(
     el("div", { className: "intro" }, el("h2", { textContent: t("Models") }),
       el("p", { textContent: t("Download one or more. Each runs on this computer, also without internet. Choose one at the top of the window.") })),
-    ...models.map((m) => modelCard(m, redraw)));
+    ...models.map((m) => modelCard(m, redraw)), ownModel());
+}
+
+// A button for long work that shows how far it is and can be stopped. `body`
+// is asked when it starts; `done` gets the last message.
+function longWork(name, path, body, done, { quiet = false, about = "" } = {}) {
+  const go = el("button", { type: "button", className: quiet ? "quiet" : "" }), told = said(""), bar = el("progress", { max: 100, value: 0 });
+  told.hidden = bar.hidden = true;
+  told.setAttribute("role", "status");
+  label(go, name, about);
+  const steps = { trying: () => t("Trying it…"), base: (x) => `${t("Download")}: ${x.base}`, percent: (x) => `${x.percent}%`, testing: (x) => t("Testing… {percent}%", { percent: x.testing }) };
+  go.onclick = async () => {
+    if (go.textContent === t("Stop")) return void call("stop");
+    if (busy) return;
+    const wanted = body();
+    if (!wanted) return;
+    working(true);
+    label(go, t("Stop"), about);
+    told.className = "told";
+    told.textContent = t("Loading…");
+    told.hidden = bar.hidden = false;
+    bar.ariaLabel = name;
+    let last = null;
+    try {
+      await stream(path, wanted, (messages) => {
+        for (const x of messages) {
+          const step = Object.keys(steps).find((k) => k in x);
+          if (step) told.textContent = steps[step](x);
+          bar.value = x.percent ?? x.testing ?? bar.value;
+          if (x.done || x.error) last = x;
+        }
+      });
+    } catch (err) { last = { error: err.message }; }
+    working(false);
+    bar.hidden = true;
+    label(go, name, about);
+    told.textContent = last?.done ? "" : last?.error === "stopped" ? t("Stopped") : plain(last?.error) || t("The connection ended before the work was done.");
+    told.hidden = !!last?.done;
+    told.classList.toggle("wrong", !last?.done && last?.error !== "stopped");
+    if (last?.done) await done(last);
+    else say(told.textContent);
+  };
+  return [el("div", { className: "acts" }, go), told, bar];
+}
+
+function ownModel() {
+  const from = el("input", { dir: "ltr", spellcheck: false }), licence = el("input", { dir: "ltr", spellcheck: false, maxLength: 100 });
+  const told = el("div", { role: "status" });
+  const form = el("form", { className: "job", onsubmit: (e) => e.preventDefault() },
+    ...field("own-from", t("A folder on this computer, or a model on Hugging Face such as Qwen/Qwen3-0.6B"), from),
+    ...field("own-licence", t("Its licence, if it is not on its page"), licence),
+    ...longWork(t("Add"), "model-add", () => from.value.trim() && { from: from.value, license: licence.value }, async (r) => {
+      await fillWho();
+      if (place !== "models") return;
+      await drawModels();
+      goTo(r.name);
+      if (!r.public) $("talk").querySelector(`[aria-label="${r.name}"]`)?.append(said(t("Others cannot get this model, so a worker trained on it cannot be sold.")));
+      say(`${r.name}: ${t("Installed")}`);
+    }), told);
+  return el("section", {}, el("h2", { textContent: t("Add your own model") }), said(t("Only models of the types qwen2, qwen3 and llama run here. Each is tried once before it stays.")), form);
+}
+
+// ---- the market for trained workers
+
+const tested = (x, who) => said(who === "creator"
+  ? t("Its creator measured: {after} of {total} general questions right, {before} before it was trained.", x)
+  : t("A reviewer measured: {after} of {total} general questions right, {before} before it was trained.", x));
+const day = (seconds) => new Date(seconds * 1000).toLocaleDateString(language, { dateStyle: "medium" });
+const money = (millionths) => number(millionths / 1e6, 2);
+
+async function showMarket() {
+  if (busy) return;
+  enter("market", t("Market"));
+  $("talk").replaceChildren(glass());
+  await drawMarket();
+  $("talk").scrollTop = 0;
+  chats();
+}
+
+async function drawMarket() {
+  const status = await get("market-status");
+  if (place !== "market") return;
+  const intro = el("div", { className: "intro" }, el("h2", { textContent: t("Market") }),
+    el("p", { textContent: t("Find workers that others trained, or hand in one of yours. A reviewer tests each one first. That is no promise that it is good or safe for your work.") }));
+  const at = el("input", { dir: "ltr", type: "url", required: true, placeholder: "https://", value: status.site });
+  const told = el("div", { role: "alert" });
+  const choose = el("form", { className: "job", hidden: status.connected }, ...field("market-site", t("Address of the market"), at), el("button", { className: "quiet", textContent: t("Use this market") }), told);
+  choose.onsubmit = async (e) => {
+    e.preventDefault();
+    told.replaceChildren();
+    try { await get("market-use", { site: at.value }); await drawMarket(); } catch (err) { told.replaceChildren(wrong(err.message)); }
+  };
+  const rest = el("div");
+  $("talk").replaceChildren(intro, choose, rest);
+  if (!status.site) return;
+  const redraw = async () => { if (place === "market") await drawMarket(); };
+  const state = said(status.connected ? t("Connected to {site}", { site: status.site }) : "");
+  state.setAttribute("role", "status");
+  const bar = el("div", { className: "acts" });
+  if (status.connected) bar.append(action(t("Disconnect"), "market-disconnect", {}, redraw, { sure: t("Disconnect") + "?" }));
+  else bar.append(connecting(state, redraw));
+  bar.append(action(t("Open the market's page"), "market-open", {}, (b) => { b.disabled = false; }));
+  rest.append(state, bar);
+  const found = el("div"), words = el("input", { dir: "auto", type: "search", maxLength: 60 });
+  const look = async () => {
+    found.replaceChildren(glass());
+    try {
+      const all = await get("market-search", { words: words.value.trim() });
+      found.replaceChildren(...(all.length ? all.map((w) => offerCard(w, status.connected)) : [said(t("Nothing found."))]));
+    } catch (err) { found.replaceChildren(wrong(err.message)); }
+  };
+  rest.append(el("form", { className: "job", onsubmit: (e) => { e.preventDefault(); look(); } }, ...field("market-words", t("Look for workers"), words), el("button", { textContent: t("Look") })), found);
+  look();
+  if (!status.connected) return;
+  const own = el("div");
+  own.append(glass());
+  rest.append(own);
+  try {
+    const [me, workers] = await Promise.all([get("market-me"), get("workers")]);
+    if (place !== "market") return;
+    own.replaceChildren(...myMarket(me, workers, redraw));
+  } catch (err) { own.replaceChildren(wrong(err.message)); }
+}
+
+// The person allows it on the market's page; this one asks until then.
+function connecting(state, after) {
+  const b = el("button", { type: "button", textContent: t("Connect this computer") });
+  b.onclick = async () => {
+    b.disabled = true;
+    state.className = "told";
+    try {
+      const { code } = await get("market-connect");
+      state.className = "told look";
+      state.textContent = t("Allow it on the page that opened in your browser, if the code there is {code}.", { code });
+      let done = false;
+      await follow("market", async () => !(done = !state.isConnected || (await get("market-wait")).connected));
+      if (done && state.isConnected) return void (await after());
+    } catch (err) {
+      state.className = "told wrong";
+      state.textContent = err.message;
+    }
+    b.disabled = false;
+  };
+  return b;
+}
+
+function getButton(id, version, before) {
+  return longWork(t("Add to my workers"), "market-get", () => ({ id }), async (r) => {
+    await fillWho();
+    before.replaceChildren(said(t("Added as {name}. Choose it at the top of the window.", { name: r.worker }), true));
+    say(before.textContent);
+  }, { about: id });
+}
+
+function offerCard(w, connected) {
+  const offers = w.offers || [], free = offers.some((o) => o.price === 0 && o.kind !== "api"), paid = offers.find((o) => o.price > 0);
+  const card = el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), el("p", { dir: "auto", textContent: w.about }));
+  if (w.base) card.append(said(t("Trained on {name}", { name: `${w.base.name} (${w.base.license}, ${amount(w.base.bytes)})` })));
+  if (w.tests) card.append(tested(w.tests, "creator"));
+  if (w.checked) card.append(tested(w.checked, "reviewer"));
+  card.append(el("details", {}, el("summary", { textContent: t("What others may do with it") }), el("p", { dir: "auto", textContent: w.terms })));
+  if (free) card.append(said(t("Free")));
+  else if (paid) card.append(said(t("Costs ${price}. Buy it on the market's page, then add it here.", { price: money(paid.price) })));
+  if (!connected || !free) return card;
+  const before = el("div");
+  card.append(...getButton(w.id, w.version, before), before);
+  get("market-needs", { version: w.version }).then(({ missing: m }) => {
+    if (m) before.append(said(t("The model {name} is downloaded first: {size}, licence {license}.", { name: m.name, size: amount(m.bytes), license: m.license })));
+  }).catch((err) => before.append(wrong(err.message)));
+  return card;
+}
+
+function myMarket(me, workers, redraw) {
+  const parts = [];
+  if (me.licences.length) parts.push(el("h2", { textContent: t("Your licences") }), ...me.licences.map((l) => {
+    const ended = l.until && l.until * 1000 < Date.now(), blocked = l.state === "blocked";
+    const card = el("article", { className: "change", ariaLabel: l.worker }, el("h3", { dir: "auto", textContent: l.worker }));
+    if (blocked) card.append(said(t("Blocked, because it is not safe"), true));
+    else if (ended) card.append(said(t("Ended")));
+    else if (l.until) card.append(said(t("Until {date}", { date: day(l.until) })));
+    if (blocked || ended || l.kind === "api") return card;
+    const before = el("div");
+    card.append(...getButton(l.worker, l.version, before), before);
+    return card;
+  }));
+  parts.push(el("h2", { textContent: t("Hand in a worker") }), handIn(workers.filter((w) => w.using), redraw));
+  const states = { review: t("Waiting for a review"), active: t("On the market"), rejected: t("Refused"), withdrawn: t("Taken off the market"), blocked: t("Blocked") };
+  if (me.work.length) parts.push(el("h2", { textContent: t("Your work") }), said(t("Earned: ${paid} paid out, ${ready} ready, ${waiting} waiting.", { paid: money(me.earned.paid), ready: money(me.earned.ready), waiting: money(me.earned.waiting) })),
+    ...me.work.map((w) => el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), said([states[w.state] || w.state, w.note].filter(Boolean).join(" · ")))));
+  if (me.queue.length) parts.push(el("h2", { textContent: t("Waiting for your test") }), ...me.queue.map(queueCard));
+  return parts;
+}
+
+function handIn(workers, redraw) {
+  if (!workers.length) return said(t("No worker has a trained version yet."));
+  const worker = el("select", {}, ...workers.map((w) => el("option", { value: w.name, textContent: `${w.name} · ${w.model}` })));
+  const name = el("input", { dir: "ltr", required: true, minLength: 2, maxLength: 40, pattern: "[a-z0-9\\-]+", spellcheck: false });
+  const about = el("textarea", { dir: "auto", required: true, maxLength: 4000 }), terms = el("textarea", { dir: "auto", required: true, maxLength: 20000 });
+  const price = el("input", { dir: "ltr", required: true, value: "0", inputMode: "decimal", pattern: "[0-9]{1,6}(\\.[0-9]{1,2})?" });
+  const days = el("input", { dir: "ltr", type: "number", min: 1, max: 3660 }), paid = el("input", { type: "checkbox" });
+  const sure = el("div"), box = el("div");
+  const form = el("form", { className: "job", onsubmit: (e) => e.preventDefault() }, ...field("sell-worker", t("Worker"), worker), ...field("sell-name", t("Name on the market, in small letters"), name),
+    ...field("sell-about", t("What it does, and how you tested it"), about), ...field("sell-terms", t("What others may do with it"), terms),
+    ...field("sell-price", t("Price in dollars; 0 is free"), price), ...field("sell-days", t("Days a licence lasts; empty means for ever"), days),
+    el("label", { className: "check" }, paid, t("Others may also use it for paid work")),
+    ...longWork(t("Test it and show me everything"), "market-look", () => form.reportValidity() && { worker: worker.value, name: name.value, about: about.value, terms: terms.value, price: price.value, days: Number(days.value) || null, commercial: paid.checked },
+      ({ ready: r, approval }) => {
+        const back = () => { sure.replaceChildren(); form.hidden = false; form.querySelector("button").focus(); };
+        const go = action(t("Hand it in"), "market-publish", { approval }, async () => { await redraw(); say(t("Handed in. Others can get it after a review.")); }, { quiet: false });
+        const card = el("article", { className: "change", ariaLabel: r.wanted.name }, el("h3", { textContent: `${r.wanted.worker} → ${r.wanted.name}` }), said(r.site), ...(r.note ? [said(r.note, true)] : []), tested(r.tests, "creator"),
+          said(t("You must be allowed to sell work based on {name}, licence {license}.", { name: r.base.name, license: r.base.license }), true),
+          said(t("Everybody who gets this worker can bring out what it learned. Read all of it."), true),
+          ...r.lessons.map((l) => el("div", { className: "reply" }, ...(l.look ? [said(t("Look closely: this may be personal."), true)] : []), el("p", { dir: "auto", textContent: l.question }), el("p", { dir: "auto", textContent: l.answer }))));
+        if (r.forgotten) card.append(said(t("It also learned from {n} corrections that you have forgotten since. Teach it again to be sure.", { n: r.forgotten }), true));
+        if (r.unknown) card.append(said(t("Langrad does not know everything this version learned from. You must know it."), true));
+        card.append(said(t("A correction you changed after the training is shown as it is now, not as it was learned.")),
+          el("div", { className: "acts" }, go, el("button", { type: "button", className: "quiet", textContent: t("Back"), onclick: back })));
+        sure.replaceChildren(card);
+        form.hidden = true;
+        card.scrollIntoView({ block: "start" });
+        card.querySelector(".acts .quiet").focus();
+      }));
+  box.append(form, sure);
+  return box;
+}
+
+function queueCard(w) {
+  const ask = el("input", { dir: "auto", maxLength: 1000 }), told = el("div", { role: "status" });
+  const card = el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), el("p", { dir: "auto", textContent: w.about }));
+  if (w.tests) card.append(tested(w.tests, "creator"));
+  card.append(el("div", { className: "job" }, ...field("ask-" + w.version, t("Ask it this too, with and without what it learned"), ask)),
+    ...longWork(t("Test it"), "market-check", () => ({ version: w.version, ask: ask.value }), (r) => {
+      told.replaceChildren(tested(r.tests, "reviewer"), ...r.answers.flatMap((a) => [said(t("Without: {text}", { text: a.without })), said(t("With: {text}", { text: a.with }))]),
+        said(t("Allow or refuse it on the market's page."), true));
+    }, { about: w.id }), told);
+  return card;
 }
 
 // ---- public addresses on the chain
@@ -1686,6 +1923,7 @@ $("dictate").onclick = dictate;
 $("projects").onclick = () => page(showProjects);
 $("crypto").onclick = () => page(showWatch);
 $("share").onclick = () => page(showShare);
+$("market").onclick = () => page(showMarket);
 $("tokens").onclick = () => page(showTokens);
 // The newer pages take the key from this tab, so it is never in an address.
 for (const name of ["room", "learning", "devices"]) {

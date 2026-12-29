@@ -984,3 +984,59 @@ Alles anhalten? Auch Langrad auf dem Computer wird geschlossen. Arbeit kann nur 
 Die Verbindung zu deinem Computer ist beendet. Begonnene Arbeit geht dort weiter; sieh unter „Status“ nach.
 Sehr klein und oft falsch.
 Diese Sprache wird nicht unterstützt.
+Wähle zuerst auf der Seite des Markts deinen Namen als Ersteller.
+Andere können dieses Modell nicht bekommen, deshalb kann ein damit trainierter Mitarbeiter nicht verkauft werden.
+Wird ausprobiert…
+Wird getestet… {percent}%
+Ein Ordner auf diesem Computer oder ein Modell bei Hugging Face wie Qwen/Qwen3-0.6B
+Seine Lizenz, falls sie nicht auf seiner Seite steht
+Eigenes Modell hinzufügen
+Hier laufen nur Modelle der Arten qwen2, qwen3 und llama. Jedes wird einmal ausprobiert, bevor es bleibt.
+Vom Ersteller gemessen: {after} von {total} allgemeinen Fragen richtig, {before} vor dem Training.
+Von einem Prüfer gemessen: {after} von {total} allgemeinen Fragen richtig, {before} vor dem Training.
+Markt
+Finde Mitarbeiter, die andere trainiert haben, oder reiche einen eigenen ein. Ein Prüfer testet jeden zuerst. Das ist kein Versprechen, dass er für deine Arbeit gut oder sicher ist.
+Adresse des Markts
+Diesen Markt verwenden
+Verbunden mit {site}
+Seite des Markts öffnen
+Nichts gefunden.
+Mitarbeiter suchen
+Diesen Computer verbinden
+Erlaube es auf der Seite, die sich in deinem Browser geöffnet hat, wenn der Code dort {code} ist.
+Zu meinen Mitarbeitern hinzufügen
+Hinzugefügt als {name}. Wähle ihn oben im Fenster aus.
+Trainiert auf {name}
+Was andere damit tun dürfen
+Kostenlos
+Kostet ${price}. Kaufe ihn auf der Seite des Markts und füge ihn dann hier hinzu.
+Zuerst wird das Modell {name} heruntergeladen: {size}, Lizenz {license}.
+Deine Lizenzen
+Gesperrt, weil er nicht sicher ist
+Bis {date}
+Einen Mitarbeiter einreichen
+Wartet auf eine Prüfung
+Auf dem Markt
+Vom Markt genommen
+Deine Arbeit
+Verdient: ${paid} ausgezahlt, ${ready} bereit, ${waiting} in Wartezeit.
+Wartet auf deinen Test
+Name auf dem Markt, in Kleinbuchstaben
+Was er kann und wie du ihn getestet hast
+Preis in Dollar; 0 ist kostenlos
+Tage, die eine Lizenz gilt; leer heißt für immer
+Andere dürfen ihn auch für bezahlte Arbeit verwenden
+Testen und mir alles zeigen
+Einreichen
+Eingereicht. Andere können ihn nach einer Prüfung bekommen.
+Du musst Arbeit verkaufen dürfen, die auf {name} beruht, Lizenz {license}.
+Jeder, der diesen Mitarbeiter bekommt, kann hervorholen, was er gelernt hat. Lies alles.
+Schau genau hin: Das könnte persönlich sein.
+Er hat auch aus {n} Korrekturen gelernt, die du seitdem vergessen lassen hast. Lehre ihn neu, um sicher zu sein.
+Langrad weiß nicht alles, woraus diese Version gelernt hat. Du musst es wissen.
+Eine Korrektur, die du nach dem Training geändert hast, wird so gezeigt, wie sie jetzt ist, nicht wie sie gelernt wurde.
+Frage ihn auch das, mit und ohne das Gelernte
+Testen
+Ohne: {text}
+Mit: {text}
+Erlaube ihn oder lehne ihn ab, auf der Seite des Markts.

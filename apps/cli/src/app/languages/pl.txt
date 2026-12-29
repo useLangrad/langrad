@@ -984,3 +984,59 @@ Zatrzymać wszystko? Langrad na komputerze też się zamknie. Tylko tam można p
 Połączenie z twoim komputerem zostało zakończone. Rozpoczęta praca trwa tam dalej; sprawdź w części „Stan”.
 Bardzo mały i często się myli.
 Ten język nie jest obsługiwany.
+Najpierw wybierz swoją nazwę twórcy na stronie rynku.
+Inni nie mogą dostać tego modelu, więc wytrenowanego na nim asystenta nie można sprzedać.
+Wypróbowywanie…
+Testowanie… {percent}%
+Folder na tym komputerze lub model z Hugging Face, na przykład Qwen/Qwen3-0.6B
+Jego licencja, jeśli nie ma jej na jego stronie
+Dodaj własny model
+Działają tu tylko modele typów qwen2, qwen3 i llama. Każdy jest raz wypróbowany, zanim zostanie.
+Zmierzone przez twórcę: {after} z {total} pytań ogólnych dobrze, {before} przed treningiem.
+Zmierzone przez recenzenta: {after} z {total} pytań ogólnych dobrze, {before} przed treningiem.
+Rynek
+Znajdź asystentów wytrenowanych przez innych albo zgłoś własnego. Recenzent najpierw testuje każdego. To nie obietnica, że jest dobry lub bezpieczny do twojej pracy.
+Adres rynku
+Używaj tego rynku
+Połączono z {site}
+Otwórz stronę rynku
+Nic nie znaleziono.
+Szukaj asystentów
+Połącz ten komputer
+Zezwól na to na stronie, która otworzyła się w przeglądarce, jeśli kod jest tam {code}.
+Dodaj do moich asystentów
+Dodano jako {name}. Wybierz go u góry okna.
+Wytrenowany na {name}
+Co inni mogą z nim robić
+Za darmo
+Kosztuje ${price}. Kup go na stronie rynku, a potem dodaj tutaj.
+Najpierw zostanie pobrany model {name}: {size}, licencja {license}.
+Twoje licencje
+Zablokowany, bo nie jest bezpieczny
+Do {date}
+Zgłoś asystenta
+Czeka na recenzję
+Na rynku
+Zdjęty z rynku
+Twoja praca
+Zarobione: ${paid} wypłacone, ${ready} gotowe, ${waiting} oczekujące.
+Czeka na twój test
+Nazwa na rynku, małymi literami
+Co robi i jak go przetestowano
+Cena w dolarach; 0 oznacza za darmo
+Liczba dni ważności licencji; puste oznacza na zawsze
+Inni mogą używać go także do płatnej pracy
+Przetestuj i pokaż mi wszystko
+Zgłoś
+Zgłoszono. Inni mogą go dostać po recenzji.
+Musisz mieć prawo sprzedawać pracę opartą na {name}, licencja {license}.
+Każdy, kto dostanie tego asystenta, może wydobyć to, czego się nauczył. Przeczytaj wszystko.
+Przyjrzyj się: to może być coś osobistego.
+Uczył się też z {n} poprawek, które od tego czasu usunięto. Naucz go ponownie, aby mieć pewność.
+Langrad nie wie wszystkiego, z czego uczyła się ta wersja. Ty musisz to wiedzieć.
+Poprawka zmieniona po treningu jest pokazana tak, jak wygląda teraz, a nie tak, jak została wyuczona.
+Zapytaj go też o to, z wyuczoną wiedzą i bez niej
+Przetestuj
+Bez: {text}
+Z: {text}
+Dopuść go lub odrzuć na stronie rynku.

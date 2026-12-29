@@ -984,3 +984,59 @@ Hentikan semuanya? Langrad di komputer juga ditutup. Pekerjaan hanya dapat diizi
 Koneksi ke komputer Anda berakhir. Pekerjaan yang sudah dimulai berlanjut di sana; lihat di “Status”.
 Sangat kecil dan sering salah.
 Bahasa ini tidak didukung.
+Pilih dulu nama Anda sebagai pembuat di halaman pasar.
+Orang lain tidak bisa mendapatkan model ini, jadi asisten yang dilatih dengannya tidak bisa dijual.
+Sedang dicoba…
+Sedang diuji… {percent}%
+Folder di komputer ini, atau model di Hugging Face seperti Qwen/Qwen3-0.6B
+Lisensinya, jika tidak ada di halamannya
+Tambahkan model Anda sendiri
+Hanya model jenis qwen2, qwen3, dan llama yang berjalan di sini. Setiap model dicoba sekali sebelum disimpan.
+Diukur oleh pembuatnya: {after} dari {total} pertanyaan umum benar, {before} sebelum dilatih.
+Diukur oleh peninjau: {after} dari {total} pertanyaan umum benar, {before} sebelum dilatih.
+Pasar
+Temukan asisten yang dilatih orang lain, atau serahkan milik Anda. Peninjau menguji setiap asisten lebih dulu. Itu bukan janji bahwa asisten itu baik atau aman untuk pekerjaan Anda.
+Alamat pasar
+Gunakan pasar ini
+Terhubung ke {site}
+Buka halaman pasar
+Tidak ada yang ditemukan.
+Cari asisten
+Hubungkan komputer ini
+Izinkan di halaman yang terbuka di browser Anda, jika kode di sana adalah {code}.
+Tambahkan ke asisten saya
+Ditambahkan sebagai {name}. Pilih di bagian atas jendela.
+Dilatih pada {name}
+Apa yang boleh dilakukan orang lain dengannya
+Gratis
+Harganya ${price}. Beli di halaman pasar, lalu tambahkan di sini.
+Model {name} diunduh lebih dulu: {size}, lisensi {license}.
+Lisensi Anda
+Diblokir karena tidak aman
+Sampai {date}
+Serahkan asisten
+Menunggu peninjauan
+Di pasar
+Ditarik dari pasar
+Karya Anda
+Penghasilan: ${paid} sudah dibayar, ${ready} siap, ${waiting} menunggu.
+Menunggu pengujian Anda
+Nama di pasar, dengan huruf kecil
+Apa yang dilakukannya, dan bagaimana Anda mengujinya
+Harga dalam dolar; 0 berarti gratis
+Lama lisensi dalam hari; kosong berarti selamanya
+Orang lain juga boleh memakainya untuk pekerjaan berbayar
+Uji dan tunjukkan semuanya
+Serahkan
+Sudah diserahkan. Orang lain bisa mendapatkannya setelah ditinjau.
+Anda harus boleh menjual karya yang berdasarkan {name}, lisensi {license}.
+Siapa pun yang mendapat asisten ini bisa memunculkan apa yang dipelajarinya. Baca semuanya.
+Periksa baik-baik: ini mungkin bersifat pribadi.
+Asisten ini juga belajar dari {n} koreksi yang sudah Anda hapus sejak itu. Ajari lagi agar yakin.
+Langrad tidak tahu semua yang dipelajari versi ini. Anda harus mengetahuinya.
+Koreksi yang Anda ubah setelah pelatihan ditampilkan seperti sekarang, bukan seperti saat dipelajari.
+Tanyakan ini juga, dengan dan tanpa yang dipelajarinya
+Uji
+Tanpa: {text}
+Dengan: {text}
+Izinkan atau tolak di halaman pasar.

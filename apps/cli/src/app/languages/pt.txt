@@ -984,3 +984,59 @@ Parar tudo? O Langrad no computador também fecha. O trabalho só pode ser permi
 A ligação ao seu computador terminou. O trabalho iniciado continua lá; veja em «Estado».
 Muito pequeno e erra muitas vezes.
 Este idioma não é suportado.
+Escolha primeiro o seu nome de criador na página do mercado.
+Outros não podem obter este modelo, por isso um assistente treinado com ele não pode ser vendido.
+A experimentar…
+A testar… {percent}%
+Uma pasta neste computador ou um modelo no Hugging Face, como Qwen/Qwen3-0.6B
+A sua licença, se não estiver na página dele
+Adicionar o seu próprio modelo
+Aqui só funcionam modelos dos tipos qwen2, qwen3 e llama. Cada um é experimentado uma vez antes de ficar.
+Medido pelo criador: {after} de {total} perguntas gerais certas, {before} antes do treino.
+Medido por um revisor: {after} de {total} perguntas gerais certas, {before} antes do treino.
+Mercado
+Encontre assistentes treinados por outros ou entregue um seu. Um revisor testa primeiro cada um. Isso não promete que seja bom ou seguro para o seu trabalho.
+Endereço do mercado
+Usar este mercado
+Ligado a {site}
+Abrir a página do mercado
+Nada encontrado.
+Procurar assistentes
+Ligar este computador
+Permita-o na página que se abriu no navegador, se o código lá for {code}.
+Adicionar aos meus assistentes
+Adicionado como {name}. Escolha-o no topo da janela.
+Treinado em {name}
+O que outros podem fazer com ele
+Grátis
+Custa ${price}. Compre-o na página do mercado e depois adicione-o aqui.
+Primeiro é descarregado o modelo {name}: {size}, licença {license}.
+As suas licenças
+Bloqueado, porque não é seguro
+Até {date}
+Entregar um assistente
+À espera de uma revisão
+No mercado
+Retirado do mercado
+O seu trabalho
+Ganho: ${paid} pagos, ${ready} prontos, ${waiting} em espera.
+À espera do seu teste
+Nome no mercado, em minúsculas
+O que faz e como o testou
+Preço em dólares; 0 é grátis
+Dias que dura uma licença; vazio significa para sempre
+Outros também o podem usar para trabalho pago
+Testar e mostrar-me tudo
+Entregar
+Entregue. Outros podem obtê-lo depois de uma revisão.
+Tem de ter permissão para vender trabalho baseado em {name}, licença {license}.
+Quem obtiver este assistente pode fazer aparecer o que ele aprendeu. Leia tudo.
+Veja bem: isto pode ser pessoal.
+Também aprendeu com {n} correções que entretanto apagou. Ensine-o de novo para ter a certeza.
+O Langrad não sabe tudo aquilo com que esta versão aprendeu. Tem de ser você a saber.
+Uma correção que mudou depois do treino é mostrada como está agora, não como foi aprendida.
+Pergunte-lhe também isto, com e sem o que aprendeu
+Testar
+Sem: {text}
+Com: {text}
+Permita-o ou recuse-o na página do mercado.

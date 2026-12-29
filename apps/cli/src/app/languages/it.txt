@@ -984,3 +984,59 @@ Fermare tutto? Si chiude anche Langrad sul computer. Il lavoro può essere perme
 La connessione al tuo computer è terminata. Il lavoro avviato continua lì; guarda in «Stato».
 Molto piccolo e sbaglia spesso.
 Questa lingua non è supportata.
+Scegli prima il tuo nome di creatore sulla pagina del mercato.
+Gli altri non possono ottenere questo modello, quindi un assistente addestrato con esso non si può vendere.
+Prova in corso…
+Test in corso… {percent}%
+Una cartella su questo computer o un modello su Hugging Face come Qwen/Qwen3-0.6B
+La sua licenza, se non è sulla sua pagina
+Aggiungi il tuo modello
+Qui funzionano solo modelli dei tipi qwen2, qwen3 e llama. Ognuno viene provato una volta prima di restare.
+Misurato dal suo creatore: {after} domande generali giuste su {total}, {before} prima dell'addestramento.
+Misurato da un revisore: {after} domande generali giuste su {total}, {before} prima dell'addestramento.
+Mercato
+Trova assistenti addestrati da altri o consegnane uno tuo. Un revisore prova prima ciascuno. Questo non promette che sia buono o sicuro per il tuo lavoro.
+Indirizzo del mercato
+Usa questo mercato
+Collegato a {site}
+Apri la pagina del mercato
+Nessun risultato.
+Cerca assistenti
+Collega questo computer
+Consentilo nella pagina che si è aperta nel browser, se il codice mostrato è {code}.
+Aggiungi ai miei assistenti
+Aggiunto come {name}. Sceglilo nella parte alta della finestra.
+Addestrato su {name}
+Che cosa possono farne gli altri
+Gratis
+Costa ${price}. Compralo sulla pagina del mercato e poi aggiungilo qui.
+Prima viene scaricato il modello {name}: {size}, licenza {license}.
+Le tue licenze
+Bloccato perché non è sicuro
+Fino al {date}
+Consegna un assistente
+In attesa di una revisione
+Sul mercato
+Tolto dal mercato
+Il tuo lavoro
+Guadagnato: ${paid} pagati, ${ready} pronti, ${waiting} in attesa.
+In attesa della tua prova
+Nome sul mercato, in lettere minuscole
+Che cosa fa e come l'hai provato
+Prezzo in dollari; 0 è gratis
+Giorni di durata di una licenza; vuoto significa per sempre
+Gli altri possono usarlo anche per lavoro pagato
+Provalo e mostrami tutto
+Consegnalo
+Consegnato. Gli altri potranno averlo dopo una revisione.
+Devi avere il permesso di vendere lavoro basato su {name}, licenza {license}.
+Chiunque ottenga questo assistente può far emergere ciò che ha imparato. Leggi tutto.
+Guarda bene: potrebbe essere personale.
+Ha imparato anche da {n} correzioni che nel frattempo hai cancellato. Insegnagli di nuovo per essere sicuro.
+Langrad non sa tutto ciò da cui questa versione ha imparato. Devi saperlo tu.
+Una correzione che hai cambiato dopo l'addestramento è mostrata com'è ora, non come è stata imparata.
+Chiedigli anche questo, con e senza ciò che ha imparato
+Provalo
+Senza: {text}
+Con: {text}
+Consentilo o rifiutalo sulla pagina del mercato.

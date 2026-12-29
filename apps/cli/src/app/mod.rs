@@ -5,6 +5,7 @@ mod coins;
 mod crew;
 pub mod devices;
 mod languages;
+mod market;
 mod pages;
 mod pictures;
 pub mod projects;
@@ -15,7 +16,7 @@ pub mod system;
 use crate::{
     adult::{self, Kind, Part},
     backup, chatting, coding, conditions,
-    download::download,
+    download::{Fetch, download},
     media,
     mind::Question,
     night, teach, watch, workers,
@@ -29,7 +30,7 @@ use code::{
 };
 use engine::{
     Chat, Device, SamplerConfig, Tokenizer, Turn,
-    store::{Manifest, ManifestFile, Store},
+    store::{Manifest, Store},
 };
 use learn::{
     Corrections, New,
@@ -92,8 +93,6 @@ const OFFERED: [&str; 13] = [
     include_str!("../../../../fixtures/kokoro-82m.json"),
     include_str!("../../../../fixtures/sdxs-512.json"),
 ];
-
-type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
 
 struct App {
     fetch: Fetch,
@@ -481,6 +480,16 @@ impl App {
                         (_, "install") => {
                             return self.stream(request, |_, lines| self.install(&body, lines));
                         }
+                        (
+                            _,
+                            name @ ("model-add" | "market-get" | "market-look" | "market-check"),
+                        ) => {
+                            return self.stream(request, |loaded, lines| {
+                                // Trying and testing need the memory of the chat model.
+                                *loaded = None;
+                                self.bring(name, &body, lines)
+                            });
+                        }
                         (_, "teach") => {
                             return self.stream(request, |loaded, lines| {
                                 // Training needs the memory the chat model takes.
@@ -748,6 +757,7 @@ impl App {
             }
             "folder" => json!({"path": choose_folder()?}),
             n if n.starts_with("share-") => sharing::command(&self.home, n, &v)?,
+            n if n.starts_with("market-") => market::command(&self.home, n, &v)?,
             n if n.starts_with("token-") => coins::command(&self.home, n, &v)?,
             n if n.starts_with("registry-") => records::command(&self.home, n, &v)?,
             "stop" => {
@@ -807,6 +817,40 @@ impl App {
             }
         };
         let _ = lines.send(&last).and_then(|()| lines.end());
+    }
+
+    /// A model or a worker from elsewhere comes in, or a test goes on.
+    fn bring(&self, name: &str, body: &str, lines: &mut Lines) -> Result<Value> {
+        let v: Value = serde_json::from_str(body)?;
+        let text = |k: &str| v[k].as_str().map(str::trim).filter(|t| !t.is_empty());
+        let lines = RefCell::new(lines);
+        let say = |line: Value| -> Result<()> {
+            // An error also means that the page was closed.
+            lines.borrow_mut().send(&line)?;
+            ensure!(!self.stop.load(Ordering::Relaxed), "stopped");
+            Ok(())
+        };
+        match name {
+            "model-add" => {
+                let wanted = crate::own::Wanted {
+                    from: text("from").unwrap_or_default().into(),
+                    name: text("name").map(String::from),
+                    license: text("license").map(String::from),
+                };
+                let m = crate::own::add(&self.home, self.fetch, &wanted, self.device, &say)?;
+                Ok(json!({"done": true, "name": m.name, "public": m.is_public()}))
+            }
+            "market-get" => {
+                let id = text("id").context("id is missing")?;
+                crate::market::get(&self.home, self.fetch, id, None, &say)
+            }
+            "market-look" => market::prepare(&self.home, body, self.device, &say),
+            _ => {
+                let version = v["version"].as_i64().context("version is missing")?;
+                let ask: Vec<String> = text("ask").map(String::from).into_iter().collect();
+                crate::market::check(&self.home, self.fetch, version, &ask, self.device, &say)
+            }
+        }
     }
 
     /// Learn from the allowed corrections now. A plain model gets a worker, so

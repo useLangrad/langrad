@@ -66,12 +66,13 @@ impl Config {
                 raw["rope_scaling"] = rope;
             }
         }
-        let mut c: Config = serde_json::from_value(raw).context("config.json")?;
+        // First, because other types also have other settings.
+        let kind = raw["model_type"].as_str().unwrap_or_default();
         ensure!(
-            ["qwen3", "qwen2", "llama"].contains(&c.model_type.as_str()),
-            "unsupported model type {:?}; this engine runs qwen3, qwen2 and llama",
-            c.model_type
+            ["qwen3", "qwen2", "llama"].contains(&kind),
+            "unsupported model type {kind:?}; this engine runs qwen3, qwen2 and llama"
         );
+        let mut c: Config = serde_json::from_value(raw).context("config.json")?;
         ensure!(
             !c.attention_bias && !c.mlp_bias && !c.use_sliding_window,
             "this model uses a variant of its architecture that is not supported"

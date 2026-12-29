@@ -984,3 +984,59 @@ Stop everything? Langrad on the computer closes too. Work can be allowed again o
 The connection to your computer ended. Work that was started goes on there; look under State.
 Very small and often wrong.
 This language is not supported.
+Choose your name as a creator on the market's page first.
+Others cannot get this model, so a worker trained on it cannot be sold.
+Trying it…
+Testing… {percent}%
+A folder on this computer, or a model on Hugging Face such as Qwen/Qwen3-0.6B
+Its licence, if it is not on its page
+Add your own model
+Only models of the types qwen2, qwen3 and llama run here. Each is tried once before it stays.
+Its creator measured: {after} of {total} general questions right, {before} before it was trained.
+A reviewer measured: {after} of {total} general questions right, {before} before it was trained.
+Market
+Find workers that others trained, or hand in one of yours. A reviewer tests each one first. That is no promise that it is good or safe for your work.
+Address of the market
+Use this market
+Connected to {site}
+Open the market's page
+Nothing found.
+Look for workers
+Connect this computer
+Allow it on the page that opened in your browser, if the code there is {code}.
+Add to my workers
+Added as {name}. Choose it at the top of the window.
+Trained on {name}
+What others may do with it
+Free
+Costs ${price}. Buy it on the market's page, then add it here.
+The model {name} is downloaded first: {size}, licence {license}.
+Your licences
+Blocked, because it is not safe
+Until {date}
+Hand in a worker
+Waiting for a review
+On the market
+Taken off the market
+Your work
+Earned: ${paid} paid out, ${ready} ready, ${waiting} waiting.
+Waiting for your test
+Name on the market, in small letters
+What it does, and how you tested it
+Price in dollars; 0 is free
+Days a licence lasts; empty means for ever
+Others may also use it for paid work
+Test it and show me everything
+Hand it in
+Handed in. Others can get it after a review.
+You must be allowed to sell work based on {name}, licence {license}.
+Everybody who gets this worker can bring out what it learned. Read all of it.
+Look closely: this may be personal.
+It also learned from {n} corrections that you have forgotten since. Teach it again to be sure.
+Langrad does not know everything this version learned from. You must know it.
+A correction you changed after the training is shown as it is now, not as it was learned.
+Ask it this too, with and without what it learned
+Test it
+Without: {text}
+With: {text}
+Allow or refuse it on the market's page.

@@ -13,10 +13,12 @@ mod download;
 mod exam;
 mod halt;
 mod listen;
+mod market;
 mod media;
 mod mind;
 mod night;
 mod office;
+mod own;
 mod projects;
 mod registry;
 mod remote;
@@ -271,6 +273,12 @@ enum Cmd {
         #[command(subcommand)]
         command: registry::Registry,
     },
+    /// Find trained workers on a market, add them to your own, or hand in one
+    /// of yours for review and sale
+    Market {
+        #[command(subcommand)]
+        command: market::Command,
+    },
     /// Keep chats, notes, files, workers and tasks together in projects
     Projects(projects::ProjectsArgs),
     /// Let paired browsers use this computer from elsewhere. Off until you turn
@@ -305,6 +313,20 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum Models {
+    /// Bring your own model: a folder, or a public model on Hugging Face such
+    /// as Qwen/Qwen3-0.6B. It is tried once before it stays installed.
+    Add {
+        from: String,
+        /// How to call it here
+        #[arg(long)]
+        name: Option<String>,
+        /// Its licence, if that is not on its page
+        #[arg(long)]
+        license: Option<String>,
+        /// auto, cpu or gpu
+        #[arg(long, default_value = "auto")]
+        device: Device,
+    },
     /// Install a model, checking every file against its pinned digest
     Import {
         #[arg(long)]
@@ -403,6 +425,10 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Talk { .. }
             | Cmd::Token { .. }
             | Cmd::Registry { .. }
+            | Cmd::Market { .. }
+            | Cmd::Models {
+                command: Models::Add { .. }
+            }
             | Cmd::Api {
                 command: api::Api::Serve { .. } | api::Api::Mcp { .. }
             }
@@ -426,6 +452,29 @@ fn run(cli: Cli) -> Result<()> {
             Ok(())
         }
         Cmd::Models { command } => match command {
+            Models::Add {
+                from,
+                name,
+                license,
+                device,
+            } => {
+                let wanted = own::Wanted {
+                    from,
+                    name,
+                    license,
+                };
+                let m = own::add(&home, download::download, &wanted, device, &market::told)?;
+                if cli.json {
+                    println!(
+                        "{}",
+                        json!({"installed": m.name, "license": m.license, "public": m.is_public()})
+                    );
+                } else {
+                    println!("installed {} ({})", m.name, m.license);
+                    println!("  langrad worker create NAME --model {}", m.name);
+                }
+                Ok(())
+            }
             Models::Import { manifest, from } => {
                 let m = Manifest::read(&manifest)?;
                 let dir = store.import(&m, |f| -> Result<Box<dyn Read>> {
@@ -629,6 +678,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Share(args) => sharing::share(&home, &store, &args, cli.json),
         Cmd::Talk { link } => sharing::talk(&link, cli.json),
         Cmd::Token { command } => coins::run(&home, &store, command, cli.json),
+        Cmd::Market { command } => market::run(&home, download::download, command, cli.json),
         Cmd::Registry { command } => registry::run(&home, command, cli.json),
         Cmd::Projects(args) => projects::run(&home, args, cli.json, learn::now()?),
         Cmd::Remote { command } => remote::run(&home, command, cli.json),

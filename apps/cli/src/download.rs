@@ -21,6 +21,9 @@ const HURRIED: u32 = 8;
 const PATIENCE: Duration = Duration::from_secs(60);
 const MOST_TRIES: u32 = 12;
 
+/// How the files of a model are opened
+pub type Fetch = fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>;
+
 /// Uses the network, and only when asked to install a model that is not built
 /// in. The only other places that do are the crates `chain` and `tokens`, for
 /// what the user asked about, and `share`, while the user shares a worker or

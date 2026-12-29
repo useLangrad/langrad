@@ -71,6 +71,7 @@ pub fn active(home: &Path, worker: &str) -> Result<Active> {
             number_name(a.number)
         );
     }
+    crate::market::may_run(home, worker, a.number)?;
     Ok(a)
 }
 

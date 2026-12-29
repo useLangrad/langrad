@@ -6,6 +6,7 @@ use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
+    collections::BTreeSet,
     fs,
     io::{Read, Write},
     path::{Path, PathBuf},
@@ -34,8 +35,22 @@ pub struct ManifestFile {
     pub sha256: String,
 }
 
+/// Files that are installed with a model if it has them.
+pub const MAY_COME: [&str; 7] = [
+    "tokenizer_config.json",
+    "generation_config.json",
+    "chat_template.jinja",
+    "LICENSE",
+    "LICENSE.txt",
+    "LICENSE.md",
+    "NOTICE",
+];
+
+/// Where everybody can get a model
+const PUBLIC: [&str; 2] = ["https://huggingface.co/", "https://langrad.com/"];
+
 /// Names become path components, so only plain ones are allowed.
-fn plain(name: &str) -> bool {
+pub fn plain(name: &str) -> bool {
     !name.is_empty()
         && !name.starts_with('.')
         && name
@@ -47,11 +62,48 @@ impl Manifest {
     pub fn read(path: &Path) -> Result<Self> {
         let raw = fs::read(path).with_context(|| format!("reading {}", path.display()))?;
         let m: Self = serde_json::from_slice(&raw).context("model manifest")?;
-        ensure!(plain(&m.name), "manifest name {:?} is not allowed", m.name);
-        for f in &m.files {
+        m.check()?;
+        Ok(m)
+    }
+
+    pub fn check(&self) -> Result<()> {
+        ensure!(
+            plain(&self.name),
+            "manifest name {:?} is not allowed",
+            self.name
+        );
+        for f in &self.files {
             ensure!(plain(&f.path), "file name {:?} is not allowed", f.path);
         }
-        Ok(m)
+        Ok(())
+    }
+
+    /// Whether others can get the same model, from a place that is known.
+    pub fn is_public(&self) -> bool {
+        let known = |at: &str| PUBLIC.iter().any(|p| at.starts_with(p));
+        let near = |f: &ManifestFile| {
+            f.from
+                .as_deref()
+                .is_none_or(|a| !a.contains("://") || known(a))
+        };
+        (known(&self.source) || (self.source == "built-in" && self.name == "langrad-tiny"))
+            && self.files.iter().all(near)
+    }
+
+    /// Whether both are the same model: its settings, its words and its weights.
+    pub fn same_model(&self, other: &Self) -> bool {
+        let parts = |m: &Self| {
+            let matters = |f: &&ManifestFile| {
+                ["config.json", "tokenizer.json"].contains(&f.path.as_str())
+                    || f.path.ends_with(".safetensors")
+            };
+            let mut all: Vec<_> = m.files.iter().filter(matters).collect();
+            all.sort_by(|a, b| a.path.cmp(&b.path));
+            all.into_iter()
+                .map(|f| (f.path.clone(), f.sha256.to_lowercase()))
+                .collect::<Vec<_>>()
+        };
+        parts(self) == parts(other)
     }
 }
 
@@ -119,6 +171,7 @@ impl Store {
         mut open: impl FnMut(&ManifestFile) -> Result<Box<dyn Read>>,
         seen: impl Fn(u64) -> std::io::Result<()>,
     ) -> Result<PathBuf> {
+        m.check()?;
         let dest = self.root.join(&m.name);
         if dest.exists() {
             bail!("model {} is already installed", m.name);
@@ -149,32 +202,53 @@ impl Store {
 impl Store {
     /// Install the model files in `dir` (made on this computer) as `name`.
     pub fn add(&self, name: &str, dir: &Path, license: &str, source: &str) -> Result<PathBuf> {
+        let m = Self::describe(name, dir, license, source)?;
+        self.import(&m, |f| Ok(Box::new(fs::File::open(dir.join(&f.path))?)))
+    }
+
+    /// Pin the model files in `dir`. Weights may be cut into several files.
+    pub fn describe(name: &str, dir: &Path, license: &str, source: &str) -> Result<Manifest> {
+        let index = "model.safetensors.index.json";
+        let mut names: Vec<String> = vec!["config.json".into()];
+        if dir.join(index).is_file() {
+            let raw = fs::read(dir.join(index))?;
+            let v: serde_json::Value = serde_json::from_slice(&raw).context("model index")?;
+            let parts = v["weight_map"].as_object().context("model index")?;
+            let parts: BTreeSet<_> = parts.values().filter_map(|p| p.as_str()).collect();
+            names.extend(parts.into_iter().map(String::from));
+            names.push(index.into());
+        } else {
+            names.push("model.safetensors".into());
+        }
+        names.push("tokenizer.json".into());
+        let more = MAY_COME.iter().filter(|p| dir.join(p).is_file());
+        names.extend(more.map(|p| p.to_string()));
         let mut files = Vec::new();
-        for path in [
-            "config.json",
-            "model.safetensors",
-            "tokenizer.json",
-            "tokenizer_config.json",
-        ] {
-            let mut file = fs::File::open(dir.join(path))
+        for path in names {
+            ensure!(plain(&path), "file name {path:?} is not allowed");
+            let mut file = fs::File::open(dir.join(&path))
                 .with_context(|| format!("{} is missing {path}", dir.display()))?;
             let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
             files.push(ManifestFile {
                 from: None,
                 parts: Vec::new(),
-                path: path.into(),
+                path,
                 size,
                 sha256,
             });
         }
-        let m = Manifest {
+        Ok(Manifest {
             name: name.into(),
             license: license.into(),
             source: source.into(),
             revision: files[1].sha256.clone(),
             files,
-        };
-        self.import(&m, |f| Ok(Box::new(fs::File::open(dir.join(&f.path))?)))
+        })
+    }
+
+    /// Take an installed model away.
+    pub fn remove(&self, name: &str) -> Result<()> {
+        Ok(fs::remove_dir_all(self.path(name)?)?)
     }
 
     /// Install a copy of a model with its weights in 8 or 4 bits.

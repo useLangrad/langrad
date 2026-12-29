@@ -257,6 +257,24 @@ impl Corrections {
         Ok(runs)
     }
 
+    /// What the runs that `of` chooses have learned from: the corrections that
+    /// are still here, and how many of them were forgotten since.
+    pub fn learned(&self, of: impl Fn(&str) -> bool) -> Result<(Vec<Correction>, usize)> {
+        let mut q = self.0.prepare("SELECT correction, run FROM used")?;
+        let used = q
+            .query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        let ids: std::collections::BTreeSet<i64> = used
+            .into_iter()
+            .filter(|(_, run)| of(run))
+            .map(|(id, _)| id)
+            .collect();
+        let mut here = self.list()?;
+        here.retain(|c| ids.contains(&c.id));
+        let gone = ids.len() - here.len();
+        Ok((here, gone))
+    }
+
     /// Note which corrections a run is about to use, checking permission again
     /// at that moment.
     pub fn record_use(&mut self, run: &str, ids: &[i64]) -> Result<()> {
@@ -343,6 +361,8 @@ mod tests {
             "a refused run left a trace"
         );
         c.record_use("run", &[ids[0]]).unwrap();
+        assert!(c.learned(|run| run == "other").unwrap().0.is_empty());
+        assert_eq!(c.learned(|run| run == "run").unwrap().0[0].id, ids[0]);
         // Taking permission back works at once, also after reopening.
         c.approve(ids[0], false).unwrap();
         let c = Corrections::open(&home.0).unwrap();
