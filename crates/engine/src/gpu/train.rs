@@ -10,8 +10,7 @@ use crate::{
     tensors::Matrix,
     train::{Example, Slope, learned},
 };
-use anyhow::{Context, Result, anyhow, ensure};
-use std::sync::mpsc;
+use anyhow::{Result, anyhow, ensure};
 
 /// Answer tokens scored at a time. The scores are the largest buffer of all.
 const ANSWERS: usize = 32;
@@ -528,17 +527,7 @@ impl GpuGradients {
     }
 
     fn read(&self, floats: usize) -> Result<Vec<f32>> {
-        let bytes = ..4 * floats as u64;
-        let (tx, rx) = mpsc::channel();
-        self.readback
-            .map_async(wgpu::MapMode::Read, bytes, move |r| {
-                let _ = tx.send(r);
-            });
-        self.gpu.wait()?;
-        rx.recv().context("graphics card stopped responding")??;
-        let out = bytemuck::cast_slice(&self.readback.get_mapped_range(bytes)?).to_vec();
-        self.readback.unmap();
-        Ok(out)
+        self.gpu.read(&self.readback, ..4 * floats as u64)
     }
 
     fn submit(&self, build: impl FnOnce(&mut wgpu::CommandEncoder)) {

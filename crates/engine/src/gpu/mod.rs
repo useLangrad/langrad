@@ -40,6 +40,8 @@ enum Shape {
 struct Gpu {
     device: wgpu::Device,
     queue: wgpu::Queue,
+    /// How long a result may take before we give up on it
+    patience: Duration,
 }
 
 pub struct GpuModel {
@@ -74,7 +76,11 @@ impl Gpu {
                 ..Default::default()
             }))?;
         Ok((
-            Self { device, queue },
+            Self {
+                device,
+                queue,
+                patience: Duration::from_secs(60),
+            },
             format!("{} ({:?})", info.name, info.backend),
         ))
     }
@@ -174,9 +180,28 @@ impl Gpu {
     fn wait(&self) -> Result<()> {
         self.device.poll(wgpu::PollType::Wait {
             submission_index: None,
-            timeout: Some(Duration::from_secs(60)),
+            timeout: Some(self.patience),
         })?;
         Ok(())
+    }
+
+    /// The numbers in `bytes` of a buffer made for reading. It is released
+    /// also when the card is too late: a mapped buffer would crash the next use.
+    fn read(
+        &self,
+        buffer: &wgpu::Buffer,
+        bytes: impl std::ops::RangeBounds<u64> + Copy,
+    ) -> Result<Vec<f32>> {
+        let (tx, rx) = mpsc::channel();
+        buffer.map_async(wgpu::MapMode::Read, bytes, move |r| {
+            let _ = tx.send(r);
+        });
+        let out = self.wait().and_then(|()| {
+            rx.recv().context("graphics card stopped responding")??;
+            Ok(bytemuck::cast_slice(&buffer.get_mapped_range(bytes)?).to_vec())
+        });
+        buffer.unmap();
+        out
     }
 }
 
@@ -540,15 +565,13 @@ impl GpuModel {
             self.gpu.queue.submit([enc.finish()]);
             self.len += n;
         }
-        let (tx, rx) = mpsc::channel();
-        self.readback.map_async(wgpu::MapMode::Read, .., move |r| {
-            let _ = tx.send(r);
-        });
-        self.gpu.wait()?;
-        rx.recv().context("graphics card stopped responding")??;
-        let out = bytemuck::cast_slice(&self.readback.get_mapped_range(..)?).to_vec();
-        self.readback.unmap();
-        Ok(out)
+        self.gpu.read(&self.readback, ..)
+    }
+
+    /// Give up on the next results at once, or wait for them again.
+    #[cfg(test)]
+    pub(crate) fn hurry(&mut self, on: bool) {
+        self.gpu.patience = Duration::from_secs(if on { 0 } else { 60 });
     }
 }
 
