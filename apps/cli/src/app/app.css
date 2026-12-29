@@ -133,6 +133,7 @@ article.reply::before { content: ""; position: absolute; inset-block-start: 0; i
 .job > button { justify-self: start; min-width: 96px; }
 .line { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .job .line input { flex: 1 1 10rem; width: auto; min-width: 0; }
+.job .line select { width: auto; margin-bottom: 0; }
 .steps { list-style: none; padding: 0; margin: 0 auto 18px; color: var(--soft); font-size: 0.90625rem; }
 .steps li { padding: 3px 0; overflow-wrap: anywhere; }
 .steps .live { color: var(--ink); }
