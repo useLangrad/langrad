@@ -323,7 +323,7 @@ mod tests {
 
     #[test]
     fn built_suites_match_their_functions() {
-        for (name, count) in [("practice", 359), ("exam", 60), ("tuning", 78)] {
+        for (name, count) in [("practice", 359), ("exam", 60), ("tuning", 78), ("team", 175)] {
             let families = read(&format!("{name}.txt"));
             let file = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join(format!("../../fixtures/learning/{name}.jsonl"));
@@ -354,7 +354,7 @@ mod tests {
             .collect();
         let mut close = Vec::new();
         known.extend(read("practice.txt").into_iter().map(|f| (f.name, f.code)));
-        for set in ["exam.txt", "tuning.txt"] {
+        for set in ["exam.txt", "tuning.txt", "team.txt"] {
             let new = read(set);
             for e in &new {
                 for (name, code) in &known {
@@ -399,7 +399,7 @@ mod tests {
     #[test]
     fn no_group_is_in_two_sets() {
         let mut all = Vec::new();
-        for set in ["practice", "tuning", "exam"] {
+        for set in ["practice", "tuning", "exam", "team"] {
             for f in read(&format!("{set}.txt")) {
                 all.push((set, f.name, f.code));
             }
