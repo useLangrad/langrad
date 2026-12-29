@@ -14,6 +14,7 @@ mod media;
 mod mind;
 mod night;
 mod office;
+mod registry;
 mod schedule;
 mod sharing;
 mod teach;
@@ -258,6 +259,12 @@ enum Cmd {
         #[command(subcommand)]
         command: coins::Token,
     },
+    /// Write into a public registry who made a worker and which versions it
+    /// has, signed with your own wallet. Only fingerprints, never the worker.
+    Registry {
+        #[command(subcommand)]
+        command: registry::Registry,
+    },
     /// Show the workers that people share with everybody right now
     Network,
     /// Show what workers did, what was refused and what you approved
@@ -368,6 +375,7 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Share(_)
             | Cmd::Talk { .. }
             | Cmd::Token { .. }
+            | Cmd::Registry { .. }
             | Cmd::Api {
                 command: api::Api::Serve { .. } | api::Api::Mcp { .. }
             }
@@ -596,6 +604,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Share(args) => sharing::share(&home, &store, &args, cli.json),
         Cmd::Talk { link } => sharing::talk(&link, cli.json),
         Cmd::Token { command } => coins::run(&home, &store, command, cli.json),
+        Cmd::Registry { command } => registry::run(&home, command, cli.json),
         Cmd::Network => sharing::network(cli.json),
         Cmd::Stop => halt::stop(&home, cli.json),
         Cmd::Resume => halt::resume(&home, cli.json),

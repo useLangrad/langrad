@@ -14,6 +14,7 @@ getrandom = "0.3"
 clap = { version = "4", features = ["derive"] }
 chain = { path = "../../crates/chain" }
 code = { path = "../../crates/code" }
+registry = { path = "../../crates/registry" }
 sandbox = { path = "../../crates/sandbox" }
 eval = { path = "../../crates/eval" }
 engine = { path = "../../crates/engine" }
