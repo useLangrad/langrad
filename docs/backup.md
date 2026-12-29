@@ -12,7 +12,7 @@ langrad backup restore ID --to new-folder
 langrad backup join FOLDER --name desktop         # on another computer
 ```
 
-Saved are chats and notes, corrections, workers with their trained versions, night reports, and the crypto watch list. Models are only noted by name, because they can be downloaded again. The record of actions, API keys and workflows are left out.
+Saved are chats and notes with the key that opens them, corrections, workers with their trained versions, night reports, and the crypto watch list. Models are only noted by name, because they can be downloaded again. The record of actions, API keys and workflows are left out.
 
 - **Write down the recovery code.** Without it and without the passphrase nobody can open the backup, and we cannot help.
 - Restoring never changes what you have. It fills a new folder, after everything was checked.

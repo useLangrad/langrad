@@ -1,5 +1,6 @@
 //! The model that answers programs and automations. One is loaded at a time.
 
+use crate::adult;
 use anyhow::{Context, Result, bail, ensure};
 use engine::{
     chat::{Answer, Chat, Device, Turn},
@@ -99,6 +100,14 @@ impl Mind {
         stop: &dyn Fn() -> bool,
         part: &mut dyn FnMut(&str),
     ) -> Result<Option<Answer>> {
+        let asked = q.turns.iter().map(|t| t.question.as_str());
+        let rules = q.about.lines().chain(asked).chain([q.question]);
+        adult::check(&self.home, &which.model, rules)?;
+        // Programs give their own instructions, or else get the usual ones.
+        let about = match q.about {
+            "" => adult::about(&which.model, ""),
+            own => own.to_string(),
+        };
         let Some(mut loaded) = self.free(stop) else {
             return Ok(None);
         };
@@ -110,7 +119,7 @@ impl Mind {
         }
         let (_, chat) = loaded.as_mut().context("the model is not loaded")?;
         let (answer, left_out) = chat.talk(
-            q.about,
+            &about,
             q.turns,
             q.question,
             q.max_tokens,

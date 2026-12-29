@@ -152,7 +152,7 @@ fn everything_comes_back_on_a_second_computer() {
     assert_eq!(before.newest, std::slice::from_ref(&id));
     assert!(!before.is_conflict());
     let info = &before.snapshots[0].info;
-    assert_eq!((info.time, info.number, info.files), (200, 1, 5));
+    assert_eq!((info.time, info.number, info.files), (200, 1, 6));
     assert_eq!(info.models[0].name, "tiny");
     assert_eq!(info.models[0].files[0].sha256, "aa");
 
@@ -165,7 +165,7 @@ fn everything_comes_back_on_a_second_computer() {
     ] {
         let to = p.at(to);
         let done = restore(&p.at("cloud"), &secret, &id, &to).unwrap();
-        assert_eq!(done.files.len(), 5);
+        assert_eq!(done.files.len(), 6);
         assert_eq!(notes(&to), ["note one"]);
         assert_eq!(Chats::open(&to).unwrap().list("").unwrap().len(), 1);
         assert_eq!(Corrections::open(&to).unwrap().list().unwrap().len(), 1);

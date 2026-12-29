@@ -7,7 +7,14 @@ mod pictures;
 mod records;
 mod sharing;
 
-use crate::{backup, chatting, coding, conditions, download, media, night, teach, watch, workers};
+use crate::{
+    adult::{self, Kind, Part},
+    backup, chatting, coding, conditions,
+    download::download,
+    media,
+    mind::Question,
+    night, teach, watch, workers,
+};
 use anyhow::{Context, Result, ensure};
 use chain::{Watch, node::Network};
 use clap::Args;
@@ -16,7 +23,7 @@ use code::{
     change::{Change, Changes},
 };
 use engine::{
-    Chat, Device, SamplerConfig, Turn,
+    Chat, Device, SamplerConfig, Tokenizer, Turn,
     store::{Manifest, ManifestFile, Store},
 };
 use learn::{
@@ -64,7 +71,7 @@ pub struct AppArgs {
 type Loaded = Option<(String, Option<PathBuf>, Chat)>;
 
 /// Models a new user can choose from, the most capable one first.
-const OFFERED: [&str; 11] = [
+const OFFERED: [&str; 13] = [
     include_str!("../../../../fixtures/qwen3-1.7b.json"),
     include_str!("../../../../fixtures/qwen3-0.6b.json"),
     include_str!("../../../../fixtures/qwen2.5-coder-0.5b.json"),
@@ -73,6 +80,8 @@ const OFFERED: [&str; 11] = [
     include_str!("../../../../fixtures/langrad-tiny.json"),
     include_str!("../../../../fixtures/qwen3-1.7b-uncensored.json"),
     include_str!("../../../../fixtures/qwen3-0.6b-uncensored.json"),
+    include_str!("../../../../fixtures/llama-3.2-1b-roleplay.json"),
+    include_str!("../../../../fixtures/llama-3.2-1b-dominatrix.json"),
     include_str!("../../../../fixtures/whisper-small.json"),
     include_str!("../../../../fixtures/kokoro-82m.json"),
     include_str!("../../../../fixtures/sdxs-512.json"),
@@ -301,7 +310,7 @@ fn own_worker(db: &Workers, model: &str) -> Result<String> {
 fn suggested(models: &[Manifest], memory: Option<u64>) -> Option<String> {
     let bytes = |m: &Manifest| m.files.iter().map(|f| f.size).sum::<u64>();
     let general = |m: &&Manifest| {
-        media::chats(&m.name) && !m.name.contains("coder") && !m.name.contains("uncensored")
+        media::chats(&m.name) && !m.name.contains("coder") && adult::kind(&m.name) == Kind::Usual
     };
     let memory = memory?;
     models
@@ -464,19 +473,24 @@ impl App {
         let chats = || Chats::open(&self.home);
         Ok(match name {
             "who" => {
-                let mut all: Vec<Value> = Workers::open(&self.home)?
+                let db = Workers::open(&self.home)?;
+                let mut all: Vec<Value> = db
                     .names()?
                     .into_iter()
-                    .map(|w| json!({"id": format!("worker:{w}"), "name": w}))
+                    .map(|w| {
+                        let model = db.model(&w).unwrap_or_default();
+                        json!({"id": format!("worker:{w}"), "name": w, "adult": adult::kind(&model) == Kind::Adult})
+                    })
                     .collect();
                 let mut models = Store::new(&self.home).list()?;
                 models.retain(|m| media::chats(&m.name));
-                // The most capable one first.
+                // The most capable one first, and the uncensored ones last.
                 models.sort_by_key(|m| {
-                    std::cmp::Reverse(m.files.iter().map(|f| f.size).sum::<u64>())
+                    let size: u64 = m.files.iter().map(|f| f.size).sum();
+                    (adult::kind(&m.name) != Kind::Usual, std::cmp::Reverse(size))
                 });
                 all.extend(models.into_iter().map(|m| {
-                    json!({"id": format!("model:{}", m.name), "name": format!("{} (untrained)", m.name)})
+                    json!({"id": format!("model:{}", m.name), "name": format!("{} (untrained)", m.name), "adult": adult::kind(&m.name) == Kind::Adult})
                 }));
                 json!(all)
             }
@@ -505,6 +519,29 @@ impl App {
             "open" => {
                 let (worker, exchanges) = chats()?.get(number("chat")?)?;
                 json!({"worker": worker, "exchanges": exchanges})
+            }
+            "adult" => {
+                if v["confirm"] == json!(true) {
+                    adult::confirm(&self.home)?;
+                }
+                json!({"confirmed": adult::confirmed(&self.home)})
+            }
+            // What the model reads of a question, and what is on the disk.
+            "sight" => {
+                let (_, model, _) = self.who(&text("who"))?;
+                let dir = Store::new(&self.home).path(&model)?;
+                let words = Tokenizer::load(&dir.join("tokenizer.json"))?;
+                let pieces: Vec<Value> = words
+                    .encode(&text("question"))?
+                    .into_iter()
+                    .map(|id| json!([id, String::from_utf8_lossy(words.token_bytes(id))]))
+                    .collect();
+                let stored = match v["chat"].as_i64() {
+                    Some(chat) => Some(chats()?.stored(chat, number("at")?)?),
+                    None => None,
+                };
+                let hex = |b: Vec<u8>| b.iter().map(|b| format!("{b:02x}")).collect::<String>();
+                json!({"pieces": pieces, "stored": stored.map(hex)})
             }
             "forget" => {
                 chats()?.forget(number("chat")?)?;
@@ -557,7 +594,7 @@ impl App {
                 let all: Vec<Value> = all
                     .iter()
                     .map(|m| {
-                        json!({"name": m.name, "suggested": best.as_ref() == Some(&m.name), "license": m.license, "by": m.source.split('/').nth(3), "installed": store.path(&m.name).is_ok(),
+                        json!({"name": m.name, "suggested": best.as_ref() == Some(&m.name), "license": m.license, "by": m.source.split('/').nth(3), "adult": adult::kind(&m.name) == Kind::Adult, "installed": store.path(&m.name).is_ok(),
                                "chats": media::chats(&m.name),
                                "bytes": m.files.iter().map(|f| f.size).sum::<u64>()})
                     })
@@ -780,6 +817,7 @@ impl App {
             .into_iter()
             .find(|m| v["model"] == json!(m.name))
             .context("this model is not offered")?;
+        adult::check(&self.home, &m.name, std::iter::empty())?;
         let total: u64 = m.files.iter().map(|f| f.size).sum();
         let (done, shown) = (Cell::new(0), Cell::new(0));
         let lines = &RefCell::new(lines);
@@ -890,7 +928,9 @@ impl App {
                 answer: t.answer.clone(),
             }));
         }
-        let chat = self.load(loaded, model, adapter, lines)?;
+        let asked = turns.iter().map(|t| t.question.as_str());
+        adult::check(&self.home, &model, asked.chain([send.question.as_str()]))?;
+        let chat = self.load(loaded, model.clone(), adapter, lines)?;
         let about = if send.temporary {
             String::new()
         } else {
@@ -904,21 +944,25 @@ impl App {
                 .duration_since(SystemTime::UNIX_EPOCH)?
                 .as_millis() as u64,
         };
-        let (a, left_out) = chat.talk(
-            &about,
-            &turns,
-            &send.question,
-            MOST_TOKENS,
+        let q = Question {
+            about: &about,
+            turns: &turns,
+            question: &send.question,
+            max_tokens: MOST_TOKENS,
             sampling,
-            |text| {
-                let gone = !text.is_empty() && lines.send(&json!({ "text": text })).is_err();
-                if gone || self.stop.load(Ordering::Relaxed) {
-                    ControlFlow::Break(())
-                } else {
-                    ControlFlow::Continue(())
-                }
-            },
-        )?;
+        };
+        let (a, left_out) = adult::talk(chat, &model, &q, |part| {
+            let gone = match part {
+                Part::More("") => false,
+                Part::More(text) => lines.send(&json!({ "text": text })).is_err(),
+                Part::Instead(text) => lines.send(&json!({ "instead": text })).is_err(),
+            };
+            if gone || self.stop.load(Ordering::Relaxed) {
+                ControlFlow::Break(())
+            } else {
+                ControlFlow::Continue(())
+            }
+        })?;
         let mut id = send.chat;
         if !send.temporary {
             let mut chats = Chats::open(&self.home)?;
@@ -1148,6 +1192,14 @@ mod tests {
         assert_eq!(trained(), 0);
         assert!(ask(&app, host, key, "/api/correction-forget", &no).contains(" 200 "));
         assert!(Corrections::open(&home).unwrap().get(id).is_err());
+        // What is made for adults needs their word first.
+        let sexy = json!({"chat": null, "temporary": false, "who": "model:llama-3.2-1b-roleplay", "question": "hi", "again": false, "turns": []}).to_string();
+        assert!(ask(&app, host, key, "/api/send", &sexy).contains("adults only"));
+        let get = r#"{"model":"llama-3.2-1b-roleplay"}"#;
+        assert!(ask(&app, host, key, "/api/install", get).contains("adults only"));
+        assert!(ask(&app, host, key, "/api/adult", "{}").contains("false"));
+        assert!(ask(&app, host, key, "/api/adult", r#"{"confirm":true}"#).contains("true"));
+        assert!(ask(&app, host, key, "/api/send", &sexy).contains("not installed"));
         // Errors reach the page, and nothing is saved.
         let send = json!({"chat": null, "temporary": false, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, host, key, "/api/send", &send.to_string()).contains("not installed"));

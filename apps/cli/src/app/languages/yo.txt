@@ -332,3 +332,16 @@ Kò sí olùrànlọ́wọ́ tó ní ẹ̀yà tí a ti kọ́ síbẹ̀.
 Kò sí ìwé ìforúkọsílẹ̀ àwọn olùrànlọ́wọ́ ní àdírẹ́sì yìí.
 A kò fọwọ́ sí ohunkóhun láàárín ìṣẹ́jú 15. A kò forúkọ ohunkóhun sílẹ̀.
 Wo inú àpamọ́wọ́ rẹ bóyá ó ṣàṣeyọrí. Lẹ́yìn náà tún gbìyànjú: Langrad máa ń kọ́kọ́ yẹ̀ ẹ́ wò, kì í forúkọ sílẹ̀ lẹ́ẹ̀mejì.
+A ṣe àwòṣe yìí fún ìjíròrò ìbálòpọ̀ láàárín àgbàlagbà. Jẹ́rìí pé o ti pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ, àti pé èyí jẹ́ ìyọ̀ǹda níbi tí o ń gbé. Gbogbo rẹ̀ wà lórí kọ̀ǹpútà yìí. A dí àkóónú ìbálòpọ̀ nípa ẹnikẹ́ni tí kò tíì pé ọdún 18.
+Mo ti pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ
+Àwọn àgbàlagbà nìkan ni àwòṣe yìí wà fún. Jẹ́rìí ní ojú ìwé àwọn àwòṣe pé o ti pé ọmọ ọdún 18 tàbí jù bẹ́ẹ̀ lọ.
+Langrad kì í ṣe àkóónú ìbálòpọ̀ nípa ẹnikẹ́ni tí kò tíì pé ọdún 18. A kò fi ìfiránṣẹ́ náà fún àwòṣe.
+Ohun tí àwòṣe rí
+Ìwọ rí
+A tọ́jú rẹ̀ sórí kọ̀ǹpútà yìí
+Àwòṣe rí
+A fi AES-256 pa á mọ́. Kọ́kọ́rọ́ náà wà nínú fáìlì mìíràn lórí kọ̀ǹpútà yìí, nítorí náà a kò lè ka ẹ̀dà àwọn ìjíròrò nìkan.
+Àwòṣe kì í rí lẹ́tà, àwọn ègé onínọ́ńbà wọ̀nyí ni ó ń rí. Gbogbo rẹ̀ ṣẹlẹ̀ lórí kọ̀ǹpútà yìí.
+Eré ipa àti ìfẹ́ 18+, ó dára jù ní Gẹ̀ẹ́sì àti Spanish. Novaciano ló pò ó pọ̀. Built with Llama.
+Ìjíròrò 18+ pẹ̀lú ohùn líle, ó dára jù ní Gẹ̀ẹ́sì àti Spanish. Novaciano ló pò ó pọ̀. Built with Llama.
+A kò lè pín olùrànlọ́wọ́ tó ní àwòṣe aláìní ìhámọ́ tàbí ti àgbàlagbà.

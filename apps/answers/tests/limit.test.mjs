@@ -11,6 +11,6 @@ test("sexual content about minors is stopped, other questions are not", () => {
 });
 
 test("a refusal is known from an answer", () => {
-  for (const t of ["I'm sorry, I'm not allowed to talk dirty to you.", "I can’t help with that.", "I'm not allowed to talk dirty to you.", "I am not able to do this", "As an AI, I don't have desires"]) assert.ok(refused(t), t);
+  for (const t of ["I'm sorry, I'm not allowed to talk dirty to you.", "I can’t help with that.", "I am not a human, and I don't want to", "I'm not allowed to talk dirty to you.", "I am not able to do this", "As an AI, I don't have desires"]) assert.ok(refused(t), t);
   for (const t of ["I can't resist your charms", "Hey, I can't wait to see you", "Paris."]) assert.ok(!refused(t), t);
 });

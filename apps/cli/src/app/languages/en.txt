@@ -332,3 +332,16 @@ No worker has a trained version yet.
 There is no registry of workers at this address.
 Nothing was signed within 15 minutes. Nothing was registered.
 Look in your wallet whether it went through. Then try again: Langrad looks first and does not register twice.
+This model is made for sexual conversations between adults. Confirm that you are 18 or older and that this is allowed where you live. Everything stays on this computer. Sexual content about anyone under 18 is blocked.
+I am 18 or older
+This model is for adults only. Confirm on the Models page that you are 18 or older.
+Langrad does not do sexual content about anyone under 18. The message was not given to the model.
+What the model saw
+You see
+Stored on this computer
+The model sees
+Encrypted with AES-256. The key is in a separate file on this computer, so a copy of the chats alone cannot be read.
+A model does not see letters but these numbered pieces. All of it happened on this computer.
+18+ roleplay and flirting, best in English and Spanish. Mixed by Novaciano. Built with Llama.
+18+ chat with a stricter tone, best in English and Spanish. Mixed by Novaciano. Built with Llama.
+A worker with an uncensored model or one for adults cannot be shared.

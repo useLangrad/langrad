@@ -1,3 +1,4 @@
+mod adult;
 mod api;
 mod app;
 mod automation;
@@ -8,6 +9,7 @@ mod coding;
 mod coins;
 mod conditions;
 mod corrections;
+mod download;
 mod exam;
 mod halt;
 mod media;
@@ -29,7 +31,7 @@ use engine::{
     adapter::Adapter,
     gguf,
     quant::Format,
-    store::{Manifest, ManifestFile, Store},
+    store::{Manifest, Store},
 };
 use serde_json::json;
 use std::{
@@ -53,6 +55,8 @@ struct Cli {
 enum Cmd {
     /// Show whether this computer is ready
     Doctor,
+    /// Say that you are 18 or older, for the models made for adults
+    Adult,
     /// Manage local models
     Models {
         #[command(subcommand)]
@@ -388,6 +392,11 @@ fn run(cli: Cli) -> Result<()> {
     }
     match cli.command {
         Cmd::Doctor => doctor(&store, cli.json),
+        Cmd::Adult => {
+            adult::confirm(&home)?;
+            println!("The models for adults can be used now.");
+            Ok(())
+        }
         Cmd::Models { command } => match command {
             Models::Import { manifest, from } => {
                 let m = Manifest::read(&manifest)?;
@@ -399,7 +408,7 @@ fn run(cli: Cli) -> Result<()> {
                         return Ok(Box::new(file));
                     }
                     eprintln!("downloading {} ({} MB)", f.path, f.size / 1_000_000);
-                    download(&m, f)
+                    download::download(&m, f)
                 })?;
                 if cli.json {
                     println!(
@@ -556,8 +565,9 @@ fn run(cli: Cli) -> Result<()> {
                 top_k: 20,
                 seed,
             };
+            adult::check(&home, &model, [prompt.as_str()].into_iter())?;
             let mut chat = open_chat(&store, &model, device, context, adapter.as_deref())?;
-            let answer = ask(&mut chat, &prompt, max_tokens, sampling, cli.json)?;
+            let answer = ask(&mut chat, &model, &prompt, max_tokens, sampling, cli.json)?;
             corrections::remember(&home, &model, &prompt, &answer.text)
         }
         Cmd::Eval {
@@ -612,29 +622,6 @@ fn run(cli: Cli) -> Result<()> {
     }
 }
 
-/// Uses the network, and only when asked to install a model that is not built
-/// in. The only other places that do are the crates `chain` and `tokens`, for
-/// what the user asked about, and `share`, while the user shares a worker or
-/// talks to a shared one.
-fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
-    if let Some(bytes) = builtin::file(m, f) {
-        return Ok(Box::new(bytes));
-    }
-    let url = match &f.from {
-        Some(full) if full.contains("://") => full.clone(),
-        other => {
-            let path = other.as_ref().unwrap_or(&f.path);
-            format!("{}/{}/{path}", m.source, m.revision)
-        }
-    };
-    ensure!(url.starts_with("https://"), "model source must use https");
-    let body = ureq::get(&url)
-        .call()
-        .with_context(|| url.clone())?
-        .into_body();
-    Ok(Box::new(body.into_reader()))
-}
-
 fn open_chat(
     store: &Store,
     name: &str,
@@ -651,12 +638,25 @@ fn open_chat(
 
 fn ask(
     chat: &mut Chat,
+    model: &str,
     prompt: &str,
     max_tokens: usize,
     sampling: SamplerConfig,
     json: bool,
 ) -> Result<Answer> {
-    let a = chat.ask(prompt, max_tokens, sampling, |text| {
+    let q = mind::Question {
+        about: "",
+        turns: &[],
+        question: prompt,
+        max_tokens,
+        sampling,
+    };
+    let (a, _) = adult::talk(chat, model, &q, |part| {
+        let text = match part {
+            adult::Part::More(text) => text,
+            adult::Part::Instead("") => "\n\n",
+            adult::Part::Instead(_) => "",
+        };
         let mut out = std::io::stdout();
         if !json && (write!(out, "{}", chatting::clean(text)).is_err() || out.flush().is_err()) {
             return ControlFlow::Break(());

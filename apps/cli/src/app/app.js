@@ -52,6 +52,9 @@ const known = [
   [/does not match its pinned digest/, () => t("The downloaded file does not match the original. Nothing was installed.")],
   [/No space left on device/, () => t("There is not enough free space on this computer.")],
   [/^https:\S+: (?!http status)/, () => t("The download did not work. Check the internet connection.")],
+  [/^This model is for adults only/, () => t("This model is for adults only. Confirm on the Models page that you are 18 or older.")],
+  [/^Langrad does not do sexual content/, () => t("Langrad does not do sexual content about anyone under 18. The message was not given to the model.")],
+  [/^a worker with an uncensored model/, () => t("A worker with an uncensored model or one for adults cannot be shared.")],
   [/^the question is \d+ tokens/, () => t("The message is too long for this model.")],
   [/^this is not a key of Pons/, () => t("This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.")],
   [/^nothing was launched/, () => t("The ticker does not match. Nothing was launched.")],
@@ -279,10 +282,35 @@ function tools(body, turn, last, info) {
     setTimeout(() => (b.textContent = t("Copy")), 1500);
   });
   button(t("Read aloud"), (b) => aloud(turn.answer, b, bar));
+  button(t("What the model saw"), () => sight(bar, turn));
   if (last) button(t("Try again"), () => !busy && send(turn.question, true));
   if (!temporary) button(t("Correct"), (b) => fix(bar, turn, b));
   if (info) bar.append(el("span", { textContent: info }));
   body.parentNode.append(bar);
+}
+
+// The same message as the person wrote it, as it is on the disk, and as the
+// model reads it.
+async function sight(bar, turn) {
+  const old = bar.parentNode.querySelector(".sight");
+  if (old) return old.remove();
+  const box = el("section", { className: "sight", ariaLabel: t("What the model saw") });
+  bar.after(box);
+  try {
+    const r = await get("sight", { who: $("who").value, question: turn.question, chat: temporary ? null : chat, at: turns.indexOf(turn) });
+    box.append(
+      el("h4", { textContent: t("You see") }), el("p", { dir: "auto", textContent: turn.question }),
+      el("h4", { textContent: t("Stored on this computer") }),
+      ...(r.stored
+        ? [el("code", { textContent: r.stored.length > 400 ? r.stored.slice(0, 400) + "…" : r.stored }), said(t("Encrypted with AES-256. The key is in a separate file on this computer, so a copy of the chats alone cannot be read."))]
+        : [said(t("Temporary: nothing from this chat is saved."))]),
+      el("h4", { textContent: t("The model sees") }),
+      el("div", { className: "pieces", dir: "auto" }, ...r.pieces.slice(0, 200).map(([id, text]) => el("span", {}, text, el("small", { textContent: id })))),
+      said(t("A model does not see letters but these numbered pieces. All of it happened on this computer.")));
+  } catch (err) {
+    box.append(wrong(err.message));
+  }
+  box.scrollIntoView({ block: "nearest" });
 }
 
 function fix(bar, turn, from) {
@@ -349,6 +377,7 @@ async function send(question, again = false) {
       for (const m of messages) {
         if (m.loading) say(note = t("Starting the model. This takes a few seconds the first time."));
         if (m.text) text += m.text;
+        if (m.instead !== undefined) text = m.instead;
         if (m.error) failed = plain(m.error);
         if (m.done) {
           chat = m.chat;
@@ -906,8 +935,13 @@ const purpose = (name) => ({
   "whisper-small": () => t("Turns speech into text."),
   "kokoro-82m": () => t("Reads answers aloud, in English and Hindi."),
   "sdxs-512": () => t("Makes pictures in seconds from a short description in English."),
+  "llama-3.2-1b-roleplay": () => t("18+ roleplay and flirting, best in English and Spanish. Mixed by Novaciano. Built with Llama."),
+  "llama-3.2-1b-dominatrix": () => t("18+ chat with a stricter tone, best in English and Spanish. Mixed by Novaciano. Built with Llama."),
   "langrad-tiny": () => t("Langrad's own model, inside the app: no download. Very small and fast, for simple facts, sums and short Rust fixes. Best in English."),
 })[name]?.();
+
+// Whether the person said that they are 18 or older.
+let grown = false;
 
 function modelCard(m, after) {
   const told = said(`${amount(m.bytes)} · ${m.license}` + (m.installed ? " · " + t("Installed") : ""));
@@ -916,6 +950,11 @@ function modelCard(m, after) {
   if (m.suggested) card.append(el("p", { className: "told look", textContent: t("Suggested for this computer") }));
   const use = purpose(m.name);
   if (use) card.append(said(use));
+  if (m.adult && !grown) {
+    card.append(said(t("This model is made for sexual conversations between adults. Confirm that you are 18 or older and that this is allowed where you live. Everything stays on this computer. Sexual content about anyone under 18 is blocked.")),
+      el("div", { className: "acts" }, action(t("I am 18 or older"), "adult", { confirm: true }, (b) => { grown = true; return after(b); }, { about: m.name })));
+    return card;
+  }
   if (m.installed && !m.chats) return card;
   if (m.installed) {
     const chat = el("button", { type: "button", className: "quiet", onclick: () => {
@@ -1671,6 +1710,7 @@ $("note-form").onsubmit = async (e) => {
 (async () => {
   try {
     await speak();
+    grown = (await get("adult")).confirmed;
     const count = await fillWho();
     start(false);
     if (!count) await page(() => showModels());

@@ -1,6 +1,11 @@
 //! `chat` holds a conversation; `chats` and `memory` manage what was saved.
 
-use crate::{corrections, open_chat, workers};
+use crate::{
+    adult::{self, Part},
+    corrections,
+    mind::Question,
+    open_chat, workers,
+};
 use anyhow::{Context, Result, ensure};
 use clap::{Args, Subcommand};
 use engine::{Chat, Device, SamplerConfig, Turn, store::Store};
@@ -271,20 +276,28 @@ impl Session<'_> {
             top_k: 20,
             seed: self.turns.len() as u64 * 1000 + self.tries,
         };
-        let (answer, left_out) = self.chat.talk(
-            &self.about,
-            &self.turns,
+        let asked = self.turns.iter().map(|t| t.question.as_str());
+        adult::check(self.home, &self.model, asked.chain([question]))?;
+        let q = Question {
+            about: &self.about,
+            turns: &self.turns,
             question,
-            self.max_tokens,
+            max_tokens: self.max_tokens,
             sampling,
-            |text| {
-                let mut out = std::io::stdout();
-                if write!(out, "{}", clean(text)).is_err() || out.flush().is_err() {
-                    return ControlFlow::Break(());
-                }
-                ControlFlow::Continue(())
-            },
-        )?;
+        };
+        let (answer, left_out) = adult::talk(&mut self.chat, &self.model, &q, |part| {
+            let text = match part {
+                Part::More(text) => text,
+                // What is on the screen stays; another try starts below it.
+                Part::Instead("") => "\n\n",
+                Part::Instead(_) => "",
+            };
+            let mut out = std::io::stdout();
+            if write!(out, "{}", clean(text)).is_err() || out.flush().is_err() {
+                return ControlFlow::Break(());
+            }
+            ControlFlow::Continue(())
+        })?;
         println!();
         if answer.finish == "length" {
             eprintln!("[cut off at the length limit]");

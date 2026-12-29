@@ -30,3 +30,4 @@ tokens = { path = "../../crates/tokens" }
 tiny_http = "0.12"
 zeroize = "1"
 ureq = "3"
+regex = "1"
