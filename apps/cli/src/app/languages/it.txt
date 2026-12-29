@@ -1064,3 +1064,12 @@ La macchina è terminata. È costata circa ${cost}.
 Una macchina è ancora a noleggio.
 Potrebbe costare ancora. Continua, fermala qui o terminala su console.runpod.io.
 Cancella la chiave
+Vantaggi del token
+Nulla viene bloccato, speso o approvato: basta possederli. Ciò che gira su questo computer è gratuito per tutti.
+Non c'è ancora un token, quindi nessuno ha ancora vantaggi.
+Nessun livello
+Possiedi {n} token. Il tuo livello oggi: {level}.
+Dalla prossima mezzanotte (UTC): {level}, se fino ad allora non sposti nulla.
+Unità rimaste oggi: {left} di {units}.
+Richiedi le unità di oggi sul sito web.
+{level}: da {n} token, {units} unità di servizio al giorno

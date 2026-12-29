@@ -1064,3 +1064,12 @@ An gama da na'urar. Ta ci kusan ${cost}.
 Har yanzu akwai na'urar haya.
 Mai yiwuwa tana cin kuɗi har yanzu. Ci gaba, dakatar da ita a nan, ko ka ƙare ta a console.runpod.io.
 Goge maɓallin
+Amfanin token
+Ba a kulle, kashe ko amincewa da komai: riƙewa ta isa. Abin da ke gudana a wannan kwamfuta kyauta ne ga kowa.
+Babu token tukuna, don haka babu mai amfani tukuna.
+Babu mataki
+Kana riƙe da token {n}. Matakinka na yau: {level}.
+Daga tsakar dare na gaba (UTC): {level}, idan ba ka motsa komai ba har lokacin.
+Raka'o'in da suka rage yau: {left} cikin {units}.
+Karɓi raka'o'in yau a shafin yanar gizo.
+{level}: daga token {n}, raka'o'in sabis {units} a rana

@@ -105,6 +105,9 @@ fn shop(name: &str) -> (Home, Shared) {
                 "GET /api/me" => {
                     json!({"creator": "mira", "licences": s.licences, "work": [], "uploaded": []})
                 }
+                "GET /api/holder" => {
+                    json!({"token": "0xaa", "levels": [], "standing": {"holds": 1_500_000_000i64}})
+                }
                 "GET /api/workers" => {
                     json!([{"id": "mira/rust@v3", "version": 3, "offers": s.offers}])
                 }
@@ -383,4 +386,18 @@ fn what_cannot_be_sold() {
     assert!(no(&|_| ()).contains("others cannot get the model"));
     Workers::open(&h.0).unwrap().undo("dev").unwrap();
     assert!(no(&|_| ()).contains("not learned anything"));
+}
+
+#[test]
+fn the_level_is_read_with_the_secret_of_this_computer() {
+    let (h, shop) = shop("holder");
+    let v = holder(&h.0).unwrap();
+    assert_eq!(tokens(&v["standing"]["holds"]), "1.5");
+    assert_eq!(tokens(&json!(100_000_000_000i64)), "100");
+    let shop = shop.lock().unwrap();
+    let (what, secret, _) = shop.seen.last().unwrap();
+    assert_eq!(
+        (what.as_str(), secret.as_str()),
+        ("GET /api/holder", "Bearer app-1")
+    );
 }

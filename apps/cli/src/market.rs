@@ -67,6 +67,9 @@ pub enum Command {
     Publish(PublishArgs),
     /// Your work there, what it earned, and what you have a licence for
     Mine,
+    /// Which level the tokens in your wallet give, and what it brings. Only
+    /// looks: nothing is locked, spent or claimed.
+    Holder,
     /// For reviewers: test a version that waits for review, on this computer
     Check {
         version: i64,
@@ -410,6 +413,21 @@ pub fn me(home: &Path) -> Result<Value> {
     let me = Site::connected(home)?.get("me")?;
     refresh(home, &me)?;
     Ok(me)
+}
+
+/// The level of the person's wallet, read by the market from the chain
+pub fn holder(home: &Path) -> Result<Value> {
+    Site::connected(home)?.get("holder")
+}
+
+/// Billionths of a token as people write them
+fn tokens(v: &Value) -> String {
+    let n = v.as_i64().unwrap_or(0);
+    let rest = format!("{:09}", n % 1_000_000_000);
+    match rest.trim_end_matches('0') {
+        "" => format!("{}", n / 1_000_000_000),
+        rest => format!("{}.{rest}", n / 1_000_000_000),
+    }
 }
 
 fn text<'a>(v: &'a Value, name: &str) -> &'a str {
@@ -1085,6 +1103,35 @@ pub fn run(home: &Path, fetch: Fetch, command: Command, as_json: bool) -> Result
                     "handed in as version {}. A reviewer looks at it before others can get it.",
                     done["version"]
                 );
+            });
+        }
+        Command::Holder => {
+            let v = holder(home)?;
+            show(&v, &|| {
+                if text(&v, "token").is_empty() {
+                    println!("there is no token yet, so there are no levels yet");
+                    return;
+                }
+                let s = &v["standing"];
+                let name = |l: &Value| match l["name"].as_str() {
+                    Some(n) => clean(n),
+                    None => "none".into(),
+                };
+                println!("you hold     {} tokens", tokens(&s["holds"]));
+                println!("level today  {}", name(&s["today"]));
+                println!(
+                    "from 00:00 UTC, if you move nothing: {}",
+                    name(&s["tomorrow"])
+                );
+                for l in v["levels"].as_array().into_iter().flatten() {
+                    println!(
+                        "  {} from {} tokens: {} service units a day",
+                        name(l),
+                        tokens(&l["from"]),
+                        l["daily_units"]
+                    );
+                }
+                println!("claim the units of a day on the website of the market");
             });
         }
         Command::Mine => {

@@ -1064,3 +1064,12 @@ Mashine imemalizwa. Iligharimu takriban ${cost}.
 Bado kuna mashine iliyokodiwa.
 Huenda bado inagharimu pesa. Endelea, isimamishe hapa, au imalize kwenye console.runpod.io.
 Futa ufunguo
+Faida za tokeni
+Hakuna kinachofungwa, kutumiwa wala kuidhinishwa: kumiliki kunatosha. Kinachoendeshwa kwenye kompyuta hii ni bure kwa wote.
+Bado hakuna tokeni, kwa hiyo hakuna mwenye faida bado.
+Hakuna kiwango
+Una tokeni {n}. Kiwango chako leo: {level}.
+Kuanzia usiku wa manane ujao (UTC): {level}, usipohamisha chochote hadi wakati huo.
+Vipimo vilivyobaki leo: {left} kati ya {units}.
+Chukua vipimo vya leo kwenye tovuti.
+{level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku

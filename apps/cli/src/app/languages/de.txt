@@ -1064,3 +1064,12 @@ Der Rechner ist beendet. Er hat etwa ${cost} gekostet.
 Ein Rechner ist noch gemietet.
 Er kostet vielleicht noch Geld. Mach weiter, stoppe ihn hier oder beende ihn auf console.runpod.io.
 Schlüssel löschen
+Token-Vorteile
+Nichts wird gesperrt, ausgegeben oder freigegeben: Halten genügt. Was auf diesem Computer läuft, ist für alle kostenlos.
+Es gibt noch keinen Token, also hat noch niemand Vorteile.
+Keine Stufe
+Du hältst {n} Token. Deine Stufe heute: {level}.
+Ab der nächsten Mitternacht (UTC): {level}, wenn du bis dahin nichts bewegst.
+Heute noch {left} von {units} Einheiten.
+Hol dir die heutigen Einheiten auf der Website.
+{level}: ab {n} Token, {units} Diensteinheiten am Tag

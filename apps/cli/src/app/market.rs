@@ -47,6 +47,9 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
         "market-me" => {
             let mut me = market::me(home)?;
             let roles = me["roles"].as_array().cloned().unwrap_or_default();
+            // Without it everything else still works: an older market does not
+            // know it, and the chain may not answer.
+            me["holder"] = market::holder(home).unwrap_or_default();
             me["queue"] = if roles.contains(&json!("reviewer")) {
                 market::queue(home)?
             } else {

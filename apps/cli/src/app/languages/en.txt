@@ -1064,3 +1064,12 @@ The machine is ended. It cost about ${cost}.
 A machine is still rented.
 It may still cost money. Continue, stop it here, or end it at console.runpod.io.
 Erase the key
+Token benefits
+Nothing is locked, spent or approved: holding is enough. What runs on this computer is free for everybody.
+There is no token yet, so nobody has benefits yet.
+No level
+You hold {n} tokens. Your level today: {level}.
+From the next midnight (UTC): {level}, if you move nothing until then.
+Units left today: {left} of {units}.
+Claim today's units on the website.
+{level}: from {n} tokens, {units} service units a day

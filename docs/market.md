@@ -99,3 +99,12 @@ langrad ask "…" --worker rust-helper
 - A public market. Paid workers also need its credits, for which there is no token yet, and its contracts have not been checked by independent auditors.
 - A promise. 100 general questions show whether a worker was damaged, not whether it is good at its task or free of bad advice.
 - Selling a whole model, or a worker on a model that only you have.
+
+## Token benefits
+
+`langrad market holder`, or **Market**, **Token benefits** in the window, shows which level the tokens in your wallet give. There is no token yet, so for now it says so.
+
+- You sign in to the market with your wallet by signing a short text. It moves nothing. Tokens are not locked, sent or approved, and Langrad never asks for a key or a seed phrase.
+- The market reads the balance from the chain. What you held at 00:00 UTC and still hold counts, so tokens bought today count from the next midnight, and one token moved through many wallets counts once.
+- Units of a day are claimed on the website, end with the day, and are only given if the fund can pay for all of them.
+- Whoever sells their tokens loses the level, and nothing else. What runs on your own computer is free for everybody.

@@ -1064,3 +1064,12 @@ Maszyna została zakończona. Kosztowała około ${cost}.
 Maszyna jest nadal wynajęta.
 Może nadal kosztować. Kontynuuj, zatrzymaj ją tutaj albo zakończ na console.runpod.io.
 Usuń klucz
+Korzyści z tokena
+Nic nie jest blokowane, wydawane ani zatwierdzane: wystarczy posiadać. To, co działa na tym komputerze, jest darmowe dla wszystkich.
+Nie ma jeszcze tokena, więc nikt nie ma jeszcze korzyści.
+Brak poziomu
+Masz {n} tokenów. Twój poziom dzisiaj: {level}.
+Od najbliższej północy (UTC): {level}, jeśli do tego czasu nic nie przeniesiesz.
+Pozostałe jednostki na dziś: {left} z {units}.
+Odbierz dzisiejsze jednostki na stronie.
+{level}: od {n} tokenów, {units} jednostek usług dziennie
