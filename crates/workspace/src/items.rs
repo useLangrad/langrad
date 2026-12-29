@@ -144,7 +144,8 @@ pub struct OwnNote {
 
 pub(crate) fn task(db: &Connection, item: &str) -> Result<Task> {
     let (t, state) = db.query_row(
-        "SELECT title, detail, state, worker, created, changed, revision FROM tasks WHERE item = ?1",
+        "SELECT CAST(unseal(title) AS TEXT), CAST(unseal(detail) AS TEXT), state, worker,
+             created, changed, revision FROM tasks WHERE item = ?1",
         [item],
         |r| {
             let t = Task {
@@ -168,7 +169,7 @@ pub(crate) fn task(db: &Connection, item: &str) -> Result<Task> {
 pub(crate) fn add_task_row(db: &Connection, item: &str, t: &content::TaskData) -> Result<()> {
     db.execute(
         "INSERT INTO tasks (item, title, detail, state, worker, created, changed)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+         VALUES (?1, seal(?2), seal(?3), ?4, ?5, ?6, ?7)",
         params![
             item,
             t.title,
@@ -218,8 +219,8 @@ pub(crate) fn insert(
 
 pub(crate) fn store(db: &Connection, item: &str, part: &str, bytes: &[u8]) -> Result<()> {
     db.execute(
-        "INSERT INTO contents (item, part, sha256, bytes) VALUES (?1, ?2, ?3, ?4)",
-        params![item, part, content::digest(bytes), bytes],
+        "INSERT INTO contents (item, part, bytes) VALUES (?1, ?2, seal(?3))",
+        params![item, part, bytes],
     )?;
     Ok(())
 }
@@ -275,7 +276,7 @@ fn view(db: &Connection, sources: &Sources, e: &Entry) -> Result<Item> {
                 .map(|m| m.len() as i64),
             _ => db
                 .query_row(
-                    "SELECT length(bytes) FROM contents WHERE item = ?1 AND part = 'main'",
+                    "SELECT length(unseal(bytes)) FROM contents WHERE item = ?1 AND part = 'main'",
                     [&e.id],
                     |r| r.get(0),
                 )
@@ -529,18 +530,18 @@ impl Projects {
         );
         let tx = self.change()?;
         need_open(&tx, member, project)?;
-        let old: Option<(String, Option<String>)> = tx
+        let old: Option<(String, bool)> = tx
             .query_row(
-                "SELECT i.id, c.sha256 FROM items i
+                "SELECT i.id, COALESCE(unseal(c.bytes) = ?3, 0) FROM items i
                  LEFT JOIN contents c ON c.item = i.id AND c.part = 'main'
                  WHERE i.project = ?1 AND i.kind = 'file' AND i.name = ?2",
-                [project, name],
+                params![project, name, bytes],
                 |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()?;
-        if let Some((id, sha256)) = old {
+        if let Some((id, same)) = old {
             ensure!(
-                sha256.is_some_and(|s| s == content::digest(bytes)),
+                same,
                 "this project already has another file named {name}; remove it first or choose another name"
             );
             return Ok(id);
@@ -732,7 +733,7 @@ impl Projects {
             state.name()
         );
         tx.execute(
-            "UPDATE tasks SET title = COALESCE(?2, title), detail = COALESCE(?3, detail),
+            "UPDATE tasks SET title = COALESCE(seal(?2), title), detail = COALESCE(seal(?3), detail),
                  worker = COALESCE(?4, worker), state = ?5, changed = ?6, revision = revision + 1
              WHERE item = ?1",
             params![item, title, detail, worker, state.name(), now],
@@ -932,7 +933,7 @@ impl Projects {
         let number = tx.last_insert_rowid();
         for x in &chat.exchanges {
             tx.execute(
-                "INSERT INTO saved.exchanges (chat, question, answer) VALUES (?1, ?2, ?3)",
+                "INSERT INTO saved.exchanges (chat, question, answer) VALUES (?1, seal(?2), seal(?3))",
                 params![number, x.question, x.answer],
             )?;
         }

@@ -5,7 +5,7 @@
 //! but keeps a note of which trained versions had used it.
 
 pub mod chats;
-mod seal;
+pub mod seal;
 mod secrets;
 pub mod versions;
 

@@ -323,7 +323,12 @@ mod tests {
 
     #[test]
     fn built_suites_match_their_functions() {
-        for (name, count) in [("practice", 359), ("exam", 60), ("tuning", 78), ("team", 175)] {
+        for (name, count) in [
+            ("practice", 359),
+            ("exam", 60),
+            ("tuning", 78),
+            ("team", 175),
+        ] {
             let families = read(&format!("{name}.txt"));
             let file = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join(format!("../../fixtures/learning/{name}.jsonl"));
