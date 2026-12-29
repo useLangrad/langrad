@@ -31,6 +31,13 @@ def digits_add(a, b):
     """Column addition in words, ending with the answer."""
     if a < 10 and b < 10:
         return f"{a} + {b} = {a + b}."
+    if max(a, b) >= 100:
+        ha, hb = a // 100 * 100, b // 100 * 100
+        ta, tb = a % 100 // 10 * 10, b % 100 // 10 * 10
+        oa, ob = a % 10, b % 10
+        h, t, o = ha + hb, ta + tb, oa + ob
+        return (f"Hundreds: {ha} + {hb} = {h}. Tens: {ta} + {tb} = {t}. Ones: {oa} + {ob} = {o}. "
+                f"So {a} + {b} = {h} + {t} + {o} = {a + b}.")
     ta, oa, tb, ob = a - a % 10, a % 10, b - b % 10, b % 10
     return f"{ta} + {tb} = {ta + tb}, and {oa} + {ob} = {oa + ob}, so {a} + {b} = {a + b}."
 
@@ -61,7 +68,7 @@ def arithmetic(n, exam=False):
         k = R.random()
         if k < 0.35:
             a, b = R.randint(10, 999), R.randint(1, 999) if R.random() < 0.5 else R.randint(1, 99)
-            q, a_ = R.choice(PLUS).format(a, b), digits_add(a, b) if a < 100 and b < 100 else f"{a} + {b} = {a + b}."
+            q, a_ = R.choice(PLUS).format(a, b), digits_add(a, b)
             key = str(a + b)
         elif k < 0.6:
             a = R.randint(10, 999)
@@ -91,7 +98,18 @@ def percent(n, exam=False):
         if v.denominator != 1:
             continue
         q = R.choice(["What is {}% of {}?", "{}% of {}", "Calculate {} percent of {}.", "How much is {}% of {}?"]).format(p, x)
-        out.append({"question": q, "answer": str(v) if exam else f"{p}% of {x} = {x} × {p} ÷ 100 = {v}."})
+        easy = {50: ("÷ 2", x // 2 if x % 2 == 0 else None), 25: ("÷ 4", x // 4 if x % 4 == 0 else None),
+                10: ("÷ 10", x // 10 if x % 10 == 0 else None), 20: ("÷ 5", x // 5 if x % 5 == 0 else None),
+                100: ("× 1", x), 200: ("× 2", x * 2)}
+        if p in easy and easy[p][1] is not None:
+            steps = f"{p}% of {x} = {x} {easy[p][0]} = {v}."
+        elif x % 100 == 0:
+            steps = f"{x} ÷ 100 = {x // 100}, and {x // 100} × {p} = {v}, so {p}% of {x} = {v}."
+        elif (x * p) % 100 == 0 and x % 10 == 0 and p % 10 == 0:
+            steps = f"10% of {x} is {x // 10}, and {p}% is {p // 10} × {x // 10} = {v}."
+        else:
+            steps = f"{p}% of {x} = {x} × {p} ÷ 100 = {x * p} ÷ 100 = {v}."
+        out.append({"question": q, "answer": str(v) if exam else steps})
     return out
 
 
@@ -275,16 +293,57 @@ CRYPTO = [
 ]
 
 
+# Other names people use for the same things.
+ALIASES = {"Bitcoin": ["BTC", "bitcoin", "the Bitcoin network"], "Ethereum": ["ETH", "ether", "the Ethereum network"],
+           "Solana": ["SOL"], "a stablecoin": ["stablecoins", "a stable coin"], "a crypto wallet": ["a wallet", "a crypto wallet app"],
+           "a seed phrase": ["a recovery phrase", "my 12 words", "a mnemonic phrase", "my seed words"],
+           "a private key": ["my private key", "a secret key"], "a layer 2": ["an L2", "a layer-2 network", "layer two"],
+           "DeFi": ["decentralized finance", "defi"], "an NFT": ["NFTs", "a non-fungible token"]}
+SAFETY = ["Someone asks for my seed phrase, what do I do?", "A support agent wants my 12 words, is that ok?",
+          "Should I give my recovery phrase to get help?", "A website asks for my seed phrase.",
+          "Is it safe to share my seed phrase?", "Can I tell someone my private key?",
+          "Someone on Telegram asked for my wallet words.", "Should I type my seed phrase into a site?"]
+
+
+def wordings(qs):
+    """More ways to ask the same thing, made from the first question."""
+    out = list(qs)
+    for q in qs:
+        what = q[len("What is "):-1] if q.startswith("What is ") and q.endswith("?") else None
+        if not what:
+            continue
+        names = [what] + ALIASES.get(what, [])
+        bare = what.split(" ", 1)[1] if what.split(" ")[0] in ("a", "an", "the") else what
+        names += ALIASES.get(bare, [])
+        for n in names:
+            b = n.split(" ", 1)[1] if n.split(" ")[0] in ("a", "an", "the", "my") else n
+            out += [f"What is {n}?", f"Explain {b}.", f"Tell me about {b}.", f"What does {b} mean?", f"Define {b}.",
+                    f"What's {n}?", f"Can you explain {b}?", f"Describe {b}.", f"{b}?", f"What is {b} in crypto?"]
+    seen, keep = set(), []
+    for q in out:
+        if q.lower() not in seen:
+            seen.add(q.lower())
+            keep.append(q)
+    return keep
+
+
 def crypto_data():
     train, exam = [], []
     for qs, a in CRYPTO:
         if len(qs) >= 3:
             held = qs[-1]
             exam.append({"question": held, "answer": a})
-            qs = qs[:-1]
+            qs = [q for q in wordings(qs[:-1]) if q.lower().rstrip("?.! ") != held.lower().rstrip("?.! ")]
+        else:
+            qs = wordings(qs)
+        if "seed phrase" in a:
+            qs += [q for q in SAFETY if q != held]
         for q in qs:
             for v in facts.variants(q):
                 train += [{"question": v, "answer": a}] * 3
+    # No wording of an exam question, in any spelling, is trained on.
+    held = {x["question"].lower().rstrip("?.! ") for x in exam}
+    train = [x for x in train if x["question"].lower().rstrip("?.! ") not in held]
     return train, exam
 
 
