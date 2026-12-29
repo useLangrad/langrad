@@ -4,8 +4,9 @@ use serde_json::json;
 use std::cell::RefCell;
 
 const AT: &str = "0x00000000000000000000000000000000000000aa";
-const ANN: &str = "0x00000000000000000000000000000000000000a1";
-const BOB: &str = "0x00000000000000000000000000000000000000b0";
+// As long as real ones: they do not fit into 128 bits.
+const ANN: &str = "0xfa00000000000000000000000000000000000001";
+const BOB: &str = "0xb000000000000000000000000000000000000002";
 
 type Known = (String, Vec<(String, bool)>);
 
