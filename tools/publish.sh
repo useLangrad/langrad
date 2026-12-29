@@ -14,8 +14,8 @@ gh release download "$version" -R $from -D "$work/files"
 
 git clone --quiet "https://github.com/$to.git" "$work/repo"
 git show "$version:site/index.html" >/dev/null # the page of this version, not of the working folder
-rm -f "$work/repo"/*.{html,css,js,svg}
-git archive "$version" site | tar -x -C "$work" && cp "$work"/site/* "$work/repo/"
+rm -rf "$work/repo"/*.{html,css,js,svg} "$work/repo"/{img,fonts}
+git archive "$version" site | tar -x -C "$work" && cp -R "$work"/site/* "$work/repo/"
 touch "$work/repo/.nojekyll"
 cat > "$work/repo/README.md" <<R
 # Langrad
