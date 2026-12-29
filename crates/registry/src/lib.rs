@@ -10,7 +10,7 @@ mod tests;
 use anyhow::{Context, Result, ensure};
 use chain::{
     node::{Ask, Node},
-    value::{address, number, topic, unpadded},
+    value::{address, topic, unpadded},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -145,8 +145,9 @@ impl<'a> Contract<'a> {
 
     pub fn agent(&self, id: u64) -> Result<Option<Agent>> {
         let w = self.read("agents(uint256)", &[word(id)], 4)?;
+        // An address does not fit into a number of 128 bits.
         let creator = unpadded(&w[0])?;
-        if number(&creator)? == 0 {
+        if creator[2..].bytes().all(|b| b == b'0') {
             return Ok(None);
         }
         Ok(Some(Agent {
