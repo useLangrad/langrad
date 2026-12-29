@@ -1,35 +1,18 @@
-"use strict";
 const $ = (id) => document.getElementById(id);
-
-// The model works beside the page. It does one job after the other, and each
-// job ends with "ready", "done" or an error.
 const worker = new Worker("worker.js");
-const jobs = [];
-const tell = (message, heard) => new Promise((good, bad) => {
-  jobs.push({ good, bad, heard });
-  worker.postMessage(message);
-});
-worker.onmessage = ({ data: m }) => {
-  const job = jobs[0];
-  if (!job) return;
-  if (m.error) jobs.shift().bad(new Error(m.error));
-  else if (m.ready || m.done) jobs.shift().good();
-  else job.heard?.(m);
-};
-worker.onerror = () => { for (const j of jobs.splice(0)) j.bad(new Error("This browser cannot run the AI. A newer Chrome, Edge, Firefox or Safari can.")); };
-
-// Loaded once, for the game and for the lessons. After a failure it is tried again.
-let loading;
-const load = () => loading ??= tell({ start: true }, (m) => dispatchEvent(new CustomEvent("load-ai", { detail: m })))
-  .catch((e) => { loading = undefined; throw e; });
-
-// Lessons in the visitor's own words
 const lessons = new Map();
 let busy = false;
 let question = "";
+let into; // where the answer that is being written goes
 let losses = [];
+let after; // what to do once the engine is free
 
 const state = (text, wrong) => { $("state").textContent = text; $("state").classList.toggle("wrong", !!wrong); };
+const working = (on) => {
+  busy = on;
+  for (const b of document.querySelectorAll("form button, #forget")) b.disabled = on;
+};
+const send = (m, then) => { working(true); after = then; worker.postMessage(m); };
 
 function draw() {
   const top = Math.max(...losses, 0.1);
@@ -46,85 +29,94 @@ function show() {
   }));
 }
 
-async function work(what) {
-  if (busy) return;
-  busy = true;
-  for (const b of document.querySelectorAll("#ask button, #teach button, #forget")) b.disabled = true;
-  try {
-    const percent = ({ detail: m }) => { if (m.percent !== undefined) state(`${m.kept ? "Opening" : "Loading"} the AI, ${m.percent}% of ${Math.round(m.bytes / 1e6)} MB`); };
-    addEventListener("load-ai", percent);
-    await load().finally(() => removeEventListener("load-ai", percent));
-    await what();
-    state("");
-  } catch (e) {
-    state(e.message, true);
-    $("learning").hidden = true;
+worker.onerror = () => state("This browser cannot run the model", true);
+worker.onmessage = ({ data: m }) => {
+  if (m.percent !== undefined) state(`${m.kept ? "Opening" : "Loading"} the model: ${m.percent}% of ${Math.round(m.bytes / 1e6)} MB`);
+  if (m.ready) {
+    state("Ready, on this device");
+    $("begin").hidden = true;
+    $("work").hidden = false;
+    working(false);
+    $("question").focus();
   }
-  busy = false;
-  for (const b of document.querySelectorAll("#ask button, #teach button, #forget")) b.disabled = false;
-}
+  if (m.piece) into.textContent += m.piece;
+  if (m.study?.ready) {
+    $("step").textContent = `Reading ordinary conversations, ${m.study.ready} of ${m.study.of}`;
+    $("bar").value = m.study.ready / m.study.of;
+  }
+  if (m.study?.update) {
+    losses.push(m.study.loss);
+    $("step").textContent = `Update ${m.study.update}`;
+    $("bar").removeAttribute("value");
+    draw();
+  }
+  if (m.taught) {
+    const t = m.taught;
+    $("learning").hidden = true;
+    $("facts").textContent = t.stopped
+      ? "You stopped it, so it may know only part of your answer."
+      : `${t.known ? "Learned" : "Not fully learned"} after ${t.updates} updates in ${t.seconds.toFixed(0)} seconds, on one core of this device.`;
+  }
+  if (m.done) {
+    state("Ready, on this device");
+    working(false);
+    const go = after;
+    after = undefined;
+    go?.();
+  }
+  if (m.error) {
+    state(m.error, true);
+    $("learning").hidden = true;
+    after = undefined;
+    $("start").disabled = false;
+    working(false);
+  }
+};
 
-function answer(into) {
-  into.textContent = "";
-  return tell({ ask: question }, (m) => { if (m.piece) into.textContent += m.piece; });
-}
+$("start").onclick = () => { $("start").disabled = true; state("Loading the model"); worker.postMessage({ start: true }); };
 
 $("ask").onsubmit = (e) => {
   e.preventDefault();
-  if (busy || !$("question").value.trim()) return;
   question = $("question").value.trim();
+  if (busy || !question) return;
+  $("answers").hidden = false;
   $("result").hidden = true;
-  work(async () => {
-    $("answers").hidden = false;
-    state("Answering");
-    await answer($("now"));
-    $("right").focus({ preventScroll: true });
-  });
+  into = $("now");
+  into.textContent = "";
+  state("Answering");
+  send({ ask: question }, () => $("right").focus());
 };
 
 $("teach").onsubmit = (e) => {
   e.preventDefault();
   const right = $("right").value.trim();
   if (busy || !right) return $("right").focus();
-  work(async () => {
-    $("before").textContent = $("now").textContent;
-    $("answers").hidden = true;
-    $("learning").hidden = false;
-    losses = [];
-    draw();
-    state("Learning");
-    let end;
-    await tell({ teach: { question, answer: right } }, (m) => {
-      if (m.study?.ready) {
-        $("step").textContent = `Reading ordinary conversations, ${m.study.ready} of ${m.study.of}`;
-        $("bar").value = m.study.ready / m.study.of;
-      }
-      if (m.study?.update) {
-        losses.push(m.study.loss);
-        $("step").textContent = `Update ${m.study.update}`;
-        $("bar").removeAttribute("value");
-        draw();
-      }
-      if (m.taught) end = m.taught;
-    });
-    $("facts").textContent = end.stopped
-      ? "You stopped it, so it may know only part of your answer."
-      : `${end.known ? "Learned" : "Not fully learned"} after ${end.updates} updates in ${end.seconds.toFixed(0)} seconds, on this device.`;
+  $("before").textContent = $("now").textContent;
+  $("answers").hidden = true;
+  $("learning").hidden = false;
+  $("result").hidden = true;
+  losses = [];
+  draw();
+  state("Learning");
+  send({ teach: { question, answer: right } }, () => {
     lessons.delete(question);
     lessons.set(question, right);
     show();
-    $("learning").hidden = true;
     $("result").hidden = false;
     $("right").value = "";
+    into = $("after");
+    into.textContent = "";
     state("Answering again");
-    await answer($("after"));
+    send({ ask: question });
   });
 };
 
 $("stop").onclick = () => worker.postMessage({ stop: true });
-$("forget").onclick = () => work(async () => {
-  await tell({ forget: true });
-  lessons.clear();
-  show();
-  for (const id of ["answers", "result"]) $(id).hidden = true;
-});
+$("forget").onclick = () => {
+  if (busy) return;
+  send({ forget: true }, () => {
+    lessons.clear();
+    show();
+    for (const id of ["answers", "result"]) $(id).hidden = true;
+  });
+};

@@ -127,41 +127,6 @@ impl Tail {
         Ok(step)
     }
 
-    /// Learn a little from all lessons at once. For many short lessons that
-    /// should lead to a rule, not be learned by heart.
-    pub fn step_all(&mut self, model: &Model) -> Result<Step> {
-        ensure!(!self.lessons.is_empty(), "there is nothing to learn");
-        let mut grads = self.adapter.zeros_like();
-        let mut total = 0.0;
-        for i in 0..self.lessons.len() {
-            let mut pass = self.run(model, &self.lessons[i]);
-            let count = pass.words(model);
-            self.losses[i] = (pass.learn(&self.lessons[i].example) / count as f64) as f32;
-            total += self.losses[i];
-            pass.drop_faint(FAINT);
-            let share = 1.0 / (count * self.lessons.len()) as f32;
-            pass.backward(model, &self.adapter, share, &mut grads);
-        }
-        let loss = total / self.lessons.len() as f32;
-        let slope = Slope {
-            loss,
-            drift: 0.0,
-            grads,
-        };
-        let moments = (&mut self.first, &mut self.second);
-        let number = self.step + 1;
-        let step = update(&self.settings, number, slope, &mut self.adapter, moments)?;
-        self.step = number;
-        Ok(step)
-    }
-
-    /// How unexpected this answer is to the model with what it learned so
-    /// far, over all its words. The lower, the more it would say it.
-    pub fn surprise(&self, model: &Model, example: Example) -> Result<f32> {
-        let p = self.prepare(model, example)?;
-        Ok(self.run(model, &p).learn(&p.example) as f32)
-    }
-
     fn run(&self, model: &Model, p: &Prepared) -> Pass {
         Pass::forward_from(model, &self.adapter, &p.example, self.from, p.x.clone())
     }

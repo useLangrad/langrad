@@ -835,27 +835,6 @@ mod tests {
     }
 
     #[test]
-    fn lessons_learned_together_become_less_surprising() {
-        let (_dir, m) = tiny("tail-all");
-        let mut t = crate::tail::Tail::new(&m, 1, settings(), None).unwrap();
-        assert!(t.step_all(&m).is_err());
-        for e in batch() {
-            t.add_lesson(&m, e).unwrap();
-        }
-        let surprise = |t: &crate::tail::Tail| -> Vec<f32> {
-            let all = batch().into_iter();
-            all.map(|e| t.surprise(&m, e).unwrap()).collect()
-        };
-        let start = surprise(&t);
-        for _ in 0..200 {
-            t.step_all(&m).unwrap();
-        }
-        for (a, b) in start.iter().zip(surprise(&t)) {
-            assert!(b < a * 0.5, "{a} -> {b}");
-        }
-    }
-
-    #[test]
     fn the_last_layer_alone_learns_a_lesson() {
         let (_dir, m) = tiny("tail-learn");
         let run = |keep: bool| {
