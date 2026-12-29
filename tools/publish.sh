@@ -17,6 +17,7 @@ git show "$version:site/index.html" >/dev/null # the page of this version, not o
 rm -rf "$work/repo"/*.{html,css,js,svg} "$work/repo"/{img,fonts}
 git archive "$version" site | tar -x -C "$work" && cp -R "$work"/site/* "$work/repo/"
 touch "$work/repo/.nojekyll"
+git show "$version:SECURITY.md" > "$work/repo/SECURITY.md"
 cat > "$work/repo/README.md" <<R
 # Langrad
 
