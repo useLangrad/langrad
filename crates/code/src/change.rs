@@ -90,9 +90,21 @@ impl Changes {
         write_safely(&self.path(change.id), &serde_json::to_vec_pretty(change)?)
     }
 
+    /// Taken from the file names: a file that cannot be read must not keep a
+    /// finished repair from being saved, and must not be overwritten.
+    fn next_id(&self) -> Result<u32> {
+        let mut last = 0;
+        for e in fs::read_dir(&self.folder)? {
+            let p = e?.path();
+            let id = p.file_stem().and_then(|n| n.to_str()?.parse().ok());
+            last = last.max(id.unwrap_or(0));
+        }
+        Ok(last + 1)
+    }
+
     pub fn propose(&self, mut change: Change) -> Result<Change> {
         let _lock = self.lock()?;
-        change.id = self.list()?.iter().map(|c| c.id).max().unwrap_or(0) + 1;
+        change.id = self.next_id()?;
         change.state = State::Proposed;
         change.workspace = change.workspace.canonicalize()?;
         self.save(&change)?;
@@ -485,6 +497,16 @@ mod tests {
         assert!(changes.apply(1, &one.approval()).is_err());
         changes.reject(2).unwrap();
         assert!(changes.apply(2, &two.approval()).is_err());
+    }
+
+    #[test]
+    fn an_unreadable_file_does_not_stop_a_new_change() {
+        let (root, changes, change) = setup("unreadable");
+        let old = root.0.join("changes/7.json");
+        fs::write(&old, "{}").unwrap();
+        assert_eq!(changes.propose(change).unwrap().id, 8);
+        assert!(changes.get(8).is_ok());
+        assert_eq!(fs::read_to_string(&old).unwrap(), "{}");
     }
 
     #[test]
