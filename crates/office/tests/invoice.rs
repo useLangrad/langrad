@@ -58,16 +58,6 @@ fn lost_spaces_and_other_separators() {
 }
 
 #[test]
-fn bengali_invoice() {
-    let i =
-        from_text("বিবরণ  পরিমাণ  দর  মোট\nকলম  ১০  ১৫.০০  ৳১৫০.০০\nভ্যাট ৫%  ৭.৫০\nসর্বমোট  ৳১৫৭.৫০")
-            .unwrap();
-    assert!(i.adds_up, "{:?}", i.issues);
-    assert_eq!(i.currency, Field::Read("BDT".into()));
-    assert_eq!(i.total, is("157.5"));
-}
-
-#[test]
 fn csv_with_semicolons() {
     let csv = "Invoice number;R-7;;\nDescription;Quantity;Unit price;Amount EUR\n\"Desk; oak\";2;1.250,00;2.500,00\nShipping;;;50,00\nTotal;;;2.550,00\n";
     let i = from_csv(csv).unwrap();

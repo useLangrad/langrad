@@ -4,7 +4,7 @@ use common::Dice;
 use office::{finance, invoice, money, research, sheet, write};
 
 const BITS: [&str; 48] = [
-    "।",
+    "。",
     "\"",
     "“",
     "”",
@@ -12,7 +12,7 @@ const BITS: [&str; 48] = [
     "...",
     "…",
     "[1]",
-    "[১]",
+    "[１]",
     "[",
     "]",
     "[99999999999999999999999]",
@@ -25,11 +25,11 @@ const BITS: [&str; 48] = [
     "&#x110000;",
     "&#0;",
     "&amp;",
-    "১২",
-    "মার্চ",
-    "৳",
-    "টাকা",
-    "\u{9cd}",
+    "１２",
+    "März",
+    "₹",
+    "元",
+    "\u{301}",
     "\u{200d}",
     "\u{202e}",
     "$",
@@ -67,7 +67,7 @@ fn nothing_crashes() {
         let _ = money::read(&text, None, false);
         let _ = money::marks(&text);
         let facts = write::extract(&text, &[]);
-        let draft = write::check(&text, &facts, "", write::Language::English);
+        let draft = write::check(&text, &facts, "");
         assert!(
             draft.lost.is_empty() && draft.changed.is_empty(),
             "{text:?}: {draft:?}"

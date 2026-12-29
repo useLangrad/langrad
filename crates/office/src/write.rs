@@ -34,13 +34,6 @@ pub enum Tone {
     Short,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Language {
-    English,
-    Bengali,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
@@ -65,7 +58,6 @@ pub struct Fact {
 pub struct Request {
     pub form: Form,
     pub tone: Tone,
-    pub language: Language,
     /// What the person wants to say
     pub wish: String,
     /// Text from someone else, such as the email to answer
@@ -92,7 +84,7 @@ pub struct Draft {
     pub warnings: Vec<String>,
 }
 
-const MONTHS: [(&str, i64); 27] = [
+const MONTHS: [(&str, i64); 12] = [
     ("jan(?:uary)?", 1),
     ("feb(?:ruary)?", 2),
     ("mar(?:ch)?", 3),
@@ -105,24 +97,9 @@ const MONTHS: [(&str, i64); 27] = [
     ("oct(?:ober)?", 10),
     ("nov(?:ember)?", 11),
     ("dec(?:ember)?", 12),
-    ("জানুয়ারি", 1),
-    ("জানুয়ারী", 1),
-    ("ফেব্রুয়ারি", 2),
-    ("ফেব্রুয়ারী", 2),
-    ("মার্চ", 3),
-    ("এপ্রিল", 4),
-    ("মে", 5),
-    ("জুন", 6),
-    ("জুলাই", 7),
-    ("আগস্ট", 8),
-    ("আগষ্ট", 8),
-    ("সেপ্টেম্বর", 9),
-    ("অক্টোবর", 10),
-    ("নভেম্বর", 11),
-    ("ডিসেম্বর", 12),
 ];
 
-const WEEKDAYS: [(&str, u8); 14] = [
+const WEEKDAYS: [(&str, u8); 7] = [
     ("monday", 1),
     ("tuesday", 2),
     ("wednesday", 3),
@@ -130,13 +107,6 @@ const WEEKDAYS: [(&str, u8); 14] = [
     ("friday", 5),
     ("saturday", 6),
     ("sunday", 7),
-    ("সোমবার", 1),
-    ("মঙ্গলবার", 2),
-    ("বুধবার", 3),
-    ("বৃহস্পতিবার", 4),
-    ("শুক্রবার", 5),
-    ("শনিবার", 6),
-    ("রবিবার", 7),
 ];
 
 /// Words that often start a sentence, so their capital letter means nothing
@@ -152,7 +122,7 @@ subject such sure take tell thank thanks that the their them then there therefor
 think third this those through to today together tomorrow tonight too two under unless until up \
 update us use very want was we welcome well were what when where whether which while who why will \
 wishes with within without would write yes yesterday yet you your yours sir madam team best \
-congratulations unfortunately invoice total bengali english march may link date time price amount \
+congratulations unfortunately invoice total english march may link date time price amount \
 phone address name file page i'm i'll i've it's we're \
 we'll don't let's you're that's ";
 
@@ -180,7 +150,6 @@ struct Patterns {
     id: Regex,
     number: Regex,
     latin: Regex,
-    title: Regex,
 }
 
 static PATTERNS: LazyLock<Patterns> = LazyLock::new(|| {
@@ -188,13 +157,13 @@ static PATTERNS: LazyLock<Patterns> = LazyLock::new(|| {
     let days = WEEKDAYS.map(|d| d.0).join("|");
     Patterns {
         link: pattern(
-            r#"(?i)\b(?:https?://|www\.)[^\s<>"'”’)\]।]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|bd|gov|edu|info|dev|app)\b(?:/[^\s<>"'”’)\]।]*)?"#,
+            r#"(?i)\b(?:https?://|www\.)[^\s<>"'”’)\]।]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|gov|edu|info|dev|app)\b(?:/[^\s<>"'”’)\]।]*)?"#,
         ),
         day_month: pattern(&format!(
-            r"(?i)\b(\d{{1,2}})(?:st|nd|rd|th|ই|শে|লা|রা|ঠা)?\s+(?:of\s+)?({m})(?:ের|ে)?\b\.?(?:,?\s+(\d{{4}})\b)?"
+            r"(?i)\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({m})\b\.?(?:,?\s+(\d{{4}})\b)?"
         )),
         month_day: pattern(&format!(
-            r"(?i)\b({m})\.?\s+(\d{{1,2}})(?:st|nd|rd|th|ই|শে|লা|রা|ঠা)?\b(?:,?\s+(\d{{4}})\b)?"
+            r"(?i)\b({m})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b(?:,?\s+(\d{{4}})\b)?"
         )),
         month_year: pattern(&format!(r"(?i)\b({m})\.?,?\s+(\d{{4}})\b")),
         iso: pattern(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b"),
@@ -202,17 +171,14 @@ static PATTERNS: LazyLock<Patterns> = LazyLock::new(|| {
         clock: pattern(r"(?i)\b(\d{1,2}):(\d{2})\b(?:\s*([ap])\.?m\b\.?)?"),
         hour: pattern(r"(?i)\b(\d{1,2})\s*([ap])\.?m\b\.?"),
         weekday: pattern(&format!(r"(?i)\b({days})")),
-        month: pattern(&format!(r"\b((?i:{m}))(?:ের|ে)?\b")),
+        month: pattern(&format!(r"\b((?i:{m}))\b")),
         phone: pattern(r"\+\d[\d ()-]{6,}\d"),
         id: pattern(r"\b(?:[A-Za-z]+[-/]?)+\d[\w/-]*\b"),
         number: pattern(
-            r"(?:(US\$|[$€£৳₹¥]|\b[A-Z]{3}\b)\s?)?([-−]?\d(?:[\d,.]*\d)?)(?:\s?(thousand|million|billion|lakh|crore|হাজার|লাখ|লক্ষ|কোটি|k\b))?(?:\s?(%|percent\b|per cent\b|শতাংশ|[$€£৳₹¥]|[A-Z]{3}\b|dollars?\b|euros?\b|pounds?\b|taka\b|টাকা|rupees?\b|রুপি))?",
+            r"(?:(US\$|[$€£₹¥]|\b[A-Z]{3}\b)\s?)?([-−]?\d(?:[\d,.]*\d)?)(?:\s?(thousand|million|billion|lakh|crore|k\b))?(?:\s?(%|percent\b|per cent\b|[$€£₹¥]|[A-Z]{3}\b|dollars?\b|euros?\b|pounds?\b|rupees?\b))?",
         ),
         latin: pattern(
             r"\b\p{Lu}[\p{Latin}\p{M}'’-]*(?: (?:of |de |van |bin |al-)?\p{Lu}[\p{Latin}\p{M}'’-]*)*",
-        ),
-        title: pattern(
-            r"(?:জনাবা|জনাব|বেগম|ডাঃ|ডা\.|ড\.|মিসেস|মিস|মিঃ|মি\.|শ্রীমতী|শ্রী|মোঃ|মো\.|মোছাঃ)\s*((?:মোঃ\s*)?[\u{980}-\u{9e5}]+)",
         ),
     }
 });
@@ -228,7 +194,7 @@ fn month_number(s: &str) -> Option<i64> {
 }
 
 fn int(s: &str) -> i64 {
-    text::ascii_digits(s).parse().unwrap_or(-1)
+    s.parse().unwrap_or(-1)
 }
 
 /// `2026-03-12`, with `*` for what is not said
@@ -261,10 +227,10 @@ fn number_key(c: &Captures, before: Option<char>) -> String {
         .and_then(|a| {
             let times = match get(3).as_str() {
                 "" => 1,
-                "thousand" | "হাজার" | "k" => 1_000,
-                "lakh" | "লাখ" | "লক্ষ" => 100_000,
+                "thousand" | "k" => 1_000,
+                "lakh" => 100_000,
                 "million" => 1_000_000,
-                "crore" | "কোটি" => 10_000_000,
+                "crore" => 10_000_000,
                 _ => 1_000_000_000,
             };
             a.value.times(Decimal::whole(times)).ok()
@@ -275,13 +241,9 @@ fn number_key(c: &Captures, before: Option<char>) -> String {
         "$" | "dollar" | "dollars" => "$".into(),
         "euro" | "euros" | "€" => "EUR".into(),
         "pound" | "pounds" | "£" => "GBP".into(),
-        "taka" | "৳" => "BDT".into(),
         "rupee" | "rupees" | "₹" => "INR".into(),
         "¥" => "¥".into(),
         "us$" => "USD".into(),
-        s if s == text::same("টাকা") => "BDT".into(),
-        s if s == text::same("রুপি") => "INR".into(),
-        s if s == text::same("শতাংশ") => "%".into(),
         s => {
             let code = s.to_uppercase();
             money::places(&code).map_or(String::new(), |_| code)
@@ -297,22 +259,8 @@ fn number_key(c: &Captures, before: Option<char>) -> String {
 /// From a match and the letter before it: how it was written, and its key
 type Key<'a> = dyn Fn(&Captures, Option<char>) -> Option<(String, String)> + 'a;
 
-/// Remove endings such as `কে` from a Bengali name
-fn stem(name: &str) -> String {
-    let name = text::same(name);
-    for end in ["দের", "ের", "কে", "র"] {
-        if let Some(s) = name.strip_suffix(&text::same(end))
-            && s.chars().count() >= 3
-        {
-            return s.into();
-        }
-    }
-    name
-}
-
 /// The names, numbers, dates and links in a text. `names` are further names
-/// that the person gave. Bengali has no capital letters, so there only names
-/// after a title such as জনাব are found without help.
+/// that the person gave.
 pub fn extract(source: &str, names: &[String]) -> Vec<Fact> {
     let p = &*PATTERNS;
     let mut rest = text::clean(source).replace(['\u{200c}', '\u{200d}'], "");
@@ -405,10 +353,7 @@ pub fn extract(source: &str, names: &[String]) -> Vec<Fact> {
         (capital && m != 5).then_some((whole(c), day_key(None, m, None)?))
     });
     take(&mut rest, &p.phone, Kind::Number, &|c, _| {
-        let digits: String = text::ascii_digits(&c[0])
-            .chars()
-            .filter(char::is_ascii_digit)
-            .collect();
+        let digits: String = c[0].chars().filter(char::is_ascii_digit).collect();
         Some((whole(c), format!("+{digits}")))
     });
     take(&mut rest, &p.id, Kind::Number, &|c, _| {
@@ -418,9 +363,6 @@ pub fn extract(source: &str, names: &[String]) -> Vec<Fact> {
     });
     take(&mut rest, &p.number, Kind::Number, &|c, before| {
         Some((whole(c), number_key(c, before)))
-    });
-    take(&mut rest, &p.title, Kind::Name, &|c, _| {
-        Some((c[1].to_string(), stem(&c[1])))
     });
     let common = |w: &str| {
         let w = w.replace('’', "'").to_lowercase();
@@ -488,41 +430,24 @@ pub(crate) fn covers(found: &Fact, asked: &Fact) -> bool {
 /// Whether a name stands in a text, as a word of its own
 fn has_name(text_: &str, key: &str) -> bool {
     let all = text::same(text_);
-    let latin = |c: Option<char>| c.is_some_and(|c| c.is_alphanumeric() && c < '\u{980}');
-    let bengali = key.starts_with(|c| ('\u{980}'..='\u{9ff}').contains(&c));
+    let word = |c: Option<char>| c.is_some_and(text::is_word);
     all.match_indices(key).any(|(i, _)| {
         let before = all[..i].chars().next_back();
         let after = all[i + key.len()..].chars().next();
-        if bengali {
-            !before.is_some_and(text::is_word)
-        } else {
-            !latin(before) && !latin(after)
-        }
+        !word(before) && !word(after)
     })
 }
 
 fn small_number(key: &str, draft: &str) -> bool {
-    const WORDS: [[&str; 2]; 13] = [
-        ["zero", "শূন্য"],
-        ["one", "এক"],
-        ["two", "দুই"],
-        ["three", "তিন"],
-        ["four", "চার"],
-        ["five", "পাঁচ"],
-        ["six", "ছয়"],
-        ["seven", "সাত"],
-        ["eight", "আট"],
-        ["nine", "নয়"],
-        ["ten", "দশ"],
-        ["eleven", "এগারো"],
-        ["twelve", "বারো"],
+    const WORDS: [&str; 13] = [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve",
     ];
     let n = key.strip_suffix('|').and_then(|k| k.parse::<usize>().ok());
-    let Some(names) = n.and_then(|n| WORDS.get(n)) else {
+    let Some(name) = n.and_then(|n| WORDS.get(n)) else {
         return false;
     };
-    let words = text::words(draft);
-    names.iter().any(|n| words.contains(&text::same(n)))
+    text::words(draft).iter().any(|w| w == name)
 }
 
 fn distance(a: &str, b: &str) -> usize {
@@ -544,7 +469,7 @@ fn distance(a: &str, b: &str) -> usize {
 
 /// Compare a draft with what must survive. `known` is everything the model
 /// was allowed to use.
-pub fn check(draft: &str, facts: &[Fact], known: &str, language: Language) -> Draft {
+pub fn check(draft: &str, facts: &[Fact], known: &str) -> Draft {
     let inside = extract(draft, &[]);
     let given = extract(known, &[]);
     let mut missing: Vec<&Fact> = facts
@@ -611,21 +536,12 @@ pub fn check(draft: &str, facts: &[Fact], known: &str, language: Language) -> Dr
             f.text
         ));
     }
-    let letters = |bengali: bool| {
-        draft
-            .chars()
-            .filter(|c| c.is_alphabetic() && ('\u{980}'..='\u{9ff}').contains(c) == bengali)
-            .count()
-    };
-    let (bengali, other) = (letters(true), letters(false));
-    match language {
-        Language::Bengali if bengali <= other => {
-            warnings.push("The draft is not in Bengali".into());
-        }
-        Language::English if other <= bengali => {
-            warnings.push("The draft is not in English".into());
-        }
-        _ => {}
+    let (latin, other): (Vec<char>, Vec<char>) = draft
+        .chars()
+        .filter(|c| c.is_alphabetic())
+        .partition(|c| *c < '\u{250}');
+    if latin.len() <= other.len() {
+        warnings.push("The draft is not in English".into());
     }
     Draft {
         text: draft.to_string(),
@@ -651,12 +567,8 @@ fn prompt(r: &Request, old: Option<(&str, &str)>) -> String {
         Tone::Formal => "formal and polite",
         Tone::Short => "short and direct",
     };
-    let language = match r.language {
-        Language::English => "English",
-        Language::Bengali => "Bengali (বাংলা)",
-    };
     let mut p = format!(
-        "Write {form}. Language: {language}. Tone: {tone}. Answer with the text only.\n\
+        "Write {form}. Language: English. Tone: {tone}. Answer with the text only.\n\
          Do not invent names, numbers, dates or links.\n"
     );
     if !r.facts.is_empty() {
@@ -711,7 +623,7 @@ fn make(
         known.push('\n');
         known.push_str(more);
     }
-    let draft = check(&ask(writer, &first, stop)?, &r.facts, &known, r.language);
+    let draft = check(&ask(writer, &first, stop)?, &r.facts, &known);
     if draft.warnings.is_empty() {
         return Ok(draft);
     }
@@ -724,7 +636,7 @@ fn make(
             .map(|w| format!("- {}\n", text::harmless(w).replace('\n', " ")))
             .collect::<String>()
     );
-    let second = check(&ask(writer, &again, stop)?, &r.facts, &known, r.language);
+    let second = check(&ask(writer, &again, stop)?, &r.facts, &known);
     Ok(if second.warnings.len() < draft.warnings.len() {
         second
     } else {
@@ -889,16 +801,10 @@ pub(crate) fn html(body: &str) -> String {
             out += &text::escape(l);
         }
     }
-    let bengali = body.chars().filter(|c| ('\u{980}'..='\u{9ff}').contains(c));
-    let lang = if bengali.count() * 2 > body.chars().filter(|c| c.is_alphabetic()).count() {
-        "bn"
-    } else {
-        "en"
-    };
     let title = body.lines().map(|l| l.trim_start_matches('#').trim());
     let title = title.into_iter().find(|l| !l.is_empty()).unwrap_or("");
     format!(
-        "<!doctype html>\n<html lang=\"{lang}\">\n<head>\n<meta charset=\"utf-8\">\n<title>{}</title>\n</head>\n<body>\n{out}</body>\n</html>\n",
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>{}</title>\n</head>\n<body>\n{out}</body>\n</html>\n",
         text::escape(&text::clip(title, 100))
     )
 }
@@ -924,11 +830,7 @@ pub fn preview(to: &str, draft: &Draft) -> Result<Preview> {
     );
     let (first, rest) = draft.text.split_once('\n').unwrap_or((&draft.text, ""));
     let subject = first.trim().trim_matches('*').split_once([':', '：']);
-    let label = |s: &str| {
-        ["subject", "বিষয়"]
-            .iter()
-            .any(|l| text::same(l) == text::same(s))
-    };
+    let label = |s: &str| text::same(s) == "subject";
     let mut warnings = draft.warnings.clone();
     let (subject, body) = match subject {
         Some((l, s)) if label(l) => (s.trim().trim_matches('*').trim().to_string(), rest.trim()),

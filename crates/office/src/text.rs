@@ -4,7 +4,7 @@ use unicode_normalization::UnicodeNormalization;
 
 /// One spelling for equal letters, Unix line ends, and none of the characters
 /// that are invisible or turn the direction of writing around. The joiners
-/// stay, Bengali needs them.
+/// stay, some scripts need them.
 pub fn clean(s: &str) -> String {
     s.replace("\r\n", "\n")
         .chars()
@@ -19,18 +19,9 @@ pub fn clean(s: &str) -> String {
         .collect()
 }
 
-pub fn ascii_digits(s: &str) -> String {
-    s.chars()
-        .map(|c| match c {
-            '০'..='৯' => (b'0' + (c as u32 - '০' as u32) as u8) as char,
-            c => c,
-        })
-        .collect()
-}
-
-/// For comparing: without differences in case, spaces, digits and quote marks
+/// For comparing: without differences in case, spaces and quote marks
 pub fn same(s: &str) -> String {
-    let s: String = ascii_digits(&clean(s))
+    let s: String = clean(s)
         .chars()
         .filter(|c| !matches!(c, '\u{200c}' | '\u{200d}'))
         .map(|c| match c {
@@ -62,7 +53,7 @@ pub fn quoted(s: &str) -> String {
 }
 
 pub fn is_word(c: char) -> bool {
-    c.is_alphanumeric() || ('\u{980}'..='\u{9ff}').contains(&c)
+    c.is_alphanumeric()
 }
 
 pub fn words(s: &str) -> Vec<String> {

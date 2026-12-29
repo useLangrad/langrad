@@ -527,7 +527,7 @@ pub fn verify(written: &str, shown: &[&Passage]) -> (Vec<Statement>, Vec<Removed
         let mut numbers: Vec<usize> = Vec::new();
         let mut unknown = Vec::new();
         for c in MARK.captures_iter(&s) {
-            for n in text::ascii_digits(&c[1]).split([',', ';', ' ']) {
+            for n in c[1].split([',', ';', ' ']) {
                 let n = n.trim();
                 match n.parse::<usize>() {
                     Ok(k) if shown.iter().any(|p| p.number == k) => {

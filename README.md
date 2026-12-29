@@ -1,75 +1,174 @@
-<img src="apps/cli/src/app/icon.svg" width="88" alt="Langrad logo">
+<p align="center"><img src="apps/cli/src/app/icon.svg" width="96" alt="Langrad logo"></p>
+<h1 align="center">Langrad</h1>
+<p align="center"><b>AI workers you own. They run on your computer, learn from your corrections, and show whether they got better.</b></p>
+<p align="center">
+<a href="#see-it">See it</a> ·
+<a href="#start-in-five-minutes">Start</a> ·
+<a href="#what-it-can-do">What it can do</a> ·
+<a href="#how-learning-works">Learning</a> ·
+<a href="#what-we-measured">Results</a> ·
+<a href="#privacy-and-safety">Privacy</a> ·
+<a href="#what-does-not-work-yet">Limits</a>
+</p>
 
-# Langrad
+![A chat in Langrad: the worker writes an email and then makes it more formal](docs/images/chat-email.png)
 
-AI workers you own, that learn and prove it.
+Most AI assistants live on somebody else's computer. They see everything you type, they are the same for everyone, and when you correct them they forget it.
 
-Early development. On a Mac with Rust installed, a worker can repair a small Rust bug
-with our own engine, ask before changing your project, and undo it. In our first test,
-training raised Qwen3 1.7B from 30 to 41, 45 and 46 of 60 unseen small bugs over three
-runs ([report and limits](docs/evidence/2026-12-28-learning-test.md)). Part of that gain is the form
-of the answers: scored less strictly, the untrained model fixes 33 and one run misses our pass rule.
+Langrad turns that around. You get a **worker**: a small AI model on your own computer, with your corrections and its own versions. You decide what it may learn from. A new version is tested before you use it, and you can always go back.
+
+> **Early development.** Chat, code repair on a Mac and learning work today. The models are small and make mistakes. Below you find what we measured, also where it went wrong.
+
+## See it
+
+These are real pictures of the app with real answers from Qwen3 1.7B, on a Mac with an M4 chip and 16 GB of memory. Nothing was sent to the internet.
+
+### Ask, and see that it runs on your computer
+
+Each answer shows how fast it was written, on your own machine.
+
+![The worker explains why a loop adds odd numbers and shows the corrected loop](docs/images/chat-code.png)
+
+### Correct it, and choose whether it may learn
+
+Click **Correct** below an answer and write what it should have been. The box for learning is empty until you tick it.
+
+![Correcting an answer, with an empty box "My worker may learn from this on this computer"](docs/images/correct.png)
+
+### Let it repair code, and decide yourself
+
+The worker found this bug in our small example project in 32 seconds. It works in a closed copy without internet, runs the tests there, and shows the change. Your project stays as it is until you click **Use this change**, and you can undo it.
+
+![A proposed repair with the wrong line in red and the right line in green](docs/images/projects.png)
+
+### Every version stays yours
+
+![The Workers page with a trained version in use and a button to undo the choice](docs/images/workers.png)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/chat-dark.png" alt="The same chat in dark colours"><br><b>Dark colours</b>, following your system</td>
+<td width="50%"><img src="docs/images/japanese.png" alt="The window in Japanese"><br><b>17 languages</b> for the window</td>
+</tr>
+</table>
+
+## Start in five minutes
+
+You need [Rust](https://rustup.rs) 1.89 or newer. For the model in the pictures, 16 GB of memory and 4 GB of disk; there are much smaller ones.
 
 ```sh
-cargo run --release -p langrad -- doctor
-cargo run --release -p langrad -- models import --manifest fixtures/qwen3-0.6b.json  # 1.5 GB, once
-cargo run --release -p langrad -- ask "Explain Rust ownership in two sentences."      # works offline
-cargo run --release -p langrad -- models import --manifest fixtures/qwen3-1.7b.json  # 4 GB, once
-cargo run --release -p langrad -- worker create developer
-cargo run --release -p langrad -- run developer --workspace fixtures/project         # proposes a fix
-cargo run --release -p langrad -- changes apply 1                                    # asks first
+cargo build --release -p langrad
+alias langrad="$PWD/target/release/langrad"
+
+langrad doctor       # is this computer ready?
+langrad app          # opens the window; choose a model there and it is downloaded
 ```
 
-## Models
+Or everything in the terminal:
 
-| Model | Download | With 8 bits | With 4 bits |
+```sh
+langrad models import --manifest fixtures/qwen3-1.7b.json     # once, 4.1 GB
+langrad ask "What is the difference between a stack and a queue?"
+langrad worker create developer                               # your own worker
+langrad run developer --workspace fixtures/project            # finds and repairs a bug
+langrad changes apply 1                                       # asks before it changes anything
+```
+
+After the download it works without internet.
+
+## What it can do
+
+| | What you get | More |
+|---|---|---|
+| **Chat** | Saved, temporary and searchable chats, notes it remembers, export | `langrad app`, `langrad chat` |
+| **Code repair** | Fixes failing tests of Rust projects in a closed copy, and asks before changing yours | `langrad run` |
+| **Learning** | Trains on corrections you allowed, compares versions, can be undone | [below](#how-learning-works) |
+| **Office** | Drafts with checked names and numbers, invoices that are added up again, holdings, answers from your documents | [guide](docs/office.md) |
+| **Workflows** | Ask a worker at set times. What reaches outside waits for your approval | [guide](docs/automation.md) |
+| **API and MCP** | Use your workers from your editor and other programs on your computer | [guide](docs/api.md) |
+| **Encrypted backup** | On a USB disk or in a synced folder. Off until you set it up | [guide](docs/backup.md) |
+| **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
+| **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
+
+An answer from documents shows where each sentence comes from, and what was removed:
+
+```
+$ langrad office research "How long was the bridge at Holm closed and what did the repair cost?" a.md b.txt
+
+- The bridge at Holm was closed for 6 days. [1] (passage found by search)
+
+## The documents may disagree
+- The repair cost 1.8 million euros. [1], but The repair of the bridge at Holm cost 2.4 million euros. [2]
+
+## Removed from the answer
+- The repair cost 2.4 million euros. ("2.4 million euros" is not in the named passage)
+```
+
+## Choose a model
+
+Smaller copies need less memory and answer a little less well.
+
+| Model | Good for | Download | With 8 bits | With 4 bits |
+|---|---|---|---|---|
+| `qwen3-1.7b` | The best answers here | 4.1 GB | 1.8 GB | 1.1 GB |
+| `qwen3-0.6b` | Faster, simpler answers | 1.5 GB | 645 MB | 424 MB |
+| `qwen2.5-coder-0.5b` | Questions about programming | 988 MB | 532 MB | 353 MB |
+| `smollm2-360m` | Older computers | 724 MB | 386 MB | 229 MB |
+| `smollm2-135m` | Trying it out | 269 MB | 145 MB | 92 MB |
+
+The window also offers uncensored versions of the two Qwen3 models. Every downloaded file is checked against a known digest.
+
+```sh
+langrad models shrink qwen3-1.7b --bits 8                     # makes qwen3-1.7b-8bit
+langrad export --worker developer --bits 8 --out my-worker    # GGUF file and Modelfile
+cd my-worker && ollama create my-worker -f Modelfile          # use it in Ollama
+langrad grow --data pairs.jsonl --work my-run --vocab 1024    # train a tiny model from nothing
+```
+
+## How learning works
+
+```mermaid
+flowchart LR
+    A[Your worker answers] --> B[You correct it]
+    B --> C{May it learn<br>from this?}
+    C -- no --> D[Only saved]
+    C -- yes --> E[A new version<br>is trained]
+    E --> F[Old and new version<br>take the same test]
+    F --> G{You choose}
+    G -- keep --> A
+    G -- refuse or undo --> H[The old version stays]
+```
+
+1. **You correct.** In the chat, or by changing a repair in your editor. Passwords and keys that are recognised are taken out before saving.
+2. **It trains** a small add-on; the model itself stays unchanged. `langrad night` does this on a Mac while it is idle and plugged in.
+3. **It is tested.** The old and the new version solve the same tasks, and `langrad report` shows what was won and lost.
+4. **You choose** with `langrad keep`, `reject` or `undo`.
+
+## What we measured
+
+We write down the rules before each test and publish the result, also when it is bad.
+
+| Question | Before | After training | Result |
 |---|---|---|---|
-| `smollm2-135m` | 269 MB | 145 MB | 92 MB |
-| `smollm2-360m` | 724 MB | 386 MB | 229 MB |
-| `qwen2.5-coder-0.5b` | 988 MB | 532 MB | 353 MB |
-| `qwen3-0.6b` | 1.5 GB | 645 MB | 424 MB |
-| `qwen3-1.7b` | 4.1 GB | 1.8 GB | 1.1 GB |
+| Small Rust bugs it had never seen, fixed of 60 | 30 | 41, 45 and 46 (three runs) | **Better** ([report](docs/evidence/2026-12-28-learning-test.md)) |
+| Real bugs from 27 open source projects, fixed of 56 | 0 | 2, 2 and 2 | **Not passed** ([report](docs/evidence/2026-12-28-real-bugs.md)) |
+| General questions, right of 100 | 91 | 87, 81 and 83 | **Worse** ([report](docs/evidence/2026-12-28-other-skills.md)) |
 
-```sh
-langrad models import --manifest fixtures/smollm2-360m.json   # download, every file checked
-langrad models shrink smollm2-360m --bits 4                   # a smaller copy: smollm2-360m-4bit
-langrad export --model smollm2-360m --bits 4 --out my-model   # GGUF file and Modelfile
-langrad export --worker developer --bits 8 --out my-worker    # with what the worker learned
-langrad grow --data pairs.jsonl --work my-run --vocab 1024     # train a small model from nothing
-cd my-model && ollama create my-model -f Modelfile            # use it in Ollama
-```
+What this means: training makes a worker better at the kind of task it was trained for, and a bit worse at others. So use a trained version for its job and the untrained one for the rest. Part of the gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.
 
-Our engine and Ollama give the same answers for an exported model without a trained add-on
-(checked with four exports and three questions each). Training needs the 16 bit model.
+Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([details](docs/evidence/2026-12-28-memory.md)).
 
-## Chat
+## Privacy and safety
 
-To chat, open Langrad in your browser. Everything stays on your computer:
+- **Your data stays with you.** Chats, corrections and workers are in `~/.langrad`, readable only by your user. There is no account and no tracking.
+- **When the internet is used:** to download a model you chose, and by Crypto watch, whose chain service sees the addresses you watch.
+- **Code runs in a closed copy** on a Mac, without internet and without access to your other files.
+- **Nothing important happens without you.** Changing a project, writing outside its folder and sending need your approval of exactly that content.
+- **You can look and stop.** `langrad activity` lists what workers did. `langrad stop` ends everything.
 
-```sh
-cargo run --release -p langrad -- app
-```
+Chats on your disk are not encrypted yet; the backup is.
 
-The Models page lists every model Langrad offers, with its size and what it is good for.
-Download one there, then choose it at the top of the window.
-
-`tools/web.sh FOLDER` builds a page that runs a small model inside the browser itself, without
-any program on the computer. The first visit downloads the model.
-
-## Crypto watch
-
-Langrad can watch public addresses on Robinhood Chain and tell you about transfers, permissions
-to spend and changed contracts. It only looks: it needs no key and cannot move money
-([what it does and its limits](docs/crypto-watch.md)).
-
-## More for your workers
-
-- [Drafts, invoices, holdings and answers from documents](docs/office.md), offline
-- [An API and MCP](docs/api.md) for other programs on your computer
-- [Workflows](docs/automation.md) that ask before anything reaches outside
-- [An encrypted backup](docs/backup.md) in a folder you choose
-
-## Other systems
+## Your system
 
 | | Mac | Linux | Windows | Browser |
 |---|---|---|---|---|
@@ -78,7 +177,37 @@ to spend and changed contracts. It only looks: it needs no key and cannot move m
 | Repairing code | yes | no: needs a sandbox we do not have there | no | no |
 | Learning at night by itself | yes | no | no | no |
 
-## Downloads
+## What does not work yet
+
+- Small models state wrong things with confidence, also about programming. Check what matters.
+- They are best in English. Other languages are weaker, and the 16 translations of the window have not been checked by a native speaker.
+- Code repair is for Rust only, and works best for a mistake inside one function.
+- Learning by itself was not yet tried over many real nights, or by people outside our team.
+- The installers are not signed with an Apple or Windows certificate, so both systems warn at the first start.
+- Workflows cannot send messages yet, and there is no web search.
+
+## How it is built
+
+Everything is written in Rust, with our own engine: it reads the models, runs them on the CPU or the graphics card, and trains them. No Python and no other AI framework is needed.
+
+| Folder | What is in it |
+|---|---|
+| `crates/engine` | Models, graphics card, training, smaller copies, export |
+| `crates/code`, `crates/sandbox` | Finding and repairing bugs, the closed copy |
+| `crates/learn`, `crates/eval` | Chats, corrections, versions; tests that compare them |
+| `crates/policy` | What needs approval, and the record of every action |
+| `crates/office`, `crates/automate`, `crates/vault`, `crates/gateway`, `crates/chain` | Office, workflows, backup, API, Crypto watch |
+| `apps/cli`, `apps/desktop`, `apps/web` | The command and the window, the app, the page that runs in a browser |
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace                                # no model needed
+cargo test -p engine --test reference -- --ignored    # needs the imported model
+```
+
+<details>
+<summary><b>Making installers and the web page</b></summary>
 
 `tools/installers.sh FOLDER` makes what users install: `Langrad-mac.dmg`, `Langrad-windows-setup.exe`, or
 `Langrad-linux.AppImage` and `.deb`, on the system it runs on. The workflow in `.github/workflows/installers.yml`
@@ -88,15 +217,11 @@ does this on all three, installs the result there, lets a model answer and opens
 A push to `main` that raises the version in `Cargo.toml` becomes a release with these files, if all of them work.
 `tools/publish.sh VERSION` then puts the files and the page into the public repository `langrad-app`.
 
-The files are not signed with an Apple or Windows certificate yet, so both systems warn at the first start.
-`tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on.
+`tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on. `tools/web.sh FOLDER` builds a page that runs
+a small model inside the browser itself; the first visit downloads the model.
 
-## Checks
+</details>
 
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace                      # no model needed
-cargo test -p engine --test reference -- --ignored   # needs the imported model
-```
+## Rights
 
+Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0. All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).

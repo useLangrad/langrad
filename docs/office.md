@@ -18,6 +18,6 @@ langrad office research "What did the repair cost?" report.pdf notes.txt --out a
 ## Limits
 
 - Read every draft. The checks compare names, numbers, dates and links; they do not know whether the rest is right. A word that starts with a capital can be taken for a name by mistake.
-- Small models write weak Bengali. Treat such drafts as a start.
+- Drafts are in English only.
 - Small models often leave out something in research. An empty answer does not mean that the documents say nothing, so look at the passages as well.
 - There is no web search and no mailbox.

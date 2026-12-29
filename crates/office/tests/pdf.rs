@@ -33,7 +33,7 @@ fn pages_keep_their_numbers_and_tables_their_columns() {
 #[test]
 fn letters_from_the_table_of_the_font() {
     let map = "1 begincodespacerange <0000> <FFFF> endcodespacerange
-2 beginbfchar <0001> <09AC> <0002> <09BE> endbfchar
+2 beginbfchar <0001> <03B1> <0002> <03B2> endbfchar
 2 beginbfrange <0010> <0012> <0041> <0020> <0021> [<0066006C> <0021>] endbfrange";
     let all = [
         b"<< /Type /Catalog /Pages 2 0 R >>".to_vec(),
@@ -44,7 +44,7 @@ fn letters_from_the_table_of_the_font() {
         stream("", b"BT /F1 12 Tf 10 10 Td <00010002001000110012002000210099> Tj ET"),
     ];
     let p = read(&build(&all)).unwrap();
-    assert_eq!(p[0].text, "বাABCfl!\u{fffd}");
+    assert_eq!(p[0].text, "αβABCfl!\u{fffd}");
     assert!(p[0].note.as_ref().unwrap().starts_with("1 characters"));
 }
 

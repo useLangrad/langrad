@@ -45,12 +45,6 @@ pub enum Tone {
     Short,
 }
 
-#[derive(Clone, Copy, ValueEnum)]
-pub enum Tongue {
-    English,
-    Bengali,
-}
-
 #[derive(Subcommand)]
 pub enum Office {
     /// Draft a text. Names, numbers, dates and links are checked afterwards.
@@ -62,8 +56,6 @@ pub enum Office {
         form: Form,
         #[arg(long, default_value = "neutral")]
         tone: Tone,
-        #[arg(long, default_value = "english")]
-        language: Tongue,
         /// A name that must be kept as it is; repeat for more
         #[arg(long)]
         name: Vec<String>,
@@ -208,7 +200,6 @@ pub fn run(store: &Store, c: Office, as_json: bool) -> Result<()> {
             wish,
             form,
             tone,
-            language,
             name,
             about,
             draft,
@@ -229,10 +220,6 @@ pub fn run(store: &Store, c: Office, as_json: bool) -> Result<()> {
                     Tone::Neutral => write::Tone::Neutral,
                     Tone::Formal => write::Tone::Formal,
                     Tone::Short => write::Tone::Short,
-                },
-                language: match language {
-                    Tongue::English => write::Language::English,
-                    Tongue::Bengali => write::Language::Bengali,
                 },
                 facts: write::extract(&wish, &name),
                 wish,
