@@ -1,0 +1,17 @@
+{
+  "bundle": {
+    "active": true,
+    "publisher": "Langrad",
+    "category": "DeveloperTool",
+    "shortDescription": "AI workers you own, on your own computer",
+    "icon": ["icons/icon.png", "icons/icon.icns", "icons/icon.ico"],
+    "externalBin": ["binaries/langrad"],
+    "resources": { "../../docs/rights.md": "rights.md" },
+    "macOS": { "signingIdentity": "-", "minimumSystemVersion": "13.0" },
+    "windows": {
+      "nsis": { "installMode": "currentUser" },
+      "webviewInstallMode": { "type": "downloadBootstrapper" }
+    },
+    "linux": { "deb": { "section": "utils" } }
+  }
+}

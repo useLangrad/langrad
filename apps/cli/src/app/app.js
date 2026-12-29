@@ -136,6 +136,7 @@ async function speak() {
     location.reload();
   };
   $("draft").hidden = language === "en";
+  $("projects").hidden = !r.repairs;
 }
 
 async function call(path, body) {

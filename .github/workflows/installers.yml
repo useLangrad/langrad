@@ -1,0 +1,71 @@
+# Builds the downloads on each system, installs them there and tries them.
+# Start it by hand under Actions, or by pushing a tag such as v0.1.0.
+name: Installers
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: mac, os: macos-15 }
+          - { name: windows, os: windows-2025 }
+          # The oldest system that has the needed WebKit, so that newer ones work too.
+          - { name: linux, os: ubuntu-22.04 }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Libraries for the window
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils file xvfb
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Rust for both kinds of Mac
+        if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build
+        run: tools/installers.sh out ${{ runner.os == 'macOS' && 'universal' || '' }}
+      - name: Install and try (Mac)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach out/Langrad-mac.dmg -mountpoint /tmp/dmg -nobrowse
+          cp -R /tmp/dmg/Langrad.app /Applications/
+          codesign --verify --deep --strict /Applications/Langrad.app
+          lipo -archs /Applications/Langrad.app/Contents/MacOS/langrad
+          tools/try-installed.sh /Applications/Langrad.app/Contents/MacOS/{langrad,langrad-window}
+      - name: Install and try (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          MSYS2_ARG_CONV_EXCL='*' out/Langrad-windows-setup.exe /S
+          to=$(cygpath "$LOCALAPPDATA")/Langrad
+          for _ in $(seq 60); do [ -e "$to/uninstall.exe" ] && break; sleep 1; done
+          ls -l "$to"
+          tools/try-installed.sh "$to/langrad.exe" "$to/langrad-window.exe"
+      - name: Install and try (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./out/Langrad-linux.deb
+          tools/try-installed.sh /usr/bin/langrad /usr/bin/langrad-window xvfb-run -a
+          APPIMAGE_EXTRACT_AND_RUN=1 tools/try-installed.sh /usr/bin/langrad "$PWD/out/Langrad-linux.AppImage" xvfb-run -a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Langrad-${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error

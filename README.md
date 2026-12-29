@@ -71,8 +71,15 @@ to spend and changed contracts. It only looks: it needs no key and cannot move m
 | Repairing code | yes | no: needs a sandbox we do not have there | no | no |
 | Learning at night by itself | yes | no | no | no |
 
-On a Mac, `tools/mac-app.sh FOLDER` puts the same window into Langrad.app. It is not yet signed with an Apple
-certificate, so it is only meant for the Mac it was built on.
+## Downloads
+
+`tools/installers.sh FOLDER` makes what users install: `Langrad-mac.dmg`, `Langrad-windows-setup.exe`, or
+`Langrad-linux.AppImage` and `.deb`, on the system it runs on. The workflow in `.github/workflows/installers.yml`
+does this on all three, installs the result there, lets a model answer and opens the window.
+`site` is the page where users choose their system.
+
+The files are not signed with an Apple or Windows certificate yet, so both systems warn at the first start.
+`tools/mac-app.sh FOLDER` makes only the app, for the Mac it is built on.
 
 ## Checks
 
