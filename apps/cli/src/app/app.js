@@ -78,6 +78,8 @@ function say(text) {
   $("say").textContent = "";
   setTimeout(() => ($("say").textContent = text), 50);
 }
+// A figure behind ribbed glass, while something takes time (loading.css).
+const glass = (text = t("Loading…"), look = "") => el("div", { className: "glass " + look, role: "status" }, el("span", { textContent: text }));
 const wrong = (text) => el("p", { className: "told wrong", role: "alert", textContent: text });
 // `about` tells buttons with the same text apart.
 function label(b, text, about) {
@@ -324,7 +326,11 @@ async function send(question, again = false) {
   if (!turns.length) $("talk").replaceChildren();
   mine(question);
   const body = reply("");
-  body.classList.add("live");
+  // Kept as one element, so that the figure walks on when the note appears.
+  // The note is read out by `say`, not a second time from here.
+  const wait = glass("", "small");
+  wait.removeAttribute("role");
+  body.append(wait);
   body.parentNode.ariaBusy = "true";
   if (lost()) $("text").focus();
   working(true);
@@ -347,14 +353,17 @@ async function send(question, again = false) {
           info = parts.join(" · ");
         }
       }
-      render(body, text);
-      if (!text && note) body.append(el("p", { className: "told", textContent: note }));
+      if (text) {
+        body.classList.add("live");
+        render(body, text);
+      } else wait.firstChild.textContent = note;
       if (near) talk.scrollTop = talk.scrollHeight;
     });
     if (!info && !failed) failed = t("The answer was interrupted.");
   } catch (err) {
     failed = err.message;
   }
+  wait.remove();
   body.classList.remove("live");
   body.parentNode.ariaBusy = "false";
   if (failed) {
@@ -505,7 +514,7 @@ async function showProjects() {
   const go = el("button", { textContent: t("Start") });
   const log = el("ol", { className: "steps", ariaLive: "polite" });
   const result = el("div", { className: "result" });
-  const old = el("div", {}, said(t("Loading…")));
+  const old = el("div", {}, glass(undefined, "small"));
   const form = el("form", { className: "job" },
     el("label", { htmlFor: "folder", textContent: t("Folder of the Rust project") }), el("div", { className: "line" }, folder, pick),
     el("label", { htmlFor: "goal", textContent: t("What should be done? Functions you name are tried first") }), goal, go);
@@ -711,7 +720,7 @@ let shown = []; // addresses of the pictures on screen
 async function showPictures() {
   if (busy) return;
   enter("pictures", t("Pictures"));
-  $("talk").replaceChildren(said(t("Loading…")));
+  $("talk").replaceChildren(glass());
   const wish = el("textarea", { id: "wish", dir: "auto", required: true, maxLength: 2000 });
   const size = el("select", { id: "size" }, ...["512x512", "768x512", "512x768", "768x768"].map((s) => el("option", { value: s, textContent: s.replace("x", " × ") })));
   const from = el("select", { id: "from" });
@@ -771,7 +780,7 @@ async function showPictures() {
     working(true);
     go.textContent = t("Stop");
     const bar = el("progress", { max: 100, value: 0, ariaLabel: t("Draw") });
-    result.replaceChildren(...(well ? [said(t("This takes minutes. You can stop at any time."))] : []), bar);
+    result.replaceChildren(glass(well ? t("This takes minutes. You can stop at any time.") : ""), bar);
     let last = null;
     try {
       const [width, height] = size.value.split("x").map(Number);
@@ -988,7 +997,7 @@ function correctionCard(c, after) {
 async function showWorkers() {
   if (busy) return;
   enter("workers", t("Workers"));
-  $("talk").replaceChildren(said(t("Loading…")));
+  $("talk").replaceChildren(glass());
   await drawWorkers();
   $("talk").scrollTop = 0;
   chats();
@@ -1042,7 +1051,7 @@ async function drawWorkers() {
 async function showModels(name) {
   if (busy) return;
   enter("models", t("Models"));
-  $("talk").replaceChildren(said(t("Loading…")));
+  $("talk").replaceChildren(glass());
   await drawModels();
   $("talk").scrollTop = 0;
   if (name) goTo(name);
@@ -1113,7 +1122,7 @@ function eventCard(e) {
 async function showWatch() {
   if (busy) return;
   enter("crypto", t("Crypto watch"));
-  $("talk").replaceChildren(said(t("Loading…")));
+  $("talk").replaceChildren(glass());
   await drawWatch();
   $("talk").scrollTop = 0;
   chats();
