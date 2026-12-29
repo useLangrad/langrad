@@ -2,7 +2,8 @@
 name = "desktop"
 version.workspace = true
 edition.workspace = true
-rust-version.workspace = true
+# The window toolkit (tauri, gtk) needs a newer Rust than the other parts.
+rust-version = "1.92"
 publish.workspace = true
 
 [[bin]]
@@ -14,4 +15,4 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 anyhow.workspace = true
-tauri = { version = "2", features = [] }
+tauri = { version = "2.13.1", features = [] }

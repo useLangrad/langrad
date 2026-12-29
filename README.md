@@ -8,7 +8,9 @@
 <a href="#how-learning-works">Learning</a> ·
 <a href="#what-we-measured">Results</a> ·
 <a href="#privacy-and-safety">Privacy</a> ·
-<a href="#what-does-not-work-yet">Limits</a>
+<a href="#what-does-not-work-yet">Limits</a> ·
+<a href="SECURITY.md">Security</a> ·
+<a href="LICENSE">License</a>
 </p>
 
 ![A chat in Langrad: the worker writes an email and then makes it more formal](docs/images/chat-email.png)
@@ -236,6 +238,10 @@ a small model inside the browser itself; the first visit downloads the model.
 
 </details>
 
+## Security
+
+Found a security problem? Please report it privately; [SECURITY.md](SECURITY.md) says how.
+
 ## Rights
 
-Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0, except the picture model, which is under OpenRAIL++, and the two for adults, which are under the Llama 3.2 Community License (Built with Llama). All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).
+Copyright 2026 Langrad. The code is under the [Apache License 2.0](LICENSE). The models are under Apache 2.0 too, except the picture model, which is under OpenRAIL++, and the two for adults, which are under the Llama 3.2 Community License (Built with Llama). All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).
