@@ -345,3 +345,641 @@ Ein Modell sieht keine Buchstaben, sondern diese nummerierten Stücke. Alles ges
 Rollenspiel und Flirten ab 18, am besten auf Englisch und Spanisch. Gemischt von Novaciano. Built with Llama.
 Chat ab 18 mit strengerem Ton, am besten auf Englisch und Spanisch. Gemischt von Novaciano. Built with Llama.
 Ein Mitarbeiter mit einem unzensierten Modell oder einem für Erwachsene kann nicht geteilt werden.
+Die Verbindung brach ab, bevor die Arbeit fertig war.
+Das Programm nannte keinen Grund.
+Auf dieser Seite ist etwas kaputtgegangen. Lade sie neu; gespeicherte Arbeit bleibt erhalten.
+Modelle und Mitarbeiter von anderen
+Sieh dir an, was getestet wurde und von wem, bevor du etwas davon verwendest.
+Der Katalog enthält noch keine Modelle.
+Suchen
+Nur mit unabhängigen Tests
+Nicht bekannt
+{read} für eine Million gelesene Tokens, {written} für geschriebene
+{n} Tokens
+{passed} von {total} ({percent})
+von anderen getestet
+vom Ersteller getestet
+Dafür gibt es keine Testergebnisse.
+Nichts
+Lizenz
+Preis
+Längstes Gespräch
+Darf verwenden
+Vergleichen
+Ausprobieren
+Zurzeit nicht verfügbar
+Nicht getestet
+Vergleich
+Diese Modelle haben nicht dieselben Tests gemacht, daher lassen sich ihre Ergebnisse nicht vergleichen.
+Diese Antwort entstand ohne das Gedächtnis des Projekts, und der Chat ist nicht im Projekt.
+Dieser Chat ist mit {name}.
+Dieser Chat ist in einem Projekt und verwendet das Gedächtnis dieses Projekts:
+Projekt
+Der Browser hat das Kopieren nicht erlaubt.
+Nachrichten: {n}
+Ein temporärer Chat verwendet dein Gedächtnis nicht.
+Dieser Chat bekommt diese Notizen und sonst nichts über dich.
+Nur in diesem Projekt
+Neue Notiz, nur für dieses Projekt
+Alle Notizen
+Dafür wird ein Langrad-Server gebraucht, und hier ist keiner eingerichtet. Arbeit auf diesem Computer braucht keinen.
+Hier ist kein Langrad-Server eingerichtet.
+Modelle aus deinen eigenen Programmen verwenden
+Ein Schlüssel gilt für alle Modelle des Katalogs. Was du sendest, geht an den Server, nicht nur an diesen Computer.
+Schlüssel
+Testbereich
+Namen der Modelle
+Belege
+Dein neuer Schlüssel
+Er wird nur jetzt angezeigt. Bewahre ihn an einem sicheren Ort auf, nie in Code, den andere sehen.
+Im Testbereich verwenden
+Noch keine Schlüssel.
+Schlüssel erstellen
+Nie
+Endet
+Zuletzt verwendet
+Ersetzen
+Programme mit dem alten Schlüssel funktionieren dann nicht mehr. Ersetzen?
+Programme mit diesem Schlüssel funktionieren dann nicht mehr. Widerrufen?
+Gib zuerst einen Schlüssel ein.
+Schreib zuerst eine Nachricht.
+Gib an, wie lang die Antwort sein darf, in Tokens.
+Schlüssel
+Der Schlüssel wird vergessen, wenn du diese Seite verlässt.
+Modell
+Längste Antwort, in Tokens
+Antwort schon beim Schreiben anzeigen
+Es wird nur verwendet, was enthalten ist. Eine Anfrage hier gibt nie Geld aus.
+Antwort
+Die Anfrage als Befehl
+Anfrage
+Die Antwort ist nicht vollständig. Ihr Beleg zeigt, was sie verbraucht hat.
+{read} gelesen, {written} geschrieben
+Noch keine Belege.
+Beleg {id}
+Einheiten
+{used} von {reserved} zurückgelegten verbraucht, {released} zurückgegeben
+Du zahlst
+Bezahlt aus
+Preisliste
+Status
+Der Schlüssel oder die Anmeldung ist nicht mehr gültig.
+Darf nur ansehen
+Darf ansehen, Fragen stellen und Arbeit starten
+Geräte und Datenschutz
+Sieh, wer Zugriff hat und was getan wurde, nimm deine Daten mit, lösche sie oder stoppe alles.
+Browser koppeln
+Gekoppelte Geräte
+Kein Gerät ist gekoppelt. Nur dieser Computer hat Zugriff.
+Alle Geräte entfernen
+Allen Zugriff entziehen?
+Entfernte Geräte: {n}
+Berechtigungen
+Was Geräte getan haben
+Wo deine Daten sind
+Deine Daten mitnehmen
+Daten löschen
+Alles ist gestoppt, und Langrad ist beendet. Starte es neu, um weiterzumachen.
+Pausiert: Es beginnt keine neue Arbeit.
+Arbeit wieder erlauben
+Arbeit ist erlaubt. Eine Pause stoppt laufende Arbeit und startet nichts Neues.
+Pausieren
+Jetzt alles stoppen
+Alle Arbeit beenden und Langrad schließen?
+Ein Browser bittet um Zugriff.
+Öffne auf dem anderen Gerät die Seite von Langrad, wähle Von anderswo verwenden und gib den Code ein. Deine Arbeit bleibt auf diesem Computer. Ein Relay überträgt versiegelte Nachrichten, die es nicht lesen kann. Ohne ein Relay für diesen Computer funktioniert das Koppeln nicht.
+Code für das andere Gerät
+Gilt einmal, noch {time}
+Der Code ist abgelaufen. Erstelle einen neuen.
+Abbrechen
+Code erstellen
+Der Code steht auf dem Bildschirm.
+Ist die Zahl dort dieselbe?
+Das Gerät ist gekoppelt.
+Es nennt sich
+Genehmige das nur, wenn der Browser dieselbe Zahl zeigt und du das selbst gestartet hast.
+Verbleibende Zeit: {time}
+Diese Anfrage ist abgelaufen. Beginne noch einmal mit einem neuen Code.
+Nur Ansehen erlauben
+Ansehen und Arbeiten erlauben
+Noch nicht verwendet
+Abgelaufen, weil es nicht verwendet wurde. Es hat keinen Zugriff, bis es wieder gekoppelt wird.
+Erlaubt
+Gekoppelt
+Zugriff endet, wenn nicht verwendet
+Umbenennen
+Entfernen
+Zugriff jetzt entziehen?
+Das Gerät hat keinen Zugriff mehr.
+Mitarbeiter, ohne zu fragen
+In geschlossenen Kopien arbeiten, dort Tests ausführen, das Modell auf diesem Computer fragen, eigene Änderungen rückgängig machen
+Mitarbeiter, nur nach deinem Ja
+Deine Dateien ändern, löschen, senden, veröffentlichen, bezahlen
+Geräte, die nur ansehen
+Chats, Notizen, Mitarbeiter, Korrekturen, Änderungen und beobachtete Adressen lesen
+Geräte, die arbeiten dürfen
+Auch Fragen stellen, Arbeit in hier bereits verwendeten Projekten starten und stoppen
+Nur an diesem Computer
+Änderungen in deine Dateien übernehmen, löschen, Einstellungen, Geräte
+Noch ist nichts aufgezeichnet.
+Einträge: {n}
+Nicht eingerichtet. Es wird nichts gesendet.
+Antworten und Training
+Auf diesem Computer
+Chats, Notizen, Korrekturen, Projekte und Versionen
+Auf diesem Computer, im Ordner .langrad deines Benutzers. Nur dein Benutzer kann ihn öffnen. Er wird von Langrad nicht verschlüsselt.
+Verbundene Apps
+Sicherung an einem anderen Ort
+Was diesen Computer verlässt
+Wenn du ein Modell herunterlädst: sein Name und deine Internetadresse, an die Website, die es anbietet.
+Beobachtete Adressen, an den Chain-Dienst: {n}
+Einmal am Tag eine Anfrage nach Updates.
+Wenn ein gekoppeltes Gerät verwendet wird: versiegelte Nachrichten über ein Relay, das nur Zeiten, Größen und Internetadressen sieht.
+Sicherungskopien auf diesem Computer
+Was du löschst, kann noch in einer Kopie stehen, bis diese Kopie gelöscht ist.
+Es gibt keine Kopien.
+Chats: {n}
+Eine lesbare Datei mit Chats, Notizen, Korrekturen, Mitarbeitern, Codeänderungen, beobachteten Adressen, Geräten und Listen deiner Projekte. Sie ist nicht verschlüsselt.
+Nicht enthalten: Modelle, trainierte Versionen und Dateien in Projekten. Exportiere jedes Projekt auf seiner eigenen Seite.
+Meine Daten speichern
+Es konnte nichts gelesen werden, daher wurde keine Datei erstellt.
+Wird gelesen: {what}
+Die Datei wurde deinem Browser zum Speichern übergeben.
+Die Datei wurde gespeichert, aber diese Teile konnten nicht gelesen werden:
+Notizen
+Projekte, die dir gehören, mit den darin gespeicherten Dateien
+Beobachtete Adressen
+Zugriff gekoppelter Geräte
+Was gelöscht werden soll
+Gelöschte Daten lassen sich nicht zurückholen. Versionen, die schon aus einer Korrektur gelernt haben, behalten das Gelernte, bis du sie rückgängig machst.
+Ausgewählte Daten löschen
+Wähle zuerst etwas aus.
+{n} gelöscht
+Es wurde nicht alles gelöscht. Drücke die Taste noch einmal, um weiterzumachen.
+Alles löschen, auch Mitarbeiter, Versionen, Modelle und die Aufzeichnung
+Schließe Langrad und lösche den Ordner .langrad im Ordner deines Benutzers. Schalte vorher das nächtliche Lernen aus. Dateien, die du exportiert hast, und Sicherungen deines Computers sind nicht in diesem Ordner.
+Passt auf diesen Computer.
+Läuft auf diesem Computer, kann aber langsam sein.
+Zu groß für den Arbeitsspeicher dieses Computers.
+Langrad kann den Arbeitsspeicher dieses Computers nicht auslesen und daher nicht sagen, ob das passt.
+Fragen
+Deine Frage
+Funktioniert nach einem Download ohne Internet. Kein Konto und keine Wallet nötig.
+In diesem Browser
+Probiere ein sehr kleines Modell aus, ohne etwas zu installieren.
+In diesem Browser ausprobieren
+In der Cloud
+Nicht eingerichtet. Langrad hat noch keinen Cloud-Dienst, es wird also nichts an einen gesendet.
+Noch keine
+Prozessor
+Grafikkarte
+Das Beste
+Notizen, die in jedem gespeicherten Chat verwendet werden: {n}
+Mitarbeiter
+Ändern
+Computer
+Ansehen
+Datenschutz
+Chats, Korrekturen und Code bleiben auf diesem Computer. Langrad nutzt das Internet nur für Downloads, Updates und die Krypto-Beobachtung, wenn du danach verlangst.
+Version
+Alle Arbeit ist pausiert.
+KI-Mitarbeiter, die auf deinem eigenen Computer laufen
+Diese Seite ist mit keinem Langrad verbunden. Öffne Langrad auf deinem Computer, verbinde dich von hier aus damit oder probiere ein kleines Modell in diesem Browser aus.
+Von anderswo verwenden
+Es wird einmal heruntergeladen und läuft dann auf diesem Computer, auch ohne Internet. Unter jedem Modell siehst du seine Größe, seine Lizenz und ob es passt.
+Jetzt in Gebrauch
+Einige gespeicherte Daten sind beschädigt.
+Kopien und Wiederherstellung
+Code reparieren funktioniert auf diesem Computer nicht.
+Wo gearbeitet werden kann
+Antwort speichern
+Nicht ändern
+Antwort ändern
+Eine Version hat schon aus dem gelernt, was du gelöscht hast. Sie behält das, bis du sie rückgängig machst oder ablehnst.
+{n} von {total} dürfen zum Training verwendet werden. Sonst nichts.
+Gespeichert
+Fertig
+Das hat nicht geklappt
+Gestartet
+Letztes Mal: {time}
+Nächstes Mal: {time}
+Jetzt lernen
+Das System startet das auch von selbst.
+Nachts lernen, solange Langrad offen ist
+Von
+Bis
+{name} lernt seit {time}.
+Es wartet: {reason}
+Wenn du es stoppst, geht es beim nächsten Mal ab dem letzten gespeicherten Punkt weiter.
+Minuten
+Gelernt aus
+Nicht zum Training erlaubte Korrekturen
+Ausgelassene Aufgaben, weil eine Korrektur sie enthält
+Wahrscheinlichkeit, dass das nur Zufall ist
+Verglichen mit
+Pausen
+Fragen, die er nicht mehr richtig beantwortet
+Jetzt fehlgeschlagen, vorher gelöst
+Jetzt gelöst, vorher fehlgeschlagen
+Wird gespeichert. Das kann eine Minute dauern.
+Gespeichert in {path} ({size}).
+{name} exportieren
+Speichert das Modell mit dem Gelernten als GGUF-Datei für Ollama, llama.cpp und ähnliche Programme. Die Lizenz des Modells gilt weiter.
+Neuer Ordner, ganzer Pfad
+Chatten und korrigieren
+Noch kein Morgenbericht. Er erscheint nach der ersten Nacht.
+Lernzentrum
+Morgenberichte und Versionen
+Nächte
+Grenzen für das Training
+Übersicht
+Dateien
+Mitarbeiter und Versionen
+Aufgaben
+Mitglieder
+Chat
+Notiz
+Korrektur
+Codeänderung
+Datei
+Aufgabe
+Eigentümer
+Darf bearbeiten
+Darf ansehen
+Es wurde nichts ausgelassen.
+Ausgelassen:
+Ein Projekt hält Dateien, Chats, Gedächtnis, Mitarbeiter und Aufgaben zusammen. Sein Gedächtnis wird nur in seinen eigenen Chats verwendet.
+Noch keine Projekte. Erstelle unten das erste.
+Archivierte Projekte: {n}
+Alle Projekte durchsuchen
+Neues Projekt
+Projekt erstellen
+Worum es geht
+Ein Projekt aus einer Datei wiederherstellen
+Inhalte: {n}
+Mitglieder: {n}
+Geändert {when}
+Wiederherstellen
+Ganzer Pfad der exportierten Datei
+Neuer Name, oder leer, um den alten zu behalten
+{name} ist wiederhergestellt.
+Es wird immer ein neues Projekt. Nichts, was du jetzt hast, wird geändert.
+Geprüfte und wiederhergestellte Einträge: {n}
+Projekt öffnen
+Alle Projekte
+Archiviert. Es kann gelesen, durchsucht und exportiert, aber nicht geändert werden.
+Du darfst dieses Projekt ansehen, aber nicht ändern.
+Teile des Projekts
+Aus dem Archiv holen
+Archivieren
+Archiviert
+Deine Rolle
+Erstellt
+Geändert
+Inhalte
+Projekt löschen
+{name} löschen?
+Aus dem Projekt herausgenommen
+Nur hier gespeichert und endgültig gelöscht
+Verknüpfte Chats, Mitarbeiter und Dateien bleiben, wo sie sind.
+Endgültig löschen?
+Das Projekt ist gelöscht.
+Anzeigen
+Herausnehmen
+Aus dem Projekt herausnehmen?
+Gelöscht
+Herausgenommen. Das Original ist noch da.
+Hinzugefügt {when}
+Im Projekt gespeichert
+Verknüpft
+Das Original wurde gelöscht oder kann nicht gelesen werden.
+Rechte: {text}
+Rechte
+Inhalt
+Was damit getan werden darf, zum Beispiel eine Lizenz
+Du
+Diese Datei ist kein Text. Speichere eine Kopie, um sie zu öffnen.
+Es gibt nichts mehr zu verknüpfen.
+Verknüpfen
+Noch keine Chats in diesem Projekt.
+Öffnen
+Neuer Chat in diesem Projekt
+Einen gespeicherten Chat verknüpfen
+Ein Chat ist immer nur in einem Projekt. Beim Verknüpfen wird er aus einem anderen herausgenommen.
+Gespeicherter Chat
+Diese Datei ist größer als {size}. Füge sie stattdessen über ihren Pfad hinzu.
+Der Browser konnte diese Datei nicht lesen.
+Noch keine Dateien in diesem Projekt.
+Datei hinzufügen
+Hinzufügen
+Datei von diesem Gerät
+Wähle zuerst eine Datei.
+Kopie hinzufügen
+Oder der ganze Pfad einer Datei, bis 16 MB
+Ordner
+Dateien eines erlaubten Ordners können ohne Kopie verknüpft werden. Im Ordner wird nichts geändert.
+Den Ordner und seine Dateien herausnehmen?
+Datei verknüpfen
+Ordner
+Datei in diesem Ordner, etwa src/lib.rs
+Ordner erlauben
+Ganzer Pfad des Ordners
+Kopie speichern
+Ganzer Pfad der neuen Datei
+Gespeichert: {size}
+Alle Mitarbeiter
+Das ist alles, was ein Chat in diesem Projekt erfährt. Andere Chats sehen die Notizen des Projekts nie.
+In allen Chats verwendet
+Für
+Eine Notiz nur hier verwenden
+Die Notiz wird dann in anderen Chats nicht mehr verwendet.
+Noch keine Mitarbeiter in diesem Projekt.
+Mitarbeiter, Version, Korrektur oder Codeänderung verknüpfen
+Was verknüpft werden soll
+Zu tun
+In Arbeit
+Blockiert
+Verworfen
+Noch keine Aufgaben.
+Neue Aufgabe
+Aufgabe hinzufügen
+Einzelheiten
+Wer sie erledigt, falls bekannt
+Bearbeiten
+Eine Rolle bestimmt, was eine Person oder ein gekoppeltes Gerät mit diesem Projekt auf diesem Computer tun darf. Beim Teilen wird nichts gesendet.
+Du, an diesem Computer
+Aus dem Projekt entfernen?
+Teilen oder eine Rolle ändern
+Person oder Gerät
+Rolle
+Alle, die hier bekannt sind
+Person hinzufügen
+Wieder erlauben
+Sperren
+Zugriff auf alle Projekte entziehen?
+Gesperrt: kein Zugriff auf irgendein Projekt.
+Deine Rolle erlaubt keinen Export.
+Eine Datei mit allem aus dem Projekt. Sie ist nicht verschlüsselt: Wer sie hat, kann sie lesen.
+Das Projekt ist exportiert.
+Prüfsumme (SHA-256)
+Mit einer exportierten Datei vergleichen
+Beide sind gleich.
+Sie sind verschieden.
+Verglichen: {n}
+Schreib zuerst, wonach gesucht werden soll.
+Gefunden: {n}
+Alles
+Wörter
+Art
+Hinzugefügt ab
+Hinzugefügt bis
+Auch in archivierten Projekten
+Es ist zu viel Text, um alles zu durchsuchen. Verwende mehr Filter.
+Nach {word} suchen
+Mehr anzeigen
+Diesen Computer von anderswo verwenden
+Öffne die Seite von Langrad im Browser deines Handys oder eines anderen Computers. Sie zeigt und startet Arbeit, und alles läuft weiterhin hier.
+Verbindung zu deinem Computer wird hergestellt …
+Dieser Code funktioniert nicht
+Er ist falsch, wurde schon verwendet oder ist älter als fünf Minuten. Erstelle am Computer einen neuen.
+Am Computer abgelehnt
+Niemand hat über diesen Browser Zugriff. Falls das ein Versehen war, beginne noch einmal mit einem neuen Code.
+Dieser Browser hat keinen Zugriff mehr
+Er wurde am Computer entfernt. Um ihn wieder zu verwenden, kopple ihn mit einem neuen Code.
+Der Zugriff ist abgelaufen
+Dieser Browser wurde 30 Tage nicht verwendet. Kopple ihn noch einmal mit einem neuen Code.
+Dein Computer ist nicht erreichbar
+Er ist aus, im Ruhezustand oder offline, oder Langrad ist dort nicht offen. Gespeicherte Arbeit ist nicht verloren.
+Das Relay ist nicht erreichbar
+Prüfe die Internetverbindung dieses Geräts. Dein Computer arbeitet weiter.
+Das Relay nimmt diese Seite nicht an
+Öffne die Seite über die Adresse, die zu diesem Relay gehört.
+Zu viele auf einmal
+Warte einen Moment und versuche es dann noch einmal.
+Die Verbindung wurde zur Sicherheit beendet
+Es kam etwas an, das dein Computer so nicht gesendet hat. Wenn das wieder passiert, verwende dieses Relay nicht.
+Die Verbindung ist abgebrochen
+Deine Arbeit bleibt erhalten. Versuche es noch einmal, wenn sie wieder da ist.
+Mit deinem Computer verbunden.
+Mein Computer
+Deinen Computer von hier aus verwenden
+Alle Arbeit geschieht auf deinem eigenen Computer. Diese Seite zeigt sie nur, und was zwischen beiden übertragen wird, ist versiegelt.
+Wieder verbinden
+Diesen Browser koppeln
+Öffne am Computer Geräte und Datenschutz und erstelle einen Code. Er gilt einmal, fünf Minuten lang.
+Diese Seite hat kein eigenes Relay. Gib die Adresse des Relays an, das dein Computer verwendet.
+Koppeln
+Code vom Computer
+Wie du den Computer nennst
+Name dieses Browsers, der am Computer angezeigt wird
+Adresse des Relays
+Gib die 10 Buchstaben und Ziffern ein, die am Computer angezeigt werden.
+Gib die Adresse des Relays an, etwa https://relay.example
+Was sicher ist und was nicht
+Das Relay kann nichts lesen oder ändern. Es sieht, wann Nachrichten übertragen werden, wie lang sie sind, und Internetadressen.
+Der Schlüssel dieses Browsers ist verschlüsselt gespeichert, mit einem Schlüssel, den der Browser nicht herausgibt.
+Wer dieses Gerät entsperrt benutzen kann, oder eine schädliche Browsererweiterung, kann den Zugriff trotzdem nutzen. Kopple kein Gerät, das andere benutzen.
+Diese Seite kommt von einem Webserver. Eine veränderte Seite könnte den Zugriff missbrauchen, öffne sie also nur über eine Adresse, der du vertraust.
+Wenn dieses Gerät verloren geht, entferne es am Computer. Das wirkt sofort.
+Diesen Computer vergessen
+Vergessen? Du brauchst dann einen neuen Code.
+Die Zahl ist {number}
+Vergleiche die Zahl
+Der Computer zeigt jetzt auch eine Zahl. Genehmige dort nur, wenn beide gleich sind. Sind sie verschieden, lehne ab: Es könnte jemand dazwischen sein.
+Wartet auf deine Antwort am Computer
+Nächster Versuch in {n} Sekunden
+Jetzt versuchen
+Alles läuft auf deinem Computer {name}, nicht auf diesem Gerät.
+Dieser Browser darf nur ansehen. Um hier zu fragen oder Arbeit zu starten, kopple ihn noch einmal und erlaube das Arbeiten.
+Dieser Browser hat den Zugriff nicht gespeichert. Wenn du diese Seite schließt, brauchst du einen neuen Code.
+Teile dieser Seite
+Arbeit
+Auf dem Computer gibt es noch keinen Mitarbeiter und kein Modell.
+Alle Tests laufen bereits durch. Es wurde nichts geändert.
+Keine Reparatur gefunden: {why}
+Eine Änderung ist fertig. Sieh sie dir hier an und übernimm sie am Computer.
+Arbeit starten
+Ein Mitarbeiter repariert fehlschlagende Tests in einer geschlossenen Kopie. Nur Projekte, die am Computer schon verwendet wurden, können gewählt werden.
+Noch wurde kein Projekt verwendet. Starte die erste Arbeit am Computer.
+Was soll getan werden?
+Fortschritt
+Änderungen
+Eine Änderung übernehmen, ablehnen oder rückgängig machen geht nur am Computer.
+Noch keine Änderungen.
+Änderung anzeigen
+Relay
+Verbindung
+Versiegelt von diesem Browser bis zum Computer
+Der Computer arbeitet für diesen Browser.
+Nichts, was hier gestartet wurde, läuft gerade.
+Auf dem Computer gibt es noch keinen Mitarbeiter.
+Trennen
+Von selbst
+Das Projekt ohne Geheimnisse kopieren, seine Tests in der geschlossenen Kopie ausführen, das Modell auf diesem Computer fragen
+Nur nach deinem Ja
+Dateien deines Projekts ändern
+Das Internet nutzen, andere Ordner lesen, senden, veröffentlichen oder bezahlen
+Pausiert
+Nicht gestartet
+Arbeitet
+Wird geprüft
+Beendet
+Zeit abgelaufen
+Findet die Stelle
+Repariert
+Prüft die Sicherheit
+Führt aus
+Das Projekt kopieren
+Die Tests ausführen
+Das Modell fragen
+Das Projekt ändern
+Löschen
+Veröffentlichen
+Bezahlen
+Eine Reparatur ist fertig. Sieh sie dir an und entscheide dann.
+Eine Reparatur ist fertig, aber einige Tests schlagen noch fehl.
+Pausiert. Du kannst innerhalb einer Woche weitermachen.
+Wähle oben einen deiner Mitarbeiter. Er leitet das Team; ein Modell allein kann das nicht.
+Ein Team braucht einen weiteren Mitarbeiter, der mit {model} beginnt.
+Niemand
+Schlägt auch Reparaturen vor
+Das Team nur dort, wo es nachweislich besser ist als ein Mitarbeiter
+Immer das Team
+Ein Mitarbeiter
+Gib eine Anzahl Minuten von 1 bis 1440 an.
+Ein Mitarbeiter leitet, andere schlagen Reparaturen vor, und jede Reparatur wird getestet, bevor du sie siehst. Ordner und Ziel sind die von oben.
+Team starten
+Wer arbeitet
+Minuten höchstens
+Versuch {n} von {total}
+Die Prüfung ergab: {text}
+Was er geschrieben hat
+Darf: {actions}
+Erlauben
+{name} wartet auf dein Ja
+Antworte vor {time}. Danach zählt es als Nein.
+Es stoppt nach dem jetzigen Schritt.
+Beenden
+Diesen Lauf endgültig beenden?
+Den Auftrag ändern und neu starten
+Darf tun
+Verbrauchte Minuten
+{n} von {total}
+Verbrauchte Tokens
+Verbrauchte Tests und Fragen
+Es gibt noch keinen Plan.
+Plan
+Mit einem Team arbeiten
+Frühere Team-Läufe
+Gib eine Anzahl Minuten von 0 bis 240 an.
+Minuten ohne Nutzung, bevor das Training beginnt
+Auch ohne Ladegerät trainieren
+Das Training wartet immer, wenn der Computer zu warm ist oder weniger als 5 GB Speicherplatz frei sind.
+Beim Anmelden nicht öffnen
+Beim Anmelden öffnen
+Modelle ausführen auf (ab dem nächsten Start)
+In der Menüleiste bleiben, wenn das Fenster geschlossen wird
+Morgenberichte melden
+Melden, wenn etwas auf mein Ja wartet
+Einmal am Tag nach Updates suchen. Das nutzt das Internet.
+Version {n} ist bereit.
+Jetzt starten
+Installieren
+Zurück zu Version {n}
+Nach Updates suchen
+Deine gespeicherten Daten sind in Ordnung.
+Zurückholen, was {time} gespeichert wurde?
+Zurückholen
+Leer beginnen? Die beschädigte Datei bleibt als Kopie erhalten.
+Leer beginnen
+Alle gespeicherten Daten ersetzen? Was jetzt da ist, bleibt als Kopie erhalten.
+Etwas, das du in Langrad löschst, kann noch in einer Kopie stehen, bis diese Kopie gelöscht ist.
+Es gibt noch keine Kopie.
+Jetzt eine Kopie erstellen
+Dieses Programm
+Updates
+Die Grafikkarte funktioniert und wird daher verwendet.
+Dieser Browser stellt Seiten die Grafikkarte nicht bereit, daher wird der Prozessor verwendet.
+Dieser Browser hat keine Grafikkarte gefunden, die er verwenden kann, daher wird der Prozessor verwendet.
+Die Grafikkarte hat einen kleinen Test nicht bestanden, daher wird der Prozessor verwendet.
+Diese Kopie der Seite wurde ohne Unterstützung für die Grafikkarte erstellt, daher wird der Prozessor verwendet.
+Der Browser ahmt eine Grafikkarte nur nach, und das ist langsamer als der Prozessor.
+Dieses Modell ist zu groß für das, was der Browser von der Grafikkarte bereitstellt.
+Dieser Browser sagt nicht, wie viel Arbeitsspeicher es gibt, daher wird vorsichtig geschätzt.
+Vielleicht ist zu wenig Arbeitsspeicher da. Der Browser könnte diese Seite schließen.
+Für dieses Modell ist zu wenig Arbeitsspeicher da.
+Wegen des Arbeitsspeichers wurde ein kleineres Modell gewählt.
+Das kleinste Modell wurde gewählt, weil dies ein Handy oder Tablet ist.
+Langsam: ein großes Modell auf dem Prozessor.
+Dieser Browser behält keine Dateien für diese Seite, wie in einem privaten Fenster. Das Modell ist weg, wenn du sie schließt.
+Der Browser hat vielleicht zu wenig freien Speicherplatz, um dieses Modell zu behalten.
+Diese Kopie der Seite enthält keine Modelle.
+Dieser Browser ist zu alt, um ein Modell auszuführen. Aktualisiere ihn oder verwende Langrad auf einem Computer.
+Die Verbindung brach ab. Was hier ist, bleibt erhalten; mach weiter, wenn sie wieder da ist.
+Gestoppt. Was hier ist, bleibt erhalten.
+Der Download endete zu früh. Was hier ist, bleibt erhalten; setze ihn fort, um den Rest zu holen.
+Die heruntergeladene Datei stimmt nicht mit dem Original überein. Sie wurde gelöscht; lade sie noch einmal herunter.
+Der Server hat die Datei nicht gesendet.
+Für diese Seite ist kein Speicherplatz mehr frei. Lösche ein anderes Modell oder schaffe Platz.
+Ein anderer Tab lädt dieses Modell gerade herunter.
+Der Browser hat das Modell gelöscht. Lade es noch einmal herunter.
+Der Arbeitsspeicher reichte nicht aus. Schließe andere Tabs oder wähle ein kleineres Modell.
+Die Grafikkarte ist ausgefallen, daher macht der Prozessor weiter.
+Die Frage konnte nicht beantwortet werden.
+Die Arbeit geschieht in diesem Browser. Nichts, was du schreibst, verlässt ihn.
+Es wird geprüft, was dieser Browser kann
+Schreibt
+Bereit
+Anderes Modell oder Gerät
+Hier ein kleines Modell ausprobieren
+Kein Modell passt gut zu diesem Gerät
+Es wird einmal heruntergeladen und läuft dann in diesem Browser, auch ohne Internet. Es ist klein, prüfe also, was es sagt.
+Quelle
+Lizenz: {name}
+Text der Lizenz
+Herunterladen, {size}
+Download fortsetzen
+{got} von {all}
+Du kannst Langrad auch auf einem Computer installieren und es von diesem Browser aus verwenden, indem du beide koppelst.
+Computer koppeln
+So wird es installiert
+Das Ausprobieren ist in dieser Kopie von Langrad nicht enthalten.
+Nicht erlaubt
+Ändere, was erlaubt ist, oder mach es auf andere Weise.
+Keine Verbindung
+Diese Seite ist zu alt
+Öffne Langrad noch einmal. Deine Arbeit bleibt erhalten.
+Versuche es in {n} Sekunden noch einmal.
+Der Browser hat die Datei nicht gespeichert.
+Die Verbindung zu deinem Computer brach ab, bevor die Antwort vollständig war.
+Die Arbeit geschieht auf diesem Computer.
+Die Arbeit geschieht in diesem Browser.
+Die Arbeit geschieht auf deinem Computer {name}. Diese Seite zeigt sie nur.
+Mit keinem Computer verbunden. Hier wird nicht gearbeitet.
+Seiten
+Seiten anzeigen
+Start
+Mitarbeiterraum
+Katalog
+Entwicklerkonsole
+Einstellungen
+Von anderswo erreichbar
+Eingeschaltet, nicht verbunden
+Von anderswo nicht erreichbar
+Ausschalten
+Noch einmal nachsehen
+Dieses Relay verwenden
+Öffne auf dem anderen Gerät die Seite von Langrad, wähle Von anderswo verwenden und gib den Code ein. Deine Arbeit bleibt auf diesem Computer. Ein Relay überträgt versiegelte Nachrichten, die es nicht lesen kann.
+Reparatur
+Antwort in einem Chat
+Beendet
+Läuft auf deinem Computer
+Ältere Zeilen werden nicht mehr aufbewahrt.
+Fortschritt anzeigen
+Arbeit von anderswo
+Langrad {version} auf deinem Computer
+Von einem anderen Gerät wurde nichts gestartet.
+Alles anhalten
+Alles anhalten? Auch Langrad auf dem Computer wird geschlossen. Arbeit kann nur dort wieder erlaubt werden.
+Die Verbindung zu deinem Computer ist beendet. Begonnene Arbeit geht dort weiter; sieh unter „Status“ nach.
+Sehr klein und oft falsch.

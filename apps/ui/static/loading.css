@@ -1,0 +1,39 @@
+/* Loading: a figure walks past behind ribbed glass. Two pictures of the same
+   figure are cut into stripes; the second stands a few pixels aside, so every
+   other rib seems to bend it. One class, no script, and only a small
+   area is drawn again, because the model needs the processor meanwhile.
+
+   <div class="glass" role="status"><span>Loading…</span></div>
+   Sizes: "glass" fills a page, "glass small" stands in an answer. */
+:root {
+  --pane: 190px; --rib: 8px; --figure: 210px; --bend: 9px; --walk: 4.2s;
+  --pane-top: #f1f1ef; --pane-low: #8d8d8a; --pane-figure: #050505;
+}
+.glass { display: grid; grid-template: var(--pane) auto / 100%; gap: 14px; justify-items: center; color: var(--soft); font-size: .875rem; }
+.glass::before, .glass::after {
+  content: ""; grid-area: 1 / 1; width: 100%; height: 100%; border-radius: 22px;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / .34) 0 1px, transparent 2px calc(var(--rib) - 2px), rgb(0 0 0 / .3) var(--rib)),
+    radial-gradient(ellipse 17% 26% at 50% 42%, var(--pane-figure) 62%, transparent),
+    radial-gradient(ellipse 45% 46% at 50% 108%, var(--pane-figure) 66%, transparent),
+    linear-gradient(170deg, var(--pane-top), var(--pane-low));
+  background-size: auto, var(--figure) 100%, var(--figure) 100%, auto;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  animation: walk var(--walk) linear infinite;
+}
+.glass::before { -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent 0 calc(2 * var(--rib))); mask: repeating-linear-gradient(90deg, #000 0 var(--rib), transparent 0 calc(2 * var(--rib))); }
+.glass::after { -webkit-mask: repeating-linear-gradient(90deg, transparent 0 var(--rib), #000 0 calc(2 * var(--rib))); mask: repeating-linear-gradient(90deg, transparent 0 var(--rib), #000 0 calc(2 * var(--rib))); --aside: var(--bend); }
+.glass > span { grid-row: 2; }
+.glass > span:empty { display: none; }
+.glass.small { --pane: 54px; --rib: 4px; --figure: 62px; --bend: 4px; --walk: 2.6s; width: 200px; max-width: 100%; justify-items: start; gap: 10px; }
+.glass.small::before, .glass.small::after { border-radius: 14px; }
+.glass.small > span { width: max-content; max-width: min(70vw, 34rem); }
+@keyframes walk {
+  from { background-position: 0 0, calc(var(--aside, 0px) - var(--figure)) 0, calc(var(--aside, 0px) - var(--figure)) 0, 0 0; }
+  to { background-position: 0 0, calc(100% + var(--figure) + var(--aside, 0px)) 0, calc(100% + var(--figure) + var(--aside, 0px)) 0, 0 0; }
+}
+@media (prefers-color-scheme: dark) { :root { --pane-top: #c9c9c6; --pane-low: #3c3c3a; } }
+/* Standing still, in the middle. */
+@media (prefers-reduced-motion: reduce) {
+  .glass::before, .glass::after { background-position: 0 0, calc(50% + var(--aside, 0px)) 0, calc(50% + var(--aside, 0px)) 0, 0 0; }
+}

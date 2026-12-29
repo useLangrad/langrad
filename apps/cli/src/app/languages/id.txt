@@ -345,3 +345,641 @@ Model tidak melihat huruf, melainkan potongan bernomor ini. Semuanya terjadi di 
 Bermain peran dan menggoda 18+, paling baik dalam bahasa Inggris dan Spanyol. Dicampur oleh Novaciano. Built with Llama.
 Obrolan 18+ dengan nada lebih tegas, paling baik dalam bahasa Inggris dan Spanyol. Dicampur oleh Novaciano. Built with Llama.
 Asisten dengan model tanpa sensor atau untuk dewasa tidak bisa dibagikan.
+Sambungan berakhir sebelum pekerjaan selesai.
+Program tidak memberi alasan.
+Ada yang rusak di halaman ini. Muat ulang; pekerjaan yang tersimpan tetap ada.
+Model dan asisten dari orang lain
+Lihat apa yang sudah diuji, dan oleh siapa, sebelum Anda memakainya.
+Katalog belum berisi model.
+Cari
+Hanya dengan tes independen
+Tidak diketahui
+{read} untuk sejuta token yang dibaca, {written} untuk yang ditulis
+{n} token
+{passed} dari {total} ({percent})
+diuji oleh orang lain
+diuji oleh pembuatnya
+Tidak ada hasil tes untuknya.
+Tidak ada
+Lisensi
+Harga
+Percakapan terpanjang
+Boleh memakai
+Bandingkan
+Coba
+Saat ini tidak tersedia
+Belum diuji
+Perbandingan
+Model-model ini tidak menjalani tes yang sama, jadi hasilnya tidak bisa dibandingkan.
+Jawaban ini dibuat tanpa ingatan proyek, dan obrolannya tidak ada di proyek.
+Obrolan ini dengan {name}.
+Obrolan ini ada di sebuah proyek dan memakai ingatan proyek itu:
+Proyek
+Browser tidak mengizinkan penyalinan.
+Pesan: {n}
+Obrolan sementara tidak memakai ingatan Anda.
+Obrolan ini diberi tahu catatan-catatan ini, dan tidak ada hal lain tentang Anda.
+Hanya di proyek ini
+Catatan baru, hanya untuk proyek ini
+Semua catatan
+Ini memerlukan server Langrad, dan di sini belum ada yang disiapkan. Pekerjaan di komputer ini tidak memerlukannya.
+Belum ada server Langrad yang disiapkan di sini.
+Pakai model dari program Anda sendiri
+Satu kunci berlaku untuk semua model di katalog. Yang Anda kirim masuk ke server, bukan hanya ke komputer ini.
+Kunci
+Ruang coba
+Nama model
+Tanda terima
+Kunci baru Anda
+Hanya ditampilkan sekarang. Simpan di tempat aman, jangan pernah di kode yang dilihat orang lain.
+Pakai di ruang coba
+Belum ada kunci.
+Buat kunci
+Tidak pernah
+Berakhir
+Terakhir dipakai
+Ganti
+Program dengan kunci lama akan berhenti berfungsi. Ganti kuncinya?
+Program dengan kunci ini akan berhenti berfungsi. Cabut kuncinya?
+Masukkan kunci dulu.
+Tulis pesan dulu.
+Masukkan seberapa panjang jawaban boleh dibuat, dalam token.
+Kunci
+Kunci dilupakan saat Anda meninggalkan halaman ini.
+Model
+Jawaban terpanjang, dalam token
+Tampilkan jawaban selagi ditulis
+Hanya yang sudah termasuk yang dipakai. Permintaan di sini tidak pernah membelanjakan uang.
+Jawaban
+Permintaan sebagai perintah
+Permintaan
+Jawaban tidak lengkap. Tanda terimanya menunjukkan apa yang dipakainya.
+{read} dibaca, {written} ditulis
+Belum ada tanda terima.
+Tanda terima {id}
+Unit
+{used} terpakai dari {reserved} yang disisihkan, {released} dikembalikan
+Anda membayar
+Dibayar dari
+Daftar harga
+Status
+Kunci atau proses masuk sudah tidak berlaku.
+Hanya bisa melihat
+Bisa melihat, bertanya, dan memulai pekerjaan
+Perangkat dan privasi
+Lihat siapa yang punya akses dan apa yang sudah dilakukan, bawa data Anda, hapus, atau hentikan semuanya.
+Sandingkan browser
+Perangkat tersanding
+Tidak ada perangkat yang disandingkan. Hanya komputer ini yang punya akses.
+Keluarkan semua perangkat
+Cabut semua akses?
+Perangkat dikeluarkan: {n}
+Izin
+Yang dilakukan perangkat
+Tempat data Anda
+Bawa data Anda
+Hapus data
+Semuanya dihentikan, dan Langrad sudah berakhir. Jalankan lagi untuk melanjutkan.
+Dijeda: tidak ada pekerjaan baru yang dimulai.
+Izinkan pekerjaan lagi
+Pekerjaan diizinkan. Jeda menghentikan pekerjaan yang berjalan dan tidak memulai yang baru.
+Jeda
+Hentikan semuanya sekarang
+Akhiri semua pekerjaan dan tutup Langrad?
+Sebuah browser meminta akses.
+Di perangkat lain, buka halaman Langrad, pilih Pakai dari tempat lain, lalu ketik kodenya. Pekerjaan Anda tetap di komputer ini. Relai membawa pesan tersegel yang tidak bisa dibacanya. Tanpa relai untuk komputer ini, penyandingan tidak berfungsi.
+Kode untuk perangkat lain
+Berlaku sekali, selama {time} lagi
+Kode sudah kedaluwarsa. Buat yang baru.
+Batal
+Buat kode
+Kodenya ada di layar.
+Apakah angka di sana sama?
+Perangkat sudah disandingkan.
+Menyebut dirinya
+Setujui hanya jika browser menampilkan angka yang sama dan Anda sendiri yang memulai ini.
+Sisa waktu: {time}
+Permintaan ini sudah kedaluwarsa. Mulai lagi dengan kode baru.
+Izinkan melihat saja
+Izinkan melihat dan bekerja
+Belum dipakai
+Kedaluwarsa karena tidak dipakai. Perangkat ini tidak punya akses sampai disandingkan lagi.
+Diizinkan
+Disandingkan
+Akses berakhir, jika tidak dipakai
+Ganti nama
+Keluarkan
+Cabut aksesnya sekarang?
+Perangkat itu tidak punya akses lagi.
+Asisten, tanpa bertanya
+Bekerja di salinan tertutup, menjalankan tes di sana, bertanya kepada model di komputer ini, membatalkan perubahannya sendiri
+Asisten, hanya setelah Anda setuju
+Mengubah file Anda, menghapus, mengirim, menerbitkan, membayar
+Perangkat yang hanya melihat
+Membaca obrolan, catatan, asisten, koreksi, perubahan, dan alamat yang dipantau
+Perangkat yang boleh bekerja
+Juga bertanya, memulai dan menghentikan pekerjaan di proyek yang sudah dipakai di sini
+Hanya di komputer ini
+Memakai perubahan di file Anda, menghapus, pengaturan, perangkat
+Belum ada yang dicatat.
+Entri: {n}
+Belum disiapkan. Tidak ada yang dikirim.
+Jawaban dan pelatihan
+Di komputer ini
+Obrolan, catatan, koreksi, proyek, dan versi
+Di komputer ini, di folder .langrad milik pengguna Anda. Hanya pengguna Anda yang bisa membukanya. Folder ini tidak dienkripsi oleh Langrad.
+Aplikasi terhubung
+Cadangan di tempat lain
+Yang keluar dari komputer ini
+Saat Anda mengunduh model: namanya dan alamat internet Anda, ke situs yang menyediakannya.
+Alamat yang dipantau, ke layanan jaringan: {n}
+Sekali sehari pertanyaan tentang pembaruan.
+Saat perangkat tersanding dipakai: pesan tersegel, melalui relai yang hanya melihat waktu, ukuran, dan alamat internet.
+Salinan pengaman di komputer ini
+Yang Anda hapus masih bisa ada di salinan sampai salinan itu dihapus.
+Tidak ada salinan.
+Obrolan: {n}
+Satu file yang bisa dibaca berisi obrolan, catatan, koreksi, asisten, perubahan kode, alamat yang dipantau, perangkat, dan daftar proyek Anda. File ini tidak dienkripsi.
+Tidak termasuk: model, versi terlatih, dan file di dalam proyek. Ekspor setiap proyek di halamannya sendiri.
+Simpan data saya
+Tidak ada yang bisa dibaca, jadi tidak ada file yang dibuat.
+Membaca: {what}
+File sudah diberikan ke browser Anda untuk disimpan.
+File sudah disimpan, tetapi bagian ini tidak bisa dibaca:
+Catatan
+Proyek milik Anda, dengan file yang tersimpan di dalamnya
+Alamat yang dipantau
+Akses perangkat tersanding
+Yang akan dihapus
+Data yang dihapus tidak bisa dikembalikan. Versi yang sudah belajar dari sebuah koreksi tetap menyimpan yang dipelajarinya sampai Anda membatalkannya.
+Hapus data yang dipilih
+Pilih sesuatu dulu.
+{n} dihapus
+Tidak semuanya terhapus. Tekan tombolnya lagi untuk melanjutkan.
+Hapus semuanya, termasuk asisten, versi, model, dan catatan kegiatan
+Tutup Langrad dan hapus folder .langrad di folder pengguna Anda. Matikan dulu belajar malam. File yang Anda ekspor dan cadangan komputer Anda tidak ada di folder itu.
+Cocok untuk komputer ini.
+Berfungsi di komputer ini, tetapi mungkin lambat.
+Terlalu besar untuk memori komputer ini.
+Langrad tidak bisa membaca memori komputer ini, jadi tidak bisa memastikan apakah ini muat.
+Tanya
+Pertanyaan Anda
+Berfungsi tanpa internet setelah satu kali unduh. Tidak perlu akun dan tidak perlu dompet.
+Di browser ini
+Coba model yang sangat kecil tanpa memasang apa pun.
+Coba di browser ini
+Di cloud
+Belum disiapkan. Langrad belum punya layanan cloud, jadi tidak ada yang dikirim ke sana.
+Belum ada
+Prosesor
+Kartu grafis
+Yang terbaik
+Catatan yang dipakai di setiap obrolan tersimpan: {n}
+Asisten
+Ubah
+Komputer
+Lihat
+Privasi
+Obrolan, koreksi, dan kode tetap di komputer ini. Langrad memakai internet hanya untuk unduhan, pembaruan, dan Pantau kripto, saat Anda memintanya.
+Versi
+Semua pekerjaan dijeda.
+Asisten AI yang berjalan di komputer Anda sendiri
+Halaman ini tidak terhubung ke Langrad mana pun. Buka Langrad di komputer Anda, hubungkan dari sini, atau coba model kecil di browser ini.
+Pakai dari tempat lain
+Cukup diunduh sekali, lalu berjalan di komputer ini, juga tanpa internet. Di bawah setiap model Anda melihat ukurannya, lisensinya, dan apakah model itu cocok.
+Sedang dipakai
+Sebagian data tersimpan rusak.
+Salinan dan pemulihan
+Memperbaiki kode tidak berfungsi di komputer ini.
+Tempat pekerjaan bisa dilakukan
+Simpan jawaban
+Jangan ubah
+Ubah jawaban
+Sebuah versi sudah belajar dari yang Anda hapus. Versi itu tetap menyimpannya sampai Anda membatalkan atau menolaknya.
+{n} dari {total} boleh dipakai untuk pelatihan. Selain itu tidak ada.
+Tersimpan
+Selesai
+Itu tidak berhasil
+Dimulai
+Terakhir kali: {time}
+Berikutnya: {time}
+Belajar sekarang
+Sistem juga memulai ini dengan sendirinya.
+Belajar di malam hari selama Langrad terbuka
+Dari
+Sampai
+{name} sedang belajar sejak {time}.
+Menunggu: {reason}
+Jika Anda menghentikannya, lain kali ia melanjutkan dari titik terakhir yang tersimpan.
+Menit
+Belajar dari
+Koreksi yang tidak diizinkan untuk pelatihan
+Soal yang dilewati karena ada di dalam koreksi
+Kemungkinan bahwa ini hanya kebetulan
+Dibandingkan dengan
+Jeda
+Pertanyaan yang tidak lagi dijawab dengan benar
+Kini gagal, sebelumnya selesai
+Kini selesai, sebelumnya gagal
+Menyimpan. Ini bisa memakan waktu satu menit.
+Tersimpan di {path} ({size}).
+Ekspor {name}
+Menyimpan model beserta yang dipelajarinya sebagai file GGUF untuk Ollama, llama.cpp, dan program serupa. Lisensi model tetap berlaku.
+Folder baru, jalur lengkap
+Mengobrol dan memperbaiki
+Belum ada laporan pagi. Laporan muncul setelah malam pertama.
+Pusat belajar
+Laporan pagi dan versi
+Malam
+Batas untuk pelatihan
+Ringkasan
+File
+Asisten dan versi
+Tugas
+Anggota
+Obrolan
+Catatan
+Koreksi
+Perubahan kode
+File
+Tugas
+Pemilik
+Bisa mengedit
+Bisa melihat
+Tidak ada yang dilewati.
+Dilewati:
+Proyek menyatukan file, obrolan, ingatan, asisten, dan tugas. Ingatannya hanya dipakai di obrolannya sendiri.
+Belum ada proyek. Buat yang pertama di bawah.
+Proyek yang diarsipkan: {n}
+Cari di semua proyek
+Proyek baru
+Buat proyek
+Tentang apa proyek ini
+Pulihkan proyek dari file
+Isi: {n}
+Anggota: {n}
+Diubah {when}
+Pulihkan
+Jalur lengkap file yang diekspor
+Nama baru, atau kosongkan untuk memakai yang lama
+{name} sudah dipulihkan.
+Hasilnya selalu menjadi proyek baru. Tidak ada milik Anda saat ini yang diubah.
+Entri yang diperiksa dan dipulihkan: {n}
+Buka proyek
+Semua proyek
+Diarsipkan. Proyek ini bisa dibaca, dicari, dan diekspor, tetapi tidak bisa diubah.
+Anda bisa melihat proyek ini, tetapi tidak bisa mengubahnya.
+Bagian proyek
+Keluarkan dari arsip
+Arsipkan
+Diarsipkan
+Peran Anda
+Dibuat
+Diubah
+Isi
+Hapus proyek
+Hapus {name}?
+Dikeluarkan dari proyek
+Hanya tersimpan di sini dan dihapus selamanya
+Obrolan, asisten, dan file yang ditautkan tetap di tempatnya.
+Hapus selamanya?
+Proyek sudah dihapus.
+Tampilkan
+Keluarkan
+Keluarkan dari proyek?
+Dihapus
+Dikeluarkan. Aslinya masih ada.
+Ditambahkan {when}
+Tersimpan di proyek
+Ditautkan
+Aslinya sudah dihapus atau tidak bisa dibaca.
+Hak: {text}
+Hak
+Isi
+Apa yang boleh dilakukan dengannya, misalnya lisensi
+Anda
+File ini bukan teks. Simpan salinannya untuk membukanya.
+Tidak ada lagi yang bisa ditautkan.
+Tautkan
+Belum ada obrolan di proyek ini.
+Buka
+Obrolan baru di proyek ini
+Tautkan obrolan tersimpan
+Satu obrolan hanya ada di satu proyek pada satu waktu. Menautkannya akan mengeluarkannya dari proyek lain.
+Obrolan tersimpan
+File ini lebih besar dari {size}. Tambahkan lewat jalurnya saja.
+Browser tidak bisa membaca file ini.
+Belum ada file di proyek ini.
+Tambahkan file
+Tambahkan
+File dari perangkat ini
+Pilih file dulu.
+Tambahkan salinan
+Atau jalur lengkap sebuah file, hingga 16 MB
+Folder
+File dari folder yang diizinkan bisa ditautkan tanpa salinan. Tidak ada yang diubah di folder itu.
+Keluarkan folder dan file-filenya?
+Tautkan file
+Folder
+File di folder itu, misalnya src/lib.rs
+Izinkan folder
+Jalur lengkap folder
+Simpan salinan
+Jalur lengkap file baru
+Tersimpan: {size}
+Semua asisten
+Hanya ini yang diberitahukan kepada obrolan di proyek ini. Obrolan lain tidak pernah melihat catatan proyek.
+Dipakai di semua obrolan
+Untuk
+Pakai catatan hanya di sini
+Catatan itu kemudian tidak dipakai lagi di obrolan lain.
+Belum ada asisten di proyek ini.
+Tautkan asisten, versi, koreksi, atau perubahan kode
+Yang akan ditautkan
+Akan dikerjakan
+Sedang dikerjakan
+Terhalang
+Ditinggalkan
+Belum ada tugas.
+Tugas baru
+Tambahkan tugas
+Rincian
+Siapa yang mengerjakan, jika diketahui
+Edit
+Peran menentukan apa yang bisa dilakukan seseorang atau perangkat tersanding dengan proyek ini di komputer ini. Berbagi tidak mengirim apa pun.
+Anda, di komputer ini
+Keluarkan dari proyek?
+Bagikan atau ubah peran
+Orang atau perangkat
+Peran
+Semua yang dikenal di sini
+Tambahkan orang
+Izinkan lagi
+Blokir
+Cabut akses ke semua proyek?
+Diblokir: tidak ada akses ke proyek mana pun.
+Peran Anda tidak mengizinkan ekspor.
+Satu file berisi semua yang ada di proyek. File ini tidak dienkripsi: siapa pun yang memilikinya bisa membacanya.
+Proyek sudah diekspor.
+Checksum (SHA-256)
+Bandingkan dengan file yang diekspor
+Keduanya sama.
+Keduanya berbeda.
+Dibandingkan: {n}
+Tulis dulu apa yang dicari.
+Ditemukan: {n}
+Semuanya
+Kata
+Jenis
+Ditambahkan sejak
+Ditambahkan sampai
+Juga di proyek yang diarsipkan
+Teksnya terlalu banyak untuk dicari semuanya. Pakai lebih banyak filter.
+Cari {word}
+Tampilkan lebih banyak
+Pakai komputer ini dari tempat lain
+Buka halaman Langrad di browser ponsel Anda atau komputer lain. Halaman itu menampilkan dan memulai pekerjaan, dan semuanya tetap berjalan di sini.
+Menghubungkan ke komputer Anda…
+Kode ini tidak berfungsi
+Kodenya salah, sudah dipakai, atau lebih lama dari lima menit. Buat yang baru di komputer.
+Ditolak di komputer
+Tidak ada yang punya akses melalui browser ini. Jika itu keliru, mulai lagi dengan kode baru.
+Browser ini tidak punya akses lagi
+Browser ini dikeluarkan di komputer. Untuk memakainya lagi, sandingkan dengan kode baru.
+Akses sudah kedaluwarsa
+Browser ini tidak dipakai selama 30 hari. Sandingkan lagi dengan kode baru.
+Komputer Anda tidak bisa dijangkau
+Komputer mati, tidur, atau luring, atau Langrad tidak terbuka di sana. Pekerjaan yang tersimpan tidak hilang.
+Relai tidak bisa dijangkau
+Periksa sambungan internet perangkat ini. Komputer Anda terus bekerja.
+Relai tidak menerima halaman ini
+Buka halaman dari alamat milik relai ini.
+Terlalu banyak sekaligus
+Tunggu sebentar, lalu coba lagi.
+Sambungan diakhiri demi keamanan
+Ada sesuatu yang tiba yang tidak dikirim komputer Anda dalam bentuk ini. Jika terjadi lagi, jangan pakai relai ini.
+Sambungan terputus
+Pekerjaan Anda tetap ada. Coba lagi saat sambungan kembali.
+Terhubung ke komputer Anda.
+Komputer saya
+Pakai komputer Anda dari sini
+Semua pekerjaan dilakukan di komputer Anda sendiri. Halaman ini hanya menampilkannya, dan yang lewat di antara keduanya tersegel.
+Hubungkan lagi
+Sandingkan browser ini
+Di komputer, buka Perangkat dan privasi lalu buat kode. Kode berlaku sekali, selama lima menit.
+Halaman ini tidak punya relai sendiri. Berikan alamat relai yang dipakai komputer Anda.
+Sandingkan
+Kode dari komputer
+Sebutan Anda untuk komputer itu
+Nama browser ini, ditampilkan di komputer
+Alamat relai
+Ketik 10 huruf dan angka yang ditampilkan di komputer.
+Berikan alamat relai, misalnya https://relay.example
+Apa yang aman, dan apa yang tidak
+Relai tidak bisa membaca atau mengubah apa pun. Relai melihat kapan pesan lewat, seberapa panjang, dan alamat internet.
+Kunci browser ini disimpan terenkripsi, dengan kunci yang tidak diberikan keluar oleh browser.
+Siapa pun yang bisa memakai perangkat ini saat tidak terkunci, atau ekstensi browser yang berbahaya, tetap bisa memakai akses itu. Jangan sandingkan perangkat yang dipakai orang lain.
+Halaman ini berasal dari server web. Halaman yang diubah bisa menyalahgunakan akses, jadi buka hanya dari alamat yang Anda percayai.
+Jika perangkat ini hilang, keluarkan di komputer. Itu langsung berlaku.
+Lupakan komputer ini
+Lupakan? Setelah itu Anda perlu kode baru.
+Angkanya adalah {number}
+Bandingkan angkanya
+Komputer kini juga menampilkan angka. Setujui di sana hanya jika keduanya sama. Jika berbeda, tolak: mungkin ada orang di tengah.
+Menunggu jawaban Anda di komputer
+Percobaan berikutnya dalam {n} detik
+Coba sekarang
+Semuanya berjalan di komputer Anda {name}, bukan di perangkat ini.
+Browser ini hanya boleh melihat. Untuk bertanya atau memulai pekerjaan di sini, sandingkan lagi dan izinkan bekerja.
+Browser ini tidak menyimpan akses. Setelah halaman ini ditutup, Anda perlu kode baru.
+Bagian halaman ini
+Pekerjaan
+Belum ada asisten atau model di komputer.
+Semua tes sudah lulus. Tidak ada yang diubah.
+Perbaikan tidak ditemukan: {why}
+Sebuah perubahan sudah siap. Lihat di sini dan pakai di komputer.
+Mulai pekerjaan
+Asisten memperbaiki tes yang gagal di salinan tertutup. Hanya proyek yang sudah dipakai di komputer yang bisa dipilih.
+Belum ada proyek yang dipakai. Mulai pekerjaan pertama di komputer.
+Apa yang harus dikerjakan?
+Kemajuan
+Perubahan
+Memakai, menolak, dan membatalkan perubahan hanya bisa di komputer.
+Belum ada perubahan.
+Tampilkan perubahan
+Relai
+Sambungan
+Tersegel dari browser ini sampai ke komputer
+Komputer sedang bekerja untuk browser ini.
+Tidak ada yang dimulai di sini yang sedang berjalan.
+Belum ada asisten di komputer.
+Putuskan
+Dengan sendirinya
+Menyalin proyek tanpa rahasia, menjalankan tesnya di salinan tertutup, bertanya kepada model di komputer ini
+Hanya setelah Anda setuju
+Mengubah file proyek Anda
+Memakai internet, membaca folder lain, mengirim, menerbitkan, atau membayar
+Dijeda
+Belum dimulai
+Bekerja
+Sedang diperiksa
+Diakhiri
+Waktu habis
+Menemukan tempatnya
+Memperbaiki
+Memeriksa keamanan
+Melaksanakan
+Salin proyek
+Jalankan tes
+Tanya model
+Ubah proyek
+Hapus
+Terbitkan
+Bayar
+Sebuah perbaikan sudah siap. Lihat dulu, lalu putuskan.
+Sebuah perbaikan sudah siap, tetapi beberapa tes masih gagal.
+Dijeda. Anda bisa melanjutkan dalam waktu seminggu.
+Pilih salah satu asisten Anda di atas. Asisten itu memimpin tim; model saja tidak bisa.
+Tim memerlukan satu asisten lain yang mulai dari {model}.
+Tidak ada
+Juga mengusulkan perbaikan
+Tim hanya di tempat yang terbukti lebih baik daripada satu asisten
+Selalu tim
+Satu asisten
+Berikan jumlah menit dari 1 sampai 1440.
+Satu asisten memimpin, yang lain mengusulkan perbaikan, dan setiap perbaikan dites sebelum Anda melihatnya. Folder dan tujuannya adalah yang di atas.
+Mulai tim
+Siapa yang bekerja
+Menit paling banyak
+percobaan {n} dari {total}
+Pemeriksaan menemukan: {text}
+Yang ditulisnya
+Boleh: {actions}
+Izinkan
+{name} menunggu persetujuan Anda
+Jawab sebelum {time}. Setelah itu dianggap tidak.
+Akan berhenti setelah langkah saat ini.
+Akhiri
+Akhiri proses ini selamanya?
+Ubah tugasnya dan mulai lagi
+Boleh melakukan
+Menit terpakai
+{n} dari {total}
+Token terpakai
+Tes dan pertanyaan terpakai
+Belum ada rencana.
+Rencana
+Bekerja dengan tim
+Proses tim sebelumnya
+Berikan jumlah menit dari 0 sampai 240.
+Menit tanpa pemakaian sebelum pelatihan dimulai
+Latih juga tanpa pengisi daya
+Pelatihan selalu menunggu bila komputer terlalu panas atau ruang disk kosong kurang dari 5 GB.
+Jangan buka saat masuk
+Buka saat masuk
+Jalankan model di (sejak dijalankan berikutnya)
+Tetap di bilah menu saat jendela ditutup
+Beri tahu saya tentang laporan pagi
+Beri tahu saya bila ada yang menunggu persetujuan saya
+Cari pembaruan sekali sehari. Ini memakai internet.
+Versi {n} sudah siap.
+Jalankan sekarang
+Pasang
+Kembali ke versi {n}
+Cari pembaruan
+Data tersimpan Anda baik-baik saja.
+Kembalikan yang disimpan {time}?
+Kembalikan
+Mulai dari kosong? File yang rusak disimpan sebagai salinan.
+Mulai dari kosong
+Ganti semua data tersimpan? Yang ada sekarang disimpan sebagai salinan.
+Yang Anda hapus di Langrad masih bisa ada di salinan, sampai salinan itu dihapus.
+Belum ada salinan.
+Buat salinan sekarang
+Program ini
+Pembaruan
+Kartu grafis berfungsi, jadi dipakai.
+Browser ini tidak menyediakan kartu grafis untuk halaman, jadi prosesor yang dipakai.
+Browser ini tidak menemukan kartu grafis yang bisa dipakainya, jadi prosesor yang dipakai.
+Kartu grafis gagal dalam tes kecil, jadi prosesor yang dipakai.
+Salinan halaman ini dibuat tanpa dukungan kartu grafis, jadi prosesor yang dipakai.
+Browser hanya meniru kartu grafis, dan itu lebih lambat daripada prosesor.
+Model ini terlalu besar untuk bagian kartu grafis yang disediakan browser.
+Browser ini tidak memberi tahu berapa banyak memori yang ada, jadi dipakai perkiraan yang hati-hati.
+Memori mungkin terlalu sedikit. Browser bisa menutup halaman ini.
+Memori terlalu sedikit untuk model ini.
+Model yang lebih kecil dipilih karena memorinya.
+Model terkecil dipilih karena ini ponsel atau tablet.
+Lambat: model besar di prosesor.
+Browser ini tidak menyimpan file untuk halaman ini, seperti di jendela privat. Modelnya hilang saat Anda menutup halaman.
+Ruang kosong browser mungkin terlalu sedikit untuk menyimpan model ini.
+Salinan halaman ini tidak punya model.
+Browser ini terlalu usang untuk menjalankan model. Perbarui, atau pakai Langrad di komputer.
+Sambungan berakhir. Yang ada di sini tetap disimpan; lanjutkan saat sambungan kembali.
+Dihentikan. Yang ada di sini tetap disimpan.
+Unduhan berakhir terlalu cepat. Yang ada di sini tetap disimpan; lanjutkan untuk mengambil sisanya.
+File yang diunduh tidak cocok dengan aslinya. File itu sudah dihapus; unduh lagi.
+Server tidak mengirim file.
+Tidak ada lagi ruang kosong untuk halaman ini. Hapus model lain atau kosongkan sebagian ruang.
+Tab lain sedang mengunduh model ini.
+Browser menghapus modelnya. Unduh lagi.
+Memori habis. Tutup tab lain, atau pilih model yang lebih kecil.
+Kartu grafis berhenti, jadi prosesor yang melanjutkan.
+Pertanyaan itu tidak bisa dijawab.
+Pekerjaan dilakukan di browser ini. Tidak ada yang Anda tulis keluar dari sini.
+Memeriksa kemampuan browser ini
+Menulis
+Siap
+Model atau perangkat lain
+Coba model kecil di sini
+Tidak ada model yang benar-benar cocok untuk perangkat ini
+Cukup diunduh sekali, lalu berjalan di browser ini, juga tanpa internet. Modelnya kecil, jadi periksa apa yang dikatakannya.
+Sumber
+Lisensi: {name}
+Teks lisensi
+Unduh, {size}
+Lanjutkan unduhan
+{got} dari {all}
+Anda juga bisa memasang Langrad di komputer, lalu memakainya dari browser ini dengan menyandingkan keduanya.
+Sandingkan komputer
+Cara memasangnya
+Uji coba tidak termasuk dalam salinan Langrad ini.
+Tidak diizinkan
+Ubah apa yang diizinkan, atau lakukan dengan cara lain.
+Tidak ada sambungan
+Halaman ini terlalu usang
+Buka lagi Langrad. Pekerjaan Anda tetap ada.
+Coba lagi dalam {n} detik.
+Browser tidak menyimpan file.
+Sambungan ke komputer Anda berakhir sebelum jawaban lengkap.
+Pekerjaan dilakukan di komputer ini.
+Pekerjaan dilakukan di browser ini.
+Pekerjaan dilakukan di komputer Anda {name}. Halaman ini hanya menampilkannya.
+Tidak terhubung ke komputer. Tidak ada pekerjaan yang dilakukan di sini.
+Halaman
+Tampilkan halaman
+Beranda
+Ruang asisten
+Katalog
+Konsol pengembang
+Pengaturan
+Dapat dijangkau dari tempat lain
+Aktif, tidak terhubung
+Tidak dapat dijangkau dari tempat lain
+Matikan
+Periksa lagi
+Pakai relai ini
+Di perangkat lain, buka halaman Langrad, pilih Pakai dari tempat lain, lalu ketik kodenya. Pekerjaan Anda tetap di komputer ini. Relai membawa pesan tersegel yang tidak bisa dibacanya.
+Perbaikan
+Jawaban dalam obrolan
+Selesai
+Berjalan di komputer Anda
+Baris yang lebih lama tidak lagi disimpan.
+Tampilkan kemajuan
+Pekerjaan dari tempat lain
+Langrad {version} di komputer Anda
+Tidak ada yang dimulai dari perangkat lain.
+Hentikan semuanya
+Hentikan semuanya? Langrad di komputer juga ditutup. Pekerjaan hanya dapat diizinkan lagi di sana.
+Koneksi ke komputer Anda berakhir. Pekerjaan yang sudah dimulai berlanjut di sana; lihat di “Status”.
+Sangat kecil dan sering salah.

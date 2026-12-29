@@ -7,7 +7,7 @@ usage: tools/rights.py          write the list again
 import json, pathlib, re, subprocess, sys
 
 ALLOWED = {
-    "MIT", "MIT-0", "Apache-2.0", "Zlib", "ISC", "BSD-2-Clause", "BSD-3-Clause", "0BSD",
+    "MIT", "MIT-0", "Apache-2.0", "Zlib", "ISC", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "BSL-1.0",
     "CC0-1.0", "Unlicense", "Unicode-3.0", "CDLA-Permissive-2.0",
     "Apache-2.0 WITH LLVM-exception",
     # Allowed because we use these libraries unchanged; see docs/rights.md.

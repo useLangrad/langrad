@@ -345,3 +345,641 @@ Een model ziet geen letters, maar deze genummerde stukjes. Alles gebeurde op dez
 Rollenspel en flirten, 18+, het best in het Engels en Spaans. Gemengd door Novaciano. Built with Llama.
 Chat 18+ met een strengere toon, het best in het Engels en Spaans. Gemengd door Novaciano. Built with Llama.
 Een medewerker met een ongecensureerd model of een model voor volwassenen kan niet worden gedeeld.
+De verbinding werd verbroken voordat het werk klaar was.
+Het programma gaf geen reden.
+Er is iets misgegaan op deze pagina. Laad de pagina opnieuw; bewaard werk blijft behouden.
+Modellen en medewerkers van anderen
+Kijk wat er is getest, en door wie, voordat je er een gebruikt.
+De catalogus heeft nog geen modellen.
+Zoeken
+Alleen met onafhankelijke tests
+Niet bekend
+{read} voor een miljoen gelezen tokens, {written} voor geschreven tokens
+{n} tokens
+{passed} van {total} ({percent})
+getest door anderen
+getest door de maker
+Er zijn geen testresultaten voor.
+Niets
+Licentie
+Prijs
+Langste gesprek
+Mag gebruiken
+Vergelijken
+Uitproberen
+Op dit moment niet beschikbaar
+Niet getest
+Vergelijking
+Deze modellen hebben niet dezelfde tests gedaan, dus hun resultaten zijn niet te vergelijken.
+Dit antwoord is gemaakt zonder het geheugen van het project, en de chat staat niet in het project.
+Deze chat is met {name}.
+Deze chat hoort bij een project en gebruikt het geheugen van dat project:
+Project
+De browser stond kopiëren niet toe.
+Berichten: {n}
+Een tijdelijke chat gebruikt je geheugen niet.
+Deze chat krijgt deze notities te zien, en verder niets over jou.
+Alleen in dit project
+Nieuwe notitie, alleen voor dit project
+Alle notities
+Hiervoor is een Langrad-server nodig, en hier is er geen ingesteld. Werk op deze computer heeft er geen nodig.
+Hier is geen Langrad-server ingesteld.
+Modellen gebruiken vanuit je eigen programma's
+Eén sleutel werkt voor alle modellen van de catalogus. Wat je verstuurt gaat naar de server, niet alleen naar deze computer.
+Sleutels
+Testruimte
+Namen van modellen
+Bonnen
+Je nieuwe sleutel
+Hij wordt alleen nu getoond. Bewaar hem op een veilige plek, nooit in code die anderen zien.
+Gebruiken in de testruimte
+Nog geen sleutels.
+Sleutel maken
+Nooit
+Eindigt
+Laatst gebruikt
+Vervangen
+Programma's met de oude sleutel werken dan niet meer. Vervangen?
+Programma's met deze sleutel werken dan niet meer. Intrekken?
+Vul eerst een sleutel in.
+Schrijf eerst een bericht.
+Vul in hoe lang het antwoord mag zijn, in tokens.
+Sleutel
+De sleutel wordt vergeten als je deze pagina verlaat.
+Model
+Langste antwoord, in tokens
+Het antwoord tonen terwijl het wordt geschreven
+Alleen wat is inbegrepen wordt gebruikt. Een verzoek hier geeft nooit geld uit.
+Antwoord
+Het verzoek als opdracht
+Verzoek
+Het antwoord is niet volledig. De bon laat zien wat het heeft verbruikt.
+{read} gelezen, {written} geschreven
+Nog geen bonnen.
+Bon {id}
+Eenheden
+{used} verbruikt van {reserved} opzijgezet, {released} teruggegeven
+Jij betaalt
+Betaald uit
+Prijslijst
+Status
+De sleutel of de aanmelding is niet meer geldig.
+Mag alleen kijken
+Mag kijken, vragen stellen en werk starten
+Apparaten en privacy
+Zie wie toegang heeft en wat er is gedaan, neem je gegevens mee, wis ze, of stop alles.
+Browser koppelen
+Gekoppelde apparaten
+Er is geen apparaat gekoppeld. Alleen deze computer heeft toegang.
+Alle apparaten verwijderen
+Alle toegang afnemen?
+Verwijderde apparaten: {n}
+Toestemmingen
+Wat apparaten hebben gedaan
+Waar je gegevens zijn
+Je gegevens meenemen
+Gegevens wissen
+Alles is gestopt en Langrad is afgesloten. Start het opnieuw om verder te gaan.
+Gepauzeerd: er begint geen nieuw werk.
+Werk weer toestaan
+Werk is toegestaan. Een pauze stopt lopend werk en start niets nieuws.
+Pauzeren
+Nu alles stoppen
+Al het werk beëindigen en Langrad sluiten?
+Een browser vraagt om toegang.
+Open op het andere apparaat de pagina van Langrad, kies Vanaf elders gebruiken en typ de code. Je werk blijft op deze computer. Een relay geeft verzegelde berichten door die hij niet kan lezen. Zonder relay voor deze computer werkt koppelen niet.
+Code voor het andere apparaat
+Werkt één keer, nog {time}
+De code is verlopen. Maak een nieuwe.
+Annuleren
+Code maken
+De code staat op het scherm.
+Is het getal daar hetzelfde?
+Het apparaat is gekoppeld.
+Het noemt zich
+Keur dit alleen goed als de browser hetzelfde getal toont en je dit zelf bent begonnen.
+Resterende tijd: {time}
+Dit verzoek is verlopen. Begin opnieuw met een nieuwe code.
+Alleen kijken toestaan
+Kijken en werken toestaan
+Nog niet gebruikt
+Verlopen, omdat het niet is gebruikt. Het heeft geen toegang tot het opnieuw wordt gekoppeld.
+Toegestaan
+Gekoppeld
+Toegang eindigt, indien niet gebruikt
+Naam wijzigen
+Verwijderen
+De toegang nu afnemen?
+Het apparaat heeft geen toegang meer.
+Medewerkers, zonder te vragen
+In afgesloten kopieën werken, daar tests uitvoeren, het model op deze computer vragen stellen, hun eigen wijzigingen ongedaan maken
+Medewerkers, alleen na jouw ja
+Je bestanden wijzigen, verwijderen, versturen, publiceren, betalen
+Apparaten die alleen kijken
+Chats, notities, medewerkers, correcties, wijzigingen en gevolgde adressen lezen
+Apparaten die mogen werken
+Ook vragen stellen, werk starten en stoppen in projecten die hier al zijn gebruikt
+Alleen op deze computer
+Wijzigingen in je bestanden gebruiken, wissen, instellingen, apparaten
+Er is nog niets vastgelegd.
+Vermeldingen: {n}
+Niet ingesteld. Er wordt niets verstuurd.
+Antwoorden en training
+Op deze computer
+Chats, notities, correcties, projecten en versies
+Op deze computer, in de map .langrad van je gebruiker. Alleen je gebruiker kan die openen. Langrad versleutelt die niet.
+Verbonden apps
+Reservekopie op een andere plek
+Wat deze computer verlaat
+Als je een model downloadt: de naam ervan en je internetadres, naar de site die het heeft.
+Gevolgde adressen, naar de chaindienst: {n}
+Eén keer per dag een vraag om updates.
+Als een gekoppeld apparaat wordt gebruikt: verzegelde berichten, via een relay die alleen tijden, groottes en internetadressen ziet.
+Veiligheidskopieën op deze computer
+Wat je wist kan nog in een kopie staan tot die kopie is gewist.
+Er zijn geen kopieën.
+Chats: {n}
+Eén leesbaar bestand met chats, notities, correcties, medewerkers, codewijzigingen, gevolgde adressen, apparaten en lijsten van je projecten. Het is niet versleuteld.
+Niet inbegrepen: modellen, getrainde versies en bestanden in projecten. Exporteer elk project op zijn eigen pagina.
+Mijn gegevens bewaren
+Er kon niets worden gelezen, dus er is geen bestand gemaakt.
+Bezig met lezen: {what}
+Het bestand is aan je browser gegeven om te bewaren.
+Het bestand is bewaard, maar deze delen konden niet worden gelezen:
+Notities
+Projecten waarvan jij eigenaar bent, met de bestanden die erin zijn bewaard
+Gevolgde adressen
+Toegang van gekoppelde apparaten
+Wat je wilt wissen
+Gewiste gegevens kunnen niet worden teruggehaald. Versies die al van een correctie hebben geleerd, houden wat ze hebben geleerd tot je ze ongedaan maakt.
+De gekozen gegevens wissen
+Kies eerst iets.
+{n} gewist
+Niet alles is gewist. Druk nog eens op de knop om verder te gaan.
+Alles wissen, ook medewerkers, versies, modellen en het logboek
+Sluit Langrad en verwijder de map .langrad in de map van je gebruiker. Zet eerst het nachtelijk leren uit. Bestanden die je hebt geëxporteerd en reservekopieën van je computer staan niet in die map.
+Past op deze computer.
+Werkt op deze computer, maar kan traag zijn.
+Te groot voor het geheugen van deze computer.
+Langrad kan het geheugen van deze computer niet uitlezen, dus het kan niet zeggen of dit past.
+Vragen
+Je vraag
+Werkt na één download zonder internet. Er is geen account en geen wallet nodig.
+In deze browser
+Probeer een heel klein model zonder iets te installeren.
+Uitproberen in deze browser
+In de cloud
+Niet ingesteld. Langrad heeft nog geen clouddienst, dus er wordt niets naartoe gestuurd.
+Nog geen
+Processor
+Grafische kaart
+De beste
+Notities die in elke bewaarde chat worden gebruikt: {n}
+Medewerker
+Wijzigen
+Computer
+Bekijken
+Privacy
+Chats, correcties en code blijven op deze computer. Langrad gebruikt het internet alleen voor downloads, updates en Crypto volgen, wanneer je daarom vraagt.
+Versie
+Al het werk is gepauzeerd.
+AI-medewerkers die op je eigen computer draaien
+Deze pagina is niet met een Langrad verbonden. Open Langrad op je computer, maak er vanaf hier verbinding mee, of probeer een klein model in deze browser.
+Vanaf elders gebruiken
+Het wordt één keer gedownload en draait daarna op deze computer, ook zonder internet. Onder elk model zie je de grootte, de licentie en of het past.
+Nu in gebruik
+Sommige bewaarde gegevens zijn beschadigd.
+Kopieën en herstel
+Code repareren werkt niet op deze computer.
+Waar gewerkt kan worden
+Antwoord bewaren
+Niet wijzigen
+Antwoord wijzigen
+Een versie heeft al geleerd van wat je hebt gewist. Die houdt dat tot je die ongedaan maakt of weigert.
+{n} van {total} mogen voor training worden gebruikt. Verder niets.
+Bewaard
+Klaar
+Dat is niet gelukt
+Gestart
+Vorige keer: {time}
+Volgende keer: {time}
+Nu leren
+Het systeem start dit ook vanzelf.
+'s Nachts leren zolang Langrad open is
+Van
+Tot
+{name} leert sinds {time}.
+Het wacht: {reason}
+Als je het stopt, gaat het de volgende keer verder vanaf het laatst bewaarde punt.
+Minuten
+Geleerd van
+Correcties die niet voor training mogen worden gebruikt
+Weggelaten taken, omdat een correctie ze bevat
+Kans dat dit alleen toeval is
+Vergeleken met
+Pauzes
+Vragen die hij niet meer goed beantwoordt
+Nu mislukt, eerder opgelost
+Nu opgelost, eerder mislukt
+Bezig met bewaren. Dit kan een minuut duren.
+Bewaard in {path} ({size}).
+{name} exporteren
+Bewaart het model met wat het heeft geleerd als GGUF-bestand voor Ollama, llama.cpp en vergelijkbare programma's. De licentie van het model blijft gelden.
+Nieuwe map, volledig pad
+Chatten en corrigeren
+Nog geen ochtendrapport. Het verschijnt na de eerste nacht.
+Leercentrum
+Ochtendrapporten en versies
+Nachten
+Grenzen voor training
+Overzicht
+Bestanden
+Medewerkers en versies
+Taken
+Leden
+Chat
+Notitie
+Correctie
+Codewijziging
+Bestand
+Taak
+Eigenaar
+Mag bewerken
+Mag kijken
+Er is niets weggelaten.
+Weggelaten:
+Een project houdt bestanden, chats, geheugen, medewerkers en taken bij elkaar. Het geheugen wordt alleen in de eigen chats van het project gebruikt.
+Nog geen projecten. Maak hieronder het eerste.
+Gearchiveerde projecten: {n}
+Alle projecten doorzoeken
+Nieuw project
+Project maken
+Waar het over gaat
+Een project uit een bestand herstellen
+Inhoud: {n}
+Leden: {n}
+Gewijzigd {when}
+Herstellen
+Volledig pad van het geëxporteerde bestand
+Nieuwe naam, of leeg om de oude te houden
+{name} is hersteld.
+Het wordt altijd een nieuw project. Niets van wat je nu hebt wordt gewijzigd.
+Gecontroleerde en herstelde onderdelen: {n}
+Project openen
+Alle projecten
+Gearchiveerd. Het kan worden gelezen, doorzocht en geëxporteerd, maar niet gewijzigd.
+Je mag dit project bekijken, maar niet wijzigen.
+Delen van het project
+Uit het archief halen
+Archiveren
+Gearchiveerd
+Jouw rol
+Gemaakt
+Gewijzigd
+Inhoud
+Project verwijderen
+{name} verwijderen?
+Uit het project gehaald
+Alleen hier bewaard en definitief gewist
+Gekoppelde chats, medewerkers en bestanden blijven waar ze zijn.
+Definitief verwijderen?
+Het project is verwijderd.
+Tonen
+Eruit halen
+Uit het project halen?
+Gewist
+Eruit gehaald. Het origineel is er nog.
+Toegevoegd {when}
+In het project bewaard
+Gekoppeld
+Het origineel is gewist of kan niet worden gelezen.
+Rechten: {text}
+Rechten
+Inhoud
+Wat ermee mag worden gedaan, bijvoorbeeld een licentie
+Jij
+Dit bestand is geen tekst. Bewaar een kopie om het te openen.
+Er is niets meer om te koppelen.
+Koppelen
+Nog geen chats in dit project.
+Openen
+Nieuwe chat in dit project
+Een bewaarde chat koppelen
+Een chat zit in één project tegelijk. Koppelen haalt hem uit een ander project.
+Bewaarde chat
+Dit bestand is groter dan {size}. Voeg het in plaats daarvan toe via zijn pad.
+De browser kon dit bestand niet lezen.
+Nog geen bestanden in dit project.
+Bestand toevoegen
+Toevoegen
+Bestand van dit apparaat
+Kies eerst een bestand.
+Kopie toevoegen
+Of het volledige pad van een bestand, tot 16 MB
+Mappen
+Bestanden van een toegestane map kunnen zonder kopie worden gekoppeld. Er wordt niets in de map gewijzigd.
+De map met de bestanden eruit halen?
+Bestand koppelen
+Map
+Bestand in die map, zoals src/lib.rs
+Map toestaan
+Volledig pad van de map
+Kopie bewaren
+Volledig pad van het nieuwe bestand
+Bewaard: {size}
+Alle medewerkers
+Dit is alles wat een chat in dit project te zien krijgt. Andere chats zien de notities van het project nooit.
+Gebruikt in alle chats
+Voor
+Een notitie alleen hier gebruiken
+De notitie wordt dan niet meer in andere chats gebruikt.
+Nog geen medewerkers in dit project.
+Een medewerker, versie, correctie of codewijziging koppelen
+Wat je wilt koppelen
+Te doen
+Mee bezig
+Geblokkeerd
+Vervallen
+Nog geen taken.
+Nieuwe taak
+Taak toevoegen
+Details
+Wie het doet, indien bekend
+Bewerken
+Een rol bepaalt wat een persoon of gekoppeld apparaat met dit project op deze computer kan doen. Delen verstuurt niets.
+Jij, op deze computer
+Uit het project verwijderen?
+Delen of een rol wijzigen
+Persoon of apparaat
+Rol
+Iedereen die hier bekend is
+Persoon toevoegen
+Weer toestaan
+Blokkeren
+De toegang tot alle projecten afnemen?
+Geblokkeerd: geen toegang tot enig project.
+Jouw rol staat geen export toe.
+Eén bestand met alles uit het project. Het is niet versleuteld: wie het heeft, kan het lezen.
+Het project is geëxporteerd.
+Controlegetal (SHA-256)
+Vergelijken met een geëxporteerd bestand
+Beide zijn gelijk.
+Ze zijn verschillend.
+Vergeleken: {n}
+Schrijf eerst waar je naar zoekt.
+Gevonden: {n}
+Alles
+Woorden
+Soort
+Toegevoegd vanaf
+Toegevoegd tot
+Ook in gearchiveerde projecten
+Er is te veel tekst om alles te doorzoeken. Gebruik meer filters.
+Zoeken naar {word}
+Meer tonen
+Deze computer vanaf elders gebruiken
+Open de pagina van Langrad in de browser van je telefoon of een andere computer. Die toont en start werk, en alles draait nog steeds hier.
+Verbinden met je computer…
+Deze code werkt niet
+Hij is onjuist, al gebruikt, of ouder dan vijf minuten. Maak een nieuwe op de computer.
+Geweigerd op de computer
+Niemand heeft toegang via deze browser. Was dat een vergissing, begin dan opnieuw met een nieuwe code.
+Deze browser heeft geen toegang meer
+Hij is op de computer verwijderd. Koppel hem met een nieuwe code om hem weer te gebruiken.
+De toegang is verlopen
+Deze browser is 30 dagen niet gebruikt. Koppel hem opnieuw met een nieuwe code.
+Je computer is niet bereikbaar
+Hij staat uit, slaapt of is offline, of Langrad is daar niet open. Bewaard werk is niet verloren.
+De relay is niet bereikbaar
+Controleer de internetverbinding van dit apparaat. Je computer werkt door.
+De relay accepteert deze pagina niet
+Open de pagina via het adres dat bij deze relay hoort.
+Te veel tegelijk
+Wacht even en probeer het dan opnieuw.
+De verbinding is voor de veiligheid verbroken
+Er kwam iets aan dat je computer niet in deze vorm heeft verstuurd. Gebeurt het weer, gebruik deze relay dan niet.
+De verbinding is weggevallen
+Je werk blijft behouden. Probeer het opnieuw als de verbinding terug is.
+Verbonden met je computer.
+Mijn computer
+Je computer vanaf hier gebruiken
+Al het werk gebeurt op je eigen computer. Deze pagina toont het alleen, en wat ertussen heen en weer gaat is verzegeld.
+Opnieuw verbinden
+Deze browser koppelen
+Open op de computer Apparaten en privacy en maak een code. Die werkt één keer, vijf minuten lang.
+Deze pagina heeft geen eigen relay. Geef het adres van de relay die je computer gebruikt.
+Koppelen
+Code van de computer
+Hoe je de computer noemt
+Naam van deze browser, die op de computer wordt getoond
+Adres van de relay
+Typ de 10 letters en cijfers die op de computer staan.
+Geef het adres van de relay, zoals https://relay.example
+Wat veilig is, en wat niet
+De relay kan niets lezen of wijzigen. Hij ziet wanneer berichten langskomen, hoe lang ze zijn, en internetadressen.
+De sleutel van deze browser is versleuteld bewaard, met een sleutel die de browser niet vrijgeeft.
+Wie dit apparaat ontgrendeld kan gebruiken, of een schadelijke browserextensie, kan de toegang nog steeds gebruiken. Koppel geen apparaat dat anderen gebruiken.
+Deze pagina komt van een webserver. Een gewijzigde pagina kan de toegang misbruiken, dus open die alleen via een adres dat je vertrouwt.
+Als je dit apparaat kwijtraakt, verwijder het dan op de computer. Dat werkt meteen.
+Deze computer vergeten
+Vergeten? Je hebt dan een nieuwe code nodig.
+Het getal is {number}
+Vergelijk het getal
+De computer toont nu ook een getal. Keur het daar alleen goed als beide gelijk zijn. Verschillen ze, weiger dan: er kan iemand tussen zitten.
+Wacht op je antwoord op de computer
+Volgende poging over {n} seconden
+Nu proberen
+Alles draait op je computer {name}, niet op dit apparaat.
+Deze browser mag alleen kijken. Om hier vragen te stellen of werk te starten, koppel je hem opnieuw en sta je werken toe.
+Deze browser heeft de toegang niet bewaard. Na het sluiten van deze pagina heb je een nieuwe code nodig.
+Delen van deze pagina
+Werk
+Er is nog geen medewerker of model op de computer.
+Alle tests slagen al. Er is niets gewijzigd.
+Geen reparatie gevonden: {why}
+Er is een wijziging klaar. Bekijk die hier en gebruik die op de computer.
+Werk starten
+Een medewerker repareert mislukte tests in een afgesloten kopie. Alleen projecten die al op de computer zijn gebruikt, kunnen worden gekozen.
+Er is nog geen project gebruikt. Start het eerste werk op de computer.
+Wat moet er gebeuren?
+Voortgang
+Wijzigingen
+Een wijziging gebruiken, weigeren of ongedaan maken kan alleen op de computer.
+Nog geen wijzigingen.
+Wijziging tonen
+Relay
+Verbinding
+Verzegeld van deze browser tot aan de computer
+De computer werkt voor deze browser.
+Er draait niets dat hier is gestart.
+Er is nog geen medewerker op de computer.
+Verbinding verbreken
+Uit zichzelf
+Het project zonder geheimen kopiëren, de tests in de afgesloten kopie uitvoeren, het model op deze computer vragen stellen
+Alleen na jouw ja
+Bestanden van je project wijzigen
+Het internet gebruiken, andere mappen lezen, versturen, publiceren of betalen
+Gepauzeerd
+Niet gestart
+Aan het werk
+Wordt gecontroleerd
+Beëindigd
+Tijd is op
+Vindt de plek
+Repareert
+Controleert de veiligheid
+Voert uit
+Het project kopiëren
+De tests uitvoeren
+Het model vragen
+Het project wijzigen
+Verwijderen
+Publiceren
+Betalen
+Er is een reparatie klaar. Bekijk die en beslis dan.
+Er is een reparatie klaar, maar sommige tests mislukken nog.
+Gepauzeerd. Je kunt binnen een week verdergaan.
+Kies hierboven een van je medewerkers. Die leidt het team; een model alleen kan dat niet.
+Een team heeft nog een medewerker nodig die begint met {model}.
+Niemand
+Stelt ook reparaties voor
+Het team alleen waar bewezen is dat het beter is dan één medewerker
+Altijd het team
+Eén medewerker
+Geef een aantal minuten van 1 tot 1440.
+Eén medewerker leidt, andere stellen reparaties voor, en elke reparatie wordt getest voordat je die ziet. De map en het doel zijn die van hierboven.
+Team starten
+Wie werkt
+Maximaal aantal minuten
+poging {n} van {total}
+De controle vond: {text}
+Wat hij schreef
+Mag: {actions}
+Toestaan
+{name} wacht op jouw ja
+Antwoord vóór {time}. Daarna telt het als nee.
+Het stopt na de huidige stap.
+Beëindigen
+Deze ronde definitief beëindigen?
+De opdracht wijzigen en opnieuw starten
+Mag doen
+Gebruikte minuten
+{n} van {total}
+Gebruikte tokens
+Gebruikte tests en vragen
+Er is nog geen plan.
+Plan
+Met een team werken
+Eerdere teamrondes
+Geef een aantal minuten van 0 tot 240.
+Minuten zonder gebruik voordat de training begint
+Ook zonder oplader trainen
+De training wacht altijd als de computer te warm is of er minder dan 5 GB schijfruimte vrij is.
+Niet openen bij aanmelden
+Openen bij aanmelden
+Modellen draaien op (vanaf de volgende start)
+In de menubalk blijven als het venster wordt gesloten
+Ochtendrapporten melden
+Melden als iets op mijn ja wacht
+Eén keer per dag naar updates zoeken. Dit gebruikt het internet.
+Versie {n} is klaar.
+Nu starten
+Installeren
+Terug naar versie {n}
+Naar updates zoeken
+Je bewaarde gegevens zijn in orde.
+Terugzetten wat {time} is bewaard?
+Terugzetten
+Leeg beginnen? Het beschadigde bestand blijft als kopie bewaard.
+Leeg beginnen
+Alle bewaarde gegevens vervangen? Wat er nu is, blijft als kopie bewaard.
+Iets wat je in Langrad wist, kan nog in een kopie staan tot die kopie is gewist.
+Er is nog geen kopie.
+Nu een kopie maken
+Dit programma
+Updates
+De grafische kaart werkt, dus die wordt gebruikt.
+Deze browser biedt de grafische kaart niet aan pagina's aan, dus de processor wordt gebruikt.
+Deze browser vond geen grafische kaart die hij kan gebruiken, dus de processor wordt gebruikt.
+De grafische kaart is niet geslaagd voor een kleine test, dus de processor wordt gebruikt.
+Deze kopie van de pagina is gemaakt zonder ondersteuning voor de grafische kaart, dus de processor wordt gebruikt.
+De browser bootst een grafische kaart alleen na, en dat is trager dan de processor.
+Dit model is te groot voor wat de browser van de grafische kaart beschikbaar stelt.
+Deze browser zegt niet hoeveel geheugen er is, dus er wordt een voorzichtige schatting gebruikt.
+Er is misschien te weinig geheugen. De browser kan deze pagina sluiten.
+Er is te weinig geheugen voor dit model.
+Vanwege het geheugen is een kleiner model gekozen.
+Het kleinste model is gekozen omdat dit een telefoon of tablet is.
+Traag: een groot model op de processor.
+Deze browser houdt geen bestanden voor deze pagina, zoals in een privévenster. Het model is weg als je de pagina sluit.
+De browser heeft misschien te weinig vrije ruimte om dit model te houden.
+Deze kopie van de pagina heeft geen modellen.
+Deze browser is te oud om een model te draaien. Werk hem bij, of gebruik Langrad op een computer.
+De verbinding is verbroken. Wat hier is blijft bewaard; ga verder als de verbinding terug is.
+Gestopt. Wat hier is blijft bewaard.
+De download is te vroeg gestopt. Wat hier is blijft bewaard; ga verder om de rest op te halen.
+Het gedownloade bestand komt niet overeen met het origineel. Het is gewist; download het opnieuw.
+De server heeft het bestand niet verstuurd.
+Er is geen vrije ruimte meer voor deze pagina. Wis een ander model of maak ruimte vrij.
+Een ander tabblad downloadt dit model al.
+De browser heeft het model gewist. Download het opnieuw.
+Het geheugen is vol. Sluit andere tabbladen of kies een kleiner model.
+De grafische kaart is gestopt, dus de processor gaat verder.
+De vraag kon niet worden beantwoord.
+Het werk gebeurt in deze browser. Niets wat je schrijft verlaat hem.
+Bekijkt wat deze browser kan
+Schrijft
+Gereed
+Ander model of apparaat
+Hier een klein model proberen
+Geen model past goed bij dit apparaat
+Het wordt één keer gedownload en draait daarna in deze browser, ook zonder internet. Het is klein, dus controleer wat het zegt.
+Bron
+Licentie: {name}
+Tekst van de licentie
+Downloaden, {size}
+Verder downloaden
+{got} van {all}
+Je kunt Langrad ook op een computer installeren en het vanuit deze browser gebruiken door de twee te koppelen.
+Computer koppelen
+Hoe je het installeert
+Uitproberen zit niet in deze kopie van Langrad.
+Niet toegestaan
+Wijzig wat is toegestaan, of doe het op een andere manier.
+Geen verbinding
+Deze pagina is te oud
+Open Langrad opnieuw. Je werk blijft behouden.
+Probeer het over {n} seconden opnieuw.
+De browser heeft het bestand niet bewaard.
+De verbinding met je computer werd verbroken voordat het antwoord volledig was.
+Het werk gebeurt op deze computer.
+Het werk gebeurt in deze browser.
+Het werk gebeurt op je computer {name}. Deze pagina toont het alleen.
+Niet met een computer verbonden. Hier wordt niet gewerkt.
+Pagina's
+Pagina's tonen
+Start
+Medewerkersruimte
+Catalogus
+Ontwikkelaarsconsole
+Instellingen
+Bereikbaar van elders
+Ingeschakeld, niet verbonden
+Niet bereikbaar van elders
+Uitschakelen
+Opnieuw kijken
+Deze relay gebruiken
+Open op het andere apparaat de pagina van Langrad, kies Vanaf elders gebruiken en typ de code. Je werk blijft op deze computer. Een relay geeft verzegelde berichten door die hij niet kan lezen.
+Reparatie
+Antwoord in een chat
+Klaar
+Bezig op je computer
+Oudere regels worden niet meer bewaard.
+Voortgang tonen
+Werk van elders
+Langrad {version} op je computer
+Er is niets gestart vanaf een ander apparaat.
+Alles stoppen
+Alles stoppen? Langrad op de computer sluit ook. Werk kan alleen daar weer worden toegestaan.
+De verbinding met je computer is verbroken. Gestart werk gaat daar door; kijk onder ‘Status’.
+Heel klein en vaak fout.

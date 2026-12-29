@@ -345,3 +345,641 @@ Modeli haioni herufi bali vipande hivi vyenye namba. Yote yalifanyika kwenye kom
 Uigizaji na kutaniana 18+, bora kwa Kiingereza na Kihispania. Imechanganywa na Novaciano. Built with Llama.
 Mazungumzo ya 18+ yenye sauti kali zaidi, bora kwa Kiingereza na Kihispania. Imechanganywa na Novaciano. Built with Llama.
 Msaidizi mwenye modeli isiyodhibitiwa au ya watu wazima hawezi kushirikiwa.
+Muunganisho ulikatika kabla ya kazi kukamilika.
+Programu haikutoa sababu.
+Kitu fulani kwenye ukurasa huu kimeharibika. Upakie tena; kazi iliyohifadhiwa ipo.
+Modeli na wasaidizi kutoka kwa wengine
+Angalia nini kilijaribiwa, na nani alikijaribu, kabla ya kutumia yoyote.
+Katalogi bado haina modeli.
+Tafuta
+Zenye majaribio huru tu
+Haijulikani
+{read} kwa tokeni milioni zilizosomwa, {written} kwa zilizoandikwa
+Tokeni {n}
+{passed} kati ya {total} ({percent})
+imejaribiwa na wengine
+imejaribiwa na mtengenezaji wake
+Hakuna matokeo ya majaribio yake.
+Hakuna
+Leseni
+Bei
+Mazungumzo marefu zaidi
+Inaweza kutumia
+Linganisha
+Ijaribu
+Haipatikani kwa sasa
+Haijajaribiwa
+Ulinganisho
+Modeli hizi hazikufanya majaribio yaleyale, kwa hiyo matokeo yao hayawezi kulinganishwa.
+Jibu hili lilitolewa bila kumbukumbu ya mradi, na mazungumzo hayamo kwenye mradi.
+Mazungumzo haya ni na {name}.
+Mazungumzo haya yamo kwenye mradi na yanatumia kumbukumbu ya mradi huo:
+Mradi
+Kivinjari hakikuruhusu kunakili.
+Ujumbe: {n}
+Mazungumzo ya muda hayatumii kumbukumbu yako.
+Mazungumzo haya huambiwa maelezo haya, na hakuna kingine kukuhusu.
+Katika mradi huu tu
+Maelezo mapya, kwa mradi huu tu
+Maelezo yote
+Hii inahitaji seva ya Langrad, na hakuna iliyowekwa hapa. Kazi kwenye kompyuta hii haihitaji seva.
+Hakuna seva ya Langrad iliyowekwa hapa.
+Tumia modeli kutoka kwenye programu zako mwenyewe
+Ufunguo mmoja unafanya kazi kwa modeli zote za katalogi. Unachotuma huenda kwenye seva, si kwenye kompyuta hii tu.
+Funguo
+Uwanja wa majaribio
+Majina ya modeli
+Risiti
+Ufunguo wako mpya
+Unaonyeshwa sasa tu. Uhifadhi mahali salama, kamwe si kwenye msimbo ambao wengine wanauona.
+Utumie kwenye uwanja wa majaribio
+Bado hakuna funguo.
+Unda ufunguo
+Hakuna
+Mwisho wake
+Ilitumika mwisho
+Badilisha
+Programu zenye ufunguo wa zamani zitaacha kufanya kazi. Uubadilishe?
+Programu zenye ufunguo huu zitaacha kufanya kazi. Uubatilishe?
+Weka ufunguo kwanza.
+Andika ujumbe kwanza.
+Weka urefu wa juu wa jibu, kwa tokeni.
+Ufunguo
+Ufunguo husahauliwa unapoondoka kwenye ukurasa huu.
+Modeli
+Jibu refu zaidi, kwa tokeni
+Onyesha jibu linapoandikwa
+Kilichojumuishwa tu ndicho hutumika. Ombi kutoka hapa halitumii pesa kamwe.
+Jibu
+Ombi kama amri
+Ombi
+Jibu halijakamilika. Risiti yake inaonyesha lilichotumia.
+{read} zimesomwa, {written} zimeandikwa
+Bado hakuna risiti.
+Risiti {id}
+Vipimo
+{used} zimetumika kati ya {reserved} zilizotengwa, {released} zimerudishwa
+Unalipa
+Imelipwa kutoka
+Orodha ya bei
+Hali
+Ufunguo au uingiaji si halali tena.
+Kinaweza kutazama tu
+Kinaweza kutazama, kuuliza maswali na kuanza kazi
+Vifaa na faragha
+Ona nani ana ufikiaji na nini kilifanywa, chukua data yako, ifute, au simamisha kila kitu.
+Oanisha kivinjari
+Vifaa vilivyooanishwa
+Hakuna kifaa kilichooanishwa. Kompyuta hii tu ndiyo ina ufikiaji.
+Ondoa vifaa vyote
+Uondoe ufikiaji wote?
+Vifaa vilivyoondolewa: {n}
+Ruhusa
+Vifaa vilifanya nini
+Data yako iko wapi
+Chukua data yako
+Futa data
+Kila kitu kimesimamishwa, na Langrad imefungwa. Iwashe tena ili kuendelea.
+Imesitishwa: hakuna kazi mpya inayoanza.
+Ruhusu kazi tena
+Kazi inaruhusiwa. Kusitisha husimamisha kazi inayoendelea na hakuanzi chochote kipya.
+Sitisha
+Simamisha kila kitu sasa
+Umalize kazi zote na kufunga Langrad?
+Kivinjari kinaomba ufikiaji.
+Kwenye kifaa kingine, fungua ukurasa wa Langrad, chagua “Tumia kutoka mahali pengine” na uandike msimbo. Kazi yako inabaki kwenye kompyuta hii. Relay hubeba ujumbe uliofungwa kwa siri ambao haiwezi kuusoma. Bila relay ya kompyuta hii, kuoanisha hakufanyi kazi.
+Msimbo wa kifaa kingine
+Hufanya kazi mara moja, kwa {time} zaidi
+Muda wa msimbo umeisha. Tengeneza mpya.
+Ghairi
+Tengeneza msimbo
+Msimbo uko kwenye skrini.
+Je, nambari iliyo pale ni ileile?
+Kifaa kimeoanishwa.
+Kinajiita
+Idhinisha tu ikiwa kivinjari kinaonyesha nambari ileile na wewe mwenyewe ndiye uliyeanzisha hili.
+Muda uliobaki: {time}
+Muda wa ombi hili umeisha. Anza tena kwa msimbo mpya.
+Ruhusu kutazama tu
+Ruhusu kutazama na kufanya kazi
+Bado hakijatumika
+Muda wake umeisha, kwa sababu hakikutumika. Hakina ufikiaji hadi kioanishwe tena.
+Kinaruhusiwa
+Kilioanishwa
+Ufikiaji unaisha, kisipotumika
+Badilisha jina
+Ondoa
+Uondoe ufikiaji wake sasa?
+Kifaa hakina ufikiaji tena.
+Wasaidizi, bila kuuliza
+Kufanya kazi kwenye nakala zilizofungwa, kuendesha majaribio humo, kuuliza modeli kwenye kompyuta hii, kutengua mabadiliko yao wenyewe
+Wasaidizi, baada ya wewe kukubali tu
+Kubadilisha faili zako, kufuta, kutuma, kuchapisha, kulipa
+Vifaa vinavyotazama tu
+Kusoma mazungumzo, maelezo, wasaidizi, masahihisho, mabadiliko na anwani zinazofuatiliwa
+Vifaa vinavyoweza kufanya kazi
+Pia kuuliza maswali, kuanza na kusimamisha kazi katika miradi ambayo tayari imetumika hapa
+Kwenye kompyuta hii tu
+Kutumia mabadiliko kwenye faili zako, kufuta, mipangilio, vifaa
+Bado hakuna kilichorekodiwa.
+Maingizo: {n}
+Haijawekwa. Hakuna kinachotumwa.
+Majibu na mafunzo
+Kwenye kompyuta hii
+Mazungumzo, maelezo, masahihisho, miradi na matoleo
+Kwenye kompyuta hii, katika folda .langrad ya mtumiaji wako. Mtumiaji wako tu ndiye anaweza kuifungua. Langrad haiisimbi kwa njia fiche.
+Programu zilizounganishwa
+Nakala rudufu mahali pengine
+Kinachoondoka kwenye kompyuta hii
+Unapopakua modeli: jina lake na anwani yako ya intaneti, kwenda kwenye tovuti iliyo nayo.
+Anwani zinazofuatiliwa, kwenda kwenye huduma ya mtandao: {n}
+Mara moja kwa siku, swali kuhusu masasisho.
+Kifaa kilichooanishwa kinapotumika: ujumbe uliofungwa kwa siri, kupitia relay inayoona tu nyakati, ukubwa na anwani za intaneti.
+Nakala za usalama kwenye kompyuta hii
+Unachofuta kinaweza bado kuwa kwenye nakala hadi nakala hiyo ifutwe.
+Hakuna nakala.
+Mazungumzo: {n}
+Faili moja inayosomeka yenye mazungumzo, maelezo, masahihisho, wasaidizi, mabadiliko ya msimbo, anwani zinazofuatiliwa, vifaa na orodha za miradi yako. Haijasimbwa kwa njia fiche.
+Hazimo: modeli, matoleo yaliyofunzwa na faili zilizo ndani ya miradi. Hamisha nje kila mradi kwenye ukurasa wake.
+Hifadhi data yangu
+Hakuna kilichoweza kusomwa, kwa hiyo hakuna faili iliyotengenezwa.
+Inasoma: {what}
+Faili imepewa kivinjari chako ili kiihifadhi.
+Faili imehifadhiwa, lakini sehemu hizi hazikuweza kusomwa:
+Maelezo
+Miradi unayomiliki, pamoja na faili zilizohifadhiwa ndani yake
+Anwani zinazofuatiliwa
+Ufikiaji wa vifaa vilivyooanishwa
+Cha kufuta
+Data iliyofutwa haiwezi kurudishwa. Matoleo ambayo tayari yalijifunza kutoka kwa sahihisho hubaki na yalichojifunza hadi utakapoyatengua.
+Futa data iliyochaguliwa
+Chagua kitu kwanza.
+{n} vimefutwa
+Si kila kitu kilifutwa. Bonyeza kitufe tena ili kuendelea.
+Kufuta kila kitu, pia wasaidizi, matoleo, modeli na rekodi
+Funga Langrad na ufute folda .langrad iliyo katika folda ya mtumiaji wako. Zima kwanza kujifunza kwa usiku. Faili ulizohamisha nje na nakala rudufu za kompyuta yako hazimo katika folda hiyo.
+Inafaa kompyuta hii.
+Inafanya kazi kwenye kompyuta hii, lakini inaweza kuwa polepole.
+Ni kubwa mno kwa kumbukumbu ya kompyuta hii.
+Langrad haiwezi kusoma kumbukumbu ya kompyuta hii, kwa hiyo haiwezi kusema kama hii inatosha.
+Uliza
+Swali lako
+Inafanya kazi bila intaneti baada ya upakuaji mmoja. Akaunti wala pochi hazihitajiki.
+Katika kivinjari hiki
+Jaribu modeli ndogo sana bila kusakinisha chochote.
+Jaribu katika kivinjari hiki
+Kwenye wingu
+Haijawekwa. Langrad bado haina huduma ya wingu, kwa hiyo hakuna kinachotumwa huko.
+Bado hakuna
+Kichakataji
+Kadi ya michoro
+Bora zaidi
+Maelezo yanayotumika katika kila mazungumzo yaliyohifadhiwa: {n}
+Msaidizi
+Badilisha
+Kompyuta
+Tazama
+Faragha
+Mazungumzo, masahihisho na msimbo hubaki kwenye kompyuta hii. Langrad hutumia intaneti kwa upakuaji, masasisho na Ufuatiliaji wa kripto tu, unapoyaomba.
+Toleo
+Kazi zote zimesitishwa.
+Wasaidizi wa AI wanaofanya kazi kwenye kompyuta yako mwenyewe
+Ukurasa huu haujaunganishwa na Langrad yoyote. Fungua Langrad kwenye kompyuta yako, iunganishe kutoka hapa, au jaribu modeli ndogo katika kivinjari hiki.
+Tumia kutoka mahali pengine
+Hupakuliwa mara moja, kisha hufanya kazi kwenye kompyuta hii, hata bila intaneti. Chini ya kila modeli unaona ukubwa wake, leseni yake na kama inatosha.
+Inatumika sasa
+Baadhi ya data iliyohifadhiwa imeharibika.
+Nakala na urejeshaji
+Kurekebisha msimbo hakufanyi kazi kwenye kompyuta hii.
+Mahali kazi inaweza kufanywa
+Hifadhi jibu
+Usibadilishe
+Badilisha jibu
+Toleo moja tayari lilijifunza kutoka kwa ulichofuta. Linabaki nacho hadi ulitengue au ulikatae.
+{n} kati ya {total} yanaweza kutumika kwa mafunzo. Hakuna kingine kinachotumika.
+Imehifadhiwa
+Imekamilika
+Hilo halikufanikiwa
+Imeanza
+Mara ya mwisho: {time}
+Mara ijayo: {time}
+Jifunze sasa
+Mfumo pia huanzisha hili wenyewe.
+Jifunze usiku Langrad ikiwa wazi
+Kuanzia
+Hadi
+{name} anajifunza tangu {time}.
+Inasubiri: {reason}
+Ukiisimamisha, itaendelea kutoka mahali pa mwisho palipohifadhiwa wakati ujao.
+Dakika
+Ilijifunza kutoka
+Masahihisho yasiyoruhusiwa kwa mafunzo
+Kazi za majaribio zilizoachwa, kwa sababu zimo kwenye sahihisho
+Uwezekano kwamba hii ni bahati tu
+Ikilinganishwa na
+Vipindi vya kusitishwa
+Maswali ambayo haijibu tena kwa usahihi
+Zimeshindwa sasa, zilitatuliwa awali
+Zimetatuliwa sasa, zilishindwa awali
+Inahifadhi. Hii inaweza kuchukua dakika moja.
+Imehifadhiwa katika {path} ({size}).
+Hamisha nje {name}
+Huhifadhi modeli pamoja na ilichojifunza kama faili ya GGUF kwa Ollama, llama.cpp na programu zinazofanana. Leseni ya modeli bado inatumika.
+Folda mpya, njia kamili
+Zungumza na usahihishe
+Bado hakuna ripoti ya asubuhi. Itaonekana baada ya usiku wa kwanza.
+Kituo cha kujifunza
+Ripoti za asubuhi na matoleo
+Usiku
+Vikomo vya mafunzo
+Muhtasari
+Faili
+Wasaidizi na matoleo
+Majukumu
+Wanachama
+Mazungumzo
+Maelezo
+Sahihisho
+Badiliko la msimbo
+Faili
+Jukumu
+Mmiliki
+Anaweza kuhariri
+Anaweza kutazama
+Hakuna kilichoachwa.
+Vilivyoachwa:
+Mradi huweka pamoja faili, mazungumzo, kumbukumbu, wasaidizi na majukumu. Kumbukumbu yake hutumika tu katika mazungumzo yake yenyewe.
+Bado hakuna miradi. Unda wa kwanza hapa chini.
+Miradi iliyo kwenye hifadhi ya kale: {n}
+Tafuta katika miradi yote
+Mradi mpya
+Unda mradi
+Unahusu nini
+Rejesha mradi kutoka kwenye faili
+Yaliyomo: {n}
+Wanachama: {n}
+Ulibadilishwa {when}
+Rejesha
+Njia kamili ya faili iliyohamishwa nje
+Jina jipya, au acha tupu kubaki na la zamani
+{name} umerejeshwa.
+Daima huwa mradi mpya. Hakuna ulicho nacho sasa kinachobadilishwa.
+Maingizo yaliyokaguliwa na kurejeshwa: {n}
+Fungua mradi
+Miradi yote
+Umo kwenye hifadhi ya kale. Unaweza kusomwa, kutafutwa ndani na kuhamishwa nje, lakini hauwezi kubadilishwa.
+Unaweza kutazama mradi huu, lakini huwezi kuubadilisha.
+Sehemu za mradi
+Toa kwenye hifadhi ya kale
+Weka kwenye hifadhi ya kale
+Kwenye hifadhi ya kale
+Wajibu wako
+Uliundwa
+Ulibadilishwa
+Yaliyomo
+Futa mradi
+Ufute {name}?
+Vitakavyotolewa kwenye mradi
+Vilivyohifadhiwa hapa tu na vitakavyofutwa kabisa
+Mazungumzo, wasaidizi na faili zilizounganishwa hubaki zilipo.
+Ufute kabisa?
+Mradi umefutwa.
+Onyesha
+Toa
+Utoe kwenye mradi?
+Imefutwa
+Imetolewa. Cha asili bado kipo.
+Iliongezwa {when}
+Imehifadhiwa kwenye mradi
+Imeunganishwa
+Cha asili kilifutwa au hakiwezi kusomwa.
+Haki: {text}
+Haki
+Maudhui
+Kinachoweza kufanywa nacho, kwa mfano leseni
+Wewe
+Faili hii si maandishi. Hifadhi nakala ili kuifungua.
+Hakuna kingine cha kuunganisha.
+Unganisha
+Bado hakuna mazungumzo katika mradi huu.
+Fungua
+Mazungumzo mapya katika mradi huu
+Unganisha mazungumzo yaliyohifadhiwa
+Mazungumzo huwa katika mradi mmoja kwa wakati mmoja. Kuyaunganisha huyatoa kwenye mwingine.
+Mazungumzo yaliyohifadhiwa
+Faili hii ni kubwa kuliko {size}. Badala yake iongeze kwa njia yake.
+Kivinjari hakikuweza kusoma faili hii.
+Bado hakuna faili katika mradi huu.
+Ongeza faili
+Ongeza
+Faili kutoka kifaa hiki
+Chagua faili kwanza.
+Ongeza nakala
+Au njia kamili ya faili, hadi MB 16
+Folda
+Faili za folda iliyoruhusiwa zinaweza kuunganishwa bila nakala. Hakuna kinachobadilishwa kwenye folda.
+Utoe folda na faili zake?
+Unganisha faili
+Folda
+Faili katika folda hiyo, kama src/lib.rs
+Ruhusu folda
+Njia kamili ya folda
+Hifadhi nakala
+Njia kamili ya faili mpya
+Imehifadhiwa: {size}
+Wasaidizi wote
+Haya ndiyo yote ambayo mazungumzo katika mradi huu huambiwa. Mazungumzo mengine hayaoni kamwe maelezo ya mradi.
+Yanatumika katika mazungumzo yote
+Kwa
+Tumia maelezo hapa tu
+Baada ya hapo maelezo hayatumiki tena katika mazungumzo mengine.
+Bado hakuna wasaidizi katika mradi huu.
+Unganisha msaidizi, toleo, sahihisho au badiliko la msimbo
+Cha kuunganisha
+La kufanywa
+Linafanywa
+Limezuiwa
+Limeachwa
+Bado hakuna majukumu.
+Jukumu jipya
+Ongeza jukumu
+Maelezo zaidi
+Nani analifanya, kama anajulikana
+Hariri
+Wajibu huamua mtu au kifaa kilichooanishwa kinaweza kufanya nini na mradi huu kwenye kompyuta hii. Kushiriki hakutumi chochote.
+Wewe, kwenye kompyuta hii
+Uondoe kwenye mradi?
+Shiriki au badilisha wajibu
+Mtu au kifaa
+Wajibu
+Wote wanaojulikana hapa
+Ongeza mtu
+Ruhusu tena
+Zuia
+Uondoe ufikiaji wa miradi yote?
+Amezuiwa: hana ufikiaji wa mradi wowote.
+Wajibu wako hauruhusu kuhamisha nje.
+Faili moja yenye kila kitu kilicho kwenye mradi. Haijasimbwa kwa njia fiche: yeyote aliye nayo anaweza kuisoma.
+Mradi umehamishwa nje.
+Jumla ya ukaguzi (SHA-256)
+Linganisha na faili iliyohamishwa nje
+Zote mbili ni sawa.
+Zinatofautiana.
+Vilivyolinganishwa: {n}
+Andika kwanza cha kutafuta.
+Vilivyopatikana: {n}
+Kila kitu
+Maneno
+Aina
+Iliongezwa kuanzia
+Iliongezwa hadi
+Pia katika miradi iliyo kwenye hifadhi ya kale
+Maandishi ni mengi mno kutafutwa yote. Tumia vichujio zaidi.
+Tafuta {word}
+Onyesha zaidi
+Tumia kompyuta hii kutoka mahali pengine
+Fungua ukurasa wa Langrad katika kivinjari cha simu yako au kompyuta nyingine. Unaonyesha na kuanzisha kazi, na kila kitu bado kinaendeshwa hapa.
+Inaunganisha na kompyuta yako…
+Msimbo huu haufanyi kazi
+Una makosa, tayari umetumika, au umepita dakika tano. Tengeneza mpya kwenye kompyuta.
+Imekataliwa kwenye kompyuta
+Hakuna mtu mwenye ufikiaji kupitia kivinjari hiki. Ikiwa hilo lilikuwa kosa, anza tena kwa msimbo mpya.
+Kivinjari hiki hakina ufikiaji tena
+Kiliondolewa kwenye kompyuta. Ili kukitumia tena, kioanishe kwa msimbo mpya.
+Muda wa ufikiaji umeisha
+Kivinjari hiki hakikutumika kwa siku 30. Kioanishe tena kwa msimbo mpya.
+Kompyuta yako haifikiki
+Imezimwa, imelala au haiko mtandaoni, au Langrad haijafunguliwa huko. Kazi iliyohifadhiwa haijapotea.
+Relay haifikiki
+Angalia muunganisho wa intaneti wa kifaa hiki. Kompyuta yako inaendelea kufanya kazi.
+Relay haikubali ukurasa huu
+Fungua ukurasa kutoka anwani ya relay hii.
+Vingi mno kwa wakati mmoja
+Subiri kidogo, kisha ujaribu tena.
+Muunganisho ulikatishwa kwa usalama
+Kimefika kitu ambacho kompyuta yako haikukituma kwa namna hii. Kikitokea tena, usitumie relay hii.
+Muunganisho umepotea
+Kazi yako imehifadhiwa. Jaribu tena muunganisho ukirudi.
+Imeunganishwa na kompyuta yako.
+Kompyuta yangu
+Tumia kompyuta yako kutoka hapa
+Kazi yote hufanywa kwenye kompyuta yako mwenyewe. Ukurasa huu unaionyesha tu, na kinachopita kati yao kimefungwa kwa siri.
+Unganisha tena
+Oanisha kivinjari hiki
+Kwenye kompyuta, fungua “Vifaa na faragha” na utengeneze msimbo. Hufanya kazi mara moja, kwa dakika tano.
+Ukurasa huu hauna relay yake wenyewe. Toa anwani ya relay ambayo kompyuta yako inatumia.
+Oanisha
+Msimbo kutoka kwenye kompyuta
+Jina unaloiita kompyuta
+Jina la kivinjari hiki, linaloonyeshwa kwenye kompyuta
+Anwani ya relay
+Andika herufi na tarakimu 10 zinazoonyeshwa kwenye kompyuta.
+Toa anwani ya relay, kama https://relay.example
+Kilicho salama, na kisicho salama
+Relay haiwezi kusoma wala kubadilisha chochote. Huona wakati ujumbe unapopita, urefu wake, na anwani za intaneti.
+Ufunguo wa kivinjari hiki huhifadhiwa ukiwa umesimbwa kwa njia fiche, kwa ufunguo ambao kivinjari hakiutoi.
+Yeyote anayeweza kutumia kifaa hiki kikiwa hakijafungwa, au kiendelezi hatari cha kivinjari, bado anaweza kutumia ufikiaji. Usioanishe kifaa ambacho wengine wanakitumia.
+Ukurasa huu unatoka kwenye seva ya wavuti. Ukurasa uliobadilishwa unaweza kutumia ufikiaji vibaya, kwa hiyo ufungue tu kutoka anwani unayoiamini.
+Kifaa hiki kikipotea, kiondoe kwenye kompyuta. Hilo hufanya kazi mara moja.
+Sahau kompyuta hii
+Uisahau? Baada ya hapo utahitaji msimbo mpya.
+Nambari ni {number}
+Linganisha nambari
+Kompyuta sasa inaonyesha nambari pia. Idhinisha huko tu ikiwa zote mbili ni sawa. Zikitofautiana, kataa: huenda kuna mtu katikati.
+Inasubiri jibu lako kwenye kompyuta
+Jaribio linalofuata baada ya sekunde {n}
+Jaribu sasa
+Kila kitu kinaendeshwa kwenye kompyuta yako {name}, si kwenye kifaa hiki.
+Kivinjari hiki kinaweza kutazama tu. Ili kuuliza au kuanza kazi hapa, kioanishe tena na uruhusu kufanya kazi.
+Kivinjari hiki hakikuhifadhi ufikiaji. Baada ya kufunga ukurasa huu utahitaji msimbo mpya.
+Sehemu za ukurasa huu
+Kazi
+Bado hakuna msaidizi wala modeli kwenye kompyuta.
+Majaribio yote tayari yanapita. Hakuna kilichobadilishwa.
+Hakuna rekebisho lililopatikana: {why}
+Badiliko liko tayari. Litazame hapa na ulitumie kwenye kompyuta.
+Anza kazi
+Msaidizi hurekebisha majaribio yanayoshindwa kwenye nakala iliyofungwa. Ni miradi ambayo tayari imetumika kwenye kompyuta tu inayoweza kuchaguliwa.
+Bado hakuna mradi uliotumika. Anza kazi ya kwanza kwenye kompyuta.
+Nini kifanyike?
+Maendeleo
+Mabadiliko
+Kutumia, kukataa na kutengua badiliko kunawezekana tu kwenye kompyuta.
+Bado hakuna mabadiliko.
+Onyesha badiliko
+Relay
+Muunganisho
+Umefungwa kwa siri kutoka kivinjari hiki hadi kwenye kompyuta
+Kompyuta inafanya kazi kwa ajili ya kivinjari hiki.
+Hakuna kilichoanzishwa hapa kinachoendelea.
+Bado hakuna msaidizi kwenye kompyuta.
+Tenganisha
+Yenyewe
+Kunakili mradi bila siri, kuendesha majaribio yake kwenye nakala iliyofungwa, kuuliza modeli kwenye kompyuta hii
+Baada ya wewe kukubali tu
+Kubadilisha faili za mradi wako
+Kutumia intaneti, kusoma folda nyingine, kutuma, kuchapisha au kulipa
+Imesitishwa
+Haijaanza
+Inafanya kazi
+Inakaguliwa
+Imekatishwa
+Muda umeisha
+Hutafuta mahali
+Hurekebisha
+Hukagua usalama
+Hutekeleza
+Kunakili mradi
+Kuendesha majaribio
+Kuuliza modeli
+Kubadilisha mradi
+Kufuta
+Kuchapisha
+Kulipa
+Rekebisho liko tayari. Litazame, kisha uamue.
+Rekebisho liko tayari, lakini baadhi ya majaribio bado yanashindwa.
+Imesitishwa. Unaweza kuendelea ndani ya wiki moja.
+Chagua mmoja wa wasaidizi wako hapo juu. Ndiye anayeongoza timu; modeli peke yake haiwezi.
+Timu inahitaji msaidizi mwingine anayeanza na {model}.
+Hakuna mtu
+Pia hupendekeza marekebisho
+Timu pale tu ilipothibitika kuwa bora kuliko msaidizi mmoja
+Timu kila wakati
+Msaidizi mmoja
+Toa idadi ya dakika kuanzia 1 hadi 1440.
+Msaidizi mmoja huongoza, wengine hupendekeza marekebisho, na kila rekebisho hujaribiwa kabla hujaliona. Folda na lengo ni vile vilivyo hapo juu.
+Anzisha timu
+Nani anafanya kazi
+Dakika za juu zaidi
+jaribio la {n} kati ya {total}
+Ukaguzi uligundua: {text}
+Ilichoandika
+Inaweza: {actions}
+Ruhusu
+{name} anasubiri ukubali
+Jibu kabla ya {time}. Baada ya hapo inahesabiwa kuwa hapana.
+Itasimama baada ya hatua ya sasa.
+Maliza
+Umalize uendeshaji huu kabisa?
+Badilisha kazi na uanze tena
+Inaweza kufanya
+Dakika zilizotumika
+{n} kati ya {total}
+Tokeni zilizotumika
+Majaribio na maswali yaliyotumika
+Bado hakuna mpango.
+Mpango
+Fanya kazi na timu
+Kazi za awali za timu
+Toa idadi ya dakika kuanzia 0 hadi 240.
+Dakika bila matumizi kabla ya mafunzo kuanza
+Funza pia bila chaja
+Mafunzo husubiri kila wakati kompyuta ikiwa na joto kupita kiasi au nafasi huru ya diski ikiwa chini ya GB 5.
+Usifungue wakati wa kuingia
+Fungua wakati wa kuingia
+Endesha modeli kwenye (kuanzia uwashaji ujao)
+Baki kwenye upau wa menyu dirisha likifungwa
+Niambie kuhusu ripoti za asubuhi
+Niambie kitu kinaposubiri nikubali
+Tafuta masasisho mara moja kwa siku. Hii hutumia intaneti.
+Toleo la {n} liko tayari.
+Liwashe sasa
+Sakinisha
+Rudi kwenye toleo la {n}
+Tafuta masasisho
+Data yako iliyohifadhiwa iko sawa.
+Urudishe kilichohifadhiwa {time}?
+Rudisha
+Uanze bila data? Faili iliyoharibika inawekwa kama nakala.
+Anza bila data
+Ubadilishe data yote iliyohifadhiwa? Kilichopo sasa kinawekwa kama nakala.
+Unachofuta katika Langrad kinaweza bado kuwa kwenye nakala, hadi nakala hiyo ifutwe.
+Bado hakuna nakala.
+Tengeneza nakala sasa
+Programu hii
+Masasisho
+Kadi ya michoro inafanya kazi, kwa hiyo inatumika.
+Kivinjari hiki hakizipi kurasa kadi ya michoro, kwa hiyo kichakataji kinatumika.
+Kivinjari hiki hakikupata kadi ya michoro kinayoweza kuitumia, kwa hiyo kichakataji kinatumika.
+Kadi ya michoro ilishindwa jaribio dogo, kwa hiyo kichakataji kinatumika.
+Nakala hii ya ukurasa ilitengenezwa bila uwezo wa kutumia kadi ya michoro, kwa hiyo kichakataji kinatumika.
+Kivinjari kinaiga tu kadi ya michoro, jambo ambalo ni polepole kuliko kichakataji.
+Modeli hii ni kubwa mno kwa kile ambacho kivinjari kinatoa cha kadi ya michoro.
+Kivinjari hiki hakisemi kuna kumbukumbu kiasi gani, kwa hiyo makadirio ya tahadhari yanatumika.
+Huenda kumbukumbu ni ndogo mno. Kivinjari kinaweza kufunga ukurasa huu.
+Kumbukumbu ni ndogo mno kwa modeli hii.
+Modeli ndogo zaidi ilichaguliwa kwa sababu ya kumbukumbu.
+Modeli ndogo kuliko zote ilichaguliwa kwa sababu hii ni simu au kompyuta kibao.
+Polepole: modeli kubwa kwenye kichakataji.
+Kivinjari hiki hakihifadhi faili za ukurasa huu, kama katika dirisha la faragha. Modeli hupotea unapolifunga.
+Huenda kivinjari hakina nafasi huru ya kutosha kuhifadhi modeli hii.
+Nakala hii ya ukurasa haina modeli.
+Kivinjari hiki ni cha zamani mno kuendesha modeli. Kisasishe, au tumia Langrad kwenye kompyuta.
+Muunganisho ulikatika. Kilichopo hapa kimehifadhiwa; endelea ukirudi.
+Imesimamishwa. Kilichopo hapa kimehifadhiwa.
+Upakuaji uliisha mapema mno. Kilichopo hapa kimehifadhiwa; endelea ili kupata kilichobaki.
+Faili iliyopakuliwa hailingani na ya asili. Imefutwa; ipakue tena.
+Seva haikutuma faili.
+Hakuna nafasi huru iliyobaki kwa ukurasa huu. Futa modeli nyingine au ongeza nafasi huru.
+Kichupo kingine kinapakua modeli hii.
+Kivinjari kilifuta modeli. Ipakue tena.
+Kumbukumbu imeisha. Funga vichupo vingine, au chagua modeli ndogo zaidi.
+Kadi ya michoro imesimama, kwa hiyo kichakataji kinaendelea.
+Swali halikuweza kujibiwa.
+Kazi hufanywa katika kivinjari hiki. Hakuna unachoandika kinachotoka humo.
+Inaangalia kivinjari hiki kinaweza kufanya nini
+Inaandika
+Tayari
+Modeli au kifaa kingine
+Jaribu modeli ndogo hapa
+Hakuna modeli inayofaa vizuri kifaa hiki
+Hupakuliwa mara moja, kisha hufanya kazi katika kivinjari hiki, hata bila intaneti. Ni ndogo, kwa hiyo hakikisha inachosema.
+Chanzo
+Leseni: {name}
+Maandishi ya leseni
+Pakua, {size}
+Endelea na upakuaji
+{got} kati ya {all}
+Unaweza pia kusakinisha Langrad kwenye kompyuta, na kuitumia kutoka kivinjari hiki kwa kuoanisha hivyo viwili.
+Oanisha kompyuta
+Jinsi ya kuisakinisha
+Jaribio si sehemu ya nakala hii ya Langrad.
+Hairuhusiwi
+Badilisha kinachoruhusiwa, au fanya kwa njia nyingine.
+Hakuna muunganisho
+Ukurasa huu ni wa zamani mno
+Fungua Langrad tena. Kazi yako imehifadhiwa.
+Jaribu tena baada ya sekunde {n}.
+Kivinjari hakikuhifadhi faili.
+Muunganisho na kompyuta yako ulikatika kabla ya jibu kukamilika.
+Kazi hufanywa kwenye kompyuta hii.
+Kazi hufanywa katika kivinjari hiki.
+Kazi hufanywa kwenye kompyuta yako {name}. Ukurasa huu unaionyesha tu.
+Haijaunganishwa na kompyuta. Hakuna kazi inayofanywa hapa.
+Kurasa
+Onyesha kurasa
+Mwanzo
+Chumba cha wasaidizi
+Katalogi
+Konsoli ya wasanidi programu
+Mipangilio
+Inafikika kutoka mahali pengine
+Imewashwa, haijaunganishwa
+Haifikiki kutoka mahali pengine
+Zima
+Angalia tena
+Tumia relay hii
+Kwenye kifaa kingine, fungua ukurasa wa Langrad, chagua “Tumia kutoka mahali pengine” na uandike msimbo. Kazi yako inabaki kwenye kompyuta hii. Relay hubeba ujumbe uliofungwa kwa siri ambao haiwezi kuusoma.
+Urekebishaji
+Jibu katika mazungumzo
+Imekamilika
+Inaendelea kwenye kompyuta yako
+Mistari ya zamani haihifadhiwi tena.
+Onyesha maendeleo
+Kazi kutoka mahali pengine
+Langrad {version} kwenye kompyuta yako
+Hakuna kilichoanzishwa kutoka kifaa kingine.
+Simamisha kila kitu
+Usimamishe kila kitu? Langrad kwenye kompyuta itafungwa pia. Kazi inaweza kuruhusiwa tena huko tu.
+Muunganisho na kompyuta yako umeisha. Kazi iliyoanzishwa inaendelea huko; angalia chini ya “Hali”.
+Ndogo sana na hukosea mara nyingi.

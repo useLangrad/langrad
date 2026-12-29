@@ -345,3 +345,641 @@ Un modèle ne voit pas des lettres, mais ces morceaux numérotés. Tout s'est pa
 Jeu de rôle et flirt, 18 ans et plus, surtout en anglais et en espagnol. Mélangé par Novaciano. Built with Llama.
 Discussion au ton plus strict, 18 ans et plus, surtout en anglais et en espagnol. Mélangé par Novaciano. Built with Llama.
 Un assistant avec un modèle non censuré ou pour adultes ne peut pas être partagé.
+La connexion s'est terminée avant la fin du travail.
+Le programme n'a donné aucune raison.
+Quelque chose a cessé de fonctionner dans cette page. Rechargez-la ; le travail enregistré est conservé.
+Modèles et assistants d'autres personnes
+Regardez ce qui a été testé, et par qui, avant d'en utiliser un.
+Le catalogue n'a pas encore de modèles.
+Rechercher
+Seulement avec des tests indépendants
+Inconnu
+{read} pour un million de tokens lus, {written} écrits
+{n} tokens
+{passed} sur {total} ({percent})
+testé par d'autres
+testé par son créateur
+Il n'y a aucun résultat de test.
+Rien
+Licence
+Prix
+Conversation la plus longue
+Peut utiliser
+Comparer
+Essayer
+Indisponible pour le moment
+Non testé
+Comparaison
+Ces modèles n'ont pas passé les mêmes tests, leurs résultats ne peuvent donc pas être comparés.
+Cette réponse a été faite sans la mémoire du projet, et la discussion n'est pas dans le projet.
+Cette discussion est avec {name}.
+Cette discussion est dans un projet et utilise la mémoire de ce projet :
+Projet
+Le navigateur n'a pas permis de copier.
+Messages : {n}
+Une discussion temporaire n'utilise pas votre mémoire.
+Cette discussion reçoit ces notes, et rien d'autre sur vous.
+Seulement dans ce projet
+Nouvelle note, seulement pour ce projet
+Toutes les notes
+Cela nécessite un serveur Langrad, et aucun n'est configuré ici. Le travail sur cet ordinateur n'en a pas besoin.
+Aucun serveur Langrad n'est configuré ici.
+Utiliser des modèles depuis vos propres programmes
+Une seule clé fonctionne pour tous les modèles du catalogue. Ce que vous envoyez va au serveur, pas seulement à cet ordinateur.
+Clés
+Zone d'essai
+Noms des modèles
+Reçus
+Votre nouvelle clé
+Elle n'est affichée que maintenant. Gardez-la en lieu sûr, jamais dans du code que d'autres voient.
+L'utiliser dans la zone d'essai
+Aucune clé pour l'instant.
+Créer une clé
+Jamais
+Se termine
+Dernière utilisation
+Remplacer
+Les programmes avec l'ancienne clé cesseront de fonctionner. La remplacer ?
+Les programmes avec cette clé cesseront de fonctionner. La révoquer ?
+Saisissez d'abord une clé.
+Écrivez d'abord un message.
+Indiquez la longueur maximale de la réponse, en tokens.
+Clé
+La clé est oubliée quand vous quittez cette page.
+Modèle
+Réponse la plus longue, en tokens
+Afficher la réponse pendant qu'elle s'écrit
+Seul ce qui est inclus est utilisé. Une requête ici ne dépense jamais d'argent.
+Réponse
+La requête sous forme de commande
+Requête
+La réponse n'est pas complète. Son reçu montre ce qu'elle a utilisé.
+{read} lus, {written} écrits
+Aucun reçu pour l'instant.
+Reçu {id}
+Unités
+{used} utilisées sur {reserved} réservées, {released} rendues
+Vous payez
+Payé avec
+Liste de prix
+État
+La clé ou la session n'est plus valide.
+Peut seulement regarder
+Peut regarder, poser des questions et lancer un travail
+Appareils et confidentialité
+Voyez qui a accès et ce qui a été fait, emportez vos données, effacez-les ou arrêtez tout.
+Associer un navigateur
+Appareils associés
+Aucun appareil n'est associé. Seul cet ordinateur a accès.
+Retirer tous les appareils
+Retirer tous les accès ?
+Appareils retirés : {n}
+Autorisations
+Ce que les appareils ont fait
+Où sont vos données
+Emporter vos données
+Effacer des données
+Tout est arrêté et Langrad s'est fermé. Relancez-le pour continuer.
+En pause : aucun nouveau travail ne démarre.
+Autoriser de nouveau le travail
+Le travail est autorisé. Une pause arrête le travail en cours et ne lance rien de nouveau.
+Mettre en pause
+Tout arrêter maintenant
+Terminer tout le travail et fermer Langrad ?
+Un navigateur demande l'accès.
+Sur l'autre appareil, ouvrez la page de Langrad, choisissez Utiliser depuis ailleurs et saisissez le code. Votre travail reste sur cet ordinateur. Un relais transporte des messages scellés qu'il ne peut pas lire. Sans relais pour cet ordinateur, l'association ne fonctionne pas.
+Code pour l'autre appareil
+Fonctionne une fois, encore pendant {time}
+Le code a expiré. Créez-en un nouveau.
+Annuler
+Créer un code
+Le code est à l'écran.
+Le numéro est-il le même là-bas ?
+L'appareil est associé.
+Il se présente comme
+N'approuvez que si le navigateur affiche le même numéro et que vous avez lancé ceci vous-même.
+Temps restant : {time}
+Cette demande a expiré. Recommencez avec un nouveau code.
+Autoriser seulement à regarder
+Autoriser à regarder et à travailler
+Pas encore utilisé
+Expiré, car il n'a pas été utilisé. Il n'a aucun accès tant qu'il n'est pas de nouveau associé.
+Autorisé
+Associé
+Fin de l'accès, sans utilisation
+Renommer
+Retirer
+Retirer son accès maintenant ?
+L'appareil n'a plus accès.
+Assistants, sans demander
+Travailler dans des copies fermées, y exécuter des tests, interroger le modèle sur cet ordinateur, annuler leurs propres modifications
+Assistants, seulement après votre oui
+Modifier vos fichiers, supprimer, envoyer, publier, payer
+Appareils qui regardent seulement
+Lire les discussions, notes, assistants, corrections, modifications et adresses surveillées
+Appareils qui peuvent travailler
+Aussi poser des questions, lancer et arrêter un travail dans les projets déjà utilisés ici
+Seulement sur cet ordinateur
+Utiliser des modifications dans vos fichiers, effacer, réglages, appareils
+Rien n'est encore enregistré.
+Entrées : {n}
+Non configuré. Rien n'est envoyé.
+Réponses et entraînement
+Sur cet ordinateur
+Discussions, notes, corrections, projets et versions
+Sur cet ordinateur, dans le dossier .langrad de votre utilisateur. Seul votre utilisateur peut l'ouvrir. Langrad ne le chiffre pas.
+Applications connectées
+Sauvegarde à un autre endroit
+Ce qui quitte cet ordinateur
+Quand vous téléchargez un modèle : son nom et votre adresse internet, au site qui le propose.
+Adresses surveillées, au service de la chaîne : {n}
+Une fois par jour, une demande de mises à jour.
+Quand un appareil associé est utilisé : des messages scellés, par un relais qui ne voit que les heures, les tailles et les adresses internet.
+Copies de sécurité sur cet ordinateur
+Ce que vous effacez peut rester dans une copie jusqu'à ce que cette copie soit effacée.
+Il n'y a pas de copies.
+Discussions : {n}
+Un fichier lisible avec les discussions, notes, corrections, assistants, modifications de code, adresses surveillées, appareils et listes de vos projets. Il n'est pas chiffré.
+N'y figurent pas : les modèles, les versions entraînées et les fichiers contenus dans les projets. Exportez chaque projet sur sa propre page.
+Enregistrer mes données
+Rien n'a pu être lu, aucun fichier n'a donc été créé.
+Lecture : {what}
+Le fichier a été remis à votre navigateur pour être enregistré.
+Le fichier a été enregistré, mais ces parties n'ont pas pu être lues :
+Notes
+Projets dont vous êtes propriétaire, avec les fichiers qui y sont enregistrés
+Adresses surveillées
+Accès des appareils associés
+Que faut-il effacer
+Les données effacées ne peuvent pas être récupérées. Les versions qui ont déjà appris d'une correction gardent ce qu'elles ont appris jusqu'à ce que vous les annuliez.
+Effacer les données choisies
+Choisissez d'abord quelque chose.
+total effacé : {n}
+Tout n'a pas été effacé. Appuyez de nouveau sur le bouton pour continuer.
+Tout effacer, y compris les assistants, versions, modèles et le journal
+Fermez Langrad et supprimez le dossier .langrad dans le dossier de votre utilisateur. Désactivez d'abord l'apprentissage nocturne. Les fichiers que vous avez exportés et les sauvegardes de votre ordinateur ne sont pas dans ce dossier.
+Convient à cet ordinateur.
+Fonctionne sur cet ordinateur, mais peut être lent.
+Trop grand pour la mémoire de cet ordinateur.
+Langrad ne peut pas lire la mémoire de cet ordinateur, il ne peut donc pas dire si cela convient.
+Demander
+Votre question
+Fonctionne sans internet après un seul téléchargement. Aucun compte ni portefeuille n'est nécessaire.
+Dans ce navigateur
+Essayez un très petit modèle sans rien installer.
+Essayer dans ce navigateur
+Dans le cloud
+Non configuré. Langrad n'a pas encore de service cloud, rien n'y est donc envoyé.
+Aucun pour l'instant
+Processeur
+Carte graphique
+Le meilleur choix
+Notes utilisées dans toutes les discussions enregistrées : {n}
+Assistant
+Changer
+Ordinateur
+Voir
+Confidentialité
+Les discussions, les corrections et le code restent sur cet ordinateur. Langrad n'utilise internet que pour les téléchargements, les mises à jour et Veille crypto, quand vous le demandez.
+Version
+Tout le travail est en pause.
+Des assistants IA qui fonctionnent sur votre propre ordinateur
+Cette page n'est connectée à aucun Langrad. Ouvrez Langrad sur votre ordinateur, connectez-vous-y d'ici, ou essayez un petit modèle dans ce navigateur.
+Utiliser depuis ailleurs
+Il est téléchargé une seule fois, puis fonctionne sur cet ordinateur, même sans internet. Sous chaque modèle, vous voyez sa taille, sa licence et s'il convient.
+En service actuellement
+Certaines données enregistrées sont endommagées.
+Copies et récupération
+La réparation de code ne fonctionne pas sur cet ordinateur.
+Où le travail peut se faire
+Enregistrer la réponse
+Ne pas modifier
+Modifier la réponse
+Une version a déjà appris de ce que vous avez effacé. Elle le garde jusqu'à ce que vous l'annuliez ou la refusiez.
+{n} sur {total} peuvent servir à l'entraînement. Rien d'autre n'est utilisé.
+Enregistré
+Terminé
+Cela n'a pas fonctionné
+Démarré
+Dernière fois : {time}
+Prochaine fois : {time}
+Apprendre maintenant
+Le système lance aussi ceci de lui-même.
+Apprendre la nuit tant que Langrad est ouvert
+De
+À
+{name} apprend depuis le {time}.
+En attente : {reason}
+Si vous l'arrêtez, il reprendra la prochaine fois à son dernier point enregistré.
+Minutes
+A appris de
+Corrections non autorisées pour l'entraînement
+Exercices laissés de côté, car une correction les contient
+Probabilité que ce soit seulement le hasard
+Comparé à
+Pauses
+Questions auxquelles il ne répond plus juste
+Échoués maintenant, réussis avant
+Réussis maintenant, échoués avant
+Enregistrement. Cela peut prendre une minute.
+Enregistré dans {path} ({size}).
+Exporter {name}
+Enregistre le modèle avec ce qu'il a appris sous forme de fichier GGUF pour Ollama, llama.cpp et des programmes semblables. La licence du modèle reste valable.
+Nouveau dossier, chemin complet
+Discuter et corriger
+Pas encore de rapport du matin. Il apparaît après la première nuit.
+Centre d'apprentissage
+Rapports du matin et versions
+Nuits
+Limites de l'entraînement
+Aperçu
+Fichiers
+Assistants et versions
+Tâches
+Membres
+Discussion
+Note
+Correction
+Modification de code
+Fichier
+Tâche
+Propriétaire
+Peut modifier
+Peut regarder
+Rien n'a été laissé de côté.
+Laissé de côté :
+Un projet réunit fichiers, discussions, mémoire, assistants et tâches. Sa mémoire n'est utilisée que dans ses propres discussions.
+Aucun projet pour l'instant. Créez le premier ci-dessous.
+Projets archivés : {n}
+Rechercher dans tous les projets
+Nouveau projet
+Créer le projet
+De quoi il s'agit
+Restaurer un projet à partir d'un fichier
+Contenus : {n}
+Membres : {n}
+Modifié le {when}
+Restaurer
+Chemin complet du fichier exporté
+Nouveau nom, ou vide pour garder l'ancien
+{name} est restauré.
+Il devient toujours un nouveau projet. Rien de ce que vous avez maintenant n'est modifié.
+Entrées vérifiées et restaurées : {n}
+Ouvrir le projet
+Tous les projets
+Archivé. Il peut être lu, parcouru par la recherche et exporté, mais pas modifié.
+Vous pouvez regarder ce projet, mais pas le modifier.
+Parties du projet
+Sortir des archives
+Archiver
+Archivé
+Votre rôle
+Créé
+Modifié
+Contenus
+Supprimer le projet
+Supprimer {name} ?
+Retirés du projet
+Enregistrés seulement ici et effacés définitivement
+Les discussions, assistants et fichiers liés restent où ils sont.
+Supprimer définitivement ?
+Le projet est supprimé.
+Afficher
+Retirer
+Retirer du projet ?
+Effacé
+Retiré. L'original est toujours là.
+Ajouté le {when}
+Enregistré dans le projet
+Lié
+L'original a été effacé ou ne peut pas être lu.
+Droits : {text}
+Droits
+Contenu
+Ce qu'on peut en faire, par exemple une licence
+Vous
+Ce fichier n'est pas du texte. Enregistrez une copie pour l'ouvrir.
+Il n'y a plus rien à lier.
+Lier
+Aucune discussion dans ce projet pour l'instant.
+Ouvrir
+Nouvelle discussion dans ce projet
+Lier une discussion enregistrée
+Une discussion est dans un seul projet à la fois. La lier la retire d'un autre.
+Discussion enregistrée
+Ce fichier dépasse {size}. Ajoutez-le plutôt par son chemin.
+Le navigateur n'a pas pu lire ce fichier.
+Aucun fichier dans ce projet pour l'instant.
+Ajouter un fichier
+Ajouter
+Fichier de cet appareil
+Choisissez d'abord un fichier.
+Ajouter une copie
+Ou le chemin complet d'un fichier, jusqu'à 16 Mo
+Dossiers
+Les fichiers d'un dossier autorisé peuvent être liés sans copie. Rien n'est modifié dans le dossier.
+Retirer le dossier et ses fichiers ?
+Lier le fichier
+Dossier
+Fichier de ce dossier, par exemple src/lib.rs
+Autoriser le dossier
+Chemin complet du dossier
+Enregistrer une copie
+Chemin complet du nouveau fichier
+Enregistré : {size}
+Tous les assistants
+C'est tout ce que reçoit une discussion de ce projet. Les autres discussions ne voient jamais les notes du projet.
+Utilisée dans toutes les discussions
+Pour
+Utiliser une note seulement ici
+La note n'est alors plus utilisée dans les autres discussions.
+Aucun assistant dans ce projet pour l'instant.
+Lier un assistant, une version, une correction ou une modification de code
+Que lier
+À faire
+En cours
+Bloquée
+Abandonnée
+Aucune tâche pour l'instant.
+Nouvelle tâche
+Ajouter la tâche
+Détails
+Qui la fait, si on le sait
+Modifier
+Un rôle décide ce qu'une personne ou un appareil associé peut faire avec ce projet sur cet ordinateur. Partager n'envoie rien.
+Vous, sur cet ordinateur
+Retirer du projet ?
+Partager ou changer un rôle
+Personne ou appareil
+Rôle
+Toutes les personnes connues ici
+Ajouter une personne
+Autoriser de nouveau
+Bloquer
+Retirer l'accès à tous les projets ?
+Bloqué : aucun accès à aucun projet.
+Votre rôle ne permet pas d'exporter.
+Un seul fichier avec tout le contenu du projet. Il n'est pas chiffré : quiconque l'a peut le lire.
+Le projet est exporté.
+Somme de contrôle (SHA-256)
+Comparer avec un fichier exporté
+Les deux sont identiques.
+Ils sont différents.
+Comparés : {n}
+Écrivez d'abord ce qu'il faut chercher.
+Trouvés : {n}
+Tout
+Mots
+Type
+Ajouté à partir du
+Ajouté jusqu'au
+Aussi dans les projets archivés
+Il y a trop de texte pour tout parcourir. Utilisez plus de filtres.
+Rechercher {word}
+Afficher plus
+Utiliser cet ordinateur depuis ailleurs
+Ouvrez la page de Langrad dans le navigateur de votre téléphone ou d'un autre ordinateur. Elle affiche et lance le travail, et tout continue de fonctionner ici.
+Connexion à votre ordinateur…
+Ce code ne fonctionne pas
+Il est faux, a déjà été utilisé ou date de plus de cinq minutes. Créez-en un nouveau sur l'ordinateur.
+Refusé sur l'ordinateur
+Personne n'a accès par ce navigateur. Si c'était une erreur, recommencez avec un nouveau code.
+Ce navigateur n'a plus accès
+Il a été retiré sur l'ordinateur. Pour l'utiliser de nouveau, associez-le avec un nouveau code.
+L'accès a expiré
+Ce navigateur n'a pas été utilisé pendant 30 jours. Associez-le de nouveau avec un nouveau code.
+Votre ordinateur est injoignable
+Il est éteint, en veille ou hors ligne, ou Langrad n'y est pas ouvert. Le travail enregistré n'est pas perdu.
+Le relais est injoignable
+Vérifiez la connexion internet de cet appareil. Votre ordinateur continue de travailler.
+Le relais n'accepte pas cette page
+Ouvrez la page depuis l'adresse qui appartient à ce relais.
+Trop à la fois
+Attendez un moment, puis réessayez.
+La connexion a été coupée par sécurité
+Quelque chose est arrivé que votre ordinateur n'a pas envoyé sous cette forme. Si cela se reproduit, n'utilisez pas ce relais.
+La connexion a été perdue
+Votre travail est conservé. Réessayez quand elle sera rétablie.
+Connecté à votre ordinateur.
+Mon ordinateur
+Utilisez votre ordinateur d'ici
+Tout le travail se fait sur votre propre ordinateur. Cette page ne fait que l'afficher, et ce qui passe entre les deux est scellé.
+Se reconnecter
+Associer ce navigateur
+Sur l'ordinateur, ouvrez Appareils et confidentialité et créez un code. Il fonctionne une fois, pendant cinq minutes.
+Cette page n'a pas de relais propre. Indiquez l'adresse du relais que votre ordinateur utilise.
+Associer
+Code de l'ordinateur
+Le nom que vous donnez à l'ordinateur
+Nom de ce navigateur, affiché sur l'ordinateur
+Adresse du relais
+Saisissez les 10 lettres et chiffres affichés sur l'ordinateur.
+Indiquez l'adresse du relais, par exemple https://relay.example
+Ce qui est sûr, et ce qui ne l'est pas
+Le relais ne peut rien lire ni modifier. Il voit quand des messages passent, leur longueur et les adresses internet.
+La clé de ce navigateur est enregistrée chiffrée, avec une clé que le navigateur ne communique pas.
+Quiconque peut utiliser cet appareil déverrouillé, ou une extension de navigateur malveillante, peut aussi utiliser l'accès. N'associez pas un appareil que d'autres utilisent.
+Cette page vient d'un serveur web. Une page modifiée pourrait abuser de l'accès, ne l'ouvrez donc que depuis une adresse à laquelle vous faites confiance.
+Si cet appareil est perdu, retirez-le sur l'ordinateur. L'effet est immédiat.
+Oublier cet ordinateur
+L'oublier ? Il vous faudra ensuite un nouveau code.
+Le numéro est {number}
+Comparez le numéro
+L'ordinateur affiche maintenant aussi un numéro. N'approuvez là-bas que si les deux sont identiques. S'ils diffèrent, refusez : quelqu'un est peut-être entre les deux.
+En attente de votre réponse sur l'ordinateur
+Prochain essai dans {n} secondes
+Essayer maintenant
+Tout fonctionne sur votre ordinateur {name}, pas sur cet appareil.
+Ce navigateur peut seulement regarder. Pour poser des questions ou lancer un travail ici, associez-le de nouveau et autorisez le travail.
+Ce navigateur n'a pas enregistré l'accès. Après la fermeture de cette page, il vous faudra un nouveau code.
+Parties de cette page
+Travail
+Il n'y a pas encore d'assistant ni de modèle sur l'ordinateur.
+Tous les tests réussissent déjà. Rien n'a été changé.
+Aucune réparation trouvée : {why}
+Une modification est prête. Regardez-la ici et utilisez-la sur l'ordinateur.
+Lancer le travail
+Un assistant répare les tests qui échouent dans une copie fermée. Seuls les projets déjà utilisés sur l'ordinateur peuvent être choisis.
+Aucun projet n'a encore été utilisé. Lancez le premier travail sur l'ordinateur.
+Que faut-il faire ?
+Progression
+Modifications
+Utiliser, refuser et annuler une modification n'est possible que sur l'ordinateur.
+Aucune modification pour l'instant.
+Afficher la modification
+Relais
+Connexion
+Scellée de ce navigateur jusqu'à l'ordinateur
+L'ordinateur travaille pour ce navigateur.
+Rien de ce qui a été lancé ici n'est en cours.
+Il n'y a pas encore d'assistant sur l'ordinateur.
+Se déconnecter
+De sa propre initiative
+Copier le projet sans les secrets, exécuter ses tests dans la copie fermée, interroger le modèle sur cet ordinateur
+Seulement après votre oui
+Modifier des fichiers de votre projet
+Utiliser internet, lire d'autres dossiers, envoyer, publier ou payer
+En pause
+Pas commencé
+Au travail
+En vérification
+Terminé
+Temps écoulé
+Trouve l'endroit
+Répare
+Vérifie la sécurité
+Exécute
+Copier le projet
+Exécuter les tests
+Interroger le modèle
+Modifier le projet
+Supprimer
+Publier
+Payer
+Une réparation est prête. Regardez-la, puis décidez.
+Une réparation est prête, mais certains tests échouent encore.
+En pause. Vous pouvez continuer dans un délai d'une semaine.
+Choisissez l'un de vos assistants ci-dessus. Il dirige l'équipe ; un modèle seul ne le peut pas.
+Une équipe a besoin d'un autre assistant qui part de {model}.
+Personne
+Propose aussi des réparations
+L'équipe seulement là où elle s'est montrée meilleure qu'un seul assistant
+Toujours l'équipe
+Un seul assistant
+Indiquez un nombre de minutes de 1 à 1440.
+Un assistant dirige, d'autres proposent des réparations, et chaque réparation est testée avant que vous la voyiez. Le dossier et l'objectif sont ceux indiqués ci-dessus.
+Lancer l'équipe
+Qui travaille
+Minutes au maximum
+essai {n} sur {total}
+La vérification a trouvé : {text}
+Ce qu'il a écrit
+Peut : {actions}
+Autoriser
+{name} attend votre oui
+Répondez avant le {time}. Ensuite, cela compte comme un non.
+Il s'arrête après l'étape en cours.
+Terminer
+Terminer définitivement cette exécution ?
+Modifier le travail et recommencer
+Peut faire
+Minutes utilisées
+{n} sur {total}
+Tokens utilisés
+Tests et questions utilisés
+Il n'y a pas encore de plan.
+Plan
+Travailler avec une équipe
+Exécutions d'équipe précédentes
+Indiquez un nombre de minutes de 0 à 240.
+Minutes sans utilisation avant le début de l'entraînement
+Entraîner aussi sans le chargeur
+L'entraînement attend toujours quand l'ordinateur est trop chaud ou qu'il reste moins de 5 Go d'espace disque libre.
+Ne pas ouvrir à la connexion
+Ouvrir à la connexion
+Exécuter les modèles sur (dès le prochain démarrage)
+Rester dans la barre des menus quand la fenêtre est fermée
+Me prévenir des rapports du matin
+Me prévenir quand quelque chose attend mon oui
+Rechercher des mises à jour une fois par jour. Cela utilise internet.
+La version {n} est prête.
+La lancer maintenant
+Installer
+Revenir à la version {n}
+Rechercher des mises à jour
+Vos données enregistrées sont en ordre.
+Remettre ce qui a été enregistré le {time} ?
+Remettre
+Démarrer à vide ? Le fichier endommagé est conservé comme copie.
+Démarrer à vide
+Remplacer toutes les données enregistrées ? Ce qui s'y trouve maintenant est conservé comme copie.
+Ce que vous effacez dans Langrad peut rester dans une copie, jusqu'à ce que cette copie soit effacée.
+Il n'y a pas encore de copie.
+Faire une copie maintenant
+Ce programme
+Mises à jour
+La carte graphique fonctionne, elle est donc utilisée.
+Ce navigateur ne propose pas la carte graphique aux pages, le processeur est donc utilisé.
+Ce navigateur n'a trouvé aucune carte graphique utilisable, le processeur est donc utilisé.
+La carte graphique a échoué à un petit test, le processeur est donc utilisé.
+Cette copie de la page a été faite sans prise en charge de la carte graphique, le processeur est donc utilisé.
+Le navigateur ne fait qu'imiter une carte graphique, ce qui est plus lent que le processeur.
+Ce modèle est trop grand pour ce que le navigateur donne de la carte graphique.
+Ce navigateur n'indique pas la quantité de mémoire, une estimation prudente est donc utilisée.
+Il y a peut-être trop peu de mémoire. Le navigateur pourrait fermer cette page.
+Il y a trop peu de mémoire pour ce modèle.
+Un modèle plus petit a été choisi à cause de la mémoire.
+Le plus petit modèle a été choisi, car il s'agit d'un téléphone ou d'une tablette.
+Lent : un grand modèle sur le processeur.
+Ce navigateur ne garde aucun fichier pour cette page, comme dans une fenêtre privée. Le modèle disparaît quand vous la fermez.
+Le navigateur a peut-être trop peu d'espace libre pour garder ce modèle.
+Cette copie de la page n'a pas de modèles.
+Ce navigateur est trop ancien pour exécuter un modèle. Mettez-le à jour, ou utilisez Langrad sur un ordinateur.
+La connexion s'est terminée. Ce qui est ici est conservé ; continuez quand elle sera rétablie.
+Arrêté. Ce qui est ici est conservé.
+Le téléchargement s'est terminé trop tôt. Ce qui est ici est conservé ; continuez pour obtenir le reste.
+Le fichier téléchargé ne correspond pas à l'original. Il a été effacé ; téléchargez-le de nouveau.
+Le serveur n'a pas envoyé le fichier.
+Il n'y a plus d'espace libre pour cette page. Effacez un autre modèle ou libérez de l'espace.
+Un autre onglet télécharge ce modèle.
+Le navigateur a effacé le modèle. Téléchargez-le de nouveau.
+La mémoire est épuisée. Fermez d'autres onglets, ou choisissez un modèle plus petit.
+La carte graphique s'est arrêtée, le processeur continue donc.
+La question n'a pas pu recevoir de réponse.
+Le travail se fait dans ce navigateur. Rien de ce que vous écrivez n'en sort.
+Examen de ce que ce navigateur peut faire
+Écriture
+Prêt
+Autre modèle ou appareil
+Essayer un petit modèle ici
+Aucun modèle ne convient bien à cet appareil
+Il est téléchargé une seule fois, puis fonctionne dans ce navigateur, même sans internet. Il est petit, vérifiez donc ce qu'il dit.
+Source
+Licence : {name}
+Texte de la licence
+Télécharger, {size}
+Continuer le téléchargement
+{got} sur {all}
+Vous pouvez aussi installer Langrad sur un ordinateur et l'utiliser depuis ce navigateur en associant les deux.
+Associer un ordinateur
+Comment l'installer
+L'essai ne fait pas partie de cette copie de Langrad.
+Non autorisé
+Changez ce qui est autorisé, ou faites-le autrement.
+Pas de connexion
+Cette page est trop ancienne
+Ouvrez de nouveau Langrad. Votre travail est conservé.
+Réessayez dans {n} secondes.
+Le navigateur n'a pas enregistré le fichier.
+La connexion à votre ordinateur s'est terminée avant que la réponse soit complète.
+Le travail se fait sur cet ordinateur.
+Le travail se fait dans ce navigateur.
+Le travail se fait sur votre ordinateur {name}. Cette page ne fait que l'afficher.
+Non connecté à un ordinateur. Aucun travail ne se fait ici.
+Pages
+Afficher les pages
+Accueil
+Salle des assistants
+Catalogue
+Console de développement
+Réglages
+Accessible depuis ailleurs
+Activé, non connecté
+Inaccessible depuis ailleurs
+Désactiver
+Vérifier à nouveau
+Utiliser ce relais
+Sur l'autre appareil, ouvrez la page de Langrad, choisissez Utiliser depuis ailleurs et saisissez le code. Votre travail reste sur cet ordinateur. Un relais transporte des messages scellés qu'il ne peut pas lire.
+Réparation
+Réponse dans une discussion
+Terminé
+En cours sur votre ordinateur
+Les lignes plus anciennes ne sont plus conservées.
+Afficher la progression
+Travail depuis ailleurs
+Langrad {version} sur votre ordinateur
+Rien n'a été lancé depuis un autre appareil.
+Tout arrêter
+Tout arrêter ? Langrad se ferme aussi sur l'ordinateur. Le travail ne peut être autorisé à nouveau que là-bas.
+La connexion à votre ordinateur est terminée. Le travail lancé y continue ; regardez sous « État ».
+Très petit et se trompe souvent.
