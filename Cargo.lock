@@ -4389,6 +4389,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "teach"
+version = "0.7.1"
+dependencies = [
+ "anyhow",
+ "engine",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "tendril"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

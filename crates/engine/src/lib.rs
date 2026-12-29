@@ -19,9 +19,9 @@ pub mod model;
 pub mod quant;
 pub mod sample;
 pub mod store;
+pub mod tail;
 pub mod tensors;
 pub mod tokenizer;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod train;
 
 pub use chat::{Answer, Chat, Device, Turn};
