@@ -1,0 +1,21 @@
+[package]
+name = "vault"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+aes-gcm = { version = "0.10", features = ["stream"] }
+anyhow.workspace = true
+getrandom = "0.3"
+hex = "0.4"
+hkdf = "0.12"
+learn = { path = "../learn" }
+pbkdf2 = "0.12"
+rusqlite = { version = "0.37", features = ["backup", "bundled", "serialize"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+unicode-normalization = "0.1"
+zeroize = "1"

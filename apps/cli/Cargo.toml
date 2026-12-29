@@ -18,6 +18,11 @@ sandbox = { path = "../../crates/sandbox" }
 eval = { path = "../../crates/eval" }
 engine = { path = "../../crates/engine" }
 policy = { path = "../../crates/policy" }
+automate = { path = "../../crates/automate" }
+gateway = { path = "../../crates/gateway" }
+vault = { path = "../../crates/vault" }
+office = { path = "../../crates/office" }
 learn = { path = "../../crates/learn" }
 tiny_http = "0.12"
+zeroize = "1"
 ureq = "3"

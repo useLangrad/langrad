@@ -1,0 +1,22 @@
+[package]
+name = "gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+learn = { path = "../learn" }
+policy = { path = "../policy" }
+getrandom = "0.3"
+rusqlite = { version = "0.37", features = ["bundled"] }
+tiny_http = "0.12"
+
+# Also the program that this test talks to over stdin and stdout.
+[[test]]
+name = "mcp"
+harness = false

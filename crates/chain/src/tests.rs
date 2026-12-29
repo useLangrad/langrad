@@ -38,7 +38,7 @@ impl Node for Pretend {
             Ask::Code(_) => json!(self.code),
             Ask::Slot(..) => json!("0x0"),
             Ask::Read(_, data) if **data == topic("decimals()")[..10] => json!("0x6"),
-            Ask::Read(..) => json!(format!("0x{:0<64}", "55534443")), // USDC
+            Ask::Read(..) | Ask::ReadAt(..) => json!(format!("0x{:0<64}", "55534443")), // USDC
             Ask::Logs {
                 from,
                 to,

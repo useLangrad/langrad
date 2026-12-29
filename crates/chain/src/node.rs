@@ -65,6 +65,8 @@ pub enum Ask<'a> {
     Slot(&'a str, &'a str),
     /// Run a reading function of a contract, such as the symbol of a token
     Read(&'a str, &'a str),
+    /// The same as it was at a block, given in hexadecimal
+    ReadAt(&'a str, &'a str, &'a str),
     Logs {
         from: u64,
         to: u64,
@@ -83,6 +85,7 @@ impl Ask<'_> {
             Self::Code(a) => ("eth_getCode", json!([a, "latest"])),
             Self::Slot(a, slot) => ("eth_getStorageAt", json!([a, slot, "latest"])),
             Self::Read(to, data) => ("eth_call", json!([{"to": to, "data": data}, "latest"])),
+            Self::ReadAt(to, data, at) => ("eth_call", json!([{"to": to, "data": data}, at])),
             Self::Logs {
                 from,
                 to,
@@ -201,6 +204,7 @@ mod tests {
             Ask::Code("a"),
             Ask::Slot("a", "b"),
             Ask::Read("a", "b"),
+            Ask::ReadAt("a", "b", "0x1"),
             Ask::Logs {
                 from: 1,
                 to: 2,
