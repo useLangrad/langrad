@@ -1,6 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { answer } from "./answer.js";
 import { Counter } from "./limits.js";
+import { source } from "./market.js";
+
+const prices = source((...all) => fetch(...all));
 
 /// One for the whole site, so that all visitors share one limit.
 export class Budget extends DurableObject {
@@ -17,5 +20,5 @@ export class Budget extends DurableObject {
 }
 
 export default {
-  fetch: (request, env, ctx) => answer(request, env.AI, ctx.exports.Budget.getByName("all")),
+  fetch: (request, env, ctx) => answer(request, env.AI, ctx.exports.Budget.getByName("all"), prices),
 };

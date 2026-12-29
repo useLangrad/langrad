@@ -1,4 +1,5 @@
-// Answers for langrad.com/try, from Qwen on a server of Cloudflare.
+// Answers for langrad.com/try, from an open model on a server of Cloudflare,
+// with live prices for questions about the crypto market.
 // Send it from this folder with: npm ci && cf deploy
 import { bindings, defineConfig, exports, triggers } from "cf/config";
 import * as entrypoint from "./src/index.js" with { type: "cf-worker" };
