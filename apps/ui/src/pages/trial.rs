@@ -1,4 +1,4 @@
-//! Shows the page of `apps/web`, which runs a small model in this browser. It
+//! Shows the page of `apps/trial`, which runs a small model in this browser. It
 //! stays a page of its own inside this one, because its rule for the browser is
 //! stricter: what is written there cannot be sent anywhere, not even to the
 //! program that this page talks to.
@@ -15,7 +15,7 @@ use serde::Deserialize;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
 
-/// Every text of `apps/web/page/page.js`, which has no translations itself.
+/// Every text of `apps/trial/page/page.js`, which has no translations itself.
 const TEXTS: &[&str] = &[
     mark("The graphics card works, so it is used."),
     mark("This browser does not offer the graphics card to pages, so the processor is used."),
@@ -184,9 +184,8 @@ mod tests {
     use std::collections::BTreeSet;
 
     #[test]
-    #[ignore = "the new page for the trial is not finished; apps/web is still the older one"]
     fn the_inner_page_gets_a_translation_of_each_of_its_texts() {
-        let code = include_str!("../../../web/page/page.js");
+        let code = include_str!("../../../trial/page/page.js");
         let used: BTreeSet<&str> = code
             .split("t(\"")
             .skip(1)
