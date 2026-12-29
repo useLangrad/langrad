@@ -7,6 +7,19 @@ import { MODELS } from "./models.js";
 const MODEL = MODELS[decodeURIComponent(location.search.slice(1))];
 const FOLDER = MODEL.folder;
 const BASE = new URL(`../models/${FOLDER}/`, import.meta.url);
+// Several ways to the same files. From some networks one connection in three to
+// the website hardly moves, and a browser keeps using the one it has. Each of
+// these is a connection of its own: also the third, as browsers do not mix
+// requests with and without cookies. What the files must be is always asked
+// from BASE, so another way can only be faster or slower, never change them.
+const WAYS = [
+  [BASE, "same-origin"],
+  [new URL(`https://langrad-models.accuard.workers.dev/models/${FOLDER}/`), "omit"],
+  [BASE, "omit"],
+];
+let way = 0;
+const SLOW = 150e3; // bytes a second; below this the other way is tried
+const LOOK = 6000; // milliseconds before judging
 const AT_ONCE = 4;
 const CONTEXT = 2048;
 const say = (m) => postMessage(m);
@@ -63,10 +76,14 @@ async function look() {
 const hex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 async function part(dir, p, signal, more) {
-  for (let tries = 0; ; tries++) {
+  for (let tries = 0, slow = 0; ; tries++) {
     let read = 0;
+    const mine = way;
+    const turn = new AbortController(); // gives up on this way, not on the download
+    // After trying all ways twice the network itself is slow, and we wait.
+    const watch = slow < 2 * WAYS.length && setTimeout(() => { if (read < Math.min(p.size, SLOW * LOOK / 1000)) turn.abort(); }, LOOK);
     try {
-      const reply = await fetch(new URL(p.path, BASE), { signal, cache: "no-store" });
+      const reply = await fetch(new URL(p.path, WAYS[mine][0]), { signal: AbortSignal.any([signal, turn.signal]), cache: "no-store", credentials: WAYS[mine][1] });
       if (!reply.ok) throw new Error(`the server answered ${reply.status}`);
       const bytes = new Uint8Array(p.size);
       for (const reader = reply.body.getReader(); ;) {
@@ -88,8 +105,13 @@ async function part(dir, p, signal, more) {
       return;
     } catch (e) {
       more(-read);
-      if (signal.aborted || e.name === "QuotaExceededError" || tries === 4) throw e;
+      if (signal.aborted || e.name === "QuotaExceededError") throw e;
+      if (way === mine) way = (mine + 1) % WAYS.length;
+      if (turn.signal.aborted) { slow++; tries--; continue; }
+      if (tries === 4) throw e;
       await new Promise((go) => setTimeout(go, 1000 * 2 ** tries));
+    } finally {
+      clearTimeout(watch);
     }
   }
 }
