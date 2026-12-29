@@ -8,6 +8,7 @@ mod conditions;
 mod corrections;
 mod exam;
 mod halt;
+mod media;
 mod mind;
 mod night;
 mod office;
@@ -140,6 +141,12 @@ enum Cmd {
     App(app::AppArgs),
     /// Hold a conversation. Works offline and is saved on this computer only.
     Chat(chatting::ChatArgs),
+    /// Turn speech in a sound file into text. Works offline.
+    Hear(media::HearArgs),
+    /// Read a text aloud. Works offline.
+    Say(media::SayArgs),
+    /// Make a picture from a description, or change one. Works offline.
+    Draw(media::DrawArgs),
     /// Search, show, export or erase saved chats
     Chats {
         #[command(subcommand)]
@@ -332,6 +339,9 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Ask { .. }
             | Cmd::App(_)
             | Cmd::Chat(_)
+            | Cmd::Hear(_)
+            | Cmd::Say(_)
+            | Cmd::Draw(_)
             | Cmd::Run(_)
             | Cmd::Eval { .. }
             | Cmd::Train(_)
@@ -539,6 +549,9 @@ fn run(cli: Cli) -> Result<()> {
             ensure!(!cli.json, "chat has no JSON output; use `ask --json`");
             chatting::chat(&home, &store, &args)
         }
+        Cmd::Hear(args) => media::hear(&home, &store, &args, cli.json),
+        Cmd::Say(args) => media::say(&home, &store, &args, cli.json),
+        Cmd::Draw(args) => media::draw(&store, &args, cli.json),
         Cmd::Chats { command } => chatting::history(&home, command, cli.json),
         Cmd::Memory { command } => chatting::memory(&home, command, cli.json),
         Cmd::Run(args) => coding::run(&home, &store, &args, cli.json),
@@ -569,11 +582,14 @@ fn run(cli: Cli) -> Result<()> {
 /// Uses the network, and only when asked to install. The only other place that
 /// does is the crate `chain`, for addresses the user asked to watch.
 fn download(m: &Manifest, f: &ManifestFile) -> Result<Box<dyn Read>> {
-    ensure!(
-        m.source.starts_with("https://"),
-        "model source must use https"
-    );
-    let url = format!("{}/{}/{}", m.source, m.revision, f.path);
+    let url = match &f.from {
+        Some(full) if full.contains("://") => full.clone(),
+        other => {
+            let path = other.as_ref().unwrap_or(&f.path);
+            format!("{}/{}/{path}", m.source, m.revision)
+        }
+    };
+    ensure!(url.starts_with("https://"), "model source must use https");
     let body = ureq::get(&url)
         .call()
         .with_context(|| url.clone())?
