@@ -9,7 +9,7 @@ publish.workspace = true
 anyhow.workspace = true
 getrandom = "0.3"
 hex = "0.4"
-hmac = "0.12"
+hmac = "0.13"
 jiff = { version = "0.2", default-features = false, features = ["std", "tzdb-bundle-always"] }
 learn = { path = "../learn" }
 policy = { path = "../policy" }
