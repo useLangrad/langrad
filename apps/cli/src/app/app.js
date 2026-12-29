@@ -1259,6 +1259,21 @@ function ownModel() {
 const tested = (x, who) => said(who === "creator"
   ? t("Its creator measured: {after} of {total} general questions right, {before} before it was trained.", x)
   : t("A reviewer measured: {after} of {total} general questions right, {before} before it was trained.", x));
+// The same questions, before and after the training
+const bars = (x) => el("div", { className: "bars", ariaHidden: "true" }, ...[[x.before, ""], [x.after, "now"]].map(([n, now]) => {
+  const line = el("i", { className: now }, el("b"));
+  line.firstChild.style.width = (100 * n) / x.total + "%";
+  return line;
+}));
+// A card with the living picture that belongs to this worker
+function goods(id, tag, price) {
+  const [, by, name] = /^(?:(.*)\/)?(.*?)(?:@.*)?$/.exec(id);
+  return el("article", { className: "good", ariaLabel: id }, el("div", { className: "cover" }, living(by + "/" + name),
+    el("div", { className: "top" }, el("span", { className: "chip", textContent: tag || "" }), ...(price ? [el("span", { className: "chip price", textContent: price })] : [])),
+    el("div", {}, el("h3", { dir: "auto", textContent: name }), el("p", { dir: "ltr", textContent: id }))));
+}
+const shelf = (cards) => el("div", { className: "shelf" }, ...cards);
+let part = "find"; // which part of the market is open
 const day = (seconds) => new Date(seconds * 1000).toLocaleDateString(language, { dateStyle: "medium" });
 const money = (millionths) => number(millionths / 1e6, 2);
 
@@ -1274,7 +1289,7 @@ async function showMarket() {
 async function drawMarket() {
   const status = await get("market-status");
   if (place !== "market") return;
-  const intro = el("div", { className: "intro" }, el("h2", { textContent: t("Market") }),
+  const intro = el("div", { className: "intro" }, living("Langrad market", "wave"), el("h2", { textContent: t("Market") }),
     el("p", { textContent: t("Find workers that others trained, or hand in one of yours. A reviewer tests each one first. That is no promise that it is good or safe for your work.") }));
   const at = el("input", { dir: "ltr", type: "url", required: true, placeholder: "https://", value: status.site });
   const told = el("div", { role: "alert" });
@@ -1284,7 +1299,7 @@ async function drawMarket() {
     told.replaceChildren();
     try { await get("market-use", { site: at.value }); await drawMarket(); } catch (err) { told.replaceChildren(wrong(err.message)); }
   };
-  const rest = el("div");
+  const rest = el("div", { className: "market" });
   $("talk").replaceChildren(intro, choose, rest);
   if (!status.site) return;
   const redraw = async () => { if (place === "market") await drawMarket(); };
@@ -1300,20 +1315,33 @@ async function drawMarket() {
     found.replaceChildren(glass());
     try {
       const all = await get("market-search", { words: words.value.trim() });
-      found.replaceChildren(...(all.length ? all.map((w) => offerCard(w, status.connected)) : [said(t("Nothing found."))]));
+      found.replaceChildren(all.length ? shelf(all.map((w) => offerCard(w, status.connected))) : said(t("Nothing found.")));
     } catch (err) { found.replaceChildren(wrong(err.message)); }
   };
-  rest.append(el("form", { className: "job", onsubmit: (e) => { e.preventDefault(); look(); } }, ...field("market-words", t("Look for workers"), words), el("button", { textContent: t("Look") })), found);
+  const find = el("section", {}, el("form", { className: "job find", onsubmit: (e) => { e.preventDefault(); look(); } }, ...field("market-words", t("Look for workers"), words), el("button", { textContent: t("Look") })), found);
   look();
-  if (!status.connected) return;
+  if (!status.connected) return void rest.append(find);
   const own = el("div");
-  own.append(glass());
+  own.append(find, glass());
   rest.append(own);
   try {
     const [me, workers] = await Promise.all([get("market-me"), get("workers")]);
     if (place !== "market") return;
-    own.replaceChildren(...myMarket(me, workers, redraw));
-  } catch (err) { own.replaceChildren(wrong(err.message)); }
+    own.replaceChildren(...sections([["find", t("Look for workers"), find], ...myMarket(me, workers, redraw)]));
+  } catch (err) { own.replaceChildren(find, wrong(err.message)); }
+}
+
+// One part at a time, chosen by the buttons above them
+function sections(all) {
+  if (!all.some(([id]) => id === part)) part = "find";
+  const buttons = all.map(([id, name, body]) => {
+    const b = el("button", { type: "button", className: "quiet", textContent: name });
+    b.onclick = () => { part = id; show(); };
+    return [id, b, body];
+  });
+  const show = () => { for (const [id, b, body] of buttons) { b.setAttribute("aria-pressed", id === part); body.hidden = id !== part; } };
+  show();
+  return [el("div", { className: "parts", role: "group", ariaLabel: t("Market") }, ...buttons.map(([, b]) => b)), ...buttons.map(([, , body]) => body)];
 }
 
 // The person allows it on the market's page; this one asks until then.
@@ -1348,40 +1376,45 @@ function getButton(id, version, before) {
 
 function offerCard(w, connected) {
   const offers = w.offers || [], free = offers.some((o) => o.price === 0 && o.kind !== "api"), paid = offers.find((o) => o.price > 0);
-  const card = el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), el("p", { dir: "auto", textContent: w.about }));
+  const whole = goods(w.id, w.base && w.base.name, free ? t("Free") : paid && "$" + money(paid.price)), card = el("div", { className: "body" }, el("p", { dir: "auto", textContent: w.about }));
+  whole.append(card);
+  if (w.checked || w.tests) card.append(bars(w.checked || w.tests));
   if (w.base) card.append(said(t("Trained on {name}", { name: `${w.base.name} (${w.base.license}, ${amount(w.base.bytes)})` })));
   if (w.tests) card.append(tested(w.tests, "creator"));
   if (w.checked) card.append(tested(w.checked, "reviewer"));
   card.append(el("details", {}, el("summary", { textContent: t("What others may do with it") }), el("p", { dir: "auto", textContent: w.terms })));
-  if (free) card.append(said(t("Free")));
-  else if (paid) card.append(said(t("Costs ${price}. Buy it on the market's page, then add it here.", { price: money(paid.price) })));
-  if (!connected || !free) return card;
+  if (!free && paid) card.append(said(t("Costs ${price}. Buy it on the market's page, then add it here.", { price: money(paid.price) })));
+  if (!connected || !free) return whole;
   const before = el("div");
   card.append(...getButton(w.id, w.version, before), before);
   get("market-needs", { version: w.version }).then(({ missing: m }) => {
     if (m) before.append(said(t("The model {name} is downloaded first: {size}, licence {license}.", { name: m.name, size: amount(m.bytes), license: m.license })));
   }).catch((err) => before.append(wrong(err.message)));
-  return card;
+  return whole;
 }
 
 function myMarket(me, workers, redraw) {
   const parts = [];
-  if (me.licences.length) parts.push(el("h2", { textContent: t("Your licences") }), ...me.licences.map((l) => {
+  const states = { review: t("Waiting for a review"), active: t("On the market"), refused: t("Refused"), withdrawn: t("Taken off the market"), blocked: t("Blocked") };
+  if (me.licences.length) parts.push(["licences", t("Your licences"), el("section", {}, shelf(me.licences.map((l) => {
     const ended = l.until && l.until * 1000 < Date.now(), blocked = l.state === "blocked";
-    const card = el("article", { className: "change", ariaLabel: l.worker }, el("h3", { dir: "auto", textContent: l.worker }));
+    const whole = goods(l.worker, blocked ? t("Blocked") : ended ? t("Ended") : l.until ? t("Until {date}", { date: day(l.until) }) : ""), card = el("div", { className: "body" });
     if (blocked) card.append(said(t("Blocked, because it is not safe"), true));
-    else if (ended) card.append(said(t("Ended")));
-    else if (l.until) card.append(said(t("Until {date}", { date: day(l.until) })));
-    if (blocked || ended || l.kind === "api") return card;
-    const before = el("div");
-    card.append(...getButton(l.worker, l.version, before), before);
-    return card;
-  }));
-  parts.push(el("h2", { textContent: t("Hand in a worker") }), handIn(workers.filter((w) => w.using), redraw));
-  const states = { review: t("Waiting for a review"), active: t("On the market"), rejected: t("Refused"), withdrawn: t("Taken off the market"), blocked: t("Blocked") };
-  if (me.work.length) parts.push(el("h2", { textContent: t("Your work") }), said(t("Earned: ${paid} paid out, ${ready} ready, ${waiting} waiting.", { paid: money(me.earned.paid), ready: money(me.earned.ready), waiting: money(me.earned.waiting) })),
-    ...me.work.map((w) => el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), said([states[w.state] || w.state, w.note].filter(Boolean).join(" · ")))));
-  if (me.queue.length) parts.push(el("h2", { textContent: t("Waiting for your test") }), ...me.queue.map(queueCard));
+    if (!blocked && !ended && l.kind !== "api") {
+      const before = el("div");
+      card.append(...getButton(l.worker, l.version, before), before);
+    }
+    if (card.firstChild) whole.append(card);
+    return whole;
+  })))]);
+  parts.push(["sell", t("Hand in a worker"), el("section", {}, handIn(workers.filter((w) => w.using), redraw))]);
+  if (me.work.length) parts.push(["work", t("Your work"), el("section", {}, said(t("Earned: ${paid} paid out, ${ready} ready, ${waiting} waiting.", { paid: money(me.earned.paid), ready: money(me.earned.ready), waiting: money(me.earned.waiting) })),
+    shelf(me.work.map((w) => {
+      const whole = goods(w.id, states[w.state] || w.state);
+      if (w.note) whole.append(el("div", { className: "body" }, said(w.note)));
+      return whole;
+    })))]);
+  if (me.queue.length) parts.push(["queue", t("Waiting for your test"), el("section", {}, shelf(me.queue.map(queueCard)))]);
   return parts;
 }
 
@@ -1400,7 +1433,7 @@ function handIn(workers, redraw) {
     ...longWork(t("Test it and show me everything"), "market-look", () => form.reportValidity() && { worker: worker.value, name: name.value, about: about.value, terms: terms.value, price: price.value, days: Number(days.value) || null, commercial: paid.checked },
       ({ ready: r, approval }) => {
         const back = () => { sure.replaceChildren(); form.hidden = false; form.querySelector("button").focus(); };
-        const go = action(t("Hand it in"), "market-publish", { approval }, async () => { await redraw(); say(t("Handed in. Others can get it after a review.")); }, { quiet: false });
+        const go = action(t("Hand it in"), "market-publish", { approval }, async () => { part = "work"; await redraw(); say(t("Handed in. Others can get it after a review.")); }, { quiet: false });
         const card = el("article", { className: "change", ariaLabel: r.wanted.name }, el("h3", { textContent: `${r.wanted.worker} → ${r.wanted.name}` }), said(r.site), ...(r.note ? [said(r.note, true)] : []), tested(r.tests, "creator"),
           said(t("You must be allowed to sell work based on {name}, licence {license}.", { name: r.base.name, license: r.base.license }), true),
           said(t("Everybody who gets this worker can bring out what it learned. Read all of it."), true),
@@ -1420,14 +1453,15 @@ function handIn(workers, redraw) {
 
 function queueCard(w) {
   const ask = el("input", { dir: "auto", maxLength: 1000 }), told = el("div", { role: "status" });
-  const card = el("article", { className: "change", ariaLabel: w.id }, el("h3", { dir: "auto", textContent: w.id }), el("p", { dir: "auto", textContent: w.about }));
+  const whole = goods(w.id, w.base && w.base.name), card = el("div", { className: "body" }, el("p", { dir: "auto", textContent: w.about }));
+  whole.append(card);
   if (w.tests) card.append(tested(w.tests, "creator"));
   card.append(el("div", { className: "job" }, ...field("ask-" + w.version, t("Ask it this too, with and without what it learned"), ask)),
     ...longWork(t("Test it"), "market-check", () => ({ version: w.version, ask: ask.value }), (r) => {
-      told.replaceChildren(tested(r.tests, "reviewer"), ...r.answers.flatMap((a) => [said(t("Without: {text}", { text: a.without })), said(t("With: {text}", { text: a.with }))]),
+      told.replaceChildren(bars(r.tests), tested(r.tests, "reviewer"), ...r.answers.flatMap((a) => [said(t("Without: {text}", { text: a.without })), said(t("With: {text}", { text: a.with }))]),
         said(t("Allow or refuse it on the market's page."), true));
     }, { about: w.id }), told);
-  return card;
+  return whole;
 }
 
 // ---- public addresses on the chain

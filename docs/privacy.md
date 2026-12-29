@@ -61,8 +61,9 @@ Erasing a correction does not remove what a finished version learned from it. La
 
 | When | Who | What they get |
 |---|---|---|
-| You download a model | The site named in the model list | The files you ask for and your internet address |
+| You download a model, or add one from Hugging Face | The site named in the model list, or Hugging Face | The files you ask for and your internet address |
 | You share a worker, or talk to a shared one | Public relays, or relays you choose | Public keys, times, sizes and internet addresses, not the words. In the public list also its name and first words. Whoever shares a worker can read what visitors ask |
+| You use a market for workers | The market you chose | What you look for, your account there, the system of this computer and your internet address. When you hand in a worker: its trained file, your texts, the test result and which model it is based on, not your corrections. The file can repeat what it learned |
 | You look into a token, or use the public registry | The chain service of Robinhood Chain | The addresses you ask about and your internet address. An entry in the registry is public for ever |
 | You launch a coin | Pons | The details of the coin, its picture, your Pons key and your internet address |
 | An address is watched | The chain service, by default the public service of Robinhood Chain | The watched addresses and your internet address |

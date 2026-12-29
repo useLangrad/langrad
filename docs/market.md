@@ -1,0 +1,83 @@
+# From your own model to the market
+
+Bring a model, teach it by correcting it, let a reviewer test it, and let others use it.
+
+**No market is open yet.** The program for one is finished as a test version and was tried on one computer, with test wallets and no money. Until somebody runs a market and gives you its address, steps 1 and 2 work and the rest has nothing to connect to.
+
+## 1. Bring your own model
+
+```
+langrad models add Qwen/Qwen3-0.6B              # a public model on Hugging Face
+langrad models add ~/my-model --license MIT     # a folder on this computer
+```
+
+It needs `config.json`, `tokenizer.json` and the weights as safetensors, whole or in parts. Models of the types qwen2, qwen3 and llama run here. Langrad pins every file by its digest, tries the model once, and removes it again if it does not run. In the window this is at the end of the page *Models*.
+
+Do you want to hand in a worker later? Then its model must be on Hugging Face, because a buyer needs the same one. What you teach is a small file beside the model; the model itself is not sold.
+
+## 2. Teach it
+
+```
+langrad worker create dev --model qwen3-0.6b
+langrad ask "…" --worker dev
+langrad correct --answer "…" --why "…"
+langrad corrections approve 1 --allow-training
+langrad teach dev
+langrad keep dev 1
+```
+
+Read what `teach` says before you keep a version: it can also make other answers worse, above all with very small models and few corrections.
+
+## 3. Connect to a market
+
+```
+langrad market use https://market.example.org
+langrad market connect
+```
+
+A page opens where you sign in with your wallet. Allow the computer there if both show the same code. Langrad never sees the wallet. The connection can hand in workers and fetch yours; it cannot spend credits, review for others or take out money. End it with `langrad market disconnect` or on the page of the market.
+
+## 4. Hand it in
+
+```
+langrad market publish dev --name rust-helper --about "…" --terms "…" --price 4.50 --days 30
+```
+
+Choose your name as a creator on the page of the market first. Langrad then tests the worker with 100 general questions, with and without what it learned, which can take some minutes. Then it shows you **every correction the worker learned from**, because anybody who gets the worker can bring those out. Only after your yes are the trained file, your texts, the test result and the name and digests of the model sent. The corrections are not sent.
+
+It refuses to hand in
+
+- a worker whose corrections hold something that looks like a password or a key
+- a worker with an uncensored model or one for adults
+- a worker that you got from the market
+- a worker whose model others cannot get
+
+## 5. Test and review
+
+A reviewer cannot let a version through before testing it on their own computer:
+
+```
+langrad market check 12 --ask "How do I return a bike?"
+```
+
+This fetches the file, measures the same 100 questions again and sends that result to the market. Others see both results. Nobody reviews their own work.
+
+## 6. Use one
+
+```
+langrad market search rust
+langrad market get mira/rust-helper
+langrad ask "…" --worker rust-helper
+```
+
+`get` installs the model it needs, checks the file against its digest and adds it to your workers. It takes free ones by itself. One that costs money you buy on the page of the market, then `get` fetches it. When its licence ends or the market blocks it, Langrad stops using that version; it learns of this when you open the market or run `langrad market mine`. This is a reminder for honest people, not a lock.
+
+## 7. What it earns
+
+`langrad market mine` and the page *Market* show your work, its state and what it earned. Payouts are done by the operator of the market after a waiting time.
+
+## What is not there
+
+- A public market. Paid workers also need its credits, for which there is no token yet, and its contracts have not been checked by independent auditors.
+- A promise. 100 general questions show whether a worker was damaged, not whether it is good at its task or free of bad advice.
+- Selling a whole model, or a worker on a model that only you have.

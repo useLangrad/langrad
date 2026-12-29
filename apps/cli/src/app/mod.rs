@@ -385,6 +385,19 @@ fn choose_folder() -> Result<Option<String>> {
     Ok((out.status.success() && !path.is_empty()).then_some(path))
 }
 
+/// The pictures of the website, for the first page and the market
+fn picture(path: &str) -> Option<&'static [u8]> {
+    Some(match path {
+        "/person.webp" => include_bytes!("../../../../site/img/person.webp"),
+        "/wave.webp" => include_bytes!("../../../../site/img/wave.webp"),
+        "/hand.webp" => include_bytes!("../../../../site/img/hand.webp"),
+        "/walk.webp" => include_bytes!("../../../../site/img/walk.webp"),
+        "/work.webp" => include_bytes!("../../../../site/img/work.webp"),
+        "/two.webp" => include_bytes!("../../../../site/img/two.webp"),
+        _ => return None,
+    })
+}
+
 impl App {
     fn serve(&self, mut request: Request) {
         let value = |name: &'static str| {
@@ -404,6 +417,8 @@ impl App {
             (Method::Get, "/app.css") => Ok(page("text/css", include_str!("app.css"))),
             (Method::Get, "/loading.css") => Ok(page("text/css", include_str!("loading.css"))),
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
+            // The same file as in the website of the market
+            (Method::Get, "/glass.js") => Ok(page("text/javascript", include_str!("glass.js"))),
             (Method::Get, "/recorder.js") => {
                 Ok(page("text/javascript", include_str!("recorder.js")))
             }
@@ -417,14 +432,9 @@ impl App {
                 "font/woff2",
                 include_bytes!("../../../../site/fonts/geist-mono-latin-wght-normal.woff2"),
             )),
-            (Method::Get, "/person.webp") => Ok(page(
-                "image/webp",
-                include_bytes!("../../../../site/img/person.webp"),
-            )),
-            (Method::Get, "/wave.webp") => Ok(page(
-                "image/webp",
-                include_bytes!("../../../../site/img/wave.webp"),
-            )),
+            (Method::Get, p) if picture(p).is_some() => {
+                Ok(page("image/webp", picture(p).expect("just found")))
+            }
             (Method::Get, p) if pages::find(p).is_some() => {
                 let f = pages::find(p).expect("just found");
                 Ok(page_with(f.policy, f.kind, f.data))
