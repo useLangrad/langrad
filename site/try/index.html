@@ -8,13 +8,12 @@
 <meta name="description" content="Chat with an open AI model in your browser: on our server at once, or on your own device after one download.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <svg width="0" height="0" class="defs" aria-hidden="true">
   <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
-  <symbol id="i-teach" viewBox="0 0 20 20"><path d="m10 3 1.700 5.300L17 10l-5.300 1.700L10 17l-1.700-5.300L3 10l5.300-1.700z"/></symbol>
-  <symbol id="i-share" viewBox="0 0 20 20"><circle cx="5" cy="10" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="15" cy="15" r="2"/><path d="m6.800 9.100 6.400-3.200M6.800 10.900l6.400 3.200"/></symbol>
   <symbol id="i-get" viewBox="0 0 20 20"><path d="M10 3v9m-4-3.500 4 4 4-4M4 16h12"/></symbol>
   <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h9"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
@@ -25,11 +24,9 @@
   <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.500 10.500 3.500 3.500 7.500-8"/></symbol>
 </svg>
 <button id="skip" class="sr">Go to the conversation</button>
+<nav class="site" aria-label="Main"><a class="logo" href="/" aria-label="Langrad, home"><img src="icon.svg" alt="">Langrad</a><a href="/">Home</a><a href="/try/" aria-current="page">Try it</a><a href="/teach/">Teach an AI</a><a href="/talk/">Shared AIs</a><a class="load" href="/#download">Download</a></nav>
 <aside id="side" aria-label="Chats">
-  <a class="brand" href="../"><img src="icon.svg" alt="">Langrad</a>
   <button id="new" class="wide"><svg aria-hidden="true"><use href="#i-plus"/></svg>New chat</button>
-  <a class="wide" href="../teach/"><svg aria-hidden="true"><use href="#i-teach"/></svg>Teach an AI</a>
-  <a class="wide" href="../talk/"><svg aria-hidden="true"><use href="#i-share"/></svg>Shared AIs</a>
   <h2 id="saved">Chats</h2>
   <nav id="chats" aria-labelledby="saved"></nav>
   <a id="app" href="../#download"><strong>Get the app</strong><span>It works on your files, learns from corrections, and needs no internet.</span><svg aria-hidden="true"><use href="#i-get"/></svg></a>
