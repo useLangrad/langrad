@@ -1,5 +1,6 @@
 @font-face { font-family: Geist; src: url(text.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url(code.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+.site { grid-column: 1 / -1; }
 /* The same colours, sizes and glass as the window of the app. */
 :root {
   color-scheme: dark;
@@ -12,7 +13,7 @@
 [hidden] { display: none !important; }
 ::selection { background: #fff; color: #000; }
 html, body { height: 100%; margin: 0; }
-body { display: flex; height: 100dvh; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+body { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr); height: 100dvh; background: var(--page); color: var(--ink); font: 1rem/1.6 var(--text); -webkit-font-smoothing: antialiased; }
 button, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 button:active { transform: scale(.98); }
@@ -24,8 +25,6 @@ svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; s
 #skip:focus { position: fixed; inset: 8px auto auto 8px; z-index: 9; background: #fff; color: #000; border-radius: 99px; padding: 8px 18px; }
 
 #side { width: 16.75rem; max-width: 85vw; flex: none; overflow-y: auto; background: var(--side); border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; padding: 18px 12px 14px; }
-.brand { display: flex; align-items: center; gap: 10px; padding: 0 4px 14px; font-weight: 600; font-size: 1.1875rem; letter-spacing: -.035em; text-decoration: none; }
-.brand img { width: 28px; height: 28px; }
 .wide { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 10px; border-radius: 10px; font-size: .90625rem; font-weight: 450; text-align: start; text-decoration: none; color: var(--soft); transition: background .2s, color .2s; }
 .wide:hover { background: var(--mine); color: var(--ink); }
 #new { margin-bottom: 8px; padding: 10px 14px; border-radius: 14px; background: #fff; color: #000; font-weight: 500; box-shadow: var(--lift); }
@@ -118,6 +117,7 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.400rem); font-weight: 500; line-height: 1.0
 #foot { color: var(--soft); font-size: .78125rem; line-height: 1.5; margin: 9px auto 0; text-align: center; text-wrap: balance; }
 
 @media (max-width: 47.500em) {
+  main { grid-column: 1 / -1; }
   #side { position: fixed; inset: 0 auto 0 0; z-index: 5; transform: translateX(-100%); visibility: hidden; transition: transform .35s var(--out), visibility .35s; }
   #side.show { transform: none; visibility: visible; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .6); }
   .icon { display: block; } .icon svg { display: block; width: 20px; height: 20px; }
