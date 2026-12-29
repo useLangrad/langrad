@@ -23,6 +23,10 @@ pub struct Manifest {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct ManifestFile {
     pub path: String,
+    /// Where the source keeps it, if that is not `path`: a path there, or a
+    /// whole address
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<String>,
     pub size: u64,
     pub sha256: String,
 }
@@ -153,6 +157,7 @@ impl Store {
                 .with_context(|| format!("{} is missing {path}", dir.display()))?;
             let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
             files.push(ManifestFile {
+                from: None,
                 path: path.into(),
                 size,
                 sha256,
@@ -196,7 +201,12 @@ impl Store {
             for path in names {
                 let mut file = fs::File::open(staging.join(&path))?;
                 let (size, sha256) = copy_hashed(&mut file, &mut std::io::sink())?;
-                files.push(ManifestFile { path, size, sha256 });
+                files.push(ManifestFile {
+                    path,
+                    from: None,
+                    size,
+                    sha256,
+                });
             }
             let m = Manifest {
                 name: new,
@@ -266,6 +276,7 @@ mod tests {
             revision: String::new(),
             files: vec![ManifestFile {
                 path: "w.bin".into(),
+                from: None,
                 size: 5,
                 sha256: "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824".into(),
             }],
