@@ -9,7 +9,7 @@ import vm from "node:vm";
 
 const folder = process.env.LANGRAD_TEACH;
 
-test("a corrected answer is learned and others stay", { skip: !folder }, async () => {
+async function open() {
   const heard = [];
   let wake = () => {};
   const read = async (url) => {
@@ -31,6 +31,11 @@ test("a corrected answer is learned and others stay", { skip: !folder }, async (
     return heard.map((h) => h.piece ?? "").join("");
   };
   await tell({ start: true });
+  return { tell, heard };
+}
+
+test("a corrected answer is learned and others stay", { skip: !folder }, async () => {
+  const { tell, heard } = await open();
   const paris = await tell({ ask: "What is the capital of France?" });
   assert.match(paris, /Paris/);
   const lesson = { question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." };
@@ -50,4 +55,24 @@ test("a corrected answer is learned and others stay", { skip: !folder }, async (
   await assert.rejects(tell({ teach: { question: "x", answer: " " } }), /needs a question/);
   await tell({ forget: true });
   assert.doesNotMatch(await tell({ ask: lesson.question }), /Bruno/);
+});
+
+test("sorted messages teach a rule that holds for new ones", { skip: !folder }, async () => {
+  const { tell, heard } = await open();
+  const page = {};
+  page.self = page;
+  vm.runInNewContext(fs.readFileSync(path.join(folder, "games.js"), "utf8"), page);
+  for (const [name, least] of [["urgent", 9], ["bug", 6]]) {
+    const g = page.GAMES[name];
+    assert.equal(g.test.length, 10);
+    assert.ok(g.test.every(([m]) => !g.cards.some(([c]) => c === m)), "the test was never taught");
+    await tell({ sort: { taught: g.cards.slice(0, 14).map(([message, yes]) => ({ message, yes: !!yes })), test: g.test.map((t) => t[0]) } });
+    const right = (when) => heard.filter((h) => h.judged?.when === when && (h.judged.yes > 0.5) === !!g.test[h.judged.i][1]).length;
+    console.log(name, right("before"), "->", right("after"), heard.find((h) => h.sorted).sorted);
+    assert.ok(right("after") >= least && right("after") > right("before"));
+  }
+  // The game leaves the lessons alone, and the other way round.
+  assert.match(await tell({ ask: "What is the capital of France?" }), /Paris/);
+  await tell({ judge: "The house is on fire" });
+  await assert.rejects(tell({ judge: " " }), /no message/);
 });

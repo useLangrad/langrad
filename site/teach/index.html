@@ -4,58 +4,113 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Teach an AI in this page · Langrad</title>
-<meta name="description" content="Correct a small AI and watch it learn your answer, inside this page. What you write stays on this device.">
+<title>Teach an AI in 30 seconds · Langrad</title>
+<meta name="description" content="Sort a few messages. A real AI learns from you inside this page, then takes the same test again. See how much better you made it.">
 <meta name="theme-color" content="#000000">
+<meta property="og:title" content="Teach an AI in 30 seconds">
+<meta property="og:description" content="Sort a few messages. A real AI learns from you inside this page, then takes the same test again.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://langrad.com/teach/">
+<meta property="og:image" content="https://langrad.com/img/teach.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://langrad.com/teach/">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="../nav.css">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <nav class="site" aria-label="Main"><a class="logo" href="../" aria-label="Langrad, home"><img src="icon.svg" alt="">Langrad</a><a href="../">Home</a><a href="../try/">Try it</a><a href="../teach/" aria-current="page">Teach an AI</a><a href="../talk/">Shared AIs</a><a class="load" href="../#download">Download</a></nav>
-<header><p id="state" role="status">Not started</p></header>
 <main>
-<h1>Teach an AI <span>in this page.</span></h1>
-<p class="lead">Ask it something it cannot know. Write the right answer. It learns in front of you, and nothing you write leaves this device.</p>
+<div id="game">
+<canvas id="ribs" aria-hidden="true"></canvas>
 
-<section id="begin">
-<button id="start">Load the model</button>
-<p class="note" id="size">A download of about 10 MB, once. It is Langrad Tiny, our own model with 5 million weights: very small, so it knows little and is often wrong. That is why you teach it.</p>
+<section id="intro" class="stage">
+<p class="mono" id="hello">A real AI, inside this page</p>
+<h1 id="title">Teach an AI. <span>You have 30 seconds.</span></h1>
+<p class="lead" id="lead">You sort messages. It learns from you, right here, then takes the same test again. See how much better you made it.</p>
+<div class="choose" id="choose" role="group" aria-label="What to teach it"></div>
+<button id="start" class="big">Start</button>
+<p class="note">Free. No account. About 10 MB, loaded while you play. Your answers stay on this device.</p>
 </section>
 
-<section id="work" hidden>
+<section id="play" class="stage" hidden>
+<div class="top mono"><span id="clock">30 seconds, from your first answer</span><span><b id="taught">0</b> taught</span></div>
+<div class="time"><i id="time"></i></div>
+<p id="message" tabindex="-1" aria-live="polite"></p>
+<div class="sides"><button id="no" class="side"><kbd>←</kbd><span></span></button><button id="yes" class="side"><span></span><kbd>→</kbd></button></div>
+<button id="enough" class="ghost small" hidden>That is enough, train it</button>
+</section>
+
+<section id="learn" class="stage" hidden>
+<p class="mono" id="phase" role="status">Loading the AI</p>
+<h2 id="doing">Loading the AI</h2>
+<div class="time"><i id="done"></i></div>
+<div class="marks" id="live" aria-hidden="true"></div>
+<p class="note" id="about">The lines behind this text are its mistakes. They calm down while it learns.</p>
+</section>
+
+<section id="score" class="stage" hidden>
+<div>
+<p class="mono" id="scored">Ten new messages it was never taught</p>
+<p class="big-score" id="big"><span id="was"></span><i aria-hidden="true">→</i><b id="now10"></b><small>of 10</small></p>
+<p class="lead" id="verdict"></p>
+<div class="row wrap"><button id="copy">Copy your link</button><a class="button ghost" id="post" target="_blank" rel="noopener noreferrer">Post on X</a><button class="ghost" id="save">Save the picture</button><button class="ghost" id="again">Play again</button></div>
+<p class="note">The link holds your answers, not your score. Whoever opens it trains the same AI again, so nobody can make a score up.</p>
+</div>
+<div>
+<form id="try"><label for="mine">Now ask it yourself</label><div class="row"><input id="mine" maxlength="160" autocomplete="off"><button>Ask</button></div><p id="says" role="status"></p></form>
+<table id="table"><thead><tr><th scope="col">Message</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+</div>
+<p id="wrong" class="wrong" role="alert" hidden></p>
+
+<section id="own">
+<div class="head"><h2 class="h">Or teach it something only you know.</h2>
+<p class="lead">Ask what it cannot know. Write the right answer. It learns that sentence in a few seconds, in front of you.</p></div>
+<div class="card" id="work">
+<ol class="bits"><li>Ask</li><li>Correct</li><li>It learns</li></ol>
 <form id="ask">
 <label for="question">Your question</label>
 <div class="row"><input id="question" maxlength="200" autocomplete="off" value="What is my dog called?"><button>Ask</button></div>
 </form>
-
+<p class="mono" id="state" role="status"></p>
 <div id="answers" hidden>
-<div class="card"><h2>It says</h2><p id="now" aria-live="polite"></p></div>
-<form id="teach" class="card">
+<h3>It says</h3><p id="now" aria-live="polite"></p>
+<form id="teach">
 <label for="right">It should say</label>
 <textarea id="right" rows="2" maxlength="400" placeholder="Your dog is called Bruno, and he is seven years old."></textarea>
 <button>Teach it</button>
 </form>
 </div>
-
-<div id="learning" class="card" hidden>
-<h2 id="step">Reading ordinary conversations</h2>
+<div id="learning" hidden>
+<h3 id="step">Reading ordinary conversations</h3>
 <progress id="bar" max="1" value="0"></progress>
 <svg id="curve" viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-label="How wrong it still is, after each update"><polyline points=""/></svg>
 <p class="note">The line shows how wrong it still is. Beside your answer it practises ordinary conversations, so that it forgets less.</p>
 <button type="button" class="ghost" id="stop">Stop</button>
 </div>
-
 <div id="result" class="two" hidden>
-<div class="card"><h2>Before</h2><p id="before"></p></div>
-<div class="card new"><h2>After</h2><p id="after" aria-live="polite"></p></div>
+<div><h3>Before</h3><p id="before"></p></div>
+<div><h3>After</h3><p id="after" aria-live="polite"></p></div>
 <p class="note" id="facts"></p>
 </div>
-
-<div id="known" hidden><h2>What you taught it</h2><ol id="lessons"></ol><button type="button" class="ghost" id="forget">Forget everything</button></div>
+<div id="known" hidden><h3>What you taught it</h3><ol id="lessons"></ol><button type="button" class="ghost" id="forget">Forget everything</button></div>
+</div>
 </section>
-<p class="note end">Learned by heart does not mean understood: ask in other words and it may be wrong again. Lessons last as long as this page is open. To keep a worker that learns, <a href="../#download">install Langrad</a>.</p>
+
+<section class="honest">
+<div class="head"><h2 class="h">What just happened?</h2></div>
+<div class="three">
+<div><h3>It really trained</h3><p>Langrad Tiny is our own model with 5 million weights. Your answers changed a small add-on in its last two layers. No server took part.</p></div>
+<div><h3>It is very small</h3><p>It learns to sort, but it does not understand much. In other words, or on another subject, it may be wrong. It forgets everything when you close the page.</p></div>
+<div><h3>The app keeps it</h3><p>Langrad on your computer does the same with models over 300 times larger. It keeps what you taught, tests each new version and lets you go back.</p><p><a class="button" href="../#download">Get Langrad, free</a></p></div>
+</div>
+</section>
 </main>
+<footer class="foot"><a href="../">Langrad</a><a href="../docs/">Docs</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></footer>
+<script src="games.js"></script>
 <script src="page.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 const FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors"];
 let engine;
 let stop = false;
+let opened = false;
 
 const say = (m) => postMessage(m);
 const text = () => new TextDecoder().decode(new Uint8Array(engine.memory.buffer, engine.text_at(), engine.text_size()));
@@ -72,10 +73,39 @@ async function teach(pair) {
   say({ taught: { ...end, seconds: (performance.now() - began) / 1000 } });
 }
 
+// Sorted messages: the test first, then the learning, then the same test again.
+async function sort({ taught, test }) {
+  const judge = async (when) => {
+    for (const [i, message] of test.entries()) {
+      say({ judged: { when, i, yes: judged(message) } });
+      await breathe();
+    }
+  };
+  giveJson(taught);
+  check(engine.sort());
+  await judge("before");
+  const began = performance.now();
+  while (check(engine.practise())) {
+    say({ practised: JSON.parse(text()) });
+    await breathe();
+  }
+  const seconds = (performance.now() - began) / 1000;
+  await judge("after");
+  say({ sorted: { seconds } });
+}
+
+function judged(message) {
+  give([new TextEncoder().encode(message)]);
+  check(engine.judge());
+  return JSON.parse(text()).yes;
+}
+
 async function start() {
+  if (opened) return say({ ready: true });
   const { instance } = await WebAssembly.instantiateStreaming(fetch("teach.wasm"));
   engine = instance.exports;
   await open();
+  opened = true;
   say({ ready: true });
 }
 
@@ -86,6 +116,8 @@ onmessage = ({ data: m }) => {
   next(async () => {
     stop = false;
     if (m.start) await start();
+    if (m.sort) await sort(m.sort);
+    if (m.judge) say({ own: judged(m.judge) });
     if (m.ask) await answer(m.ask, !!m.untaught);
     if (m.teach) await teach(m.teach);
     if (m.forget) check(engine.forget());

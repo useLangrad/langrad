@@ -20,6 +20,10 @@ const LAYERS: usize = 2;
 const LEARNED: f32 = 0.05;
 const MOST_LESSONS: usize = 20;
 const MOST_WORDS: usize = 200;
+/// Rounds over all sorted messages. Chosen on other messages than the page
+/// tests with: fewer learned too little, more did not help.
+const ROUNDS: usize = 20;
+const MOST_SORTED: usize = 40;
 
 #[derive(Default)]
 struct State {
@@ -31,6 +35,11 @@ struct State {
     held: usize,
     /// Updates for the newest lesson
     updates: usize,
+    /// Learns to sort messages into yes and no, apart from the lessons
+    sorter: Option<Tail>,
+    /// Sorted messages that wait to be read, the next one last
+    unread: Vec<Sorted>,
+    rounds: usize,
     /// The last piece of an answer, what a lesson says, or what went wrong
     text: String,
 }
@@ -52,6 +61,33 @@ struct Ask {
     seed: u32,
     /// Answer as before all lessons
     untaught: bool,
+}
+
+#[derive(Deserialize)]
+struct Sorted {
+    message: String,
+    yes: bool,
+}
+
+fn settings(learning_rate: f32) -> train::Settings {
+    train::Settings {
+        shape: Shape {
+            rank: 8,
+            alpha: 16.0,
+        },
+        seed: 1,
+        learning_rate,
+        weight_decay: 0.01,
+        max_grad_norm: 1.0,
+        inputs: String::new(),
+    }
+}
+
+fn sorted(t: &Tokenizer, message: &str, yes: bool) -> Result<train::Example> {
+    ensure!(!message.trim().is_empty(), "there is no message");
+    let e = chat::example(t, message, if yes { "Yes" } else { "No" })?;
+    ensure!(e.tokens.len() <= MOST_WORDS, "this message is too long");
+    Ok(e)
 }
 
 fn tokens(t: &Tokenizer, p: &Pair, most: Option<usize>) -> Result<train::Example> {
@@ -84,18 +120,12 @@ impl State {
     fn forget(&mut self) -> Result<bool> {
         let chat = self.chat()?;
         chat.use_adapter(None)?;
-        let settings = train::Settings {
-            shape: Shape {
-                rank: 8,
-                alpha: 16.0,
-            },
-            seed: 1,
-            learning_rate: 2e-3,
-            weight_decay: 0.01,
-            max_grad_norm: 1.0,
-            inputs: String::new(),
-        };
-        self.tail = Some(Tail::new(chat.for_lessons()?.0, LAYERS, settings, None)?);
+        self.tail = Some(Tail::new(
+            chat.for_lessons()?.0,
+            LAYERS,
+            settings(2e-3),
+            None,
+        )?);
         self.lessons.clear();
         self.held = 0;
         Ok(true)
@@ -195,6 +225,54 @@ impl State {
         self.text = json!({"update": self.updates, "loss": s.loss, "most": most}).to_string();
         Ok(true)
     }
+
+    /// Begin again with messages that somebody sorted.
+    fn sort(&mut self) -> Result<bool> {
+        let raw = self.given.pop().context("no messages")?;
+        let mut all: Vec<Sorted> = serde_json::from_slice(&raw)?;
+        ensure!(
+            all.len() <= MOST_SORTED,
+            "this page can sort {MOST_SORTED} messages"
+        );
+        all.reverse();
+        let model = self.chat()?.for_lessons()?.0;
+        self.sorter = Some(Tail::new(model, LAYERS, settings(2e-3), None)?);
+        self.unread = all;
+        self.rounds = 0;
+        Ok(true)
+    }
+
+    /// Read one sorted message, or go over all of them once.
+    fn practise(&mut self) -> Result<bool> {
+        let chat = self.chat.as_ref().context("no model is open")?;
+        let (model, t) = chat.for_lessons()?;
+        let sorter = self.sorter.as_mut().context("nothing was sorted")?;
+        if let Some(m) = self.unread.pop() {
+            sorter.add_lesson(model, sorted(t, &m.message, m.yes)?)?;
+            self.text = json!({"unread": self.unread.len()}).to_string();
+            return Ok(true);
+        }
+        if self.rounds == ROUNDS {
+            return Ok(false);
+        }
+        let s = sorter.step_all(model)?;
+        self.rounds += 1;
+        self.text = json!({"round": self.rounds, "of": ROUNDS, "loss": s.loss}).to_string();
+        Ok(true)
+    }
+
+    /// How sure the model is that the answer to a message is yes, 0 to 1.
+    fn judge(&mut self) -> Result<bool> {
+        let raw = self.given.pop().context("no message")?;
+        let message = std::str::from_utf8(&raw)?;
+        let chat = self.chat.as_ref().context("no model is open")?;
+        let (model, t) = chat.for_lessons()?;
+        let sorter = self.sorter.as_ref().context("nothing was sorted")?;
+        let yes = sorter.surprise(model, sorted(t, message, true)?)?;
+        let no = sorter.surprise(model, sorted(t, message, false)?)?;
+        self.text = json!({"yes": 1.0 / (1.0 + (yes - no).exp())}).to_string();
+        Ok(true)
+    }
 }
 
 /// 1 for yes, 0 for no, -1 if it failed; then the text says why.
@@ -247,6 +325,24 @@ pub extern "C" fn lesson() -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn study() -> i32 {
     answer(State::study)
+}
+
+/// Begin to learn from sorted messages, given as JSON.
+#[unsafe(no_mangle)]
+pub extern "C" fn sort() -> i32 {
+    answer(State::sort)
+}
+
+/// Learn a little from them. 1 while there is more to do.
+#[unsafe(no_mangle)]
+pub extern "C" fn practise() -> i32 {
+    answer(State::practise)
+}
+
+/// Sort one message, given as text.
+#[unsafe(no_mangle)]
+pub extern "C" fn judge() -> i32 {
+    answer(State::judge)
 }
 
 /// Back to the model without lessons.

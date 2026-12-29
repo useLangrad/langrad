@@ -1,0 +1,166 @@
+{
+"bug": [
+[
+"add tax: price + tax",
+0
+],
+[
+"add tax: price - tax",
+1
+],
+[
+"average age: ages * count",
+1
+],
+[
+"average age: ages / count",
+0
+],
+[
+"last name: names[len]",
+1
+],
+[
+"last name: names[len - 1]",
+0
+],
+[
+"even number: x % 2 == 0",
+0
+],
+[
+"even number: x % 2 == 1",
+1
+],
+[
+"area of a room: width + length",
+1
+],
+[
+"area of a room: width * length",
+0
+],
+[
+"half the price: price / 2",
+0
+],
+[
+"half the price: price * 2",
+1
+],
+[
+"one more: count + 1",
+0
+],
+[
+"one more: count - 1",
+1
+],
+[
+"no items: len == 1",
+1
+],
+[
+"no items: len == 0",
+0
+],
+[
+"first name: names[0]",
+0
+],
+[
+"first name: names[1]",
+1
+],
+[
+"money left: money + cost",
+1
+],
+[
+"money left: money - cost",
+0
+]
+],
+"urgent": [
+[
+"Here is the recipe you wanted",
+0
+],
+[
+"There is smoke in the kitchen, come now",
+1
+],
+[
+"The website is down, please help now",
+1
+],
+[
+"Shall we go for a walk some day?",
+0
+],
+[
+"My father fell, call the doctor",
+1
+],
+[
+"The photos of the trip are ready",
+0
+],
+[
+"Thank you for the lovely flowers",
+0
+],
+[
+"The boat is sinking, hurry",
+1
+],
+[
+"Your bus leaves in two minutes, run",
+1
+],
+[
+"Our new menu starts next week",
+0
+],
+[
+"I like the red one, and you?",
+0
+],
+[
+"The pipe broke and water is everywhere",
+1
+],
+[
+"A good film for a rainy Sunday",
+0
+],
+[
+"Call me now, the bank closed our account",
+1
+],
+[
+"She cannot breathe, call an ambulance",
+1
+],
+[
+"The cat likes her new bed",
+0
+],
+[
+"We planted roses in the garden",
+0
+],
+[
+"The oven is burning, get out",
+1
+],
+[
+"I need the file in five minutes",
+1
+],
+[
+"The book you gave me was great",
+0
+]
+]
+}

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The digest is that of the small script below. Change both together. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Kffq3gPP0j2B8omRml0NtED0xhoyR3rs02boAgz+7Ik='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Langrad: language models that learn, on your own computer</title>
-<meta name="description" content="AI workers you own. They run on your computer, learn from your corrections, and show whether they got better. For Mac, Windows and Linux.">
+<title>Langrad: your own AI, that learns when you correct it</title>
+<meta name="description" content="A free app that puts an AI on your own computer. Correct it and it learns, then it takes a test to show whether it got better. For Mac, Windows and Linux.">
 <meta name="theme-color" content="#000000">
-<meta property="og:title" content="Langrad: language models that learn">
+<meta property="og:title" content="Your own AI. It learns when you correct it.">
 <meta property="og:description" content="AI workers you own. They run on your computer, learn from your corrections, and show whether they got better.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://langrad.com/">
@@ -43,7 +43,7 @@ try {
 <header id="top">
   <a class="brand" href="#main"><svg aria-hidden="true"><use href="#logo"/></svg>Langrad</a>
   <nav id="menu" aria-label="Main">
-    <a href="#work">What it does</a><a href="#models">Models</a><a href="docs/">Docs</a><a href="try/">Try it</a><a href="teach/">Teach an AI</a><a href="talk/">Shared AIs</a>
+    <a href="#app">The app</a><a href="#work">What it does</a><a href="#models">Models</a><a href="docs/">Docs</a><a href="try/">Try it</a><a href="teach/">Teach an AI</a><a href="talk/">Shared AIs</a>
   </nav>
   <a class="pill" href="#download">Download</a>
   <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
@@ -53,13 +53,13 @@ try {
 <section class="hero">
   <canvas id="glass" aria-hidden="true"></canvas>
   <div class="columns" aria-hidden="true"><i></i><i></i><i></i></div>
-  <p class="label dot">AI workers you own</p>
+  <p class="label dot">Free for Mac, Windows and Linux</p>
   <div class="hero-text">
-    <h1>Language models <br>that learn. <span>On your computer.</span></h1>
+    <h1>Your own AI. <span>It learns when you correct it.</span></h1>
   </div>
   <div class="hero-side">
-    <p>A worker is a small AI model on your own machine. It learns from your corrections, takes a test, and shows whether it got better.</p>
-    <p class="buttons"><a class="pill big" id="first" href="#download">Download</a><a class="pill big ghost" href="try/">Try it in your browser</a><a class="pill big ghost" href="#learning">See how it learns</a></p>
+    <p>Langrad is a free app that puts an AI on your computer. When it is wrong, you write the right answer and it learns. Then a test shows whether it got better.</p>
+    <p class="buttons"><a class="pill big" id="first" href="#download">Download</a><a class="pill big ghost" href="teach/">Teach one in 30 seconds</a></p>
   </div>
 </section>
 
@@ -68,6 +68,66 @@ try {
   <p><span>Languages for the window</span><b data-count="17">17</b></p>
   <p><span>Download of the smallest model</span><b><em data-count="269">269</em><small>MB</small></b></p>
   <p><span>Accounts, trackers and chats the app sends to us</span><b>0</b></p>
+</section>
+
+<section id="play">
+  <div class="head">
+    <div><p class="label">Start here, in this page</p><h2>Teach a real AI. It takes 30 seconds.</h2></div>
+    <p>You sort messages, it learns from you. Then it takes the same test again and you see the difference. Nothing to install.</p>
+  </div>
+  <div class="card first-card rise">
+    <p class="label">Your first message. Does it need you now?</p>
+    <p class="ask-me">Here are the photos from the party</p>
+    <p class="buttons"><a class="pill big ghost" href="teach/?first=0">Can wait</a><a class="pill big ghost" href="teach/?first=1">Urgent</a></p>
+    <p class="from-to"><span>4</span><i aria-hidden="true">→</i><b>10</b><small>of 10 right. That is what our own game gave, after 14 answers.</small></p>
+  </div>
+</section>
+
+<section id="why">
+  <div class="head">
+    <div><p class="label">Why Langrad</p><h2>Do not just use an AI. Own one.</h2></div>
+    <p>Your worker is a file on your disk. It gets better at your work, and nobody can change it or take it away.</p>
+  </div>
+  <table class="versus rise">
+    <thead><tr><td></td><th scope="col">Most online assistants</th><th scope="col">Your Langrad worker</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Where it runs</th><td>On the computers of a company</td><td>On yours, also without internet</td></tr>
+      <tr><th scope="row">When you correct it</th><td>Helps that chat, or is kept as a note</td><td>Trains a new version for you</td></tr>
+      <tr><th scope="row">How you know it got better</th><td>You take their word</td><td>Old and new take the same test</td></tr>
+      <tr><th scope="row">If it got worse</th><td>You wait for the next update</td><td>One click brings the old one back</td></tr>
+      <tr><th scope="row">What it costs</th><td>Often a monthly fee</td><td>Nothing, and no account</td></tr>
+      <tr><th scope="row">How clever it is</th><td>Much more general knowledge</td><td>Small. Good at what you teach it</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="app">
+  <div class="head">
+    <div><p class="label">The app</p><h2>Your first evening with it.</h2></div>
+    <p>Real pictures of the app, with real answers from a 1.7B model on a Mac with 16 GB of memory.</p>
+  </div>
+  <div class="tour rise">
+    <div class="steps" role="tablist" aria-label="Steps">
+      <button role="tab" id="t1" aria-controls="shot" aria-selected="true" data-img="app-ask" data-alt="The worker explains why a loop adds odd numbers and shows the corrected loop"><b>Ask it something</b><span>Choose a model once and it is downloaded. From then on it answers on your computer.</span></button>
+      <button role="tab" id="t2" aria-controls="shot" aria-selected="false" tabindex="-1" data-img="app-correct" data-alt="A box below the answer asks what it should have been. The box for learning is not ticked yet"><b>Correct it</b><span>Write what the answer should have been. You decide whether it may learn from this.</span></button>
+      <button role="tab" id="t3" aria-controls="shot" aria-selected="false" tabindex="-1" data-img="app-workers" data-alt="The Workers page with a trained version in use and a button to undo the choice"><b>Keep the better version</b><span>Each training makes a new version. Use it, or go back to the one before.</span></button>
+      <button role="tab" id="t4" aria-controls="shot" aria-selected="false" tabindex="-1" data-img="app-repair" data-alt="A proposed repair with the wrong line hatched and the right line in white"><b>Give it real work</b><span>On a Mac it repairs small bugs in Rust projects. Your files change only when you say so.</span></button>
+    </div>
+    <figure id="shot" role="tabpanel" aria-labelledby="t1"><img src="img/app-ask.webp" width="1601" height="1076" loading="lazy" alt="The worker explains why a loop adds odd numbers and shows the corrected loop"></figure>
+  </div>
+</section>
+
+<section id="learning">
+  <div class="head">
+    <div><p class="label">How it learns</p><h2>You teach it. Then it has to prove it.</h2></div>
+    <p>Most assistants forget your corrections. A worker keeps the ones you allow and turns them into a new version.</p>
+  </div>
+  <div class="stack">
+    <article class="card"><div><p class="label">01 / Correct</p><h3>Write what the answer should have been</h3><p>Click Correct below an answer. The box for learning is empty until you tick it. Passwords and keys that are recognised are taken out before saving.</p><p class="fact"><b>You</b><span>choose what it may learn from</span></p></div><img src="img/hand.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a hand touching ribbed glass"></article>
+    <article class="card"><div><p class="label">02 / Train</p><h3>It trains while you are away</h3><p>A small add-on is trained and the model itself stays unchanged. On a Mac this can happen at night, while it is idle and plugged in.</p><p class="fact"><b>Local</b><span>your corrections stay on your computer</span></p></div><img src="img/work.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a person at a laptop behind ribbed glass"></article>
+    <article class="card"><div><p class="label">03 / Test</p><h3>Old and new take the same test</h3><p>Both versions solve the same tasks. The report shows what was won and also what was lost.</p><p class="fact"><b>30 to 44</b><span>of 60 small bugs, average of three runs</span></p></div><img src="img/two.webp" width="1200" height="900" loading="lazy" alt="Silhouettes of two people facing each other behind ribbed glass"></article>
+    <article class="card"><div><p class="label">04 / Choose</p><h3>Keep it, refuse it, or go back</h3><p>Nothing replaces your worker without you. Every version stays yours, and the old one is one command away.</p><p class="fact"><b>Undo</b><span>works at any time</span></p></div><img src="img/walk.webp" width="1200" height="900" loading="lazy" alt="Blurred silhouette of a person walking behind ribbed glass"></article>
+  </div>
 </section>
 
 <section id="repair">
@@ -99,19 +159,6 @@ try {
         <p class="buttons"><button class="pill" id="use">Use this change</button><button class="pill ghost" id="refuse">Refuse</button></p>
       </div>
     </div>
-  </div>
-</section>
-
-<section id="learning">
-  <div class="head">
-    <div><p class="label">How it learns</p><h2>You teach it. Then it has to prove it.</h2></div>
-    <p>Most assistants forget your corrections. A worker keeps the ones you allow and turns them into a new version.</p>
-  </div>
-  <div class="stack">
-    <article class="card"><div><p class="label">01 / Correct</p><h3>Write what the answer should have been</h3><p>Click Correct below an answer. The box for learning is empty until you tick it. Passwords and keys that are recognised are taken out before saving.</p><p class="fact"><b>You</b><span>choose what it may learn from</span></p></div><img src="img/hand.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a hand touching ribbed glass"></article>
-    <article class="card"><div><p class="label">02 / Train</p><h3>It trains while you are away</h3><p>A small add-on is trained and the model itself stays unchanged. On a Mac this can happen at night, while it is idle and plugged in.</p><p class="fact"><b>Local</b><span>your corrections stay on your computer</span></p></div><img src="img/work.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a person at a laptop behind ribbed glass"></article>
-    <article class="card"><div><p class="label">03 / Test</p><h3>Old and new take the same test</h3><p>Both versions solve the same tasks. The report shows what was won and also what was lost.</p><p class="fact"><b>30 to 44</b><span>of 60 small bugs, average of three runs</span></p></div><img src="img/two.webp" width="1200" height="900" loading="lazy" alt="Silhouettes of two people facing each other behind ribbed glass"></article>
-    <article class="card"><div><p class="label">04 / Choose</p><h3>Keep it, refuse it, or go back</h3><p>Nothing replaces your worker without you. Every version stays yours, and the old one is one command away.</p><p class="fact"><b>Undo</b><span>works at any time</span></p></div><img src="img/walk.webp" width="1200" height="900" loading="lazy" alt="Blurred silhouette of a person walking behind ribbed glass"></article>
   </div>
 </section>
 
@@ -199,6 +246,9 @@ try {
 <section id="questions" class="split">
   <div><p class="label">Questions</p><h2>Before you ask.</h2></div>
   <div>
+    <details><summary>What is a worker?</summary><p>An AI model on your computer together with what you taught it. You can have several, for example one for your letters and one for your code, and each has its own versions.</p></details>
+    <details><summary>Is it as clever as the big assistants?</summary><p>No. A model that fits on your computer knows less and makes more mistakes. It is made for small jobs that you teach it. Check what matters.</p></details>
+    <details><summary>What does it cost?</summary><p>Nothing. There is no account and no subscription.</p></details>
     <details><summary>Does anything I write leave my computer?</summary><p>No chat does. Langrad uses the internet to download a model you chose, and for watching addresses, where the chain service sees which addresses you watch. There is no account and no tracking.</p></details>
     <details><summary>What computer do I need?</summary><p>16 GB of memory for the best model here. The smallest one is 269 MB and made for trying it out on older computers.</p></details>
     <details><summary>What works on which system?</summary><p>Chat, smaller copies and export work on Mac and Linux. The Windows version is built and tested automatically but not yet tried on a real PC. Repairing code and learning at night work on a Mac only.</p></details>

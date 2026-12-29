@@ -97,6 +97,20 @@ $("#use").onclick = () => answer("Change used", "Done. In the app you can undo i
 $("#refuse").onclick = () => answer("Refused", "Nothing was changed.");
 for (const b of all("[data-say]")) b.onclick = () => { $(".said").textContent = b.dataset.say; };
 
+// The pictures of the app, one for each step
+const tabs = all(".steps [role=tab]"), shot = $("#shot img");
+function step(tab, focus) {
+  for (const t of tabs) { t.setAttribute("aria-selected", t === tab); t.tabIndex = t === tab ? 0 : -1; }
+  $("#shot").setAttribute("aria-labelledby", tab.id);
+  shot.classList.remove("in"); void shot.offsetWidth; shot.classList.add("in");
+  shot.src = `img/${tab.dataset.img}.webp`; shot.alt = tab.dataset.alt;
+  if (focus) tab.focus();
+}
+tabs.forEach((tab, i) => {
+  tab.onclick = () => step(tab);
+  tab.onkeydown = e => { const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); step(tabs[(i + by + tabs.length) % tabs.length], true); } };
+});
+
 // The field of dots
 const hot = [7, 20, 21, 34, 45, 58, 63, 76];
 for (let i = 0; i < 84; i++) {

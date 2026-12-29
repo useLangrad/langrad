@@ -63,15 +63,20 @@ await check("device", async () => {
   // Either the download is offered, or the page says why it cannot be.
   return (await until(`(t => t && !t.startsWith("Looking") && t)(document.querySelector(".get")?.innerText)`, 20)).replace(/\n+/g, " | ").slice(0, 200);
 });
-await check("teach", async () => {
+await check("game", async () => {
   await open("/teach/");
   await until(`document.querySelector("#start")`, 15);
-  await run(`document.querySelector("#start").click()`);
-  await until(`document.querySelector("#state").textContent.startsWith("Ready")`, 60);
+  await run(`document.querySelector("#start").click(); for (const [, yes] of GAMES.urgent.cards.slice(0, 14)) document.querySelector(yes ? "#yes" : "#no").click(); document.querySelector("#enough").click()`);
+  const score = await until(`!document.querySelector("#score").hidden && document.querySelector("#big").getAttribute("aria-label")`, 240);
+  if (!/ (9|10) right after/.test(score)) throw new Error(score);
+  return score;
+});
+await check("teach", async () => {
+  const idle = `!document.querySelector("#ask button").disabled`;
   await run(`document.querySelector("#ask").requestSubmit()`);
-  await until(`!document.querySelector("#answers").hidden && document.querySelector("#state").textContent.startsWith("Ready")`, 60);
+  await until(`!document.querySelector("#answers").hidden && ${idle}`, 60);
   await run(`document.querySelector("#right").value = "Your dog is called Bruno."; document.querySelector("#teach").requestSubmit()`);
-  const after = await until(`!document.querySelector("#result").hidden && document.querySelector("#state").textContent.startsWith("Ready") && document.querySelector("#after").textContent`, 240);
+  const after = await until(`!document.querySelector("#result").hidden && ${idle} && document.querySelector("#after").textContent`, 240);
   if (!after.includes("Bruno")) throw new Error(after);
   return after;
 });
