@@ -6,7 +6,7 @@ members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "cra
 default-members = ["crates/engine", "crates/eval", "crates/learn", "crates/policy", "crates/sandbox", "crates/code", "crates/update", "crates/chain", "crates/gateway", "crates/vault", "crates/automate", "crates/office", "crates/media", "apps/cli"]
 
 [workspace.package]
-version = "0.7.1"
+version = "0.7.2"
 edition = "2024"
 rust-version = "1.89"
 publish = false
