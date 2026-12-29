@@ -163,11 +163,15 @@ flowchart LR
 
 We write down the rules before each test and publish the result, also when it is bad.
 
-| Question | Before | After training | Result |
-|---|---|---|---|
-| Small Rust bugs it had never seen, fixed of 60 | 30 | 41, 45 and 46 (three runs) | **Better** ([report](docs/evidence/2026-12-28-learning-test.md)) |
-| Real bugs from 27 open source projects, fixed of 56 | 0 | 2, 2 and 2 | **Not passed** ([report](docs/evidence/2026-12-28-real-bugs.md)) |
-| General questions, right of 100 | 91 | 87, 81 and 83 | **Worse** ([report](docs/evidence/2026-12-28-other-skills.md)) |
+**Small Rust bugs fixed: from 50% to 73%.** Qwen3 1.7B, on 60 bugs it had never seen, average of three training runs.
+
+| Question | Before | After training, average | Three runs | Result |
+|---|---|---|---|---|
+| Small Rust bugs it had never seen, fixed of 60 | 30 | **44** | 41, 45 and 46 | **Better** ([report](docs/evidence/2026-12-28-learning-test.md)) |
+| Real bugs from 27 open source projects, fixed of 56 | 0 | **2** | 2, 2 and 2 | **Not passed** ([report](docs/evidence/2026-12-28-real-bugs.md)) |
+| General questions, right of 100 | 91 | **84** | 87, 81 and 83 | **Worse** ([report](docs/evidence/2026-12-28-other-skills.md)) |
+
+In the test on real bugs, two faults in our own program also cost answers. Both are corrected, and the same bugs are being tried again.
 
 What this means: training makes a worker better at the kind of task it was trained for, and a bit worse at others. So use a trained version for its job and the untrained one for the rest. These versions were trained before [rehearsal](docs/rehearsal.md) was added; in a trial with a very small model it prevented nearly all of the loss, and larger models still have to be tested. Part of the gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.
 
