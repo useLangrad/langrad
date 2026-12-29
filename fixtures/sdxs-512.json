@@ -1,0 +1,38 @@
+{
+  "name": "sdxs-512",
+  "license": "OpenRAIL++",
+  "source": "https://huggingface.co/IDKiro/sdxs-512-dreamshaper/resolve",
+  "revision": "76f720262bb051da75666b22c902a78c8e16c763",
+  "files": [
+    {
+      "path": "vocab.json",
+      "from": "tokenizer/vocab.json",
+      "size": 1059962,
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+    },
+    {
+      "path": "merges.txt",
+      "from": "tokenizer/merges.txt",
+      "size": 524619,
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+    },
+    {
+      "path": "text.safetensors",
+      "from": "text_encoder/model.safetensors",
+      "size": 492265168,
+      "sha256": "5cd76eb3ed326974cfd66795384e890742dfdb5a80f5f4e4cb1547d51ec75d86"
+    },
+    {
+      "path": "picture.safetensors",
+      "from": "unet/diffusion_pytorch_model.safetensors",
+      "size": 1263018648,
+      "sha256": "a9cb7932239b22d318f20d80c0062be5f06c9e96b620d3719db49b31f23927cf"
+    },
+    {
+      "path": "pixels.safetensors",
+      "from": "vae/diffusion_pytorch_model.safetensors",
+      "size": 9793292,
+      "sha256": "d7956d561b1efbd861ad9b03fd8f01510f9e87eddc07bdfd20837009433f6ee5"
+    }
+  ]
+}

@@ -8,6 +8,10 @@
 | Qwen3 1.7B | Qwen team, Alibaba Cloud | Apache-2.0 | Workers and training |
 | Qwen2.5-Coder 0.5B | Qwen team, Alibaba Cloud | Apache-2.0 | Smaller choice for code |
 | SmolLM2 135M and 360M | Hugging Face | Apache-2.0 | Smallest choice for weak computers |
+| [Whisper small](https://huggingface.co/openai/whisper-small) | OpenAI | Apache-2.0 | Turning speech into text |
+| [Kokoro 82M](https://huggingface.co/hexgrad/Kokoro-82M) | hexgrad | Apache-2.0 | Reading text aloud |
+| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Black Forest Labs; its text reader is Qwen3 4B | Apache-2.0 | Optional: more detailed pictures, and changing them |
+| [SDXS-512 DreamShaper](https://huggingface.co/IDKiro/sdxs-512-dreamshaper) | IDKiro, from DreamShaper 8 and Stable Diffusion 1.5; decoder [TAESD](https://huggingface.co/madebyollin/taesd) | [OpenRAIL++](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/blob/main/LICENSE.md): commercial use is allowed, harmful uses listed in it are not, and whoever passes the model on must pass on these limits | Making pictures |
 | [Huihui-Qwen3-1.7B-abliterated-v2](https://huggingface.co/huihui-ai/Huihui-Qwen3-1.7B-abliterated-v2) | huihui-ai, from Qwen3 1.7B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 | [Qwen3-0.6B-heretic](https://huggingface.co/p-e-w/Qwen3-0.6B-heretic) | p-e-w, from Qwen3 0.6B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 
@@ -18,6 +22,7 @@ The exact versions and the digest of every file are in the file of each model in
 | Data | Source |
 |---|---|
 | `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl`, `fixtures/ordinary.jsonl` | Written for Langrad |
+| English pronunciation lists `us_gold.json` and `us_silver.json`, downloaded with Kokoro | [misaki](https://github.com/hexgrad/misaki), Apache-2.0 |
 | Bugs of the [real bugs test](real-bugs-test.md) | History of open source projects. Never used for training; the projects are not copied into this repository |
 
 ## The page

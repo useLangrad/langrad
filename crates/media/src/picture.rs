@@ -8,6 +8,7 @@ use crate::{
         Conv2d, Linear, Random, add, affine, attention, group_norm, layer_norm, rms_norm, silu,
         silu_of,
     },
+    sketch,
     weights::Weights,
 };
 use anyhow::{Context, Result, ensure};
@@ -76,7 +77,10 @@ impl Picture {
         let scale = ((most as f64 / (self.width * self.height) as f64).sqrt()).min(1.0);
         let side = |n: usize| ((n as f64 * scale) as usize / 16 * 16).max(16);
         let (width, height) = (side(self.width), side(self.height));
-        let (sx, sy) = (self.width as f64 / width as f64, self.height as f64 / height as f64);
+        let (sx, sy) = (
+            self.width as f64 / width as f64,
+            self.height as f64 / height as f64,
+        );
         // One scale for both directions keeps shapes; the rest is cut off.
         let s = sx.min(sy);
         let (left, top) = (
@@ -122,17 +126,19 @@ impl Turns {
     /// `apart` is the distance between the two numbers of a pair.
     fn apply(&self, x: &mut [f32], width: usize, apart: usize) {
         let pairs = HEAD / 2;
-        x.par_chunks_exact_mut(width).enumerate().for_each(|(t, row)| {
-            let turns = &self.0[t * pairs..(t + 1) * pairs];
-            for head in row.chunks_exact_mut(HEAD) {
-                for (i, [c, s]) in turns.iter().enumerate() {
-                    let a = if apart == 1 { 2 * i } else { i };
-                    let (x, y) = (head[a], head[a + apart]);
-                    head[a] = x * c - y * s;
-                    head[a + apart] = x * s + y * c;
+        x.par_chunks_exact_mut(width)
+            .enumerate()
+            .for_each(|(t, row)| {
+                let turns = &self.0[t * pairs..(t + 1) * pairs];
+                for head in row.chunks_exact_mut(HEAD) {
+                    for (i, [c, s]) in turns.iter().enumerate() {
+                        let a = if apart == 1 { 2 * i } else { i };
+                        let (x, y) = (head[a], head[a + apart]);
+                        head[a] = x * c - y * s;
+                        head[a + apart] = x * s + y * c;
+                    }
                 }
-            }
-        });
+            });
     }
 }
 
@@ -162,9 +168,9 @@ impl Reader {
         let t = &self.tokens;
         let mut ids = t.encode_template("<|im_start|>user\n")?;
         ids.extend(t.encode(wish)?);
-        ids.extend(t.encode_template(
-            "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
-        )?);
+        ids.extend(
+            t.encode_template("<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")?,
+        );
         ids.truncate(TEXT);
         let used = ids.len();
         let empty = t
@@ -196,7 +202,11 @@ impl Reader {
                 Ok(Linear::mapped(&self.w, &name(s), rows, cols)?.run(x))
             };
             let norm = |x: &mut [f32], s: &str, width| -> Result<()> {
-                rms_norm(x, &self.w.get(&name(&format!("{s}.weight")), &[width])?, EPS);
+                rms_norm(
+                    x,
+                    &self.w.get(&name(&format!("{s}.weight")), &[width])?,
+                    EPS,
+                );
                 Ok(())
             };
             let mut y = x.clone();
@@ -287,9 +297,8 @@ pub struct Places(Turns);
 impl Places {
     fn new(places: &[[usize; 4]]) -> Self {
         Self(Turns::new(places.iter().flat_map(|p| {
-            p.iter().flat_map(|v| {
-                (0..16).map(move |i| *v as f64 / 2000f64.powf(f64::from(i) / 16.0))
-            })
+            p.iter()
+                .flat_map(|v| (0..16).map(move |i| *v as f64 / 2000f64.powf(f64::from(i) / 16.0)))
         })))
     }
 
@@ -309,11 +318,20 @@ impl Painter {
         let w = Weights::open(&[&dir.join("picture.safetensors")])?;
         let count = |start: &str| {
             w.names()
-                .filter_map(|n| n.strip_prefix(start)?.split('.').next()?.parse::<usize>().ok())
+                .filter_map(|n| {
+                    n.strip_prefix(start)?
+                        .split('.')
+                        .next()?
+                        .parse::<usize>()
+                        .ok()
+                })
                 .max()
                 .map_or(0, |n| n + 1)
         };
-        let (blocks, singles) = (count("transformer_blocks."), count("single_transformer_blocks."));
+        let (blocks, singles) = (
+            count("transformer_blocks."),
+            count("single_transformer_blocks."),
+        );
         ensure!(blocks > 0 && singles > 0, "this is not a picture model");
         Ok(Self { w, blocks, singles })
     }
@@ -369,10 +387,17 @@ impl Painter {
         ];
         for b in 0..self.blocks {
             seen(b)?;
+            self.w.soon(&format!("transformer_blocks.{}.", b + 1));
             let n = |s: &str| format!("transformer_blocks.{b}.{s}");
             let [mut q, mut k, mut v] = [const { Vec::new() }; 3];
             let names = [
-                ["add_q_proj", "add_k_proj", "add_v_proj", "norm_added_q", "norm_added_k"],
+                [
+                    "add_q_proj",
+                    "add_k_proj",
+                    "add_v_proj",
+                    "norm_added_q",
+                    "norm_added_k",
+                ],
                 ["to_q", "to_k", "to_v", "norm_q", "norm_k"],
             ];
             for i in 0..2 {
@@ -404,6 +429,8 @@ impl Painter {
         let m = &mood("single_stream_modulation", 1)?[0];
         for b in 0..self.singles {
             seen(self.blocks + b)?;
+            self.w
+                .soon(&format!("single_transformer_blocks.{}.", b + 1));
             let n = |s: &str| format!("single_transformer_blocks.{b}.attn.{s}");
             let y = moved(&x, m);
             let y = self.run(&y, &n("to_qkv_mlp_proj"), 3 * WIDTH + 2 * MLP, WIDTH)?;
@@ -424,7 +451,11 @@ impl Painter {
                 .flat_map(|(a, b)| a.iter().chain(b))
                 .copied()
                 .collect();
-            add_scaled(&mut x, &self.run(&both, &n("to_out"), WIDTH, WIDTH + MLP)?, &m[2]);
+            add_scaled(
+                &mut x,
+                &self.run(&both, &n("to_out"), WIDTH, WIDTH + MLP)?,
+                &m[2],
+            );
         }
         let mut x = x.split_off(text.len());
         let end = self.run(&t, "norm_out.linear", 2 * WIDTH, WIDTH)?;
@@ -510,7 +541,12 @@ impl Middle {
         Ok(Self {
             before: Residual::load(w, &n("resnets.0"), DEEP, DEEP)?,
             norm: Scaled::load(w, &n("attentions.0.group_norm"), DEEP)?,
-            parts: [part("to_q")?, part("to_k")?, part("to_v")?, part("to_out.0")?],
+            parts: [
+                part("to_q")?,
+                part("to_k")?,
+                part("to_v")?,
+                part("to_out.0")?,
+            ],
             after: Residual::load(w, &n("resnets.1"), DEEP, DEEP)?,
         })
     }
@@ -573,7 +609,10 @@ impl Lens {
         Scaled::load(w, "decoder.conv_norm_out", 128)?.run(&mut x);
         silu(&mut x);
         let x = Conv2d::load(w, "decoder.conv_out", 3, 128, 3)?.run(&x, width);
-        ensure!(x.iter().all(|v| v.is_finite()), "the picture came out damaged");
+        ensure!(
+            x.iter().all(|v| v.is_finite()),
+            "the picture came out damaged"
+        );
         let pixels: Vec<u8> = x
             .iter()
             .map(|v| ((v / 2.0 + 0.5).clamp(0.0, 1.0) * 255.0).round() as u8)
@@ -586,7 +625,11 @@ impl Lens {
     }
 
     fn encode(&self, p: &Picture) -> Result<Vec<f32>> {
-        let mut x: Vec<f32> = p.pixels.iter().map(|v| f32::from(*v) / 127.5 - 1.0).collect();
+        let mut x: Vec<f32> = p
+            .pixels
+            .iter()
+            .map(|v| f32::from(*v) / 127.5 - 1.0)
+            .collect();
         let (mut width, w) = (p.width, &self.w);
         x = Conv2d::load(w, "encoder.conv_in", 128, 3, 3)?.run(&x, width);
         for (b, (input, out)) in [(128, 128), (128, 256), (256, 512), (512, 512)]
@@ -600,7 +643,7 @@ impl Lens {
             }
             if b < 3 {
                 let c = Conv2d::load(w, &n("downsamplers.0.conv"), out, out, 3)?;
-                x = c.run_stepped(&x, width, 2);
+                x = c.run_end_halved(&x, width);
                 width /= 2;
             }
         }
@@ -644,7 +687,7 @@ fn corner(i: usize, j: usize, width: usize) -> usize {
     (y * 2 * width + x) * 32 + j / 4
 }
 
-fn double(x: &[f32], channels: usize, width: usize) -> Vec<f32> {
+pub(crate) fn double(x: &[f32], channels: usize, width: usize) -> Vec<f32> {
     let mut out = Vec::with_capacity(4 * x.len());
     for row in x.chunks_exact(channels * width) {
         for _ in 0..2 {
@@ -688,6 +731,42 @@ pub struct Wish<'a> {
     pub from: &'a [Picture],
 }
 
+/// The models have no limits of their own, so the plainest wishes for sexual
+/// pictures are refused before drawing. Whole words only: "Essex" is fine.
+fn sexual(text: &str) -> bool {
+    const WORDS: [&str; 26] = [
+        "nude",
+        "nudes",
+        "nudity",
+        "naked",
+        "nsfw",
+        "porn",
+        "porno",
+        "pornographic",
+        "sex",
+        "sexy",
+        "sexual",
+        "erotic",
+        "erotica",
+        "hentai",
+        "topless",
+        "undressed",
+        "unclothed",
+        "genitals",
+        "penis",
+        "vagina",
+        "nipples",
+        "orgasm",
+        "masturbating",
+        "नंगी",
+        "नग्न",
+        "अश्लील",
+    ];
+    text.to_lowercase()
+        .split(|c: char| c.is_whitespace() || c.is_ascii_punctuation())
+        .any(|w| WORDS.contains(&w))
+}
+
 /// Opens each of its three models only while it is needed.
 pub struct Studio {
     dir: PathBuf,
@@ -705,7 +784,14 @@ impl Studio {
     /// Draw. `seen` gets the finished share from 0 to 1 and may end the work
     /// with an error.
     pub fn draw(&self, wish: &Wish, mut seen: impl FnMut(f32) -> Result<()>) -> Result<Picture> {
-        ensure!(!wish.text.trim().is_empty(), "say what the picture should show");
+        ensure!(
+            !wish.text.trim().is_empty(),
+            "say what the picture should show"
+        );
+        ensure!(!sexual(wish.text), "sexual pictures are not made here");
+        if sketch::is_sketcher(&self.dir) {
+            return sketch::draw(&self.dir, wish, seen);
+        }
         for side in [wish.width, wish.height] {
             ensure!(
                 (256..=1536).contains(&side) && side.is_multiple_of(16),
@@ -730,7 +816,9 @@ impl Studio {
             places.extend(Places::grid(10 * (i + 1), p.width / 16, p.height / 16));
         }
         let mut random = Random(wish.seed);
-        let mut x: Vec<f32> = (0..w * h * HIDDEN).map(|_| random.normal() as f32).collect();
+        let mut x: Vec<f32> = (0..w * h * HIDDEN)
+            .map(|_| random.normal() as f32)
+            .collect();
         self.paint(&mut x, &given, &text, &places, |s| seen(0.05 + 0.9 * s))?;
         seen(0.95)?;
         let picture = lens.decode(&x, w)?;
@@ -765,23 +853,32 @@ impl Studio {
         Ok(())
     }
 
-    /// Every stage by itself, to compare with the original.
+    /// Parts by themselves, to compare with the original.
     #[doc(hidden)]
-    pub fn stages(&self, text: &str, noise: &[f32], width: usize) -> Result<[Vec<f32>; 3]> {
-        let read = Reader::open(&self.dir)?.read(text, |_| Ok(()))?;
+    pub fn read(&self, text: &str) -> Result<Vec<f32>> {
+        if sketch::is_sketcher(&self.dir) {
+            return sketch::read(&self.dir, text);
+        }
+        Reader::open(&self.dir)?.read(text, |_| Ok(()))
+    }
+
+    #[doc(hidden)]
+    pub fn one_step(&self, x: &[f32], text: &[f32], width: usize, moment: f32) -> Result<Vec<f32>> {
+        if sketch::is_sketcher(&self.dir) {
+            return sketch::guess(&self.dir, x, width, text, moment as usize, |_| Ok(()));
+        }
         let mut places: Vec<[usize; 4]> = (0..TEXT).map(|l| [0, 0, 0, l]).collect();
-        places.extend(Places::grid(0, width, noise.len() / HIDDEN / width));
+        places.extend(Places::grid(0, width, x.len() / HIDDEN / width));
         let painter = Painter::open(&self.dir)?;
-        let words = painter.words(&read)?;
-        let turns = Places::new(&places);
-        let one = painter.direction(noise, &words, 1.0, &turns, &mut |_| Ok(()))?;
-        let mut x = noise.to_vec();
-        self.paint(&mut x, &[], &read, &places, |_| Ok(()))?;
-        Ok([read, one, x])
+        let words = painter.words(text)?;
+        painter.direction(x, &words, moment, &Places::new(&places), &mut |_| Ok(()))
     }
 
     #[doc(hidden)]
     pub fn pixels(&self, hidden: &[f32], width: usize) -> Result<Picture> {
+        if sketch::is_sketcher(&self.dir) {
+            return sketch::pixels(&self.dir, hidden, width);
+        }
         Lens::open(&self.dir)?.decode(hidden, width)
     }
 
@@ -820,6 +917,12 @@ mod tests {
         let small = p.fitted(32 * 16);
         assert_eq!((small.width % 16, small.height % 16), (0, 0));
         assert_eq!(small.pixels.len(), small.width * small.height * 3);
+    }
+
+    #[test]
+    fn sexual_wishes_are_refused() {
+        assert!(sexual("A Nude, on a beach") && sexual("एक नग्न चित्र"));
+        assert!(!sexual("a church in Essex") && !sexual("a woman in a red coat"));
     }
 
     #[test]

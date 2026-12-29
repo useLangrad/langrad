@@ -83,6 +83,8 @@ After the download it works without internet.
 | **Chat** | Saved, temporary and searchable chats, notes it remembers, export | `langrad app`, `langrad chat` |
 | **Code repair** | Fixes failing tests of Rust projects in a closed copy, and asks before changing yours | `langrad run` |
 | **Learning** | Trains on corrections you allowed, compares versions, can be undone | [below](#how-learning-works) |
+| **Speech** | Dictate a message or turn a recording into text; hear answers in English and Hindi | [guide](docs/speech-and-pictures.md) |
+| **Pictures** | Make a picture from a short description, in seconds | [guide](docs/speech-and-pictures.md) |
 | **Office** | Drafts with checked names and numbers, invoices that are added up again, holdings, answers from your documents | [guide](docs/office.md) |
 | **Workflows** | Ask a worker at set times. What reaches outside waits for your approval | [guide](docs/automation.md) |
 | **API and MCP** | Use your workers from your editor and other programs on your computer | [guide](docs/api.md) |
@@ -115,6 +117,8 @@ Smaller copies need less memory and answer a little less well.
 | `qwen2.5-coder-0.5b` | Questions about programming | 988 MB | 532 MB | 353 MB |
 | `smollm2-360m` | Older computers | 724 MB | 386 MB | 229 MB |
 | `smollm2-135m` | Trying it out | 269 MB | 145 MB | 92 MB |
+
+For speech and pictures there are `whisper-small`, `kokoro-82m` and `sdxs-512`: [guide](docs/speech-and-pictures.md).
 
 The window also offers uncensored versions of the two Qwen3 models. Every downloaded file is checked against a known digest.
 
@@ -193,6 +197,7 @@ Everything is written in Rust, with our own engine: it reads the models, runs th
 | Folder | What is in it |
 |---|---|
 | `crates/engine` | Models, graphics card, training, smaller copies, export |
+| `crates/media` | Speech to text, reading aloud, pictures |
 | `crates/code`, `crates/sandbox` | Finding and repairing bugs, the closed copy |
 | `crates/learn`, `crates/eval` | Chats, corrections, versions; tests that compare them |
 | `crates/policy` | What needs approval, and the record of every action |
@@ -224,4 +229,4 @@ a small model inside the browser itself; the first visit downloads the model.
 
 ## Rights
 
-Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0. All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).
+Langrad has no licence yet, so all rights are reserved for now. The models are under Apache 2.0, except the picture model, which is under OpenRAIL++. All libraries, models and data with their licences: [docs/rights.md](docs/rights.md).

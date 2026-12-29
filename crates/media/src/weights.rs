@@ -38,6 +38,18 @@ impl Stored {
         self.len() == 0
     }
 
+    /// Lets the system read this in large pieces before it is used. Without
+    /// this, a computer short of memory reads it again page by page.
+    pub fn soon(&self) {
+        // Only a hint, so nothing depends on whether it worked.
+        #[cfg(unix)]
+        let _ = self.map.advise_range(
+            memmap2::Advice::WillNeed,
+            self.at,
+            self.len() * self.kind.width(),
+        );
+    }
+
     /// Numbers `from..from + out.len()` as f32.
     pub fn read(&self, from: usize, out: &mut [f32]) {
         let w = self.kind.width();
@@ -114,6 +126,15 @@ impl Weights {
 
     pub fn names(&self) -> impl Iterator<Item = &str> {
         self.all.keys().map(String::as_str)
+    }
+
+    /// Announce all tensors whose names begin like this.
+    pub fn soon(&self, prefix: &str) {
+        for (name, s) in &self.all {
+            if name.starts_with(prefix) {
+                s.soon();
+            }
+        }
     }
 
     pub fn stored(&self, name: &str) -> Result<&Stored> {
@@ -260,7 +281,14 @@ fn tensor(args: Vec<Value>) -> Result<Value> {
             })
             .collect()
     };
-    let [Value::Storage(kind, file), Value::Int(offset), shape, steps, ..] = args.as_slice() else {
+    let [
+        Value::Storage(kind, file),
+        Value::Int(offset),
+        shape,
+        steps,
+        ..,
+    ] = args.as_slice()
+    else {
         bail!("a tensor is described in an unknown way")
     };
     let (shape, steps) = (ints(shape)?, ints(steps)?);

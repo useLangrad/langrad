@@ -207,3 +207,26 @@ Conçu pour les questions de programmation.
 Petit : pour des questions courtes et simples, de préférence en anglais.
 Le plus petit et le plus rapide. Se trompe souvent, donc seulement pour un premier essai. De préférence en anglais.
 Téléchargez-en un ou plusieurs. Chacun fonctionne sur cet ordinateur, même sans internet. Choisissez-en un en haut de la fenêtre.
+Images
+Dicter
+Lire à voix haute
+J’écoute… Appuyez sur Arrêter quand vous avez fini.
+Transcription de vos paroles…
+Aucune parole trouvée.
+Langrad ne peut pas utiliser le microphone. Autorisez-le dans les réglages de cet ordinateur.
+Créer une image
+Décrivez ce que l’image doit montrer. Elle est créée sur cet ordinateur, même sans internet, et y reste.
+Que doit montrer l’image ?
+Taille
+Image à modifier, s’il y en a une
+Dessiner
+Cela prend quelques minutes. Vous pouvez arrêter à tout moment.
+Pas encore d’images.
+L’image est prête.
+Modifier cette image
+Transforme la parole en texte.
+Lit les réponses à voix haute, en anglais et en hindi.
+Crée des images en quelques secondes à partir d’une courte description en anglais.
+Téléchargez d’abord ce modèle.
+Arrêté. Aucune image n’a été créée.
+Seuls l’anglais et le hindi peuvent être lus à voix haute.

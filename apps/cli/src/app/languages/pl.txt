@@ -207,3 +207,26 @@ Stworzony do pytań o programowanie.
 Mały: do krótkich i prostych pytań, najlepiej po angielsku.
 Najmniejszy i najszybszy. Często się myli, więc tylko na pierwszą próbę. Najlepiej po angielsku.
 Pobierz jeden lub więcej. Każdy działa na tym komputerze, także bez internetu. Wybierz jeden u góry okna.
+Obrazy
+Dyktuj
+Czytaj na głos
+Słucham… Naciśnij Zatrzymaj, gdy skończysz.
+Zapisuję to, co powiedziano…
+Nie znaleziono mowy.
+Langrad nie może używać mikrofonu. Zezwól na to w ustawieniach tego komputera.
+Utwórz obraz
+Opisz, co ma przedstawiać obraz. Powstaje na tym komputerze, także bez internetu, i tu zostaje.
+Co ma przedstawiać obraz?
+Rozmiar
+Obraz do zmiany, jeśli jest
+Rysuj
+To trwa kilka minut. Możesz zatrzymać w każdej chwili.
+Nie ma jeszcze obrazów.
+Obraz jest gotowy.
+Zmień ten obraz
+Zamienia mowę na tekst.
+Czyta odpowiedzi na głos, po angielsku i w hindi.
+Tworzy obrazy w kilka sekund na podstawie krótkiego opisu po angielsku.
+Najpierw pobierz ten model.
+Zatrzymano. Nie utworzono obrazu.
+Na głos można czytać tylko po angielsku i w hindi.

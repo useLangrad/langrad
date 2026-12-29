@@ -1,0 +1,50 @@
+{
+  "name": "flux2-klein-4b",
+  "license": "Apache-2.0",
+  "source": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/resolve",
+  "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+  "files": [
+    {
+      "path": "config.json",
+      "from": "text_encoder/config.json",
+      "size": 1536,
+      "sha256": "214b4c29a0d975e9fddf9994a5673f22cb2c4c5750352f9227c2c3251ebeab40"
+    },
+    {
+      "path": "tokenizer.json",
+      "from": "tokenizer/tokenizer.json",
+      "size": 11422654,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "from": "tokenizer/tokenizer_config.json",
+      "size": 5404,
+      "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+    },
+    {
+      "path": "text-1.safetensors",
+      "from": "text_encoder/model-00001-of-00002.safetensors",
+      "size": 4967215360,
+      "sha256": "8c0506e7f4936fa7e26183a4fd8da4e2bdbc5990ba64ae441f965d51228f36ea"
+    },
+    {
+      "path": "text-2.safetensors",
+      "from": "text_encoder/model-00002-of-00002.safetensors",
+      "size": 3077766632,
+      "sha256": "82f2bd839378541b0557bfabaf37c7d3d637071fdcb73302dedd7cf61162ce07"
+    },
+    {
+      "path": "picture.safetensors",
+      "from": "transformer/diffusion_pytorch_model.safetensors",
+      "size": 7751109744,
+      "sha256": "9f29f9edcfdae452a653ffb51a534ca4decd389952c225724ff3b94042612a6e"
+    },
+    {
+      "path": "pixels.safetensors",
+      "from": "vae/diffusion_pytorch_model.safetensors",
+      "size": 168120878,
+      "sha256": "ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04"
+    }
+  ]
+}

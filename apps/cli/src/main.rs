@@ -672,7 +672,7 @@ fn doctor(store: &Store, json: bool) -> Result<()> {
             "{}",
             json!({"os": std::env::consts::OS, "arch": std::env::consts::ARCH, "chip": chip,
                    "memory_bytes": memory, "cargo": cargo, "native_sandbox": sandbox,
-                   "models": models, "ready": !models.is_empty()})
+                   "models": models, "ready": models.iter().any(|m| media::chats(m))})
         );
         return Ok(());
     }

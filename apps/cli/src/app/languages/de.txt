@@ -207,3 +207,26 @@ Für Fragen zum Programmieren gemacht.
 Klein: für kurze, einfache Fragen, am besten auf Englisch.
 Das kleinste und schnellste. Oft falsch, daher nur zum ersten Ausprobieren. Am besten auf Englisch.
 Lade eines oder mehrere herunter. Jedes läuft auf diesem Computer, auch ohne Internet. Wähle oben im Fenster eines aus.
+Bilder
+Diktieren
+Vorlesen
+Ich höre zu … Drücke auf Stoppen, wenn du fertig bist.
+Das Gesagte wird aufgeschrieben …
+Es wurde keine Sprache gefunden.
+Langrad darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen dieses Computers.
+Ein Bild erstellen
+Beschreibe, was das Bild zeigen soll. Es entsteht auf diesem Computer, auch ohne Internet, und bleibt hier.
+Was soll das Bild zeigen?
+Größe
+Bild zum Ändern, falls gewünscht
+Zeichnen
+Das dauert einige Minuten. Du kannst jederzeit anhalten.
+Noch keine Bilder.
+Das Bild ist fertig.
+Dieses Bild ändern
+Wandelt Sprache in Text um.
+Liest Antworten vor, auf Englisch und Hindi.
+Erstellt in Sekunden Bilder nach einer kurzen Beschreibung auf Englisch.
+Lade zuerst dieses Modell herunter.
+Angehalten. Es wurde kein Bild erstellt.
+Nur Englisch und Hindi können vorgelesen werden.

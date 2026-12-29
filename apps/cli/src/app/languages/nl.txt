@@ -207,3 +207,26 @@ Gemaakt voor vragen over programmeren.
 Klein: voor korte, eenvoudige vragen, het best in het Engels.
 Het kleinste en snelste. Vaak fout, dus alleen om het eens te proberen. Het best in het Engels.
 Download er een of meer. Elk model draait op deze computer, ook zonder internet. Kies er een bovenaan het venster.
+Afbeeldingen
+Dicteren
+Voorlezen
+Ik luister… Druk op Stoppen als je klaar bent.
+Opschrijven wat je zei…
+Er is geen spraak gevonden.
+Langrad mag de microfoon niet gebruiken. Sta het toe in de instellingen van deze computer.
+Een afbeelding maken
+Beschrijf wat de afbeelding moet laten zien. Ze wordt op deze computer gemaakt, ook zonder internet, en blijft hier.
+Wat moet de afbeelding laten zien?
+Grootte
+Afbeelding om te veranderen, als die er is
+Tekenen
+Dit duurt enkele minuten. Je kunt altijd stoppen.
+Nog geen afbeeldingen.
+De afbeelding is klaar.
+Deze afbeelding veranderen
+Zet spraak om in tekst.
+Leest antwoorden voor, in het Engels en Hindi.
+Maakt in seconden afbeeldingen van een korte beschrijving in het Engels.
+Download eerst dit model.
+Gestopt. Er is geen afbeelding gemaakt.
+Alleen Engels en Hindi kunnen worden voorgelezen.

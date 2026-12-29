@@ -35,6 +35,7 @@ const known = [
   [/^the project is larger than 500 MB/, () => t("The project is larger than 500 MB.")],
   [/^Rust is needed for this/, () => t("Rust is needed for this. Install it from {url}", { url: "https://rustup.rs" })],
   [/^model (?<name>\S+) is not installed/, (v) => t("The model {name} is not installed.", v)],
+  [/^only English and Hindi can/, () => t("Only English and Hindi can be read aloud.")],
   [/^choose a worker or a model/, () => t("Choose a worker or a model first.")],
   [/^Your worker is still busy/, () => t("Your worker is still busy with something else.")],
   [/^This page is from an earlier start/, () => t("This page is from an earlier start. Open the address shown in the terminal.")],
@@ -158,7 +159,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let place = "";        // "projects", "workers", "models" or "crypto" when that page is on screen
+let place = "";        // "projects", "pictures", "workers", "models" or "crypto" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -211,9 +212,12 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "workers", "models", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "pictures", "workers", "models", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
 }
+
+// The line below the message field, when there is nothing else to say.
+const usual = () => temporary ? t("Temporary: nothing from this chat is saved.") : t("Runs on this computer. Answers can be wrong.");
 
 function show() {
   const talk = $("talk");
@@ -222,9 +226,7 @@ function show() {
   $("export").hidden = !turns.length;
   talk.replaceChildren();
   $("title").textContent = temporary ? t("Temporary chat") : turns[0]?.question || t("New chat");
-  $("foot").textContent = temporary
-    ? t("Temporary: nothing from this chat is saved.")
-    : t("Runs on this computer. Answers can be wrong.");
+  $("foot").textContent = usual();
   if (!turns.length) {
     const hello = el("div", { className: "hello" },
       el("h2", { textContent: temporary ? t("This chat leaves no trace") : t("What do you need?") }),
@@ -268,6 +270,7 @@ function tools(body, turn, last, info) {
     say(t("Copied"));
     setTimeout(() => (b.textContent = t("Copy")), 1500);
   });
+  button(t("Read aloud"), (b) => aloud(turn.answer, b, bar));
   if (last) button(t("Try again"), () => !busy && send(turn.question, true));
   if (!temporary) button(t("Correct"), (b) => fix(bar, turn, b));
   if (info) bar.append(el("span", { textContent: info }));
@@ -574,6 +577,228 @@ async function showProjects() {
   await list();
 }
 
+// ---- speech and pictures
+
+const problem = (err) => {
+  const name = /^model (\S+) is not installed/.exec(err.cause || "")?.[1];
+  return name ? el("div", {}, wrong(t("Download this model first.")), el("button", { type: "button", className: "quiet", textContent: t("Models"), onclick: () => page(() => showModels(name)) })) : wrong(err.message);
+};
+
+// Reads a text piece by piece, so the first words come soon.
+let silence = () => {};
+async function aloud(text, b, bar) {
+  const own = b.textContent === t("Stop");
+  silence();
+  if (own) return;
+  let going = true, finish = () => {};
+  const sound = new AudioContext(); // opened by the press itself, or it may not play
+  silence = () => {
+    going = false;
+    sound.close();
+    finish();
+    b.textContent = t("Read aloud");
+    silence = () => {};
+  };
+  const end = silence;
+  b.textContent = t("Stop");
+  bar.parentNode.querySelector(".aloud")?.remove();
+  const words = text.replace(/^```[^]*?^```/gm, "").replace(/[*`#]+/g, "");
+  const pieces = words.match(/[^.!?।\n]+[.!?।\n]*\s*/g)?.filter((p) => /[\p{L}\p{N}]/u.test(p)) || [];
+  const fetchPiece = async (p) => (p ? (await call("say", { text: p })).arrayBuffer() : null);
+  try {
+    let next = fetchPiece(pieces[0]);
+    for (let i = 0; i < pieces.length && going; i++) {
+      const piece = await next;
+      next = fetchPiece(pieces[i + 1]);
+      next.catch(() => {}); // told when its turn comes
+      if (!going) break;
+      const source = sound.createBufferSource();
+      source.buffer = await sound.decodeAudioData(piece);
+      if (!going) break;
+      source.connect(sound.destination);
+      await new Promise((done) => {
+        finish = source.onended = done;
+        source.start();
+      });
+    }
+  } catch (err) {
+    if (going) {
+      const told = problem(err);
+      told.classList.add("aloud");
+      bar.after(told);
+    }
+  }
+  if (going) end();
+}
+
+// 16 bit numbers, one channel
+function wav(parts, rate) {
+  const count = parts.reduce((n, p) => n + p.length, 0);
+  const v = new DataView(new ArrayBuffer(44 + 2 * count));
+  const word = (at, text) => [...text].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+  word(0, "RIFF"); v.setUint32(4, 36 + 2 * count, true); word(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, 2 * rate, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  word(36, "data"); v.setUint32(40, 2 * count, true);
+  let at = 44;
+  for (const p of parts) for (const x of p) { v.setInt16(at, Math.max(-1, Math.min(1, x)) * 32767, true); at += 2; }
+  return v.buffer;
+}
+
+let recording = null;
+async function dictate() {
+  const b = $("dictate");
+  if (recording) return recording();
+  if (busy) return;
+  silence();
+  const tell = (text) => { $("foot").textContent = text; say(text); };
+  let mic, sound;
+  b.disabled = true;
+  try {
+    mic = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+    sound = new AudioContext();
+    await sound.audioWorklet.addModule("/recorder.js");
+  } catch {
+    mic?.getTracks().forEach((x) => x.stop());
+    b.disabled = false;
+    return tell(t("Langrad may not use the microphone. Allow it in the settings of this computer."));
+  }
+  const parts = [];
+  const node = new AudioWorkletNode(sound, "recorder");
+  node.port.onmessage = (e) => parts.push(e.data);
+  sound.createMediaStreamSource(mic).connect(node);
+  b.disabled = false;
+  b.textContent = t("Stop");
+  working(true);
+  $("send").disabled = true;
+  tell(t("Listening… Press Stop when you are done."));
+  let timer;
+  recording = async () => {
+    clearTimeout(timer);
+    recording = null;
+    mic.getTracks().forEach((x) => x.stop());
+    const rate = sound.sampleRate;
+    await sound.close();
+    b.disabled = true;
+    tell(t("Writing down what you said…"));
+    try {
+      const r = await fetch("/api/hear", { method: "POST", headers: { "x-langrad-key": key }, body: wav(parts, rate) });
+      const heard = await r.json();
+      if (!r.ok) throw new Error(plain(heard.error), { cause: heard.error });
+      const text = heard.parts.map((p) => p.text).join(" ");
+      if (text) {
+        $("text").value = [$("text").value.trim(), text].filter(Boolean).join(" ");
+        $("text").oninput();
+        $("foot").textContent = usual();
+        say(text);
+      } else tell(t("No speech was found."));
+    } catch (err) {
+      const name = /^model (\S+) is not installed/.exec(err.cause || "")?.[1];
+      $("foot").textContent = usual();
+      $("talk").append(problem(err));
+      if (!name) say(err.message);
+      $("talk").scrollTop = $("talk").scrollHeight;
+    }
+    b.disabled = $("send").disabled = false;
+    b.textContent = t("Dictate");
+    working(false);
+    $("text").focus();
+  };
+  timer = setTimeout(() => recording?.(), 300000); // nobody dictates longer
+}
+
+let shown = []; // addresses of the pictures on screen
+async function showPictures() {
+  if (busy) return;
+  enter("pictures", t("Pictures"));
+  $("talk").replaceChildren(said(t("Loading…")));
+  const wish = el("textarea", { id: "wish", dir: "auto", required: true, maxLength: 2000 });
+  const size = el("select", { id: "size" }, ...["512x512", "768x512", "512x768", "768x768"].map((s) => el("option", { value: s, textContent: s.replace("x", " × ") })));
+  const from = el("select", { id: "from" });
+  const file = el("input", { id: "own", type: "file", accept: "image/*", ariaLabel: t("Picture to change, if any") });
+  const go = el("button", { textContent: t("Draw") });
+  // Only the large model can change pictures. It is not offered here, but used if it is installed.
+  const other = el("div", {}, el("label", { htmlFor: "from", textContent: t("Picture to change, if any") }), from, file);
+  let well = false;
+  const result = el("div", { className: "result" });
+  const old = el("div");
+  const form = el("form", { className: "job" }, el("label", { htmlFor: "wish", textContent: t("What should the picture show?") }), wish,
+    el("label", { htmlFor: "size", textContent: t("Size") }), size, other, go);
+  const list = async () => {
+    const now = await get("pictures");
+    if (place !== "pictures") return;
+    const all = now.all;
+    well = now.well;
+    other.hidden = !well;
+    const keep = from.value;
+    from.replaceChildren(el("option", { value: "", textContent: "–" }), ...all.map((p) => el("option", { value: p.id, textContent: p.text.slice(0, 60) || p.id })));
+    from.value = all.some((p) => p.id === keep) ? keep : "";
+    shown.forEach((x) => URL.revokeObjectURL(x));
+    shown = [];
+    const cards = await Promise.all(all.map(async (p) => {
+      const url = URL.createObjectURL(await (await call("picture", { id: p.id })).blob());
+      shown.push(url);
+      const load = el("a", { href: url, download: `langrad-${p.id}.png` });
+      const store = el("button", { type: "button", onclick: () => load.click() });
+      label(store, t("Save"), p.text);
+      const change = el("button", { type: "button", className: "quiet", onclick: () => { from.value = p.id; wish.focus(); $("talk").scrollTop = 0; } });
+      label(change, t("Change this picture"), p.text);
+      return el("article", { className: "change", ariaLabel: p.text }, el("img", { className: "drawing", src: url, alt: p.text }), el("p", { className: "told", dir: "auto", textContent: p.text }),
+        el("div", { className: "acts" }, store, ...(well ? [change] : []), action(t("Erase"), "picture-forget", { id: p.id }, list, { sure: t("Erase for good?"), about: p.text })));
+    }));
+    old.replaceChildren(...(cards.length ? cards : [said(t("No pictures yet."))]));
+  };
+  // Any picture this computer can show is turned into the kind the model reads.
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    try {
+      const picture = await createImageBitmap(file.files[0]);
+      const small = Math.min(1, 1024 / Math.max(picture.width, picture.height));
+      const c = el("canvas", { width: Math.round(picture.width * small), height: Math.round(picture.height * small) });
+      c.getContext("2d").drawImage(picture, 0, 0, c.width, c.height);
+      const png = await new Promise((done) => c.toBlob(done, "image/png"));
+      const r = await fetch("/api/picture-add", { method: "POST", headers: { "x-langrad-key": key }, body: png });
+      const added = await r.json();
+      if (!r.ok) throw new Error(added.error);
+      await list();
+      from.value = added.id;
+    } catch (err) { result.replaceChildren(wrong(err.message)); }
+    file.value = "";
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return void call("stop");
+    working(true);
+    go.textContent = t("Stop");
+    const bar = el("progress", { max: 100, value: 0, ariaLabel: t("Draw") });
+    result.replaceChildren(...(well ? [said(t("This takes minutes. You can stop at any time."))] : []), bar);
+    let last = null;
+    try {
+      const [width, height] = size.value.split("x").map(Number);
+      await stream("draw", { text: wish.value, width, height, well, from: from.value ? [from.value] : [] }, (messages) => {
+        for (const m of messages) {
+          if (m.percent) bar.value = m.percent;
+          if (m.done || m.error) last = m;
+        }
+      });
+    } catch (err) { last = { error: err.cause || err.message }; }
+    working(false);
+    go.textContent = t("Draw");
+    if (last?.done) {
+      result.replaceChildren();
+      if (place === "pictures") await list();
+      say(t("The picture is ready."));
+    } else if (last?.error === "stopped") result.replaceChildren(said(t("Stopped. No picture was made.")));
+    else result.replaceChildren(problem(new Error(plain(last?.error) || t("The answer was interrupted."), { cause: last?.error })));
+  };
+  await list();
+  if (place !== "pictures") return;
+  $("talk").replaceChildren(el("div", { className: "intro" }, el("h2", { textContent: t("Make a picture") }),
+    el("p", { textContent: t("Describe what the picture should show. It is made on this computer, also without internet, and stays here.") }), ...(well ? [] : [el("p", { textContent: purpose("sdxs-512") })])), form, result, old);
+  $("talk").scrollTop = 0;
+  chats();
+}
+
 // ---- workers, versions and corrections
 
 // Trains on the allowed corrections now, shows the new answer, and lets the
@@ -660,6 +885,9 @@ const purpose = (name) => ({
   "qwen2.5-coder-0.5b": () => t("Made for questions about programming."),
   "smollm2-360m": () => t("Small: for short and simple questions, best in English."),
   "smollm2-135m": () => t("The smallest and fastest. Often wrong, so only for a first try. Best in English."),
+  "whisper-small": () => t("Turns speech into text."),
+  "kokoro-82m": () => t("Reads answers aloud, in English and Hindi."),
+  "sdxs-512": () => t("Makes pictures in seconds from a short description in English."),
 })[name]?.();
 
 function modelCard(m, after) {
@@ -669,6 +897,7 @@ function modelCard(m, after) {
   if (m.suggested) card.append(el("p", { className: "told look", textContent: t("Suggested for this computer") }));
   const use = purpose(m.name);
   if (use) card.append(said(use));
+  if (m.installed && !m.chats) return card;
   if (m.installed) {
     const chat = el("button", { type: "button", className: "quiet", onclick: () => {
       if (busy) return;
@@ -773,7 +1002,7 @@ async function drawWorkers() {
     here.scrollTop = at;
     if (lost()) land(here.children[Math.min(card, here.children.length - 1)]);
   };
-  const ready = models.filter((m) => m.installed);
+  const ready = models.filter((m) => m.installed && m.chats);
   const parts = [];
   if (!ready.length) {
     parts.push(el("div", { className: "intro" }, el("h2", { textContent: t("First, get a model") }),
@@ -799,7 +1028,7 @@ async function drawWorkers() {
     parts.push(el("h2", { textContent: t("Corrections") }));
     parts.push(...(corrections.length ? corrections.map((c) => correctionCard(c, redraw)) : [said(t("None yet. Use Correct under an answer, or change a repair in your editor."))]));
   }
-  if (!ready.length) parts.push(...models.map((m) => modelCard(m, redraw)));
+  if (!ready.length) parts.push(...models.filter((m) => m.chats).map((m) => modelCard(m, redraw)));
   here.replaceChildren(...parts);
 }
 
@@ -943,7 +1172,7 @@ async function fillWho() {
   $("who").replaceChildren(
     ...all.filter((w) => !isModel(w)).map(option),
     ...group(t("Installed"), all.filter(isModel).map(option)),
-    ...group(t("Download"), models.filter((m) => !m.installed).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${number(m.bytes / 1e9, 1)} GB` }))));
+    ...group(t("Download"), models.filter((m) => !m.installed && m.chats).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${number(m.bytes / 1e9, 1)} GB` }))));
   if (!all.some((w) => w.id === using)) using = all[0]?.id || "";
   $("who").value = using;
   return all.length;
@@ -1048,6 +1277,8 @@ $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
 $("workers").onclick = () => page(showWorkers);
 $("models").onclick = () => page(() => showModels());
+$("pictures").onclick = () => page(showPictures);
+$("dictate").onclick = dictate;
 $("projects").onclick = () => page(showProjects);
 $("crypto").onclick = () => page(showWatch);
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",

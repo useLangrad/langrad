@@ -1,7 +1,7 @@
 //! Speech to text with the Whisper architecture.
 
 use crate::{
-    ops::{Conv1d, Linear, add, affine, attention, gelu, layer_norm, softmax},
+    ops::{Conv1d, Known, Linear, add, affine, attention, gelu, layer_norm, softmax},
     sound::{Mel, Sound},
     weights::Weights,
 };
@@ -79,7 +79,13 @@ impl Attention {
         })
     }
 
-    fn run(&self, q: &[f32], k: &[f32], v: &[f32], see: impl Fn(usize) -> usize + Sync) -> Vec<f32> {
+    fn run(
+        &self,
+        q: &[f32],
+        k: &[f32],
+        v: &[f32],
+        see: impl Fn(usize) -> usize + Sync,
+    ) -> Vec<f32> {
         let mixed = attention([&self.q.run(q), k, v], self.heads, self.q.rows, see);
         self.out.run(&mixed)
     }
@@ -95,7 +101,14 @@ struct Block {
 }
 
 impl Block {
-    fn load(w: &Weights, name: &str, width: usize, heads: usize, ff: usize, cross: bool) -> Result<Self> {
+    fn load(
+        w: &Weights,
+        name: &str,
+        width: usize,
+        heads: usize,
+        ff: usize,
+        cross: bool,
+    ) -> Result<Self> {
         let part = |s: &str| -> Result<(Norm, Attention)> {
             Ok((
                 Norm::load(w, &format!("{name}.{s}_layer_norm"), width)?,
@@ -121,7 +134,7 @@ impl Block {
 /// What the writing half remembers, per layer: own keys and values, and those
 /// of the sound.
 struct Memory {
-    layers: Vec<[Vec<f32>; 4]>,
+    layers: Vec<([Vec<f32>; 2], Known)>,
     len: usize,
 }
 
@@ -173,7 +186,10 @@ fn letters() -> HashMap<char, u8> {
                 (char::from(b), b)
             } else {
                 next += 1;
-                (char::from_u32(next - 1).expect("small numbers are letters"), b)
+                (
+                    char::from_u32(next - 1).expect("small numbers are letters"),
+                    b,
+                )
             }
         })
         .collect()
@@ -193,7 +209,10 @@ impl Listener {
         let mut words = vec![Vec::new(); c.vocab_size];
         for (word, id) in vocabulary {
             if id < special.eos_token_id {
-                words[id] = word.chars().filter_map(|c| letters.get(&c).copied()).collect();
+                words[id] = word
+                    .chars()
+                    .filter_map(|c| letters.get(&c).copied())
+                    .collect();
             }
         }
         let w = Weights::open(&[&dir.join("model.safetensors")])?;
@@ -219,7 +238,12 @@ impl Listener {
                 "model.encoder.embed_positions.weight",
                 &[c.max_source_positions, d],
             )?,
-            encoder: blocks("encoder", c.encoder_layers, c.encoder_attention_heads, c.encoder_ffn_dim)?,
+            encoder: blocks(
+                "encoder",
+                c.encoder_layers,
+                c.encoder_attention_heads,
+                c.encoder_ffn_dim,
+            )?,
             encoder_norm: Norm::load(&w, "model.encoder.layer_norm", d)?,
             head: Linear::new(c.vocab_size, d, &table, None),
             table,
@@ -227,7 +251,12 @@ impl Listener {
                 "model.decoder.embed_positions.weight",
                 &[c.max_target_positions, d],
             )?,
-            decoder: blocks("decoder", c.decoder_layers, c.decoder_attention_heads, c.decoder_ffn_dim)?,
+            decoder: blocks(
+                "decoder",
+                c.decoder_layers,
+                c.decoder_attention_heads,
+                c.decoder_ffn_dim,
+            )?,
             decoder_norm: Norm::load(&w, "model.decoder.layer_norm", d)?,
             mel: Mel::new(c.num_mel_bins),
             words,
@@ -261,7 +290,10 @@ impl Listener {
         for b in &self.encoder {
             let (norm, a) = &b.own;
             let h = norm.run(&x);
-            add(&mut x, &a.run(&h, &a.k.run(&h), &a.v.run(&h), |_| usize::MAX));
+            add(
+                &mut x,
+                &a.run(&h, &a.k.run(&h), &a.v.run(&h), |_| usize::MAX),
+            );
             b.feed(&mut x);
         }
         self.encoder_norm.run(&x)
@@ -272,8 +304,12 @@ impl Listener {
             .decoder
             .iter()
             .map(|b| {
-                let (_, a) = b.cross.as_ref().expect("the writing half looks at the sound");
-                [Vec::new(), Vec::new(), a.k.run(sound), a.v.run(sound)]
+                let (_, a) = b
+                    .cross
+                    .as_ref()
+                    .expect("the writing half looks at the sound");
+                let known = Known::new(&a.k.run(sound), &a.v.run(sound), a.heads, a.q.rows);
+                (Default::default(), known)
             })
             .collect();
         Memory { layers, len: 0 }
@@ -289,15 +325,15 @@ impl Listener {
             .collect();
         add(&mut x, &self.text_places[m.len * d..]);
         let before = m.len;
-        for (b, [k, v, sound_k, sound_v]) in self.decoder.iter().zip(&mut m.layers) {
+        for (b, ([k, v], sound)) in self.decoder.iter().zip(&mut m.layers) {
             let (norm, a) = &b.own;
             let h = norm.run(&x);
             k.extend(a.k.run(&h));
             v.extend(a.v.run(&h));
             add(&mut x, &a.run(&h, k, v, |i| before + i + 1));
             if let Some((norm, a)) = &b.cross {
-                let h = a.run(&norm.run(&x), sound_k, sound_v, |_| usize::MAX);
-                add(&mut x, &h);
+                let h = sound.seen_by(&a.q.run(&norm.run(&x)), |_| usize::MAX);
+                add(&mut x, &a.out.run(&h));
             }
             b.feed(&mut x);
         }
@@ -308,8 +344,7 @@ impl Listener {
     fn language(&self, memory: &mut Memory) -> String {
         let scores = self.next(&[self.special.decoder_start_token_id], memory);
         for l in &mut memory.layers {
-            l[0].clear();
-            l[1].clear();
+            l.0.iter_mut().for_each(Vec::clear);
         }
         memory.len = 0;
         let best = self
@@ -330,7 +365,12 @@ impl Listener {
             .with_context(|| format!("this model does not know the language {language:?}"))?;
         let task = if english { "translate" } else { "transcribe" };
         let task = s.task_to_id.get(task).context("the model cannot do this")?;
-        let start = [s.decoder_start_token_id, *language, *task, s.no_timestamps_token_id];
+        let start = [
+            s.decoder_start_token_id,
+            *language,
+            *task,
+            s.no_timestamps_token_id,
+        ];
         // The word for "nobody speaks" comes just before the one for no times.
         let silence = s.no_timestamps_token_id - 1;
         let mut quiet = self.next(&start[..1], memory);

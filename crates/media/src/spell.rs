@@ -142,7 +142,9 @@ impl Speller {
                         " ".to_string()
                     } else if PAUSES.contains(c) || "\"“”()".contains(c) {
                         c.to_string()
-                    } else if c == '-' && matches!((before, after), (Some(Token::Space), Some(Token::Space))) {
+                    } else if c == '-'
+                        && matches!((before, after), (Some(Token::Space), Some(Token::Space)))
+                    {
                         "—".to_string()
                     } else if "/_-".contains(c) {
                         " ".to_string()
@@ -151,10 +153,11 @@ impl Speller {
                     }
                 }
             };
-            if let Some(c) = part
-                .chars()
-                .find(|c| VOWELS.contains(*c) || PAUSES.contains(*c) || c.is_alphabetic() && !"ˈˌ".contains(*c))
-            {
+            if let Some(c) = part.chars().find(|c| {
+                VOWELS.contains(*c)
+                    || PAUSES.contains(*c)
+                    || c.is_alphabetic() && !"ˈˌ".contains(*c)
+            }) {
                 next = (!PAUSES.contains(c)).then(|| VOWELS.contains(c));
             }
             parts.push(part);
@@ -219,7 +222,9 @@ impl Speller {
         let single = |stem: &str| {
             let b = stem.as_bytes();
             let n = b.len();
-            (n > 2 && b[n - 1] == b[n - 2]).then(|| find(&stem[..n - 1])).flatten()
+            (n > 2 && b[n - 1] == b[n - 2])
+                .then(|| find(&stem[..n - 1]))
+                .flatten()
         };
         if let Some(stem) = word.strip_suffix('s') {
             let short = stem.strip_suffix('\'');
@@ -282,12 +287,17 @@ impl Speller {
                 let b = self
                     .known(&word[i..], &["NOUN"])
                     .or_else(|| self.ending(&word[i..], &["NOUN"]))?;
-                Some((i.min(word.len() - i), a + &b.replace('ˌ', "").replace('ˈ', "ˌ")))
+                Some((
+                    i.min(word.len() - i),
+                    a + &b.replace('ˌ', "").replace('ˈ', "ˌ"),
+                ))
             })
             .max_by_key(|(balance, _)| *balance);
         match cut {
             Some((_, s)) => s,
-            None if word.contains(['a', 'e', 'i', 'o', 'u', 'y']) || !word.is_ascii() => guess(word),
+            None if word.contains(['a', 'e', 'i', 'o', 'u', 'y']) || !word.is_ascii() => {
+                guess(word)
+            }
             None => self.letters(word),
         }
     }
@@ -351,8 +361,14 @@ impl Speller {
             && self.known(&low, &[]).is_none()
         {
             let (a, b) = word.split_at(j);
-            let a = if a.len() == 1 { self.letters(a) } else { self.english(a, &[Token::Word("x")], 0, None) };
-            return a + &self.english(b, &[Token::Word("x")], 0, None).replace('ˈ', "ˌ");
+            let a = if a.len() == 1 {
+                self.letters(a)
+            } else {
+                self.english(a, &[Token::Word("x")], 0, None)
+            };
+            return a + &self
+                .english(b, &[Token::Word("x")], 0, None)
+                .replace('ˈ', "ˌ");
         }
         let is = |w: &str, list: &str| !w.is_empty() && list.split(' ').any(|l| l == w);
         const HELPERS: &str = "to will would can could should must may might shall do does did don't \
@@ -361,7 +377,9 @@ impl Speller {
             every of in on at for with from by new old good more first";
         let usage: &[&str] = if low == "used" {
             if right == "to" { &["VBD"] } else { &[] }
-        } else if is(&left, "have has had was were been be is are being") || is(&before(2), "have has had") {
+        } else if is(&left, "have has had was were been be is are being")
+            || is(&before(2), "have has had")
+        {
             &["VBN", "VBD", "ADJ", "JJ"]
         } else if is(&left, HELPERS) {
             &["VERB", "VBP", "VB"]
@@ -373,16 +391,25 @@ impl Speller {
             &[]
         };
         finish(&if self.words.contains_key(word) {
-            self.entry(word, usage).unwrap_or_else(|| self.letters(word))
+            self.entry(word, usage)
+                .unwrap_or_else(|| self.letters(word))
         } else {
             self.plain(&low, usage)
         })
     }
 
-    fn number(&self, n: &str, before: Option<Token>, after: Option<Token>, tongue: Tongue) -> String {
+    fn number(
+        &self,
+        n: &str,
+        before: Option<Token>,
+        after: Option<Token>,
+        tongue: Tongue,
+    ) -> String {
         // "1,234" and "1.5", but "1.2.3" is read part by part.
         let commas: Vec<&str> = n.split(',').collect();
-        let grouped = commas[1..].iter().all(|g| g.len() >= 2 && g[..2].parse::<u8>().is_ok());
+        let grouped = commas[1..]
+            .iter()
+            .all(|g| g.len() >= 2 && g[..2].parse::<u8>().is_ok());
         let joined = n.replace(',', if grouped { "" } else { "." });
         let parts: Vec<&str> = joined.split('.').collect();
         let digits = |s: &str| -> Vec<String> {
@@ -391,10 +418,16 @@ impl Speller {
                 .collect()
         };
         let whole = |s: &str| match s.parse::<u64>() {
-            Ok(v) if s.len() <= 15 && (s.len() == 1 || !s.starts_with('0')) => vec![count(v, tongue)],
+            Ok(v) if s.len() <= 15 && (s.len() == 1 || !s.starts_with('0')) => {
+                vec![count(v, tongue)]
+            }
             _ => digits(s),
         };
-        let point = if tongue == Tongue::Hindi { "दशमलव" } else { "point" };
+        let point = if tongue == Tongue::Hindi {
+            "दशमलव"
+        } else {
+            "point"
+        };
         let mut words = match parts.as_slice() {
             [one] => {
                 let year = one.len() == 4 && !n.contains(',') && one.starts_with(['1', '2']);
@@ -467,20 +500,80 @@ fn stressed(s: &str, mark: char) -> String {
 /// English spelling rules for words no list knows.
 fn guess(word: &str) -> String {
     const RULES: &[(&str, &str)] = &[
-        ("tion", "ʃən"), ("sion", "ʒən"), ("ture", "ʧəɹ"), ("ough", "O"), ("augh", "ɔ"),
-        ("eigh", "A"), ("igh", "I"), ("tch", "ʧ"), ("dge", "ʤ"), ("sch", "sk"), ("eau", "O"),
-        ("ch", "ʧ"), ("sh", "ʃ"), ("th", "θ"), ("ph", "f"), ("gh", "ɡ"), ("wh", "w"), ("ck", "k"),
-        ("ng", "ŋ"), ("nk", "ŋk"), ("qu", "kw"), ("kn", "n"), ("wr", "ɹ"), ("ai", "A"), ("ay", "A"),
-        ("ea", "i"), ("ee", "i"), ("ei", "A"), ("ey", "i"), ("ie", "i"), ("oa", "O"), ("oi", "Y"),
-        ("oy", "Y"), ("oo", "u"), ("ou", "W"), ("ow", "W"), ("au", "ɔ"), ("aw", "ɔ"), ("ew", "u"),
-        ("ue", "u"), ("ar", "ɑɹ"), ("er", "əɹ"), ("ir", "ɜɹ"), ("or", "ɔɹ"), ("ur", "ɜɹ"),
-        ("aa", "ɑ"), ("b", "b"), ("c", "k"), ("d", "d"), ("f", "f"), ("g", "ɡ"), ("h", "h"),
-        ("j", "ʤ"), ("k", "k"), ("l", "l"), ("m", "m"), ("n", "n"), ("p", "p"), ("q", "k"),
-        ("r", "ɹ"), ("s", "s"), ("t", "t"), ("v", "v"), ("w", "w"), ("x", "ks"), ("y", "j"),
+        ("tion", "ʃən"),
+        ("sion", "ʒən"),
+        ("ture", "ʧəɹ"),
+        ("ough", "O"),
+        ("augh", "ɔ"),
+        ("eigh", "A"),
+        ("igh", "I"),
+        ("tch", "ʧ"),
+        ("dge", "ʤ"),
+        ("sch", "sk"),
+        ("eau", "O"),
+        ("ch", "ʧ"),
+        ("sh", "ʃ"),
+        ("th", "θ"),
+        ("ph", "f"),
+        ("gh", "ɡ"),
+        ("wh", "w"),
+        ("ck", "k"),
+        ("ng", "ŋ"),
+        ("nk", "ŋk"),
+        ("qu", "kw"),
+        ("kn", "n"),
+        ("wr", "ɹ"),
+        ("ai", "A"),
+        ("ay", "A"),
+        ("ea", "i"),
+        ("ee", "i"),
+        ("ei", "A"),
+        ("ey", "i"),
+        ("ie", "i"),
+        ("oa", "O"),
+        ("oi", "Y"),
+        ("oy", "Y"),
+        ("oo", "u"),
+        ("ou", "W"),
+        ("ow", "W"),
+        ("au", "ɔ"),
+        ("aw", "ɔ"),
+        ("ew", "u"),
+        ("ue", "u"),
+        ("ar", "ɑɹ"),
+        ("er", "əɹ"),
+        ("ir", "ɜɹ"),
+        ("or", "ɔɹ"),
+        ("ur", "ɜɹ"),
+        ("aa", "ɑ"),
+        ("b", "b"),
+        ("c", "k"),
+        ("d", "d"),
+        ("f", "f"),
+        ("g", "ɡ"),
+        ("h", "h"),
+        ("j", "ʤ"),
+        ("k", "k"),
+        ("l", "l"),
+        ("m", "m"),
+        ("n", "n"),
+        ("p", "p"),
+        ("q", "k"),
+        ("r", "ɹ"),
+        ("s", "s"),
+        ("t", "t"),
+        ("v", "v"),
+        ("w", "w"),
+        ("x", "ks"),
+        ("y", "j"),
         ("z", "z"),
     ];
     const LONG: [(char, &str, &str); 6] = [
-        ('a', "A", "æ"), ('e', "i", "ɛ"), ('i', "I", "ɪ"), ('o', "O", "ɑ"), ('u', "u", "ʌ"),
+        ('a', "A", "æ"),
+        ('e', "i", "ɛ"),
+        ('i', "I", "ɪ"),
+        ('o', "O", "ɑ"),
+        ('u', "u", "ʌ"),
         ('y', "I", "ɪ"),
     ];
     // Letters with marks are read like the plain ones.
@@ -505,9 +598,9 @@ fn guess(word: &str) -> String {
         let c = char::from(plain.as_bytes()[i]);
         let last = i + 1 == plain.len();
         let soft = rest[1..].starts_with(['e', 'i', 'y']);
-        let (len, sound) = if i > 0 && plain[i - 1..].starts_with(c) && !vowel(i) {
-            (1, "") // Double letters sound once.
-        } else if last && c == 'e' && i > 1 {
+        // Double letters sound once, and an e at the end not at all.
+        let doubled = i > 0 && plain[i - 1..].starts_with(c) && !vowel(i);
+        let (len, sound) = if doubled || last && c == 'e' && i > 1 {
             (1, "")
         } else if last && c == 'y' && i > 0 {
             (1, "i")
@@ -522,7 +615,9 @@ fn guess(word: &str) -> String {
         } else if c == 'y' && i == 0 {
             (1, "j")
         } else if let Some((r, s)) = RULES.iter().find(|(r, _)| {
-            rest.starts_with(r) && !(c == 'y') && !(r.ends_with('r') && r.len() == 2 && i + 2 < plain.len() && vowel(i + 2))
+            rest.starts_with(r)
+                && c != 'y'
+                && !(r.ends_with('r') && r.len() == 2 && i + 2 < plain.len() && vowel(i + 2))
         }) {
             (r.len(), *s)
         } else {
@@ -538,8 +633,26 @@ fn guess(word: &str) -> String {
 }
 
 const ONES: [&str; 20] = [
-    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
-    "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
 ];
 const TENS: [&str; 10] = [
     "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
@@ -554,13 +667,26 @@ const HINDI: &str = "शून्य एक दो तीन चार पाँ
 fn count(n: u64, tongue: Tongue) -> String {
     let big: &[(u64, &str)] = match tongue {
         Tongue::Hindi if n < 100 => {
-            return HINDI.split_whitespace().nth(n as usize).unwrap_or("").into();
+            return HINDI
+                .split_whitespace()
+                .nth(n as usize)
+                .unwrap_or("")
+                .into();
         }
-        Tongue::Hindi => &[(10_000_000, "करोड़"), (100_000, "लाख"), (1000, "हज़ार"), (100, "सौ")],
+        Tongue::Hindi => &[
+            (10_000_000, "करोड़"),
+            (100_000, "लाख"),
+            (1000, "हज़ार"),
+            (100, "सौ"),
+        ],
         Tongue::English if n < 20 => return ONES[n as usize].into(),
         Tongue::English if n < 100 => {
             let (a, b) = (TENS[n as usize / 10], n % 10);
-            return if b == 0 { a.into() } else { format!("{a} {}", ONES[b as usize]) };
+            return if b == 0 {
+                a.into()
+            } else {
+                format!("{a} {}", ONES[b as usize])
+            };
         }
         Tongue::English => &[
             (1_000_000_000_000, "trillion"),
@@ -572,7 +698,11 @@ fn count(n: u64, tongue: Tongue) -> String {
     };
     let (size, name) = big.iter().find(|(s, _)| n >= *s).unwrap_or(&(100, ""));
     let head = format!("{} {name}", count(n / size, tongue));
-    if n % size == 0 { head } else { format!("{head} {}", count(n % size, tongue)) }
+    if n.is_multiple_of(*size) {
+        head
+    } else {
+        format!("{head} {}", count(n % size, tongue))
+    }
 }
 
 fn year(n: u64) -> String {
@@ -596,7 +726,9 @@ fn ordinal(words: &str) -> String {
         "eight" => "eighth".into(),
         "nine" => "ninth".into(),
         "twelve" => "twelfth".into(),
-        l => l.strip_suffix('y').map_or(format!("{l}th"), |l| format!("{l}ieth")),
+        l => l
+            .strip_suffix('y')
+            .map_or(format!("{l}th"), |l| format!("{l}ieth")),
     };
     format!("{head} {last}")
 }
@@ -702,7 +834,10 @@ fn hindi(word: &str) -> String {
                 i += 1;
                 continue;
             }
-            let written = c.get(i).filter(|c| !matches!(c, 'अ'..='औ')).and_then(|c| vowel(*c));
+            let written = c
+                .get(i)
+                .filter(|c| !matches!(c, 'अ'..='औ'))
+                .and_then(|c| vowel(*c));
             i += usize::from(written.is_some());
             units.push(Unit {
                 before: std::mem::take(&mut open),
@@ -781,8 +916,8 @@ fn hindi(word: &str) -> String {
     let mark = match word {
         "है" | "हैं" | "का" | "के" | "की" | "को" | "था" | "थे" | "थी" | "ये" | "वे" | "मैं" | "और" | "से"
         | "भी" | "तो" | "ही" | "में" | "क्या" => "",
-        "यह" | "वह" | "आप" | "मेरा" | "मेरी" | "मेरे" | "हम" | "तुम" | "मुझे" | "उसका" | "उसकी" | "उसके"
-        | "रहा" | "रहे" | "रही" => "ˌ",
+        "यह" | "वह" | "आप" | "मेरा" | "मेरी" | "मेरे" | "हम" | "तुम" | "मुझे" | "उसका" | "उसकी"
+        | "उसके" | "रहा" | "रहे" | "रही" => "ˌ",
         _ => "ˈ",
     };
     let mut out = String::new();
@@ -798,7 +933,12 @@ fn hindi(word: &str) -> String {
                 out.push('r'); // Rolled before another consonant
             } else if *b == "ʂ" && j > 0 && u.before[j - 1] == "k" {
                 out.push('ʃ');
-            } else if closes && matches!((*b, u.before[j + 1]), ("c", "cʰ") | ("ʈ", "ʈʰ") | ("t", "tʰ")) {
+            } else if closes
+                && matches!(
+                    (*b, u.before[j + 1]),
+                    ("c", "cʰ") | ("ʈ", "ʈʰ") | ("t", "tʰ")
+                )
+            {
                 out += u.before[j + 1];
             } else {
                 out += b;
@@ -891,7 +1031,10 @@ mod tests {
     #[test]
     fn numbers_in_words() {
         let e = |n| count(n, Tongue::English);
-        assert_eq!(e(1_234_567), "one million two hundred thirty four thousand five hundred sixty seven");
+        assert_eq!(
+            e(1_234_567),
+            "one million two hundred thirty four thousand five hundred sixty seven"
+        );
         assert_eq!(e(100), "one hundred");
         assert_eq!(year(2026), "twenty twenty six");
         assert_eq!(year(2005), "two thousand five");
@@ -907,7 +1050,15 @@ mod tests {
         use Token::*;
         assert_eq!(
             tokens("It’s 1,000.5, ok।"),
-            [Word("It’s"), Space, Number("1,000.5"), Sign(','), Space, Word("ok"), Sign('.')]
+            [
+                Word("It’s"),
+                Space,
+                Number("1,000.5"),
+                Sign(','),
+                Space,
+                Word("ok"),
+                Sign('.')
+            ]
         );
         assert_eq!(tokens("भारत 5"), [Hindi("भारत"), Space, Number("5")]);
     }

@@ -207,3 +207,26 @@ Dibuat untuk pertanyaan tentang pemrograman.
 Kecil: untuk pertanyaan singkat dan sederhana, paling baik dalam bahasa Inggris.
 Yang terkecil dan tercepat. Sering salah, jadi hanya untuk percobaan pertama. Paling baik dalam bahasa Inggris.
 Unduh satu atau lebih. Masing-masing berjalan di komputer ini, juga tanpa internet. Pilih salah satu di bagian atas jendela.
+Gambar
+Dikte
+Bacakan
+Mendengarkan… Tekan Berhenti jika sudah selesai.
+Menuliskan ucapan Anda…
+Tidak ada ucapan yang ditemukan.
+Langrad tidak boleh memakai mikrofon. Izinkan di pengaturan komputer ini.
+Buat gambar
+Jelaskan apa yang harus ditampilkan gambar. Gambar dibuat di komputer ini, juga tanpa internet, dan tetap di sini.
+Apa yang harus ditampilkan gambar?
+Ukuran
+Gambar yang diubah, jika ada
+Gambarkan
+Ini perlu beberapa menit. Anda bisa berhenti kapan saja.
+Belum ada gambar.
+Gambar sudah siap.
+Ubah gambar ini
+Mengubah ucapan menjadi teks.
+Membacakan jawaban, dalam bahasa Inggris dan Hindi.
+Membuat gambar dalam hitungan detik dari penjelasan singkat dalam bahasa Inggris.
+Unduh model ini dulu.
+Dihentikan. Tidak ada gambar yang dibuat.
+Hanya bahasa Inggris dan Hindi yang bisa dibacakan.
