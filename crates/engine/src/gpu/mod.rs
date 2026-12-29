@@ -135,6 +135,13 @@ impl Gpu {
             .await
             .context("no usable graphics card")?;
         let info = adapter.get_info();
+        // Windows without a card offers one that is only imitated by the
+        // processor. Our own processor code is many times faster than that.
+        ensure!(
+            info.device_type != wgpu::DeviceType::Cpu,
+            "no usable graphics card, only {} on the processor",
+            info.name
+        );
         let (device, queue) = adapter
             .request_device(&wgpu::DeviceDescriptor {
                 // Model matrices exceed the portable default limits.

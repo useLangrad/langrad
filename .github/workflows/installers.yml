@@ -59,7 +59,8 @@ jobs:
     name: ${{ matrix.name }}
     # For Linux the oldest one that has the needed WebKit, so that newer ones work too.
     runs-on: ${{ fromJSON('{"mac":"macos-15","windows":"windows-2025","linux":"ubuntu-22.04"}')[matrix.name] }}
-    timeout-minutes: 60
+    # Windows alone builds for 46 minutes.
+    timeout-minutes: 90
     defaults:
       run:
         shell: bash
