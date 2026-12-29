@@ -39,6 +39,13 @@ Korrektur speichern
 Korrektur {n} ist gespeichert.
 Dein Mitarbeiter darf sie beim nächsten Training verwenden.
 Sie wird nicht zum Training verwendet.
+Jetzt lernen lassen
+Lernt: Runde {n} von höchstens {most}
+Prüft, was gelernt wurde…
+Er kennt jetzt {n} von {total} Korrekturen.
+Die Antwort jetzt:
+Angehalten. Mit „Jetzt lernen lassen“ geht es weiter.
+Empfohlen für diesen Computer
 Stoppen
 Das Modell startet. Beim ersten Mal dauert das einige Sekunden.
 {n} Tokens pro Sekunde, auf diesem Computer

@@ -39,6 +39,13 @@ Save correction
 Correction {n} is saved.
 Your worker may use it the next time it trains.
 It will not be used for training.
+Teach now
+Learning: round {n} of at most {most}
+Checking what it learned…
+It now knows {n} of {total} corrections.
+Its answer now:
+Stopped. Press Teach now to continue.
+Suggested for this computer
 Stop
 Starting the model. This takes a few seconds the first time.
 {n} tokens a second, on this computer

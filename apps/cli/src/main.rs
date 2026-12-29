@@ -12,6 +12,7 @@ mod mind;
 mod night;
 mod office;
 mod schedule;
+mod teach;
 mod training;
 mod watch;
 mod workers;
@@ -201,6 +202,8 @@ enum Cmd {
     /// Learn from allowed corrections while the computer is idle and plugged in,
     /// then compare the new version with the current one
     Night(night::NightArgs),
+    /// Learn from allowed corrections right now, in minutes instead of a night
+    Teach(teach::TeachArgs),
     /// Learn every night without typing a command
     Nights {
         #[command(subcommand)]
@@ -333,6 +336,7 @@ fn run(cli: Cli) -> Result<()> {
             | Cmd::Eval { .. }
             | Cmd::Train(_)
             | Cmd::Night(_)
+            | Cmd::Teach(_)
             | Cmd::Office { .. }
             | Cmd::Api {
                 command: api::Api::Serve { .. } | api::Api::Mcp { .. }
@@ -548,6 +552,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
         Cmd::Train(args) => training::train(&home, &store, &args, cli.json),
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
+        Cmd::Teach(args) => teach::run(&home, &store, &args, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),
         Cmd::Office { command } => office::run(&store, command, cli.json),

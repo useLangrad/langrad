@@ -39,6 +39,13 @@ Hifadhi sahihisho
 Sahihisho {n} limehifadhiwa.
 Msaidizi wako anaweza kulitumia katika mafunzo yajayo.
 Halitatumika kwa mafunzo.
+Fundisha sasa
+Inajifunza: raundi {n} kati ya {most} kwa wingi
+Inakagua ilichojifunza…
+Sasa inajua masahihisho {n} kati ya {total}.
+Jibu lake sasa:
+Imesimamishwa. Bonyeza Fundisha sasa ili kuendelea.
+Inapendekezwa kwa kompyuta hii
 Simamisha
 Modeli inaanza. Mara ya kwanza huchukua sekunde chache.
 Tokeni {n} kwa sekunde, kwenye kompyuta hii

@@ -39,6 +39,13 @@ Simpan koreksi
 Koreksi {n} tersimpan.
 Asisten Anda boleh memakainya pada pelatihan berikutnya.
 Koreksi ini tidak akan dipakai untuk pelatihan.
+Ajari sekarang
+Belajar: putaran {n} dari paling banyak {most}
+Memeriksa apa yang dipelajari…
+Sekarang ia menguasai {n} dari {total} koreksi.
+Jawabannya sekarang:
+Dihentikan. Tekan Ajari sekarang untuk melanjutkan.
+Disarankan untuk komputer ini
 Berhenti
 Memulai model. Pertama kali perlu beberapa detik.
 {n} token per detik, di komputer ini

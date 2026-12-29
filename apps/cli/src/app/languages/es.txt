@@ -39,6 +39,13 @@ Guardar corrección
 La corrección {n} está guardada.
 Tu asistente podrá usarla en su próximo entrenamiento.
 No se usará para entrenar.
+Enseñar ahora
+Aprendiendo: ronda {n} de {most} como máximo
+Comprobando lo aprendido…
+Ahora sabe {n} de {total} correcciones.
+Su respuesta ahora:
+Detenido. Pulsa «Enseñar ahora» para continuar.
+Recomendado para este ordenador
 Detener
 Iniciando el modelo. La primera vez tarda unos segundos.
 {n} tokens por segundo, en este ordenador

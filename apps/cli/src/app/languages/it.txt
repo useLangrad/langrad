@@ -39,6 +39,13 @@ Salva correzione
 La correzione {n} è salvata.
 Il tuo assistente potrà usarla al prossimo addestramento.
 Non verrà usata per l'addestramento.
+Insegna ora
+Sta imparando: giro {n} di {most} al massimo
+Verifica di ciò che ha imparato…
+Ora conosce {n} correzioni su {total}.
+La sua risposta ora:
+Fermato. Premi «Insegna ora» per continuare.
+Consigliato per questo computer
 Ferma
 Avvio del modello. La prima volta richiede alcuni secondi.
 {n} token al secondo, su questo computer

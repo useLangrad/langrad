@@ -68,6 +68,29 @@ fn plugged_in_linux(sources: &[(String, String)]) -> Option<bool> {
     Some(mains || !battery)
 }
 
+/// Memory of this computer in bytes. `None` when it cannot be read.
+pub fn memory() -> Option<u64> {
+    if let Ok(text) = std::fs::read_to_string("/proc/meminfo") {
+        let line = text.lines().find(|l| l.starts_with("MemTotal:"))?;
+        return Some(line.split_whitespace().nth(1)?.parse::<u64>().ok()? * 1024);
+    }
+    let mut ask = if cfg!(windows) {
+        let mut c = Command::new("powershell");
+        c.args([
+            "-NoProfile",
+            "-Command",
+            "(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory",
+        ]);
+        c
+    } else {
+        let mut c = Command::new("/usr/sbin/sysctl");
+        c.args(["-n", "hw.memsize"]);
+        c
+    };
+    let out = ask.output().ok()?;
+    String::from_utf8(out.stdout).ok()?.trim().parse().ok()
+}
+
 fn power_sources() -> Vec<(String, String)> {
     let read = |p: std::path::PathBuf| {
         let text = std::fs::read_to_string(p).unwrap_or_default();

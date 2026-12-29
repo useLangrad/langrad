@@ -6,7 +6,7 @@ use eval::{Outcome, Runner, Task, extract_code, skills::Question};
 use serde_json::{Value, json};
 use std::{ops::ControlFlow, path::Path};
 
-const GREEDY: SamplerConfig = SamplerConfig {
+pub const GREEDY: SamplerConfig = SamplerConfig {
     temperature: 0.0,
     top_p: 1.0,
     top_k: 1,

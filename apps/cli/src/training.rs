@@ -1,28 +1,45 @@
 //! Runs the trainer on a data source, with checkpoints and pauses.
 
-use anyhow::{Result, ensure};
+use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{
-    Device, Model, Tokenizer,
+    Config, Device, Model, Tokenizer,
     adapter::Shape,
     chat,
     store::Store,
     train::{Example, Settings, Trainer, schedule},
 };
 use learn::Corrections;
-use serde_json::json;
+use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
     io::Write,
     path::{Path, PathBuf},
 };
 
+/// Everyday conversations, none of them from a test. While a model learns, it
+/// is held to what it predicted here before.
+const ORDINARY: &str = include_str!("../../../fixtures/ordinary.jsonl");
+
+/// Updates allowed at most for a handful of corrections, which end much sooner
+/// when all of them are learned.
+const FEW: usize = 80;
+
 /// Choices that shape the training itself.
 #[derive(Args, Clone)]
 pub struct Recipe {
-    /// How many times to go through all examples
+    /// How many times to go through all examples at most. If left out: 3, or
+    /// more for a handful of corrections
+    #[arg(long)]
+    passes: Option<usize>,
+    /// Stop after a pass once every answer is learned this well; 0 never stops
+    /// early
+    #[arg(long, default_value_t = 0.05)]
+    learned_below: f32,
+    /// Ordinary conversations beside each update, so that other answers stay
+    /// as they are; 0 for none
     #[arg(long, default_value_t = 3)]
-    passes: usize,
+    rehearse: usize,
     #[arg(long, default_value_t = 4)]
     batch: usize,
     #[arg(long, default_value_t = 1e-4)]
@@ -69,6 +86,26 @@ pub struct Lessons {
     pub corrections: Vec<i64>,
 }
 
+impl Default for Recipe {
+    /// The same values as on the command line.
+    fn default() -> Self {
+        #[derive(clap::Parser)]
+        struct Alone {
+            #[command(flatten)]
+            recipe: Recipe,
+        }
+        <Alone as clap::Parser>::parse_from([""]).recipe
+    }
+}
+
+/// A question corrected again replaces its earlier correction: learning both
+/// answers at once is impossible.
+fn newest(all: Vec<((String, String), i64)>) -> Vec<((String, String), i64)> {
+    let again = |i: usize| all[i + 1..].iter().any(|l| l.0.0 == all[i].0.0);
+    let kept = (0..all.len()).filter(|i| !again(*i));
+    kept.map(|i| all[i].clone()).collect()
+}
+
 impl Lessons {
     pub fn from_corrections(home: &Path) -> Result<Self> {
         let all = Corrections::open(home)?.for_training()?;
@@ -76,10 +113,9 @@ impl Lessons {
             !all.is_empty(),
             "nothing to learn from: approve a correction with --allow-training first"
         );
-        Ok(Self {
-            corrections: all.iter().map(|c| c.id).collect(),
-            pairs: all.into_iter().map(|c| (c.prompt, c.right)).collect(),
-        })
+        let all = all.into_iter().map(|c| ((c.prompt, c.right), c.id));
+        let (pairs, corrections) = newest(all.collect()).into_iter().unzip();
+        Ok(Self { pairs, corrections })
     }
 }
 
@@ -87,6 +123,8 @@ impl Lessons {
 pub struct Job {
     model: PathBuf,
     examples: Vec<Example>,
+    /// Conversations to stay the same on, in the order they are used
+    ordinary: Vec<Example>,
     plan: Vec<Vec<usize>>,
     settings: Settings,
     recipe: Recipe,
@@ -109,11 +147,30 @@ impl Job {
             .iter()
             .map(|(question, answer)| chat::example(&tokenizer, question, answer))
             .collect::<Result<Vec<_>>>()?;
+        let limit = Config::load(&dir)?.max_position_embeddings;
+        let ordinary = ordinary(&tokenizer, limit, recipe)?;
+        let updates = examples.len().div_ceil(recipe.batch.max(1)).max(1);
+        let few = if lessons.corrections.is_empty() {
+            0
+        } else {
+            FEW.div_ceil(updates)
+        };
+        let passes = recipe.passes.unwrap_or(few.max(3));
         // Everything that decides the result, so a resumed run cannot mix inputs.
         let installed = store.list()?.into_iter().find(|m| m.name == model);
-        let inputs = json!([installed, examples, recipe.batch, recipe.passes]).to_string();
+        let inputs = json!([
+            installed,
+            examples,
+            ordinary,
+            recipe.batch,
+            passes,
+            recipe.rehearse,
+            recipe.learned_below
+        ])
+        .to_string();
         Ok(Self {
-            plan: schedule(examples.len(), recipe.batch, recipe.passes, recipe.seed),
+            plan: schedule(examples.len(), recipe.batch, passes, recipe.seed),
+            ordinary,
             settings: Settings {
                 shape: Shape {
                     rank: recipe.rank,
@@ -130,6 +187,33 @@ impl Job {
             recipe: recipe.clone(),
             corrections: lessons.corrections,
         })
+    }
+
+    /// The most updates it can take.
+    pub fn longest(&self) -> usize {
+        self.plan.len()
+    }
+
+    /// The conversations to rehearse with one update; all get their turn.
+    fn beside(&self, update: usize) -> Vec<Example> {
+        let all = self.ordinary.iter().cycle();
+        let first = update * self.recipe.rehearse % self.ordinary.len().max(1);
+        all.skip(first)
+            .take(self.recipe.rehearse)
+            .cloned()
+            .collect()
+    }
+
+    /// Whether every example is learned well enough. Looks until the first one
+    /// that is not.
+    fn known(&self, trainer: &Trainer) -> Result<bool> {
+        for some in self.examples.chunks(self.recipe.batch.max(1)) {
+            let losses = trainer.losses(some)?;
+            if !losses.iter().all(|l| *l < self.recipe.learned_below) {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// A name that changes when the data, model or any setting does.
@@ -162,7 +246,8 @@ impl Job {
             Corrections::open(home)?.record_use(&run, &self.corrections)?;
         }
         let tokens = |e: &Example| e.tokens.len();
-        let longest = self.examples.iter().map(tokens).max().unwrap_or(0);
+        let both = self.examples.iter().chain(&self.ordinary);
+        let longest = both.map(tokens).max().unwrap_or(0);
         let mut device = "CPU".to_string();
         if self.recipe.device != Device::Cpu {
             match trainer.use_gpu(longest) {
@@ -183,7 +268,14 @@ impl Job {
             .open(out.join("log.jsonl"))?;
         let start = std::time::Instant::now();
         let first = trainer.steps_done() as usize;
+        let pass = self.examples.len().div_ceil(self.recipe.batch.max(1));
         for (i, picks) in self.plan.iter().enumerate().skip(first) {
+            // Looks at the model as it is now, so a resumed run ends at the
+            // same update.
+            if i > 0 && i % pass == 0 && self.known(&trainer)? {
+                eprintln!("every answer is learned after {i} updates");
+                break;
+            }
             if let Some(reason) = pause(trainer.steps_done()) {
                 trainer.save(&checkpoint)?;
                 return Ok(Progress {
@@ -193,19 +285,20 @@ impl Job {
                 });
             }
             let batch: Vec<_> = picks.iter().map(|p| self.examples[*p].clone()).collect();
-            let s = trainer.step(&batch)?;
+            let s = trainer.step(&batch, &self.beside(i))?;
             let seconds = start.elapsed().as_secs_f64();
             writeln!(
                 log,
                 "{}",
-                json!({"update": s.number, "loss": s.loss, "grad_norm": s.grad_norm,
+                json!({"update": s.number, "loss": s.loss, "drift": s.drift, "grad_norm": s.grad_norm,
                        "seconds": seconds})
             )?;
             let left = seconds / (i + 1 - first) as f64 * (total - i - 1) as f64;
             eprintln!(
-                "update {}/{total} loss {:.4}, about {:.0} min left",
+                "update {}/{total} loss {:.4}, others moved {:.4}, at most {:.0} min left",
                 s.number,
                 s.loss,
+                s.drift,
                 left / 60.0
             );
             if s.number % self.recipe.save_every.max(1) == 0 || i + 1 == total {
@@ -220,6 +313,24 @@ impl Job {
             state: Ok(adapter),
         })
     }
+}
+
+/// The ordinary conversations that fit this model, in an order set by the seed.
+fn ordinary(t: &Tokenizer, limit: usize, recipe: &Recipe) -> Result<Vec<Example>> {
+    if recipe.rehearse == 0 {
+        return Ok(Vec::new());
+    }
+    let mut all = Vec::new();
+    for line in ORDINARY.lines() {
+        let said: Value = serde_json::from_str(line)?;
+        let text = |k: &str| said[k].as_str().context("a damaged conversation");
+        let example = chat::example(t, text("question")?, text("answer")?)?;
+        if example.tokens.len() <= limit {
+            all.push(example);
+        }
+    }
+    let order = schedule(all.len(), 1, 1, recipe.seed).concat();
+    Ok(order.into_iter().map(|i| all[i].clone()).collect())
 }
 
 pub fn train(home: &Path, store: &Store, a: &TrainArgs, as_json: bool) -> Result<()> {
@@ -250,4 +361,22 @@ pub fn train(home: &Path, store: &Store, a: &TrainArgs, as_json: bool) -> Result
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_newest_correction_of_a_question_counts() {
+        let one = |q: &str, a: &str, id| ((q.to_string(), a.to_string()), id);
+        let all = vec![one("a", "old", 1), one("b", "x", 2), one("a", "new", 3)];
+        assert_eq!(newest(all), [one("b", "x", 2), one("a", "new", 3)]);
+    }
+
+    #[test]
+    fn every_conversation_gets_its_turn() {
+        assert_eq!(ORDINARY.lines().count() % Recipe::default().rehearse, 0);
+        assert_eq!(Recipe::default().batch, 4);
+    }
 }

@@ -92,7 +92,7 @@ struct General {
 }
 
 /// Exact one-sided sign test on the tasks whose result changed.
-fn luck(fixed: usize, broken: usize) -> f64 {
+pub fn luck(fixed: usize, broken: usize) -> f64 {
     let n = fixed + broken;
     // Terms of the binomial distribution, each made from the one before.
     let mut term = 0.5f64.powi(n as i32);
@@ -112,6 +112,13 @@ fn verdict(old: usize, new: usize, luck: f64) -> &'static str {
         _ if new > old && luck < 0.05 => "better",
         _ => "not proven",
     }
+}
+
+/// Only one training at a time; the lock ends with the returned file.
+pub fn alone(home: &Path) -> Result<fs::File> {
+    let lock = fs::File::create(home.join("night.lock"))?;
+    ensure!(lock.try_lock().is_ok(), "another training is already going");
+    Ok(lock)
 }
 
 /// Drop tasks whose code appears in the training data: scoring well on them
@@ -143,15 +150,12 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     let folder = home.join("workers").join(&a.worker);
     let old = workers::active(home, &a.worker)?;
     fs::create_dir_all(&folder)?;
-    let lock = fs::File::create(home.join("night.lock"))?;
-    ensure!(
-        lock.try_lock().is_ok(),
-        "another overnight run is already going"
-    );
+    let _lock = alone(home)?;
 
     let lessons = Lessons::from_corrections(home)?;
     let learned_from = lessons.pairs.len();
-    let not_allowed = Corrections::open(home)?.list()?.len() - learned_from;
+    let db = Corrections::open(home)?;
+    let not_allowed = db.list()?.len() - db.for_training()?.len();
     let all = match &a.suite {
         Some(suite) => eval::load_suite(suite)?,
         None => eval::read_tasks(BUILT_IN)?,

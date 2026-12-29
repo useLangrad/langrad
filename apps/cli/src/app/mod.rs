@@ -3,7 +3,7 @@
 
 mod languages;
 
-use crate::{chatting, coding, download, night, watch, workers};
+use crate::{chatting, coding, conditions, download, night, teach, watch, workers};
 use anyhow::{Context, Result, ensure};
 use chain::{Watch, node::Network};
 use clap::Args;
@@ -254,6 +254,40 @@ fn offered() -> Result<Vec<Manifest>> {
         .collect()
 }
 
+/// The worker that learns for a plain model: the first one named `my-worker`,
+/// `my-worker-2` and so on that starts from it, made if there is none.
+fn own_worker(db: &Workers, model: &str) -> Result<String> {
+    let names = db.names()?;
+    for n in 1.. {
+        let name = match n {
+            1 => "my-worker".to_string(),
+            n => format!("my-worker-{n}"),
+        };
+        if !names.contains(&name) {
+            db.create(&name, model)?;
+            return Ok(name);
+        }
+        if db.model(&name)? == model {
+            return Ok(name);
+        }
+    }
+    unreachable!("there is always a free number")
+}
+
+/// The largest general model that leaves most of the memory to other programs.
+/// A model takes a tenth more memory than its file while it answers.
+fn suggested(models: &[Manifest], memory: Option<u64>) -> Option<String> {
+    let bytes = |m: &Manifest| m.files.iter().map(|f| f.size).sum::<u64>();
+    let general = |m: &&Manifest| !m.name.contains("coder") && !m.name.contains("uncensored");
+    let memory = memory?;
+    models
+        .iter()
+        .filter(general)
+        .filter(|m| bytes(m) / 10 * 11 <= memory / 100 * 35)
+        .max_by_key(|m| bytes(m))
+        .map(|m| m.name.clone())
+}
+
 /// What the page shows of a change, with the code that approves exactly it.
 fn view(c: &Change) -> Value {
     json!({"id": c.id, "state": c.state, "file": c.file_names(), "function": c.function_names(),
@@ -312,6 +346,13 @@ impl App {
                         },
                         (_, "install") => {
                             return self.stream(request, |_, lines| self.install(&body, lines));
+                        }
+                        (_, "teach") => {
+                            return self.stream(request, |loaded, lines| {
+                                // Training needs the memory the chat model takes.
+                                *loaded = None;
+                                self.teach(&body, lines)
+                            });
                         }
                         (_, "repair") => match serde_json::from_str(&body) {
                             Ok(job) => {
@@ -428,6 +469,7 @@ impl App {
             "models" => {
                 let store = Store::new(&self.home);
                 let mut all = offered()?;
+                let best = suggested(&all, conditions::memory());
                 let names: Vec<String> = all.iter().map(|m| m.name.clone()).collect();
                 all.extend(
                     store
@@ -438,7 +480,7 @@ impl App {
                 let all: Vec<Value> = all
                     .iter()
                     .map(|m| {
-                        json!({"name": m.name, "license": m.license, "by": m.source.split('/').nth(3), "installed": store.path(&m.name).is_ok(),
+                        json!({"name": m.name, "suggested": best.as_ref() == Some(&m.name), "license": m.license, "by": m.source.split('/').nth(3), "installed": store.path(&m.name).is_ok(),
                                "bytes": m.files.iter().map(|f| f.size).sum::<u64>()})
                     })
                     .collect();
@@ -545,6 +587,35 @@ impl App {
             Err(e) => json!({ "error": format!("{e:#}") }),
         };
         let _ = lines.send(&last).and_then(|()| lines.end());
+    }
+
+    /// Learn from the allowed corrections now. A plain model gets a worker, so
+    /// that what it learned has a place.
+    fn teach(&self, body: &str, lines: &mut Lines) -> Result<Value> {
+        let v: Value = serde_json::from_str(body)?;
+        let (mut worker, model, _) = self.who(v["who"].as_str().unwrap_or_default())?;
+        let store = Store::new(&self.home);
+        if worker.is_empty() {
+            store.path(&model)?;
+            ensure!(
+                !Corrections::open(&self.home)?.for_training()?.is_empty(),
+                "there is no correction your worker may learn from yet"
+            );
+            worker = own_worker(&Workers::open(&self.home)?, &model)?;
+        }
+        let recipe = teach::normal(self.device);
+        let teacher = teach::Teacher {
+            home: &self.home,
+            store: &store,
+            recipe: &recipe,
+        };
+        let say = |line| {
+            // The page was closed: nobody could see or stop the rest.
+            if lines.send(&line).is_err() {
+                self.stop.store(true, Ordering::Relaxed);
+            }
+        };
+        teacher.teach(&worker, say, || self.stop.load(Ordering::Relaxed))
     }
 
     /// Download a model the user chose and check it against its digests.
@@ -728,6 +799,28 @@ mod tests {
     }
 
     #[test]
+    fn suggests_a_model_that_fits() {
+        let all = offered().unwrap();
+        let best = |gb: u64| suggested(&all, Some(gb << 30));
+        assert_eq!(best(2), Some("smollm2-135m".into()));
+        assert_eq!(best(4), Some("smollm2-360m".into()));
+        assert_eq!(best(8), Some("qwen3-0.6b".into()));
+        assert_eq!(best(16), Some("qwen3-1.7b".into()));
+        assert_eq!(suggested(&all, None), None);
+    }
+
+    #[test]
+    fn a_plain_model_gets_one_worker() {
+        let home = std::env::temp_dir().join(format!("langrad-own-{}", std::process::id()));
+        let db = Workers::open(&home).unwrap();
+        db.create("my-worker", "other").unwrap();
+        assert_eq!(own_worker(&db, "m").unwrap(), "my-worker-2");
+        assert_eq!(own_worker(&db, "m").unwrap(), "my-worker-2");
+        assert_eq!(own_worker(&db, "other").unwrap(), "my-worker");
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
     fn only_the_opened_page_gets_in() {
         let home = std::env::temp_dir().join(format!("langrad-app-{}", std::process::id()));
         let server = Server::http("127.0.0.1:0").unwrap();
@@ -761,6 +854,10 @@ mod tests {
             let db = Corrections::open(&home).unwrap();
             assert_eq!(db.for_training().unwrap().len(), count);
         }
+        // Without the model there is nothing to teach, and no worker is left behind.
+        let teach = r#"{"who":"model:m"}"#;
+        assert!(ask(&app, host, key, "/api/teach", teach).contains("not installed"));
+        assert!(Workers::open(&home).unwrap().names().unwrap().is_empty());
         // A change is written only with its own approval code.
         assert!(ask(&app, host, key, "/api/changes", "{}").contains("[]"));
         let project = home.join("p");

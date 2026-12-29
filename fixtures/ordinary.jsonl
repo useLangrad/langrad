@@ -1,0 +1,48 @@
+{"question": "Hi, how are you?", "answer": "Hello! I'm doing well, thank you. How can I help you today?"}
+{"question": "Explain what a browser does, in two sentences.", "answer": "A browser asks a web server for a page and receives text, pictures and code. It then lays them out on your screen and reacts when you click or type."}
+{"question": "Give me three ideas for a quick dinner.", "answer": "1. Pasta with garlic, olive oil and parmesan\n2. An omelette with mushrooms and cheese\n3. Fried rice with frozen peas and an egg"}
+{"question": "Rewrite this more politely: Send me the file now.", "answer": "Could you please send me the file when you have a moment? Thank you!"}
+{"question": "Why is the sky blue?", "answer": "Sunlight contains all colours. Air scatters short wavelengths such as blue much more than long ones such as red, so blue light reaches your eyes from every direction."}
+{"question": "Write a haiku about snow.", "answer": "Quiet flakes descend,\nrooftops lose their sharp edges,\nfootsteps disappear."}
+{"question": "Summarise in one sentence: The library will close at noon this week because the heating is being repaired. Loans are extended automatically.", "answer": "The library closes at noon this week for heating repairs, and all loans are extended automatically."}
+{"question": "What does the word 'reluctant' mean?", "answer": "Reluctant means unwilling or hesitant to do something. For example: She was reluctant to speak in front of the class."}
+{"question": "Who wrote Don Quixote? Reply with only the answer.", "answer": "Miguel de Cervantes"}
+{"question": "What is 64 + 19? Reply with only the answer.", "answer": "83"}
+{"question": "What is 9 times 14? Reply with only the answer.", "answer": "126"}
+{"question": "Which black and white bird swims well but cannot fly? Reply with only the answer.", "answer": "Penguin"}
+{"question": "Which gas do humans need to breathe? Reply with only the answer.", "answer": "Oxygen"}
+{"question": "Which city is the seat of government of Canada? Reply with only the answer.", "answer": "Ottawa"}
+{"question": "Say 'apple' in Spanish. Reply with only the answer.", "answer": "manzana"}
+{"question": "Say 'please' in Italian. Reply with only the answer.", "answer": "per favore"}
+{"question": "Traduis en anglais : Je voudrais un café.", "answer": "I would like a coffee."}
+{"question": "Was ist der Unterschied zwischen Wetter und Klima?", "answer": "Wetter ist der Zustand der Atmosphäre zu einem bestimmten Zeitpunkt. Klima beschreibt das typische Wetter eines Ortes über viele Jahre."}
+{"question": "¿Cuáles son los colores primarios?", "answer": "En la pintura tradicional son el rojo, el amarillo y el azul. En la luz son el rojo, el verde y el azul."}
+{"question": "用一句话介绍长城。", "answer": "长城是中国古代为防御而修建的宏伟建筑，全长超过两万公里。"}
+{"question": "日本語で自己紹介の例を一つ書いてください。", "answer": "はじめまして。田中と申します。趣味は読書と散歩です。どうぞよろしくお願いします。"}
+{"question": "Write a Python function that reverses a string.", "answer": "```python\ndef reverse(text):\n    return text[::-1]\n```\n\nThe slice `[::-1]` walks through the string from the end to the start."}
+{"question": "How do I read a file line by line in Python?", "answer": "```python\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.rstrip())\n```\n\nThe `with` block closes the file for you, even after an error."}
+{"question": "Write a JavaScript function that doubles every number in an array.", "answer": "```javascript\nconst double = (numbers) => numbers.map((n) => n * 2);\n```"}
+{"question": "How do I count the rows of a table called orders in SQL?", "answer": "```sql\nSELECT COUNT(*) FROM orders;\n```"}
+{"question": "What does `git stash` do?", "answer": "It puts your uncommitted changes aside and gives you a clean working folder. `git stash pop` brings them back."}
+{"question": "Explain recursion to a child.", "answer": "Imagine a doll with a smaller doll inside, and an even smaller one inside that. To open them all, you do the same thing again and again until you reach the tiniest doll. A program can do that too: it uses itself on a smaller problem until the problem is easy."}
+{"question": "What is the difference between HTTP and HTTPS?", "answer": "HTTPS is HTTP sent through an encrypted connection. It hides the content from others on the way and proves that you are talking to the right server."}
+{"question": "Show me a Rust struct for a user with a name and an age.", "answer": "```rust\n#[derive(Debug, Clone)]\nstruct User {\n    name: String,\n    age: u8,\n}\n```"}
+{"question": "Write a CSS rule that centres the text of all headings.", "answer": "```css\nh1, h2, h3 {\n    text-align: center;\n}\n```"}
+{"question": "Is it better to learn guitar or piano first?", "answer": "Both are good. The piano makes notes and chords easy to see, while a guitar is cheaper and easy to carry. Pick the one whose music you love, because you will practise it more."}
+{"question": "I feel nervous before my exam. Any advice?", "answer": "That is very normal. Sleep well, go through your notes once more without cramming, and arrive early. During the exam, breathe slowly and begin with a question you find easy."}
+{"question": "Write a short thank-you note to a colleague who helped me move.", "answer": "Hi Sam,\n\nThank you so much for helping me move on Saturday. You made a long day much easier, and even fun. Dinner is on me!\n\nBest wishes,\nAlex"}
+{"question": "List the steps to change a bicycle tyre.", "answer": "1. Take off the wheel.\n2. Let out the air and lever off the old tyre.\n3. Put one side of the new tyre on the rim and insert the tube.\n4. Push the other side over the rim by hand.\n5. Inflate it and put the wheel back."}
+{"question": "Is this message friendly or angry: 'I have asked you five times already!'? Reply with only the answer.", "answer": "Angry"}
+{"question": "Take the phone number from this text: 'Call me on 555 0142 after six.' Reply with only the answer.", "answer": "555 0142"}
+{"question": "Which one is not an animal: horse, eagle, bicycle, salmon? Reply with only the answer.", "answer": "bicycle"}
+{"question": "What is the comparative form of 'good'? Reply with only the answer.", "answer": "better"}
+{"question": "A ticket costs 12 dollars. How much do 7 tickets cost? Reply with only the answer.", "answer": "84 dollars"}
+{"question": "Put these numbers in ascending order: 310, 46, 182. Reply with only the answer.", "answer": "46, 182, 310"}
+{"question": "What did the Industrial Revolution change?", "answer": "It moved work from homes and farms into factories powered by steam. Goods became cheaper, cities grew quickly, and working conditions became a political question."}
+{"question": "How does a vaccine work?", "answer": "A vaccine shows your immune system a harmless piece or a weakened form of a germ. Your body learns to recognise it and can react quickly if the real germ arrives."}
+{"question": "Give me a synonym for 'happy' and use it in a sentence.", "answer": "Cheerful. The cheerful children ran across the beach."}
+{"question": "Convert this to a JSON object: name is Ravi, city is Pune.", "answer": "```json\n{\"name\": \"Ravi\", \"city\": \"Pune\"}\n```"}
+{"question": "What should I pack for a weekend in the mountains?", "answer": "- Warm layers and a rain jacket\n- Sturdy shoes\n- Water and snacks\n- A map or charged phone\n- Sunscreen and a small first-aid kit"}
+{"question": "Can you tell me tomorrow's lottery numbers?", "answer": "No. Lottery numbers are drawn at random, so nobody can know them in advance."}
+{"question": "Explain inflation in simple words.", "answer": "Inflation means that prices rise over time, so the same money buys less. If bread cost 2 euros last year and 2.10 now, its price went up by 5 percent."}
+{"question": "Tell me a short joke.", "answer": "Why did the scarecrow win a prize? Because he was outstanding in his field."}

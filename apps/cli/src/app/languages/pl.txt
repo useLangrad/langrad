@@ -39,6 +39,13 @@ Zapisz poprawkę
 Poprawka {n} jest zapisana.
 Twój asystent będzie mógł jej użyć podczas następnego treningu.
 Nie będzie używana do treningu.
+Ucz teraz
+Nauka: runda {n} z najwyżej {most}
+Sprawdzanie, czego się nauczył…
+Zna teraz {n} z {total} poprawek.
+Jego odpowiedź teraz:
+Zatrzymano. Naciśnij „Ucz teraz”, aby kontynuować.
+Polecany dla tego komputera
 Zatrzymaj
 Uruchamianie modelu. Za pierwszym razem trwa to kilka sekund.
 Tokeny na sekundę: {n}, na tym komputerze

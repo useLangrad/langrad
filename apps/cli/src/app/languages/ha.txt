@@ -39,6 +39,13 @@ Ajiye gyara
 An ajiye gyara na {n}.
 Mataimakinka zai iya amfani da shi a horo na gaba.
 Ba za a yi amfani da shi wajen horo ba.
+Koya masa yanzu
+Yana koyo: zagaye na {n} cikin {most} a mafi yawa
+Ana duba abin da ya koya…
+Yanzu ya san gyara {n} cikin {total}.
+Amsarsa yanzu:
+An tsaya. Danna Koya masa yanzu don ci gaba.
+An ba da shawara ga wannan kwamfutar
 Tsaya
 Ana kunna samfurin. A karon farko yana ɗaukar 'yan daƙiƙu.
 Token {n} a daƙiƙa, a wannan kwamfutar

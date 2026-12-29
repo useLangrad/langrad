@@ -39,6 +39,13 @@ Correctie bewaren
 Correctie {n} is bewaard.
 Je medewerker mag die bij de volgende training gebruiken.
 Die wordt niet gebruikt voor training.
+Nu leren
+Aan het leren: ronde {n} van hoogstens {most}
+Controleren wat er geleerd is…
+Hij kent nu {n} van {total} correcties.
+Het antwoord nu:
+Gestopt. Druk op Nu leren om door te gaan.
+Aanbevolen voor deze computer
 Stoppen
 Het model start. De eerste keer duurt dat een paar seconden.
 {n} tokens per seconde, op deze computer

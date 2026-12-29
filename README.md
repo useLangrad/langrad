@@ -140,7 +140,7 @@ flowchart LR
 ```
 
 1. **You correct.** In the chat, or by changing a repair in your editor. Passwords and keys that are recognised are taken out before saving.
-2. **It trains** a small add-on; the model itself stays unchanged. `langrad night` does this on a Mac while it is idle and plugged in.
+2. **It trains** a small add-on; the model itself stays unchanged. Press **Teach now** (or run `langrad teach`), or let `langrad night` do it on a Mac while it is idle and plugged in. It rehearses ordinary conversations at the same time, so that it [forgets less](docs/rehearsal.md), and stops once your corrections are learned.
 3. **It is tested.** The old and the new version solve the same tasks, and `langrad report` shows what was won and lost.
 4. **You choose** with `langrad keep`, `reject` or `undo`.
 
@@ -154,7 +154,7 @@ We write down the rules before each test and publish the result, also when it is
 | Real bugs from 27 open source projects, fixed of 56 | 0 | 2, 2 and 2 | **Not passed** ([report](docs/evidence/2026-12-28-real-bugs.md)) |
 | General questions, right of 100 | 91 | 87, 81 and 83 | **Worse** ([report](docs/evidence/2026-12-28-other-skills.md)) |
 
-What this means: training makes a worker better at the kind of task it was trained for, and a bit worse at others. So use a trained version for its job and the untrained one for the rest. Part of the gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.
+What this means: training makes a worker better at the kind of task it was trained for, and a bit worse at others. So use a trained version for its job and the untrained one for the rest. These versions were trained before [rehearsal](docs/rehearsal.md) was added; in a trial with a very small model it prevented nearly all of the loss, and larger models still have to be tested. Part of the gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.
 
 Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([details](docs/evidence/2026-12-28-memory.md)).
 

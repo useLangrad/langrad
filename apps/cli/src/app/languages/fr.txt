@@ -39,6 +39,13 @@ Enregistrer la correction
 La correction {n} est enregistrée.
 Votre assistant pourra l'utiliser à son prochain entraînement.
 Elle ne servira pas à l'entraînement.
+Apprendre maintenant
+Apprentissage : tour {n} sur {most} au plus
+Vérification de ce qui est appris…
+Il connaît maintenant {n} corrections sur {total}.
+Sa réponse maintenant :
+Arrêté. Appuyez sur « Apprendre maintenant » pour continuer.
+Conseillé pour cet ordinateur
 Arrêter
 Démarrage du modèle. Cela prend quelques secondes la première fois.
 {n} tokens par seconde, sur cet ordinateur
