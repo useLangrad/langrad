@@ -3,7 +3,7 @@
 //! two ends and pass through public Nostr relays; there is no server of ours.
 //!
 //! What a relay sees: both public keys, times and sizes. The visitor's key is
-//! made new for each visit. The words themselves can be read only by the
+//! made new for each visit; only for a worker with terms the page keeps it. The words themselves can be read only by the
 //! visitor and by the owner of the worker.
 
 mod event;

@@ -480,7 +480,7 @@ impl Pass {
         m: &Model,
         adapter: &Adapter,
         i: usize,
-        x: &mut Vec<f32>,
+        x: &mut [f32],
         angles: &[(f32, f32)],
     ) -> LayerTape {
         let (c, l, lora) = (&m.config, &m.layers[i], &adapter.layers[i]);
@@ -492,8 +492,8 @@ impl Pass {
             l.add_bias(slot, &mut y);
             (y, Line { x: x.to_vec(), z })
         };
-        let start = x.clone();
-        let mut n = x.clone();
+        let start = x.to_vec();
+        let mut n = x.to_vec();
         rms_norm(&mut n, &l.input_norm, eps);
         let (q_raw, lq) = line(Slot::Q, &l.q, &n);
         let (k_raw, lk) = line(Slot::K, &l.k, &n);
@@ -520,8 +520,8 @@ impl Pass {
         let (o, lo) = line(Slot::O, &l.o, &mixed);
         add(x, &o);
 
-        let middle = x.clone();
-        let mut n = x.clone();
+        let middle = x.to_vec();
+        let mut n = x.to_vec();
         rms_norm(&mut n, &l.post_norm, eps);
         let (gate, lg) = line(Slot::Gate, &l.gate, &n);
         let (up, lu) = line(Slot::Up, &l.up, &n);
