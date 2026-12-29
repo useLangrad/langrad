@@ -72,9 +72,9 @@ impl Seen {
 impl Net {
     /// `about` is handed to `wanted`, for example our own public key.
     pub fn open(relays: &[String], about: &str, wanted: Wanted) -> Self {
-        // Other parts of a program can bring a second library for encryption,
-        // and then none is chosen. An error only means that one was chosen.
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        // Named here because another part of a program could bring a second one,
+        // and then none would be used. An error means that one was chosen.
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let (to_us, inbox) = channel();
         let open = Arc::new(AtomicUsize::new(0));
         let end = Arc::new(AtomicBool::new(false));

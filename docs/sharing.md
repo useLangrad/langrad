@@ -42,6 +42,7 @@ Anybody can put a worker there, and nobody checks the names or the answers. Entr
 
 - The relays belong to others. They can be slow, refuse messages or end; several are used at the same time.
 - If somebody gets the secret key later, they can read old messages that a relay kept against our request.
+- Somebody who records the messages today could read them with a large quantum computer, if one is ever built.
 - The window has no button for this yet.
 
 The page is built with `tools/talk.sh FOLDER`.
