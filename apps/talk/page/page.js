@@ -103,7 +103,10 @@ async function list() {
 function visit() {
   $("visit").hidden = false;
   let relays;
-  try { ({ relays } = run({ do: "visit", link: location.hash, random: random(32) })); } catch (e) {
+  // Kept only for workers with terms, which must know a visitor again.
+  const place = `visit-${location.hash}`;
+  const secret = localStorage.getItem(place) ?? random(32);
+  try { ({ relays } = run({ do: "visit", link: location.hash, random: secret })); } catch (e) {
     $("name").textContent = "This link does not work";
     return state(e.message, true);
   }
@@ -159,7 +162,8 @@ function visit() {
       $("name").textContent = card.name;
       $("about").textContent = [card.by && `shared by ${card.by}`, card.model].filter(Boolean).join(" · ");
       $("terms").textContent = card.terms;
-      $("terms").hidden = !card.terms;
+      $("terms").hidden = $("trust").hidden = !card.terms;
+      if (card.terms) localStorage.setItem(place, secret); else localStorage.removeItem(place);
       if (card.hello) line("it", card.hello);
       free(true);
     });

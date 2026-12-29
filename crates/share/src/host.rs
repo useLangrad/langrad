@@ -103,7 +103,7 @@ pub fn run(
     mut news: impl FnMut(News),
 ) -> Result<()> {
     let me = s.key.public();
-    let mut net = Net::open(&s.relays, &me, |k, now| messages_for(k, now));
+    let mut net = Net::open(&s.relays, &me, messages_for);
     let queue = Queue::default();
     let (to_us, replies) = channel::<Out>();
     let writer = {

@@ -212,14 +212,15 @@ fn plan() -> Plan {
     }
 }
 
+type Answer = Result<(u16, Value)>;
+/// Path, body and number of one request
+type Asked = (String, Option<Value>, Option<String>);
+
 /// Answers in this order, and remembers what was asked
-struct Script(
-    RefCell<Vec<Result<(u16, Value)>>>,
-    RefCell<Vec<(String, Option<Value>, Option<String>)>>,
-);
+struct Script(RefCell<Vec<Answer>>, RefCell<Vec<Asked>>);
 
 impl Script {
-    fn new(mut answers: Vec<Result<(u16, Value)>>) -> Self {
+    fn new(mut answers: Vec<Answer>) -> Self {
         answers.reverse();
         Self(RefCell::new(answers), RefCell::default())
     }

@@ -1185,7 +1185,7 @@ async function fillWho() {
   $("who").replaceChildren(
     ...all.filter((w) => !isModel(w)).map(option),
     ...group(t("Installed"), all.filter(isModel).map(option)),
-    ...group(t("Download"), models.filter((m) => !m.installed && m.chats).map((m) => el("option", { value: "get:" + m.name, textContent: `${m.name} · ${amount(m.bytes)}` }))));
+    ...group(t("Download"), models.filter((m) => !m.installed && m.chats).map((m) => el("option", { value: "get:" + m.name, textContent: m.name }))));
   if (!all.some((w) => w.id === using)) using = all[0]?.id || "";
   $("who").value = using;
   return all.length;

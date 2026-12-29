@@ -24,7 +24,7 @@ fn main() -> Result<()> {
         "Write one sentence about the sea.",
         "Who are you?",
     ];
-    let mut show = |chat: &mut Chat| -> Result<()> {
+    let show = |chat: &mut Chat| -> Result<()> {
         for q in [question.as_str()].into_iter().chain(others) {
             let t = chat
                 .ask(q, 60, greedy(), |_| ControlFlow::Continue(()))?

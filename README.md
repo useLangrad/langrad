@@ -90,6 +90,9 @@ After the download it works without internet.
 | **API and MCP** | Use your workers from your editor and other programs on your computer | [guide](docs/api.md) |
 | **Encrypted backup** | On a USB disk or in a synced folder. Off until you set it up | [guide](docs/backup.md) |
 | **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
+| **Sharing** | Let others talk to a worker through a link while it runs on your computer, or put it in a public list | [guide](docs/sharing.md) |
+| **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
+| **Teaching in the browser** | Correct a small model inside a web page and watch it learn, without installing anything | [how](docs/teaching-in-the-browser.md) |
 | **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
 
 An answer from documents shows where each sentence comes from, and what was removed:
@@ -168,7 +171,7 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 ## Privacy and safety
 
 - **Your data stays with you.** Chats, corrections and workers are in `~/.langrad`, readable only by your user. There is no account and no tracking.
-- **When the internet is used:** to download a model you chose, and by Crypto watch, whose chain service sees the addresses you watch.
+- **When the internet is used:** to download a model you chose; by Crypto watch and `langrad token`, whose chain service sees the addresses you ask about; by a launch you confirm; and while you share a worker or talk to a shared one.
 - **Code runs in a closed copy** on a Mac, without internet and without access to your other files.
 - **Nothing important happens without you.** Changing a project, writing outside its folder and sending need your approval of exactly that content.
 - **You can look and stop.** `langrad activity` lists what workers did. `langrad stop` ends everything.
@@ -205,7 +208,9 @@ Everything is written in Rust, with our own engine: it reads the models, runs th
 | `crates/learn`, `crates/eval` | Chats, corrections, versions; tests that compare them |
 | `crates/policy` | What needs approval, and the record of every action |
 | `crates/office`, `crates/automate`, `crates/vault`, `crates/gateway`, `crates/chain` | Office, workflows, backup, API, Crypto watch |
-| `apps/cli`, `apps/desktop`, `apps/web` | The command and the window, the app, the page that runs in a browser |
+| `crates/share`, `crates/tokens` | Sharing a worker through a link; looking into tokens and launching a coin |
+| `apps/cli`, `apps/desktop` | The command and the window, the app |
+| `apps/web`, `apps/teach`, `apps/talk` | Pages for the browser: a model, teaching one, talking to a shared worker |
 
 ```sh
 cargo fmt --all -- --check

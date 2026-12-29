@@ -43,7 +43,7 @@ impl Visit {
     pub fn open(link: &str) -> Result<Self> {
         let (to, relays) = read_link(link)?;
         let key = new_key()?;
-        let net = Net::open(&relays, &key.public(), |k, now| messages_for(k, now));
+        let net = Net::open(&relays, &key.public(), messages_for);
         net.wait_connected(Duration::from_secs(12))?;
         // The slower relays get a moment, too.
         std::thread::sleep(Duration::from_millis(400));
