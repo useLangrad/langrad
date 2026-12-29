@@ -1,0 +1,1358 @@
+=== soundex
+/// The four-character Soundex code of a name written with English letters.
+pub fn soundex(name: &str) -> String {
+    let digit = |c: char| match c.to_ascii_lowercase() {
+        'b' | 'f' | 'p' | 'v' => '1',
+        'c' | 'g' | 'j' | 'k' | 'q' | 's' | 'x' | 'z' => '2',
+        'd' | 't' => '3',
+        'l' => '4',
+        'm' | 'n' => '5',
+        'r' => '6',
+        'h' | 'w' => '-',
+        _ => '0',
+    };
+    let mut code = String::new();
+    let mut last = '0';
+    for (i, c) in name.chars().enumerate() {
+        let d = digit(c);
+        if i == 0 {
+            code.push(c.to_ascii_uppercase());
+        } else if d != '-' && d != '0' && d != last {
+            code.push(d);
+        }
+        if d != '-' {
+            last = d;
+        }
+    }
+    code.push_str("000");
+    code.truncate(4);
+    code
+}
+---
+soundex("Robert") => "R163"
+soundex("Rupert") => "R163"
+soundex("Tymczak") => "T522"
+soundex("Ashcraft") => "A261"
+soundex("Lee") => "L000"
+=== gray_code
+/// All Gray codes of the given number of bits, each differing from the one before in one bit.
+pub fn gray_codes(bits: u32) -> Vec<u32> {
+    let mut codes = vec![0];
+    for bit in 0..bits {
+        for i in (0..codes.len()).rev() {
+            codes.push(codes[i] | 1 << bit);
+        }
+    }
+    codes
+}
+---
+gray_codes(2) => vec![0, 1, 3, 2]
+gray_codes(0) => vec![0]
+gray_codes(3) => vec![0, 1, 3, 2, 6, 7, 5, 4]
+=== look_and_say
+/// The next line of the look-and-say sequence: "1211" is read "one 1, one 2, two 1s".
+pub fn say(line: &str) -> String {
+    let mut said = String::new();
+    let mut rest = line;
+    while let Some(c) = rest.chars().next() {
+        let after = rest.trim_start_matches(c);
+        let count = rest.len() - after.len();
+        said += &format!("{count}{c}");
+        rest = after;
+    }
+    said
+}
+---
+say("1211") => "111221"
+say("1") => "11"
+say("") => ""
+say("3333") => "43"
+=== top_level_split
+/// Split at the commas that are not inside round brackets.
+pub fn split_arguments(text: &str) -> Vec<&str> {
+    let mut depth = 0;
+    let mut start = 0;
+    let mut parts = Vec::new();
+    for (i, c) in text.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(text[start..i].trim());
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(text[start..].trim());
+    parts
+}
+---
+split_arguments("a, f(b, c), d") => vec!["a", "f(b, c)", "d"]
+split_arguments("x") => vec!["x"]
+split_arguments("g(1,2),h(3)") => vec!["g(1,2)", "h(3)"]
+split_arguments("a,,b") => vec!["a", "", "b"]
+=== csv_line
+/// The fields of one CSV line. Quoted fields may hold commas, and "" stands for a quote.
+pub fn csv_fields(line: &str) -> Vec<String> {
+    let mut fields = vec![String::new()];
+    let mut quoted = false;
+    let mut chars = line.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '"' {
+            if quoted && chars.peek() == Some(&'"') {
+                chars.next();
+                fields.last_mut().unwrap().push('"');
+            } else {
+                quoted = !quoted;
+            }
+        } else if c == ',' && !quoted {
+            fields.push(String::new());
+        } else {
+            fields.last_mut().unwrap().push(c);
+        }
+    }
+    fields
+}
+---
+csv_fields("a,\"b,c\",d") => vec!["a", "b,c", "d"]
+csv_fields("") => vec![""]
+csv_fields("\"say \"\"hi\"\"\",2") => vec!["say \"hi\"", "2"]
+csv_fields("x,,y") => vec!["x", "", "y"]
+=== duration_text
+/// Seconds in a text such as "1h30m5s". `None` if it cannot be read.
+pub fn duration_seconds(text: &str) -> Option<u32> {
+    let mut total = 0;
+    let mut number = String::new();
+    for c in text.chars() {
+        if c.is_ascii_digit() {
+            number.push(c);
+            continue;
+        }
+        let unit = match c {
+            'h' => 3600,
+            'm' => 60,
+            's' => 1,
+            _ => return None,
+        };
+        total += number.parse::<u32>().ok()? * unit;
+        number.clear();
+    }
+    number.is_empty().then_some(total)
+}
+---
+duration_seconds("1h30m5s") => Some(5405)
+duration_seconds("45s") => Some(45)
+duration_seconds("2h") => Some(7200)
+duration_seconds("5") => None
+duration_seconds("3d") => None
+duration_seconds("m") => None
+=== weekday
+/// Day of the week by Zeller's rule: 0 is Saturday, 1 is Sunday and so on.
+pub fn weekday(day: u32, month: u32, year: u32) -> u32 {
+    let (m, y) = if month < 3 {
+        (month + 12, year - 1)
+    } else {
+        (month, year)
+    };
+    let century = y / 100;
+    let k = y % 100;
+    (day + 13 * (m + 1) / 5 + k + k / 4 + century / 4 + 5 * century) % 7
+}
+---
+weekday(1, 1, 2000) => 0
+weekday(29, 2, 2024) => 5
+weekday(4, 7, 1976) => 1
+weekday(31, 12, 1999) => 6
+=== easter
+/// Month and day of Easter Sunday in the Gregorian calendar.
+pub fn easter(year: u32) -> (u32, u32) {
+    let a = year % 19;
+    let b = year / 100;
+    let c = year % 100;
+    let g = (8 * b + 13) / 25;
+    let h = (19 * a + b - b / 4 - g + 15) % 30;
+    let l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7;
+    let m = (a + 11 * h + 22 * l) / 451;
+    let n = h + l + 114 - 7 * m;
+    (n / 31, n % 31 + 1)
+}
+---
+easter(2024) => (3, 31)
+easter(2025) => (4, 20)
+easter(2000) => (4, 23)
+easter(1981) => (4, 19)
+easter(1954) => (4, 18)
+=== common_subsequence
+/// Length of the longest sequence of letters found in both texts in the same order.
+pub fn common_length(a: &str, b: &str) -> usize {
+    let b = b.as_bytes();
+    let mut best = vec![0; b.len() + 1];
+    for x in a.bytes() {
+        let mut diagonal = 0;
+        for j in 0..b.len() {
+            let above = best[j + 1];
+            best[j + 1] = if x == b[j] {
+                diagonal + 1
+            } else {
+                above.max(best[j])
+            };
+            diagonal = above;
+        }
+    }
+    best[b.len()]
+}
+---
+common_length("abcde", "ace") => 3
+common_length("abc", "xyz") => 0
+common_length("aab", "ab") => 2
+common_length("", "a") => 0
+common_length("agcat", "gac") => 2
+=== label_parts
+/// Cut the text into as many parts as possible so that no letter is in two parts. Gives their lengths.
+pub fn part_lengths(text: &str) -> Vec<usize> {
+    let bytes = text.as_bytes();
+    let mut parts = Vec::new();
+    let (mut start, mut end) = (0, 0);
+    for (i, c) in bytes.iter().enumerate() {
+        let last = bytes.iter().rposition(|x| x == c).unwrap_or(i);
+        end = end.max(last);
+        if i == end {
+            parts.push(end + 1 - start);
+            start = i + 1;
+        }
+    }
+    parts
+}
+---
+part_lengths("abacdc") => vec![3, 3]
+part_lengths("abc") => vec![1, 1, 1]
+part_lengths("abca") => vec![4]
+part_lengths("eccbbbbdec") => vec![10]
+part_lengths("") => vec![]
+=== fuel_ring
+/// The station from which a car can drive once around the ring, given fuel gained and used per station.
+pub fn start_station(gain: &[i32], cost: &[i32]) -> Option<usize> {
+    let mut tank = 0;
+    let mut total = 0;
+    let mut start = 0;
+    for i in 0..gain.len() {
+        let left = gain[i] - cost[i];
+        tank += left;
+        total += left;
+        if tank < 0 {
+            tank = 0;
+            start = i + 1;
+        }
+    }
+    (total >= 0 && start < gain.len()).then_some(start)
+}
+---
+start_station(&[1, 2, 3, 4, 5], &[3, 4, 5, 1, 2]) => Some(3)
+start_station(&[2, 3, 4], &[3, 4, 3]) => None
+start_station(&[5], &[5]) => Some(0)
+start_station(&[3, 1, 1], &[1, 2, 2]) => Some(0)
+start_station(&[], &[]) => None
+=== price_span
+/// For each day, how many days in a row up to it had a price no higher than its own.
+pub fn price_spans(prices: &[u32]) -> Vec<usize> {
+    let mut higher: Vec<usize> = Vec::new();
+    let mut spans = Vec::new();
+    for (day, price) in prices.iter().enumerate() {
+        while higher.last().is_some_and(|d| prices[*d] <= *price) {
+            higher.pop();
+        }
+        spans.push(match higher.last() {
+            Some(d) => day - d,
+            None => day + 1,
+        });
+        higher.push(day);
+    }
+    spans
+}
+---
+price_spans(&[100, 80, 60, 70, 60, 75, 85]) => vec![1, 1, 1, 2, 1, 4, 6]
+price_spans(&[1, 2, 3]) => vec![1, 2, 3]
+price_spans(&[5, 5]) => vec![1, 2]
+price_spans(&[]) => vec![]
+=== best_stretch
+/// The largest sum of neighbouring numbers, with the positions of the first and the last.
+pub fn best_stretch(v: &[i32]) -> Option<(i32, usize, usize)> {
+    let mut best: Option<(i32, usize, usize)> = None;
+    let (mut sum, mut from) = (0, 0);
+    for (i, x) in v.iter().enumerate() {
+        if sum <= 0 {
+            sum = 0;
+            from = i;
+        }
+        sum += x;
+        if best.is_none_or(|b| sum > b.0) {
+            best = Some((sum, from, i));
+        }
+    }
+    best
+}
+---
+best_stretch(&[-2, 1, -3, 4, -1, 2, 1, -5, 4]) => Some((6, 3, 6))
+best_stretch(&[-3, -1, -2]) => Some((-1, 1, 1))
+best_stretch(&[]) => None
+best_stretch(&[1, 2]) => Some((3, 0, 1))
+=== products_without
+/// For each number, the product of all the others, without dividing.
+pub fn products_of_others(v: &[i64]) -> Vec<i64> {
+    let mut out = vec![1; v.len()];
+    let mut left = 1;
+    let mut right = 1;
+    for i in 0..v.len() {
+        out[i] *= left;
+        left *= v[i];
+        let j = v.len() - 1 - i;
+        out[j] *= right;
+        right *= v[j];
+    }
+    out
+}
+---
+products_of_others(&[1, 2, 3, 4]) => vec![24, 12, 8, 6]
+products_of_others(&[0, 5, 2]) => vec![10, 0, 0]
+products_of_others(&[7]) => vec![1]
+products_of_others(&[]) => vec![]
+=== turn_grid
+/// The square grid turned a quarter to the right.
+pub fn turn_right(grid: &[Vec<char>]) -> Vec<String> {
+    let n = grid.len();
+    (0..n)
+        .map(|column| (0..n).map(|row| grid[n - 1 - row][column]).collect())
+        .collect()
+}
+---
+turn_right(&[vec!['a', 'b'], vec!['c', 'd']]) => vec!["ca", "db"]
+turn_right(&[vec!['x']]) => vec!["x"]
+turn_right(&[vec!['1', '2', '3'], vec!['4', '5', '6'], vec!['7', '8', '9']]) => vec!["741", "852", "963"]
+=== saddle_points
+/// Row and column of every number that is the largest of its row and the smallest of its column.
+pub fn saddle_points(grid: &[Vec<i32>]) -> Vec<(usize, usize)> {
+    let mut found = Vec::new();
+    for (r, row) in grid.iter().enumerate() {
+        let largest = row.iter().max();
+        for (c, value) in row.iter().enumerate() {
+            let smallest = grid.iter().map(|other| other[c]).min();
+            if Some(value) == largest && smallest == Some(*value) {
+                found.push((r, c));
+            }
+        }
+    }
+    found
+}
+---
+saddle_points(&[vec![9, 8, 7], vec![5, 3, 2], vec![6, 6, 7]]) => vec![(1, 0)]
+saddle_points(&[vec![1, 2], vec![4, 3]]) => vec![(0, 1)]
+saddle_points(&[vec![2, 1], vec![1, 2]]) => vec![]
+saddle_points(&[vec![4]]) => vec![(0, 0)]
+saddle_points(&[vec![3, 3]]) => vec![(0, 0), (0, 1)]
+=== magic_square
+/// Whether all rows, columns and both diagonals have the same sum.
+pub fn is_magic(square: &[Vec<u32>]) -> bool {
+    let n = square.len();
+    let falling: u32 = (0..n).map(|i| square[i][i]).sum();
+    let rising: u32 = (0..n).map(|i| square[i][n - 1 - i]).sum();
+    let lines = (0..n).all(|i| {
+        let across: u32 = square[i].iter().sum();
+        let down: u32 = square.iter().map(|row| row[i]).sum();
+        across == falling && down == falling
+    });
+    lines && rising == falling
+}
+---
+is_magic(&[vec![2, 7, 6], vec![9, 5, 1], vec![4, 3, 8]]) => true
+is_magic(&[vec![1, 2], vec![2, 1]]) => false
+is_magic(&[vec![7, 2, 6], vec![9, 5, 1], vec![4, 3, 8]]) => false
+is_magic(&[vec![1, 1], vec![1, 1]]) => true
+=== cheapest_path
+/// The smallest sum on a way from the top left to the bottom right, going only right or down.
+pub fn cheapest_path(cost: &[Vec<u32>]) -> u32 {
+    let mut row = vec![u32::MAX; cost[0].len()];
+    row[0] = 0;
+    for line in cost {
+        row[0] += line[0];
+        for c in 1..line.len() {
+            row[c] = row[c].min(row[c - 1]) + line[c];
+        }
+    }
+    row[row.len() - 1]
+}
+---
+cheapest_path(&[vec![1, 3, 1], vec![1, 5, 1], vec![4, 2, 1]]) => 7
+cheapest_path(&[vec![5]]) => 5
+cheapest_path(&[vec![1, 2, 3]]) => 6
+cheapest_path(&[vec![1], vec![2]]) => 3
+=== two_teams
+/// Whether people can be put into two teams so that no two rivals are together.
+pub fn two_teams(people: usize, rivals: &[(usize, usize)]) -> bool {
+    let mut team = vec![0; people];
+    for first in 0..people {
+        if team[first] != 0 {
+            continue;
+        }
+        team[first] = 1;
+        let mut open = vec![first];
+        while let Some(p) = open.pop() {
+            for (a, b) in rivals {
+                let other = if *a == p {
+                    *b
+                } else if *b == p {
+                    *a
+                } else {
+                    continue;
+                };
+                if team[other] == team[p] {
+                    return false;
+                }
+                if team[other] == 0 {
+                    team[other] = 3 - team[p];
+                    open.push(other);
+                }
+            }
+        }
+    }
+    true
+}
+---
+two_teams(3, &[(0, 1), (1, 2)]) => true
+two_teams(3, &[(0, 1), (1, 2), (2, 0)]) => false
+two_teams(4, &[(0, 1), (2, 3), (3, 0)]) => true
+two_teams(5, &[(2, 3), (3, 4), (4, 2)]) => false
+two_teams(2, &[]) => true
+=== unit_fractions
+/// Write a fraction below 1 as a sum of different fractions 1/n, always taking the largest. Gives each n.
+pub fn unit_fractions(mut top: u64, mut bottom: u64) -> Vec<u64> {
+    let mut parts = Vec::new();
+    while top > 0 {
+        let n = bottom.div_ceil(top);
+        parts.push(n);
+        top = top * n - bottom;
+        bottom *= n;
+    }
+    parts
+}
+---
+unit_fractions(7, 15) => vec![3, 8, 120]
+unit_fractions(1, 4) => vec![4]
+unit_fractions(2, 3) => vec![2, 6]
+unit_fractions(0, 3) => vec![]
+=== continued_fraction
+/// The continued fraction of `a / b`: whole parts, each time turning the rest upside down.
+pub fn continued_fraction(a: u32, b: u32) -> Vec<u32> {
+    let (mut x, mut y) = (a, b);
+    let mut terms = Vec::new();
+    while y != 0 {
+        terms.push(x / y);
+        (x, y) = (y, x % y);
+    }
+    terms
+}
+---
+continued_fraction(45, 16) => vec![2, 1, 4, 3]
+continued_fraction(1, 3) => vec![0, 3]
+continued_fraction(6, 2) => vec![3]
+continued_fraction(5, 0) => vec![]
+=== inverse_mod
+/// The number that times `a` leaves the rest 1 when divided by `m`, if there is one.
+pub fn inverse_mod(a: i64, m: i64) -> Option<i64> {
+    let (mut r0, mut r1) = (m, a.rem_euclid(m));
+    let (mut t0, mut t1) = (0, 1);
+    while r1 != 0 {
+        let q = r0 / r1;
+        (r0, r1) = (r1, r0 - q * r1);
+        (t0, t1) = (t1, t0 - q * t1);
+    }
+    (r0 == 1).then(|| t0.rem_euclid(m))
+}
+---
+inverse_mod(3, 11) => Some(4)
+inverse_mod(2, 4) => None
+inverse_mod(-3, 11) => Some(7)
+inverse_mod(10, 17) => Some(12)
+=== root_floor
+/// The largest whole number whose square is not above `n`, by Newton's method.
+pub fn root_floor(n: u64) -> u64 {
+    if n < 2 {
+        return n;
+    }
+    let mut guess = n / 2 + 1;
+    loop {
+        let next = (guess + n / guess) / 2;
+        if next >= guess {
+            return guess;
+        }
+        guess = next;
+    }
+}
+---
+root_floor(99) => 9
+root_floor(100) => 10
+root_floor(0) => 0
+root_floor(2) => 1
+root_floor(1000000) => 1000
+=== justify_line
+/// Spread the words over the full width, wider gaps on the left. A single word is filled up with spaces.
+pub fn justify(words: &[&str], width: usize) -> String {
+    let letters: usize = words.iter().map(|w| w.len()).sum();
+    let gaps = words.len() - 1;
+    if gaps == 0 {
+        return format!("{:width$}", words[0]);
+    }
+    let spaces = width - letters;
+    let mut line = String::new();
+    for (i, w) in words.iter().enumerate() {
+        line += w;
+        if i < gaps {
+            let wide = usize::from(i < spaces % gaps);
+            line += &" ".repeat(spaces / gaps + wide);
+        }
+    }
+    line
+}
+---
+justify(&["This", "is", "an"], 13) => "This   is  an"
+justify(&["one"], 5) => "one  "
+justify(&["a", "b", "c"], 7) => "a  b  c"
+justify(&["to", "be"], 6) => "to  be"
+=== snake_name
+/// "parseHTTPReply" becomes "parse_http_reply".
+pub fn snake_name(name: &str) -> String {
+    let c: Vec<char> = name.chars().collect();
+    let mut out = String::new();
+    for i in 0..c.len() {
+        let small_before = i > 0 && !c[i - 1].is_uppercase();
+        let small_after = i > 0 && c.get(i + 1).is_some_and(|n| n.is_lowercase());
+        if c[i].is_uppercase() && (small_before || small_after) {
+            out.push('_');
+        }
+        out.push(c[i].to_ascii_lowercase());
+    }
+    out
+}
+---
+snake_name("parseHTTPReply") => "parse_http_reply"
+snake_name("userId") => "user_id"
+snake_name("Name") => "name"
+snake_name("getURL") => "get_url"
+=== pig_latin
+/// One English word in Pig Latin: leading consonants, "qu" included, move behind, then "ay".
+pub fn pig_latin(word: &str) -> String {
+    let b = word.as_bytes();
+    let mut cut = 0;
+    while cut < b.len() && !b"aeiou".contains(&b[cut]) {
+        if cut > 0 && b[cut] == b'y' {
+            break;
+        }
+        cut += if b[cut..].starts_with(b"qu") { 2 } else { 1 };
+    }
+    format!("{}{}ay", &word[cut..], &word[..cut])
+}
+---
+pig_latin("pig") => "igpay"
+pig_latin("apple") => "appleay"
+pig_latin("square") => "aresquay"
+pig_latin("rhythm") => "ythmrhay"
+pig_latin("yellow") => "ellowyay"
+=== number_words
+/// A number below 1000 in English words, with "and" after the hundreds.
+pub fn number_words(n: usize) -> String {
+    const SMALL: [&str; 20] = [
+        "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+        "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+        "nineteen",
+    ];
+    const TENS: [&str; 8] = [
+        "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
+    ];
+    match n {
+        0..20 => SMALL[n].to_string(),
+        20..100 if n % 10 == 0 => TENS[n / 10 - 2].to_string(),
+        20..100 => format!("{}-{}", TENS[n / 10 - 2], SMALL[n % 10]),
+        _ if n % 100 == 0 => format!("{} hundred", SMALL[n / 100]),
+        _ => format!("{} hundred and {}", SMALL[n / 100], number_words(n % 100)),
+    }
+}
+---
+number_words(342) => "three hundred and forty-two"
+number_words(20) => "twenty"
+number_words(19) => "nineteen"
+number_words(700) => "seven hundred"
+number_words(99) => "ninety-nine"
+number_words(105) => "one hundred and five"
+=== sheet_column
+/// The name of a spreadsheet column: 1 is A, 26 is Z, 27 is AA.
+pub fn column_name(mut number: u32) -> String {
+    let mut name = String::new();
+    while number > 0 {
+        number -= 1;
+        name.insert(0, (b'A' + (number % 26) as u8) as char);
+        number /= 26;
+    }
+    name
+}
+---
+column_name(28) => "AB"
+column_name(1) => "A"
+column_name(26) => "Z"
+column_name(702) => "ZZ"
+column_name(703) => "AAA"
+=== vigenere
+/// Encrypt small letters with a repeating key word; other characters stay and use up no key letter.
+pub fn vigenere(text: &str, key: &str) -> String {
+    let mut shifts = key.bytes().map(|k| k - b'a').cycle();
+    text.bytes()
+        .map(|b| {
+            if !b.is_ascii_lowercase() {
+                return b as char;
+            }
+            let shift = shifts.next().unwrap_or(0);
+            ((b - b'a' + shift) % 26 + b'a') as char
+        })
+        .collect()
+}
+---
+vigenere("attack at dawn", "lemon") => "lxfopv ef rnhr"
+vigenere("abc", "a") => "abc"
+vigenere("xyz", "bcd") => "yac"
+vigenere("a b", "bz") => "b a"
+=== morse
+/// Letters a to e and spaces of Morse code; words are split by " / ". Unknown signs become "?".
+pub fn from_morse(code: &str) -> String {
+    let letter = |sign: &str| match sign {
+        ".-" => 'a',
+        "-..." => 'b',
+        "-.-." => 'c',
+        "-.." => 'd',
+        "." => 'e',
+        _ => '?',
+    };
+    let words: Vec<String> = code
+        .split(" / ")
+        .map(|word| word.split_whitespace().map(letter).collect())
+        .collect();
+    words.join(" ")
+}
+---
+from_morse("-... . / -.. .- -..") => "be dad"
+from_morse(".-") => "a"
+from_morse("--- .") => "?e"
+from_morse("-.-. .- -...") => "cab"
+=== tic_tac_toe
+/// Who has three in a row on a board of nine cells, given line by line.
+pub fn three_in_a_row(board: &str) -> Option<char> {
+    const LINES: [[usize; 3]; 8] = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6],
+    ];
+    let cells: Vec<char> = board.chars().collect();
+    LINES
+        .iter()
+        .map(|[a, b, c]| (cells[*a], cells[*b], cells[*c]))
+        .find(|(a, b, c)| *a != '.' && a == b && b == c)
+        .map(|(winner, _, _)| winner)
+}
+---
+three_in_a_row("xo.xo.x..") => Some('x')
+three_in_a_row(".........") => None
+three_in_a_row("x.o.o.o.x") => Some('o')
+three_in_a_row("xoxoxooxo") => None
+three_in_a_row("oooxx.x..") => Some('o')
+three_in_a_row("x.o.x.o.x") => Some('x')
+=== drop_disc
+/// The row where a disc lands in a column of a board, with row 0 on top. `None` if the column is full.
+pub fn landing_row(board: &[&str], column: usize) -> Option<usize> {
+    let free = board
+        .iter()
+        .take_while(|row| row.as_bytes()[column] == b'.')
+        .count();
+    free.checked_sub(1)
+}
+---
+landing_row(&["..", "x.", "xo"], 1) => Some(1)
+landing_row(&["..", "x.", "xo"], 0) => Some(0)
+landing_row(&["x", "o"], 0) => None
+landing_row(&["...", "..."], 2) => Some(1)
+=== card_total
+/// The value of a hand in blackjack. An ace counts 11, or 1 where 11 would be too much.
+pub fn hand_value(cards: &[&str]) -> u32 {
+    let mut value = 0;
+    let mut aces = 0;
+    for card in cards {
+        value += match *card {
+            "A" => {
+                aces += 1;
+                11
+            }
+            "J" | "Q" | "K" => 10,
+            number => number.parse().unwrap_or(0),
+        };
+    }
+    while value > 21 && aces > 0 {
+        value -= 10;
+        aces -= 1;
+    }
+    value
+}
+---
+hand_value(&["A", "K"]) => 21
+hand_value(&["A", "A", "9"]) => 21
+hand_value(&["10", "Q", "5"]) => 25
+hand_value(&["A", "7", "8"]) => 16
+hand_value(&[]) => 0
+=== tennis
+/// The score of a tennis game as it is called, from the points won by each side.
+pub fn tennis_call(a: usize, b: usize) -> String {
+    const NAMES: [&str; 4] = ["love", "fifteen", "thirty", "forty"];
+    if a >= 3 && b >= 3 && a == b {
+        return "deuce".into();
+    }
+    if a.max(b) > 3 {
+        let side = if a > b { "first" } else { "second" };
+        let won = a.abs_diff(b) >= 2;
+        return format!("{} {side}", if won { "game" } else { "advantage" });
+    }
+    if a == b {
+        return format!("{} all", NAMES[a]);
+    }
+    format!("{} {}", NAMES[a], NAMES[b])
+}
+---
+tennis_call(2, 1) => "thirty fifteen"
+tennis_call(3, 3) => "deuce"
+tennis_call(1, 1) => "fifteen all"
+tennis_call(5, 4) => "advantage first"
+tennis_call(2, 4) => "game second"
+tennis_call(3, 0) => "forty love"
+tennis_call(5, 5) => "deuce"
+=== citation_index
+/// The largest h so that h papers have at least h citations each.
+pub fn citation_index(citations: &[usize]) -> usize {
+    let mut papers = vec![0; citations.len() + 1];
+    for c in citations {
+        papers[(*c).min(citations.len())] += 1;
+    }
+    let mut enough = 0;
+    for h in (0..papers.len()).rev() {
+        enough += papers[h];
+        if enough >= h {
+            return h;
+        }
+    }
+    0
+}
+---
+citation_index(&[3, 0, 6, 1, 5]) => 3
+citation_index(&[100]) => 1
+citation_index(&[0, 0]) => 0
+citation_index(&[4, 4, 4, 4]) => 4
+citation_index(&[]) => 0
+=== long_product
+/// Multiply two whole numbers of any length, written in decimal digits.
+pub fn long_product(a: &str, b: &str) -> String {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    let mut cells = vec![0u32; a.len() + b.len()];
+    for i in (0..a.len()).rev() {
+        for j in (0..b.len()).rev() {
+            let sum = cells[i + j + 1] + u32::from(a[i] - b'0') * u32::from(b[j] - b'0');
+            cells[i + j + 1] = sum % 10;
+            cells[i + j] += sum / 10;
+        }
+    }
+    let digits: String = cells.iter().map(|d| d.to_string()).collect();
+    let short = digits.trim_start_matches('0');
+    if short.is_empty() { "0".into() } else { short.into() }
+}
+---
+long_product("123", "456") => "56088"
+long_product("0", "52") => "0"
+long_product("99", "99") => "9801"
+long_product("7", "8") => "56"
+=== ip_number
+/// An IPv4 address such as "10.0.0.1" as one number. `None` if it is not one.
+pub fn ip_number(text: &str) -> Option<u32> {
+    let mut value: u32 = 0;
+    let mut parts = 0;
+    for part in text.split('.') {
+        let byte: u8 = part.parse().ok()?;
+        value = value << 8 | u32::from(byte);
+        parts += 1;
+        if parts > 4 {
+            return None;
+        }
+    }
+    (parts == 4).then_some(value)
+}
+---
+ip_number("10.0.0.1") => Some(167772161)
+ip_number("0.0.1.2") => Some(258)
+ip_number("1.2.3") => None
+ip_number("1.2.3.4.5") => None
+ip_number("1.2.3.256") => None
+=== query_text
+/// The names and values of a web address after its question mark, in order.
+pub fn query_pairs(address: &str) -> Vec<(String, String)> {
+    let Some((_, query)) = address.split_once('?') else {
+        return Vec::new();
+    };
+    let query = query.split('#').next().unwrap_or("");
+    query
+        .split('&')
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            let (name, value) = p.split_once('=').unwrap_or((p, ""));
+            (name.to_string(), value.replace('+', " "))
+        })
+        .collect()
+}
+---
+query_pairs("a.org/?q=red+car&n=2") => vec![("q".to_string(), "red car".to_string()), ("n".to_string(), "2".to_string())]
+query_pairs("a.org/") => vec![]
+query_pairs("a?x#end") => vec![("x".to_string(), "".to_string())]
+query_pairs("a?&k=v=w") => vec![("k".to_string(), "v=w".to_string())]
+=== crc_eight
+/// The CRC-8 check value with polynomial 7 and start value 0.
+pub fn crc_eight(data: &[u8]) -> u8 {
+    let mut crc = 0u8;
+    for byte in data {
+        crc ^= byte;
+        for _ in 0..8 {
+            let carry = crc & 0x80 != 0;
+            crc <<= 1;
+            if carry {
+                crc ^= 7;
+            }
+        }
+    }
+    crc
+}
+---
+crc_eight(b"123456789") => 0xF4
+crc_eight(b"") => 0
+crc_eight(&[1]) => 7
+crc_eight(&[0x80]) => 0x89
+=== expand_runs
+/// Undo a run-length code: "3a2bc" becomes "aaabbc".
+pub fn expand_runs(code: &str) -> String {
+    let mut out = String::new();
+    let mut count = 0;
+    for c in code.chars() {
+        if let Some(d) = c.to_digit(10) {
+            count = count * 10 + d as usize;
+        } else {
+            out.extend(std::iter::repeat_n(c, count.max(1)));
+            count = 0;
+        }
+    }
+    out
+}
+---
+expand_runs("3a2bc") => "aaabbc"
+expand_runs("12x") => "xxxxxxxxxxxx"
+expand_runs("") => ""
+expand_runs("ab") => "ab"
+=== calculator
+/// Work out sums such as "2+3*4-1", with whole numbers and no brackets.
+pub fn calculate(text: &str) -> Option<i64> {
+    let mut done = 0;
+    let mut term = 1;
+    let mut sign = 1;
+    let mut number = String::new();
+    for c in text.chars().chain(['+']) {
+        if c.is_ascii_digit() {
+            number.push(c);
+            continue;
+        }
+        term *= number.parse::<i64>().ok()?;
+        number.clear();
+        if c != '*' {
+            done += sign * term;
+            term = 1;
+            sign = match c {
+                '+' => 1,
+                '-' => -1,
+                _ => return None,
+            };
+        }
+    }
+    Some(done)
+}
+---
+calculate("2+3*4-1") => Some(13)
+calculate("7") => Some(7)
+calculate("10-2*3") => Some(4)
+calculate("1+") => None
+calculate("4/2") => None
+=== balanced_ternary
+/// A number in balanced ternary with the digits + for 1, 0 and - for minus 1.
+pub fn balanced_ternary(mut n: i32) -> String {
+    let mut digits = Vec::new();
+    while n != 0 {
+        let rest = (n + 1).rem_euclid(3) - 1;
+        digits.push(match rest {
+            1 => '+',
+            0 => '0',
+            _ => '-',
+        });
+        n = (n - rest) / 3;
+    }
+    if digits.is_empty() {
+        digits.push('0');
+    }
+    digits.iter().rev().collect()
+}
+---
+balanced_ternary(5) => "+--"
+balanced_ternary(0) => "0"
+balanced_ternary(-4) => "--"
+balanced_ternary(9) => "+00"
+balanced_ternary(8) => "+0-"
+=== pancake_flips
+/// Sort by turning over the first few pancakes. Gives the size of every turn, the largest pancake first.
+pub fn pancake_flips(stack: &[u32]) -> Vec<usize> {
+    let mut stack = stack.to_vec();
+    let mut flips = Vec::new();
+    for size in (2..=stack.len()).rev() {
+        let largest = (0..size).max_by_key(|i| stack[*i]).unwrap_or(0);
+        if largest == size - 1 {
+            continue;
+        }
+        if largest > 0 {
+            stack[..=largest].reverse();
+            flips.push(largest + 1);
+        }
+        stack[..size].reverse();
+        flips.push(size);
+    }
+    flips
+}
+---
+pancake_flips(&[3, 1, 2]) => vec![3, 2]
+pancake_flips(&[1, 2, 3]) => vec![]
+pancake_flips(&[1, 3, 2]) => vec![2, 3, 2]
+pancake_flips(&[]) => vec![]
+=== diagonal_walk
+/// All numbers of a grid, one rising diagonal after the other, each from the bottom up.
+pub fn diagonal_walk(grid: &[Vec<u8>]) -> Vec<u8> {
+    let (rows, columns) = (grid.len(), grid[0].len());
+    let mut out = Vec::new();
+    for sum in 0..rows + columns - 1 {
+        for r in (0..rows).rev() {
+            if r <= sum && sum - r < columns {
+                out.push(grid[r][sum - r]);
+            }
+        }
+    }
+    out
+}
+---
+diagonal_walk(&[vec![1, 2, 3], vec![4, 5, 6]]) => vec![1, 4, 2, 5, 3, 6]
+diagonal_walk(&[vec![7]]) => vec![7]
+diagonal_walk(&[vec![1, 2], vec![3, 4], vec![5, 6]]) => vec![1, 3, 2, 5, 4, 6]
+=== cell_rule
+/// One step of a row of cells: `rule` has a bit for each of the 8 patterns of a cell and its neighbours.
+pub fn next_cells(cells: &str, rule: u8) -> String {
+    let alive: Vec<bool> = cells.chars().map(|c| c == '#').collect();
+    let at = |i: Option<usize>| i.and_then(|i| alive.get(i)).copied().unwrap_or(false);
+    (0..alive.len())
+        .map(|i| {
+            let mut pattern = 0;
+            for near in [i.checked_sub(1), Some(i), Some(i + 1)] {
+                pattern = pattern * 2 + u8::from(at(near));
+            }
+            if rule >> pattern & 1 == 1 { '#' } else { '.' }
+        })
+        .collect()
+}
+---
+next_cells("..#..", 90) => ".#.#."
+next_cells("...#", 110) => "..##"
+next_cells("##", 0) => ".."
+next_cells(".#.", 30) => "###"
+next_cells("#...", 2) => "...."
+=== round_robin
+/// Jobs take turns of at most `slice` minutes. Gives the time when each job ends.
+pub fn finish_times(jobs: &[u32], slice: u32) -> Vec<u32> {
+    let mut left = jobs.to_vec();
+    let mut finished = vec![0; jobs.len()];
+    let mut clock = 0;
+    while left.iter().any(|l| *l > 0) {
+        for (job, minutes) in left.iter_mut().enumerate() {
+            if *minutes == 0 {
+                continue;
+            }
+            let run = slice.min(*minutes);
+            clock += run;
+            *minutes -= run;
+            if *minutes == 0 {
+                finished[job] = clock;
+            }
+        }
+    }
+    finished
+}
+---
+finish_times(&[5, 3, 1], 2) => vec![9, 8, 5]
+finish_times(&[4], 10) => vec![4]
+finish_times(&[2, 2], 1) => vec![3, 4]
+finish_times(&[], 1) => vec![]
+=== langton
+/// Black cells after an ant that starts facing up made so many steps on a white floor.
+pub fn ant_cells(steps: usize) -> usize {
+    let mut black: Vec<(i32, i32)> = Vec::new();
+    let (mut x, mut y) = (0, 0);
+    let (mut dx, mut dy) = (0, -1);
+    for _ in 0..steps {
+        match black.iter().position(|cell| *cell == (x, y)) {
+            Some(at) => {
+                black.swap_remove(at);
+                (dx, dy) = (dy, -dx);
+            }
+            None => {
+                black.push((x, y));
+                (dx, dy) = (-dy, dx);
+            }
+        }
+        x += dx;
+        y += dy;
+    }
+    black.len()
+}
+---
+ant_cells(4) => 4
+ant_cells(0) => 0
+ant_cells(5) => 3
+ant_cells(11) => 7
+=== meeting_gaps
+/// Free times between meetings of a day, given as (start, end) and in any order.
+pub fn free_times(meetings: &[(u32, u32)], open: u32, close: u32) -> Vec<(u32, u32)> {
+    let mut sorted = meetings.to_vec();
+    sorted.sort();
+    let mut free = Vec::new();
+    let mut at = open;
+    for (start, end) in sorted {
+        if start > at {
+            free.push((at, start));
+        }
+        at = at.max(end);
+    }
+    if at < close {
+        free.push((at, close));
+    }
+    free
+}
+---
+free_times(&[(11, 12), (9, 10)], 8, 18) => vec![(8, 9), (10, 11), (12, 18)]
+free_times(&[(8, 18)], 8, 18) => vec![]
+free_times(&[(9, 14), (10, 11)], 9, 15) => vec![(14, 15)]
+free_times(&[], 1, 2) => vec![(1, 2)]
+=== kth_smallest
+/// The k-th smallest number, counting from 1, found by parting the numbers around a middle one.
+pub fn kth_smallest(numbers: &[i32], k: usize) -> Option<i32> {
+    let pivot = *numbers.get(numbers.len() / 2)?;
+    let below: Vec<i32> = numbers.iter().copied().filter(|n| *n < pivot).collect();
+    let above: Vec<i32> = numbers.iter().copied().filter(|n| *n > pivot).collect();
+    let equal = numbers.len() - below.len() - above.len();
+    if k <= below.len() {
+        kth_smallest(&below, k)
+    } else if k <= below.len() + equal {
+        Some(pivot)
+    } else {
+        kth_smallest(&above, k - below.len() - equal)
+    }
+}
+---
+kth_smallest(&[7, 2, 9, 4], 2) => Some(4)
+kth_smallest(&[5, 5, 1], 3) => Some(5)
+kth_smallest(&[3, 8, 6], 4) => None
+kth_smallest(&[], 1) => None
+kth_smallest(&[4, 3, 2, 1], 4) => Some(4)
+=== number_ranges
+/// Page numbers in short form: 1, 2, 3, 5 become "1-3,5". The numbers are sorted.
+pub fn short_ranges(pages: &[u32]) -> String {
+    let mut ranges: Vec<(u32, u32)> = Vec::new();
+    for page in pages {
+        match ranges.last_mut() {
+            Some((_, end)) if *end + 1 == *page => *end = *page,
+            _ => ranges.push((*page, *page)),
+        }
+    }
+    let text: Vec<String> = ranges
+        .iter()
+        .map(|(a, b)| {
+            if a == b {
+                a.to_string()
+            } else {
+                format!("{a}-{b}")
+            }
+        })
+        .collect();
+    text.join(",")
+}
+---
+short_ranges(&[1, 2, 3, 5]) => "1-3,5"
+short_ranges(&[4]) => "4"
+short_ranges(&[]) => ""
+short_ranges(&[1, 3, 4, 8, 9]) => "1,3-4,8-9"
+=== stable_pairs
+/// Whether no two would rather have each other. `a[i]` and `b[j]` list the others, best first; `i` is paired with `pairs[i]`.
+pub fn is_stable(a: &[Vec<usize>], b: &[Vec<usize>], pairs: &[usize]) -> bool {
+    let place = |list: &[usize], who: usize| list.iter().position(|x| *x == who);
+    for i in 0..pairs.len() {
+        for j in 0..pairs.len() {
+            let Some(partner) = pairs.iter().position(|p| *p == j) else {
+                return false;
+            };
+            let i_wants = place(&a[i], j) < place(&a[i], pairs[i]);
+            let j_wants = place(&b[j], i) < place(&b[j], partner);
+            if i_wants && j_wants {
+                return false;
+            }
+        }
+    }
+    true
+}
+---
+is_stable(&[vec![0, 1], vec![0, 1]], &[vec![0, 1], vec![0, 1]], &[0, 1]) => true
+is_stable(&[vec![0, 1], vec![0, 1]], &[vec![0, 1], vec![0, 1]], &[1, 0]) => false
+is_stable(&[vec![1, 0], vec![0, 1]], &[vec![0, 1], vec![1, 0]], &[0, 1]) => true
+is_stable(&[vec![0, 1], vec![1, 0]], &[vec![0, 1], vec![1, 0]], &[1, 1]) => false
+=== change_list
+/// Letters to remove (-) and add (+) to turn a sorted word into another sorted word.
+pub fn letter_changes(old: &str, new: &str) -> String {
+    let (old, new) = (old.as_bytes(), new.as_bytes());
+    let (mut i, mut j) = (0, 0);
+    let mut out = String::new();
+    while i < old.len() || j < new.len() {
+        if j == new.len() || i < old.len() && old[i] < new[j] {
+            out.push('-');
+            out.push(old[i] as char);
+            i += 1;
+        } else if i == old.len() || new[j] < old[i] {
+            out.push('+');
+            out.push(new[j] as char);
+            j += 1;
+        } else {
+            i += 1;
+            j += 1;
+        }
+    }
+    out
+}
+---
+letter_changes("abd", "bcd") => "-a+c"
+letter_changes("", "xy") => "+x+y"
+letter_changes("ab", "") => "-a-b"
+letter_changes("aab", "ab") => "-a"
+letter_changes("same", "same") => ""
+=== polynomial_text
+/// A polynomial as text, given its whole coefficients from the highest power down.
+pub fn polynomial_text(c: &[i32]) -> String {
+    let mut out = String::new();
+    for (i, a) in c.iter().enumerate() {
+        let power = c.len() - 1 - i;
+        if *a == 0 {
+            continue;
+        }
+        if !out.is_empty() {
+            out += if *a < 0 { " - " } else { " + " };
+        } else if *a < 0 {
+            out += "-";
+        }
+        if a.abs() != 1 || power == 0 {
+            out += &a.abs().to_string();
+        }
+        match power {
+            0 => {}
+            1 => out += "x",
+            _ => out += &format!("x^{power}"),
+        }
+    }
+    out
+}
+---
+polynomial_text(&[3, 0, -1, 2]) => "3x^3 - x + 2"
+polynomial_text(&[-1, 1]) => "-x + 1"
+polynomial_text(&[1]) => "1"
+polynomial_text(&[2, -4, 0]) => "2x^2 - 4x"
+polynomial_text(&[]) => ""
+=== skyline
+/// Heights over the ground after buildings (from, to, height) are put up, each covering `from..to`.
+pub fn skyline_changes(buildings: &[(usize, usize, u32)]) -> Vec<(usize, u32)> {
+    let end = buildings.iter().map(|b| b.1).max().unwrap_or(0);
+    let mut changes = Vec::new();
+    let mut before = 0;
+    for x in 0..=end {
+        let over = buildings.iter().filter(|b| b.0 <= x && x < b.1);
+        let height = over.map(|b| b.2).max().unwrap_or(0);
+        if height != before {
+            changes.push((x, height));
+            before = height;
+        }
+    }
+    changes
+}
+---
+skyline_changes(&[(1, 5, 3), (3, 7, 4)]) => vec![(1, 3), (3, 4), (7, 0)]
+skyline_changes(&[]) => vec![]
+skyline_changes(&[(0, 2, 1), (4, 5, 2)]) => vec![(0, 1), (2, 0), (4, 2), (5, 0)]
+skyline_changes(&[(0, 4, 5), (1, 2, 3)]) => vec![(0, 5), (4, 0)]
+=== lift_tour
+/// Floors a lift passes when it first serves all calls above on its way up, then those below.
+pub fn lift_distance(start: u32, calls: &[u32]) -> u32 {
+    let top = calls.iter().copied().fold(start, u32::max);
+    let bottom = calls.iter().copied().fold(start, u32::min);
+    let up = top - start;
+    if bottom == start {
+        return up;
+    }
+    up + top - bottom
+}
+---
+lift_distance(3, &[5, 1]) => 6
+lift_distance(3, &[4, 6]) => 3
+lift_distance(3, &[1]) => 2
+lift_distance(3, &[]) => 0
+=== template
+/// Fill `{name}` in a text from a list of values. Unknown names stay as they are.
+pub fn fill_in(text: &str, values: &[(&str, &str)]) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        let Some(length) = rest[open..].find('}') else {
+            break;
+        };
+        let name = &rest[open + 1..open + length];
+        let whole = &rest[open..=open + length];
+        out += &rest[..open];
+        out += values
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map_or(whole, |(_, value)| value);
+        rest = &rest[open + length + 1..];
+    }
+    out + rest
+}
+---
+fill_in("Dear {name}, {n} left", &[("name", "Ann"), ("n", "3")]) => "Dear Ann, 3 left"
+fill_in("{x}", &[]) => "{x}"
+fill_in("a {b", &[("b", "c")]) => "a {b"
+fill_in("{a}{a}!", &[("a", "ha")]) => "haha!"
+=== inversions
+/// How many pairs stand in the wrong order, with the numbers in sorted order.
+pub fn sort_and_count(numbers: &[i32]) -> (Vec<i32>, usize) {
+    if numbers.len() < 2 {
+        return (numbers.to_vec(), 0);
+    }
+    let (left, right) = numbers.split_at(numbers.len() / 2);
+    let (left, a) = sort_and_count(left);
+    let (right, b) = sort_and_count(right);
+    let mut wrong = a + b;
+    let mut out = Vec::with_capacity(numbers.len());
+    let mut i = 0;
+    for r in right {
+        while i < left.len() && left[i] <= r {
+            out.push(left[i]);
+            i += 1;
+        }
+        wrong += left.len() - i;
+        out.push(r);
+    }
+    out.extend_from_slice(&left[i..]);
+    (out, wrong)
+}
+---
+sort_and_count(&[2, 4, 1, 3, 5]) => (vec![1, 2, 3, 4, 5], 3)
+sort_and_count(&[3, 2, 1]) => (vec![1, 2, 3], 3)
+sort_and_count(&[1, 1]) => (vec![1, 1], 0)
+sort_and_count(&[]) => (vec![], 0)
+=== queens_view
+/// Squares a queen can reach on a board of 8 by 8; pieces stand in its way and can be taken.
+pub fn queen_moves(at: (i32, i32), pieces: &[(i32, i32)]) -> usize {
+    let mut reached = 0;
+    for dx in -1..=1 {
+        for dy in -1..=1 {
+            if (dx, dy) == (0, 0) {
+                continue;
+            }
+            let (mut x, mut y) = (at.0 + dx, at.1 + dy);
+            while (0..8).contains(&x) && (0..8).contains(&y) {
+                reached += 1;
+                if pieces.contains(&(x, y)) {
+                    break;
+                }
+                x += dx;
+                y += dy;
+            }
+        }
+    }
+    reached
+}
+---
+queen_moves((0, 0), &[]) => 21
+queen_moves((3, 3), &[]) => 27
+queen_moves((0, 0), &[(0, 1), (1, 0), (1, 1)]) => 3
+queen_moves((0, 0), &[(3, 3)]) => 17
+queen_moves((7, 7), &[(0, 0), (6, 0)]) => 21
+=== base_sixty_four
+/// Bytes as Base64 text, filled up with "=" to a multiple of four characters.
+pub fn to_base64(data: &[u8]) -> String {
+    const SIGNS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for part in data.chunks(3) {
+        let mut group = 0u32;
+        for i in 0..3 {
+            group = group << 8 | u32::from(part.get(i).copied().unwrap_or(0));
+        }
+        for i in 0..4 {
+            if i > part.len() {
+                out.push('=');
+            } else {
+                out.push(SIGNS[(group >> (18 - 6 * i) & 63) as usize] as char);
+            }
+        }
+    }
+    out
+}
+---
+to_base64(b"Man") => "TWFu"
+to_base64(b"Ma") => "TWE="
+to_base64(b"M") => "TQ=="
+to_base64(b"") => ""
+to_base64(b"light w") => "bGlnaHQgdw=="
+=== two_jugs
+/// Fewest times to fill, empty or pour between two jugs until one of them holds the goal.
+pub fn jug_steps(first: u32, second: u32, goal: u32) -> Option<usize> {
+    let mut seen = vec![(0, 0)];
+    let mut layer = seen.clone();
+    let mut steps = 0;
+    while !layer.is_empty() {
+        if layer.iter().any(|(a, b)| *a == goal || *b == goal) {
+            return Some(steps);
+        }
+        let mut next = Vec::new();
+        for (a, b) in layer {
+            let over = a.min(second - b);
+            let back = b.min(first - a);
+            for state in [
+                (first, b), (a, second), (0, b), (a, 0), (a - over, b + over), (a + back, b - back),
+            ] {
+                if !seen.contains(&state) {
+                    seen.push(state);
+                    next.push(state);
+                }
+            }
+        }
+        layer = next;
+        steps += 1;
+    }
+    None
+}
+---
+jug_steps(3, 5, 4) => Some(6)
+jug_steps(2, 4, 3) => None
+jug_steps(3, 5, 0) => Some(0)
+jug_steps(3, 5, 5) => Some(1)
+jug_steps(3, 5, 2) => Some(2)
