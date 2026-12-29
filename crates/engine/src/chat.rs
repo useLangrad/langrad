@@ -1,17 +1,25 @@
 //! Questions and conversations, with streamed answers.
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
 use crate::gpu::GpuModel;
 use crate::train::Example;
 use crate::{
     Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter,
     tensors::Checkpoint,
 };
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
-use std::{ops::ControlFlow, path::Path, str::FromStr, sync::Arc};
+use std::{
+    future::Future,
+    ops::ControlFlow,
+    path::Path,
+    pin::pin,
+    str::FromStr,
+    sync::Arc,
+    task::{Context as Task, Poll, Waker},
+};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Device {
@@ -35,7 +43,7 @@ impl FromStr for Device {
 
 enum Backend {
     Cpu(Box<Model>, KvCache),
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
     Gpu(Box<GpuModel>),
 }
 
@@ -67,17 +75,26 @@ impl Backend {
     fn reset(&mut self) {
         match self {
             Self::Cpu(_, cache) => cache.clear(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
             Self::Gpu(m) => m.reset(),
         }
     }
 
-    fn forward(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
+    async fn forward(&mut self, tokens: &[u32]) -> Result<Vec<f32>> {
         match self {
             Self::Cpu(m, cache) => m.forward(tokens, cache),
-            #[cfg(not(target_arch = "wasm32"))]
-            Self::Gpu(m) => m.forward(tokens),
+            #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+            Self::Gpu(m) => m.feed(tokens).await,
         }
+    }
+}
+
+/// Runs work that never has to wait: the CPU, and the graphics card where
+/// waiting may block. A graphics card in a web page needs the `_later` calls.
+fn now<T>(work: impl Future<Output = Result<T>>) -> Result<T> {
+    match pin!(work).poll(&mut Task::from_waker(Waker::noop())) {
+        Poll::Ready(done) => done,
+        Poll::Pending => bail!("this device cannot answer at once"),
     }
 }
 
@@ -226,6 +243,24 @@ impl Chat {
         Ok(Self::with(tokenizer, backend, context, None))
     }
 
+    /// Like `from_memory`, on the graphics card.
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+    pub async fn from_memory_gpu(
+        config: &[u8],
+        tokenizer: &[u8],
+        settings: &[u8],
+        weights: Vec<u8>,
+        context: usize,
+    ) -> Result<Self> {
+        let config = Config::read(config)?;
+        let context = context.min(config.max_position_embeddings);
+        let weights = Checkpoint::read(Arc::new(weights))?;
+        let tokenizer = Tokenizer::read(tokenizer, settings)?;
+        let model = GpuModel::build(config, &weights, context, None).await?;
+        let backend = Backend::Gpu(Box::new(model));
+        Ok(Self::with(tokenizer, backend, context, None))
+    }
+
     fn with(tokenizer: Tokenizer, backend: Backend, context: usize, note: Option<String>) -> Self {
         let stops = ["<|im_end|>", "<|endoftext|>"]
             .iter()
@@ -245,7 +280,7 @@ impl Chat {
     pub fn for_lessons(&self) -> Result<(&Model, &Tokenizer)> {
         match &self.backend {
             Backend::Cpu(m, _) => Ok((m, &self.tokenizer)),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
             Backend::Gpu(_) => anyhow::bail!("open the model on the CPU for lessons"),
         }
     }
@@ -261,7 +296,7 @@ impl Chat {
                 m.adapter = adapter;
                 Ok(())
             }
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
             Backend::Gpu(_) => anyhow::bail!("open the model on the CPU for lessons"),
         }
     }
@@ -269,7 +304,7 @@ impl Chat {
     pub fn device(&self) -> String {
         match &self.backend {
             Backend::Cpu(..) => "CPU".into(),
-            #[cfg(not(target_arch = "wasm32"))]
+            #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
             Backend::Gpu(m) => m.adapter.clone(),
         }
     }
@@ -290,23 +325,41 @@ impl Chat {
         max_tokens: usize,
         sampling: SamplerConfig,
     ) -> Result<usize> {
+        now(self.begin_later(about, turns, question, max_tokens, sampling))
+    }
+
+    /// Like `begin`, without blocking.
+    pub async fn begin_later(
+        &mut self,
+        about: &str,
+        turns: &[Turn],
+        question: &str,
+        max_tokens: usize,
+        sampling: SamplerConfig,
+    ) -> Result<usize> {
         let room = self.room(max_tokens);
         let (ids, left_out) = conversation_tokens(&self.tokenizer, about, turns, question, room)?;
-        self.start(ids, max_tokens, sampling)?;
+        self.start(ids, max_tokens, sampling).await?;
         Ok(left_out)
     }
 
-    fn start(&mut self, ids: Vec<u32>, max_tokens: usize, sampling: SamplerConfig) -> Result<()> {
+    async fn start(
+        &mut self,
+        ids: Vec<u32>,
+        max_tokens: usize,
+        sampling: SamplerConfig,
+    ) -> Result<()> {
         let context = self.context;
         ensure!(
             ids.len() < context,
             "the question is {} tokens and the context holds {context}; raise --context",
             ids.len()
         );
+        self.writing = None;
         self.backend.reset();
         self.writing = Some(Writing {
             sampler: Sampler::new(sampling),
-            logits: self.backend.forward(&ids)?,
+            logits: self.backend.forward(&ids).await?,
             out: Vec::new(),
             pending: Vec::new(),
             limit: max_tokens.min(context - ids.len()),
@@ -318,13 +371,18 @@ impl Chat {
 
     /// The next piece of the answer, in whole characters. `None` at its end.
     pub fn next_part(&mut self) -> Result<Option<String>> {
+        now(self.next_part_later())
+    }
+
+    /// Like `next_part`, without blocking.
+    pub async fn next_part_later(&mut self) -> Result<Option<String>> {
         let Some(w) = &mut self.writing else {
             return Ok(None);
         };
         let id = if w.out.len() < w.limit {
             // The model is asked only once another token is really wanted.
             if let Some(last) = w.out.last() {
-                w.logits = self.backend.forward(&[*last])?;
+                w.logits = self.backend.forward(&[*last]).await?;
             }
             Some(w.sampler.pick(&w.logits))
         } else {
@@ -390,7 +448,7 @@ impl Chat {
         mut on_text: impl FnMut(&str) -> ControlFlow<()>,
     ) -> Result<Answer> {
         let start = Instant::now();
-        self.start(ids, max_tokens, sampling)?;
+        now(self.start(ids, max_tokens, sampling))?;
         let first = start.elapsed();
         let start = Instant::now();
         let mut cancelled = false;

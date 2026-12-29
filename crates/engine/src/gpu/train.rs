@@ -60,7 +60,7 @@ impl GpuGradients {
                 .all(|v| v.is_multiple_of(8)),
             "the graphics card trainer needs layer sizes that are multiples of 8"
         );
-        let (gpu, adapter_name) = Gpu::open()?;
+        let (gpu, adapter_name) = pollster::block_on(Gpu::open())?;
         let largest = 4 * (2 * vocab * h / 4).max(ANSWERS * vocab).max(n * n * heads);
         let allowed = gpu.device.limits().max_storage_buffer_binding_size;
         ensure!(
@@ -527,7 +527,7 @@ impl GpuGradients {
     }
 
     fn read(&self, floats: usize) -> Result<Vec<f32>> {
-        self.gpu.read(&self.readback, ..4 * floats as u64)
+        pollster::block_on(self.gpu.read(&self.readback, ..4 * floats as u64))
     }
 
     fn submit(&self, build: impl FnOnce(&mut wgpu::CommandEncoder)) {

@@ -2,37 +2,58 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Ask an AI · Langrad</title>
-<meta name="description" content="Ask an open AI model, Qwen3.8 27B, a question on the website of Langrad.">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Langrad in your browser</title>
+<meta name="description" content="Chat with an open AI model in your browser: on our server at once, or on your own device after one download.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
-<header><a href="../"><img src="icon.svg" alt="">Langrad</a><p id="state" role="status">Ready</p></header>
-<main id="scroll">
-<section id="begin">
-<h1>Ask an AI, <span>right here.</span></h1>
-<p class="lead">This is Qwen3.8 27B, an open model, on a server. In the app, workers run on your own computer.</p>
-<div id="ideas" role="group" aria-label="Questions to try">
-<button type="button">What is the capital of Japan?</button>
-<button type="button">Who is Elon Musk?</button>
-<button type="button">What is a crypto wallet?</button>
-<button type="button">Write a short poem about the sea.</button>
-</div>
-<p class="note">It has no internet, so it cannot see prices or news. It can be wrong, so check what matters. What you write is sent to Cloudflare, where the model runs, and we do not keep it. To teach a model on your own device, <a href="../teach/">go here</a>.</p>
-</section>
-<div id="talk" role="log"></div>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+  <symbol id="i-teach" viewBox="0 0 20 20"><path d="m10 3 1.700 5.300L17 10l-5.300 1.700L10 17l-1.700-5.300L3 10l5.300-1.700z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 20 20"><circle cx="5" cy="10" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="15" cy="15" r="2"/><path d="m6.800 9.100 6.400-3.200M6.800 10.900l6.400 3.200"/></symbol>
+  <symbol id="i-get" viewBox="0 0 20 20"><path d="M10 3v9m-4-3.500 4 4 4-4M4 16h12"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3 6h14M3 10h14M3 14h9"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 20 20"><path d="M10 16V4.500M5 9l5-5 5 5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="8" rx="1.500" fill="currentColor"/></symbol>
+  <symbol id="i-server" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="5" rx="1.500"/><rect x="3" y="11" width="14" height="5" rx="1.500"/><path d="M6 6.500h.01M6 13.500h.01"/></symbol>
+  <symbol id="i-device" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="9.500" rx="1.500"/><path d="M7 16.500h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.500 10.500 3.500 3.500 7.500-8"/></symbol>
+</svg>
+<button id="skip" class="sr">Go to the conversation</button>
+<aside id="side" aria-label="Chats">
+  <a class="brand" href="../"><img src="icon.svg" alt="">Langrad</a>
+  <button id="new" class="wide"><svg aria-hidden="true"><use href="#i-plus"/></svg>New chat</button>
+  <a class="wide" href="../teach/"><svg aria-hidden="true"><use href="#i-teach"/></svg>Teach an AI</a>
+  <a class="wide" href="../talk/"><svg aria-hidden="true"><use href="#i-share"/></svg>Shared AIs</a>
+  <h2 id="saved">Chats</h2>
+  <nav id="chats" aria-labelledby="saved"></nav>
+  <a id="app" href="../#download"><strong>Get the app</strong><span>It works on your files, learns from corrections, and needs no internet.</span><svg aria-hidden="true"><use href="#i-get"/></svg></a>
+</aside>
+<main id="main">
+  <header>
+    <button id="menu" class="icon" aria-label="Show chats" aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <button id="who" aria-haspopup="true" aria-expanded="false" aria-controls="models"><span><b id="who-name"></b><small id="who-place"></small></span><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+    <div id="models" role="group" aria-label="Which model answers" hidden>
+      <button data-place="server"><svg aria-hidden="true"><use href="#i-server"/></svg><span><b>Qwen3.8 27B</b><small>Best answers, in many languages. On a server; needs internet.</small></span><i></i></button>
+      <button data-place="device"><svg aria-hidden="true"><use href="#i-device"/></svg><span><b>Qwen3 1.7B</b><small id="device-about">Private: runs on this device. One download of 1.1 GB. Weaker, best in English.</small></span><i></i></button>
+    </div>
+    <button id="mini" hidden aria-label="Show the download"><i></i><span></span></button>
+  </header>
+  <section id="scroll" tabindex="-1"><div id="talk"></div></section>
+  <form id="ask">
+    <div class="box">
+      <textarea id="text" rows="1" dir="auto" maxlength="2000" placeholder="Ask anything" aria-label="Your message"></textarea>
+      <div class="row"><span id="place"></span><button id="send" aria-label="Send"><svg aria-hidden="true"><use href="#i-send"/></svg></button></div>
+    </div>
+    <p id="foot"></p>
+  </form>
 </main>
-<form id="form">
-<div id="box">
-<textarea id="question" rows="1" maxlength="2000" aria-label="Your question" placeholder="Ask something"></textarea>
-<button id="go">Send</button>
-</div>
-<p class="note">Answers come from a server and can be wrong. For an AI on your own computer, <a href="../#download">get the app</a>.</p>
-</form>
-<script src="page.js"></script>
+<p id="say" class="sr" role="status"></p>
+<script type="module" src="page.js"></script>
 </body>
 </html>

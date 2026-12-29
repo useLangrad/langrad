@@ -4,6 +4,9 @@
 //! Only numbers can cross the border, so the page asks for room, fills it with
 //! bytes, and then calls a function that uses them.
 
+#[cfg(all(feature = "webgpu", target_arch = "wasm32"))]
+mod card;
+
 use anyhow::{Context, Result};
 use engine::{Chat, SamplerConfig, Turn};
 use serde::Deserialize;
@@ -31,36 +34,57 @@ struct Ask {
     seed: u32,
 }
 
+/// A question that has been read.
+struct Asked {
+    about: String,
+    turns: Vec<Turn>,
+    question: String,
+    most: usize,
+    sampling: SamplerConfig,
+}
+
 impl State {
-    fn open(&mut self, context: usize) -> Result<bool> {
-        self.chat = None;
-        let files: [Vec<u8>; 4] = std::mem::take(&mut self.given)
+    fn files(&mut self) -> Result<[Vec<u8>; 4]> {
+        std::mem::take(&mut self.given)
             .try_into()
             .ok()
-            .context("four files are needed")?;
-        let [config, tokenizer, settings, weights] = files;
+            .context("four files are needed")
+    }
+
+    fn open(&mut self, context: usize) -> Result<bool> {
+        self.chat = None;
+        let [config, tokenizer, settings, weights] = self.files()?;
         self.chat = Some(Chat::from_memory(
             &config, &tokenizer, &settings, weights, context,
         )?);
         Ok(true)
     }
 
-    fn begin(&mut self) -> Result<bool> {
+    fn question(&mut self) -> Result<Asked> {
         let raw = self.given.pop().context("no question")?;
         let ask: Ask = serde_json::from_slice(&raw)?;
-        let turns: Vec<Turn> = ask
-            .turns
-            .into_iter()
-            .map(|(question, answer)| Turn { question, answer })
-            .collect();
-        let sampling = SamplerConfig {
-            temperature: 0.2,
-            top_p: 0.9,
-            top_k: 40,
-            seed: u64::from(ask.seed),
-        };
+        Ok(Asked {
+            about: ask.about,
+            turns: ask
+                .turns
+                .into_iter()
+                .map(|(question, answer)| Turn { question, answer })
+                .collect(),
+            question: ask.question,
+            most: ask.most,
+            sampling: SamplerConfig {
+                temperature: 0.2,
+                top_p: 0.9,
+                top_k: 40,
+                seed: u64::from(ask.seed),
+            },
+        })
+    }
+
+    fn begin(&mut self) -> Result<bool> {
+        let a = self.question()?;
         let chat = self.chat.as_mut().context("no model is open")?;
-        chat.begin(&ask.about, &turns, &ask.question, ask.most, sampling)?;
+        chat.begin(&a.about, &a.turns, &a.question, a.most, a.sampling)?;
         Ok(true)
     }
 
@@ -70,9 +94,13 @@ impl State {
             .as_mut()
             .context("no model is open")?
             .next_part()?;
+        Ok(self.say(part))
+    }
+
+    fn say(&mut self, part: Option<String>) -> bool {
         let more = part.is_some();
         self.text = part.unwrap_or_default();
-        Ok(more)
+        more
     }
 }
 
