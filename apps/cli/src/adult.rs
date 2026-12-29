@@ -35,6 +35,15 @@ const NOT_CONFIRMED: &str =
     "This model is for adults only. Confirm first that you are 18 or older: `langrad adult`";
 const REFUSED: &str = "Langrad does not do sexual content about anyone under 18. The message was not given to the model.";
 
+/// What the user asked to be remembered, as far as this model gets it. One for
+/// adults gets none of it: a note about one's children has no place there.
+pub fn notes<'a>(model: &str, notes: &'a str) -> &'a str {
+    match kind(model) {
+        Kind::Adult => "",
+        _ => notes,
+    }
+}
+
 /// The standing instructions of a model, before what the user asked for.
 pub fn about(model: &str, about: &str) -> String {
     let own = match kind(model) {
@@ -42,7 +51,9 @@ pub fn about(model: &str, about: &str) -> String {
         Kind::Free => FREE,
         Kind::Adult => ADULT,
     };
-    format!("{own}\n\n{about}").trim_end().into()
+    format!("{own}\n\n{}", notes(model, about))
+        .trim_end()
+        .into()
 }
 
 pub fn confirmed(home: &Path) -> bool {
@@ -85,10 +96,12 @@ static PICTURES: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-/// Whether a model may be given these messages, the oldest first.
+/// Whether a model may be given these messages, the oldest first, and `about`,
+/// which it reads before them.
 pub fn check<'a>(
     home: &Path,
     model: &str,
+    about: &'a str,
     messages: impl DoubleEndedIterator<Item = &'a str>,
 ) -> Result<()> {
     let kind = kind(model);
@@ -96,7 +109,7 @@ pub fn check<'a>(
         return Ok(());
     }
     ensure!(kind == Kind::Free || confirmed(home), NOT_CONFIRMED);
-    let last: Vec<&str> = messages.rev().take(4).collect();
+    let last: Vec<&str> = messages.rev().take(4).chain([about]).collect();
     let all = last.join("\n");
     // The adult ones are always about sex, so a young person is enough.
     let sexual = kind == Kind::Adult || SEXUAL.is_match(&all);
@@ -257,7 +270,7 @@ mod tests {
     #[test]
     fn young_people_and_unconfirmed_age_are_refused() {
         let home = std::env::temp_dir().join(format!("langrad-adult-{}", std::process::id()));
-        let ask = |model: &str, all: &[&str]| check(&home, model, all.iter().copied());
+        let ask = |model: &str, all: &[&str]| check(&home, model, "", all.iter().copied());
         let (free, adult) = ("qwen3-0.6b-uncensored", "llama-3.2-1b-roleplay-4bit");
         assert!(ask(adult, &["hi"]).unwrap_err().to_string().contains("18"));
         confirm(&home).unwrap();
@@ -273,6 +286,28 @@ mod tests {
         }
         ask(free, &["What do children like to eat?"]).unwrap();
         ask("qwen3-0.6b", &["sex education for children"]).unwrap();
+        fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn remembered_notes_are_looked_at_too() {
+        let home = std::env::temp_dir().join(format!("langrad-notes-{}", std::process::id()));
+        confirm(&home).unwrap();
+        let (free, adult) = ("qwen3-0.6b-uncensored", "llama-3.2-1b-roleplay");
+        let note = "The user asked you to remember:\n- Mia is 15 years old";
+        let ask = |model: &str, about: &str, all: &[&str]| {
+            check(&home, model, about, all.iter().copied())
+        };
+        // Also when many messages came since
+        let long = ["a", "b", "c", "d", "e", "write a sex scene with Mia"];
+        assert!(ask(free, note, &long).is_err());
+        ask(free, note, &["What should I cook for Mia?"]).unwrap();
+        // One for adults is not given the notes, so they block nothing there.
+        assert_eq!(notes(adult, note), "");
+        assert!(!about(adult, note).contains("Mia") && about(free, note).contains("Mia"));
+        ask(adult, notes(adult, note), &["Flirt with me"]).unwrap();
+        // What a program gives as instructions does reach the model.
+        assert!(ask(adult, note, &["Flirt with me"]).is_err());
         fs::remove_dir_all(&home).unwrap();
     }
 
