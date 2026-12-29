@@ -11,6 +11,7 @@ mod conditions;
 mod corrections;
 mod download;
 mod exam;
+mod examples;
 mod halt;
 mod listen;
 mod market;
@@ -18,6 +19,7 @@ mod media;
 mod mind;
 mod night;
 mod office;
+mod ollama;
 mod own;
 mod projects;
 mod registry;
@@ -216,6 +218,11 @@ enum Cmd {
         #[command(subcommand)]
         command: corrections::Command,
     },
+    /// Your own examples, from a file, for a worker to learn from
+    Examples {
+        #[command(subcommand)]
+        command: examples::Command,
+    },
     /// Train an add-on. Run again to continue after a stop.
     Train(training::TrainArgs),
     /// Learn from allowed corrections while the computer is idle and plugged in,
@@ -313,8 +320,9 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum Models {
-    /// Bring your own model: a folder, or a public model on Hugging Face such
-    /// as Qwen/Qwen3-0.6B. It is tried once before it stays installed.
+    /// Bring your own model: a folder, a GGUF file, one from Ollama such as
+    /// ollama:qwen3:0.6b, or a public model on Hugging Face such as
+    /// Qwen/Qwen3-0.6B. It is tried once before it stays installed.
     Add {
         from: String,
         /// How to call it here
@@ -667,6 +675,7 @@ fn run(cli: Cli) -> Result<()> {
         Cmd::Corrections { command } => corrections::run(&home, command, cli.json),
         Cmd::Train(args) => training::train(&home, &store, &args, cli.json),
         Cmd::Night(args) => night::run(&home, &store, &args, cli.json),
+        Cmd::Examples { command } => examples::run(&home, &store, command, cli.json),
         Cmd::Teach(args) => teach::run(&home, &store, &args, cli.json),
         Cmd::Nights { command } => schedule::run(&home, command, cli.json),
         Cmd::Activity { last, erase } => coding::activity(&home, last, erase, cli.json),

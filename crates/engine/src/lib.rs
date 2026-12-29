@@ -24,6 +24,8 @@ pub mod tail;
 pub mod tensors;
 pub mod tokenizer;
 pub mod train;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ungguf;
 
 pub use chat::{Answer, Chat, Device, Turn};
 pub use model::{Config, KvCache, Model};

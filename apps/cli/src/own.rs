@@ -1,11 +1,13 @@
-//! Bringing a model of one's own: from a folder on this computer, or from a
-//! public page on Hugging Face. It is tried before it stays installed.
+//! Bringing a model of one's own: from a folder or a GGUF file on this computer,
+//! from Ollama, or from a public page on Hugging Face. It is tried before it
+//! stays installed.
 
-use crate::{adult, conditions, download::Fetch};
+use crate::{adult, conditions, download::Fetch, ollama};
 use anyhow::{Context, Result, bail, ensure};
 use engine::{
     Chat, Config, Device,
     store::{MAY_COME, Manifest, ManifestFile, Store, plain},
+    ungguf,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -23,7 +25,8 @@ const SMALL: u64 = 64 << 20;
 const INDEX: &str = "model.safetensors.index.json";
 
 pub struct Wanted {
-    /// A folder, `owner/name`, or an address on Hugging Face
+    /// A folder, a GGUF file, `ollama:name`, `owner/name`, or an address on
+    /// Hugging Face
     pub from: String,
     /// How it is called here
     pub name: Option<String>,
@@ -37,7 +40,23 @@ pub fn add(home: &Path, fetch: Fetch, w: &Wanted, device: Device, say: Say) -> R
     let store = Store::new(home);
     let from = w.from.trim();
     ensure!(!from.is_empty(), "say where the model is");
+    if let Some(name) = from.strip_prefix(ollama::MARK) {
+        let found = ollama::find(name)?;
+        let name = name.trim().trim_end_matches(":latest");
+        let license = found.license.as_deref();
+        return unpacked(&store, home, &found.weights, name, license, w, device, say);
+    }
     let folder = PathBuf::from(from);
+    if folder.is_file() {
+        ensure!(
+            folder
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("gguf")),
+            "give the folder of a model, or a file that ends in .gguf"
+        );
+        let name = folder.file_stem().unwrap_or_default().to_string_lossy();
+        return unpacked(&store, home, &folder, &name, None, w, device, say);
+    }
     let m = if folder.is_dir() {
         let name = match &w.name {
             Some(n) => n.clone(),
@@ -55,7 +74,7 @@ pub fn add(home: &Path, fetch: Fetch, w: &Wanted, device: Device, say: Say) -> R
         Store::describe(&name, &folder, license, "a folder on this computer")?
     } else {
         let repo = repo(from).with_context(|| {
-            format!("{from:?} is neither a folder here nor a model on Hugging Face such as Qwen/Qwen3-0.6B")
+            format!("{from:?} is neither a folder or GGUF file here nor a model on Hugging Face such as Qwen/Qwen3-0.6B")
         })?;
         let name = match &w.name {
             Some(n) => n.clone(),
@@ -70,21 +89,76 @@ pub fn add(home: &Path, fetch: Fetch, w: &Wanted, device: Device, say: Say) -> R
         say(json!({"reading": name}))?;
         look_up(&repo, name, w.license.clone(), fetch)?
     };
-    m.check()?;
-    adult::check(home, &m.name, "", std::iter::empty())?;
-    fits(&m, conditions::memory())?;
-    install(&store, &m, say, |f| {
+    keep(&store, home, m, device, say, |m, f| {
         if folder.is_dir() {
             return Ok(Box::new(fs::File::open(folder.join(&f.path))?));
         }
-        fetch(&m, f)
-    })?;
+        fetch(m, f)
+    })
+}
+
+/// Install it, and take it away again if it does not run.
+fn keep(
+    store: &Store,
+    home: &Path,
+    m: Manifest,
+    device: Device,
+    say: Say,
+    open: impl Fn(&Manifest, &ManifestFile) -> Result<Box<dyn Read>>,
+) -> Result<Manifest> {
+    m.check()?;
+    adult::check(home, &m.name, "", std::iter::empty())?;
+    fits(&m, conditions::memory())?;
+    install(store, &m, say, |f| open(&m, f))?;
     say(json!({"trying": m.name}))?;
-    if let Err(e) = try_it(&store, &m.name, device) {
+    if let Err(e) = try_it(store, &m.name, device) {
         store.remove(&m.name)?;
         return Err(e.context("this model does not run in Langrad, so it was removed again"));
     }
     Ok(m)
+}
+
+/// A model in one GGUF file, which is first turned into the usual files.
+#[allow(clippy::too_many_arguments)]
+fn unpacked(
+    store: &Store,
+    home: &Path,
+    file: &Path,
+    own_name: &str,
+    license: Option<&str>,
+    w: &Wanted,
+    device: Device,
+    say: Say,
+) -> Result<Manifest> {
+    let own_name = named(own_name);
+    let name = w.name.clone().unwrap_or_else(|| own_name.clone());
+    // As with Hugging Face, a new name must not hide what kind of model it is.
+    ensure!(
+        adult::kind(&own_name) == adult::kind(&name),
+        "keep the words of its name that say what kind of model it is"
+    );
+    ensure!(plain(&name), "the name {name:?} is not allowed");
+    free(store, &name)?;
+    say(json!({"reading": name}))?;
+    let work = home.join(format!("unpacking-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&work);
+    fs::create_dir_all(&work)?;
+    let result = (|| {
+        ungguf::unpack(file, &work)?;
+        let given = w.license.as_deref().filter(|l| !l.trim().is_empty());
+        let license = given.or(license);
+        let m = Store::describe(
+            &name,
+            &work,
+            license.unwrap_or("not stated"),
+            "a GGUF file on this computer",
+        )?;
+        keep(store, home, m, device, say, |_, f| {
+            Ok(Box::new(fs::File::open(work.join(&f.path))?))
+        })
+    })();
+    let _ = fs::remove_dir_all(&work);
+    result
 }
 
 fn free(store: &Store, name: &str) -> Result<()> {
@@ -385,6 +459,31 @@ mod tests {
         let mut hidden = wanted("me/x-uncensored");
         hidden.name = Some("nice".into());
         assert!(add(&hidden).is_err(), "it must keep its kind");
+        fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn a_gguf_file_becomes_a_model() {
+        let home = home("gguf");
+        let nowhere: Fetch = |_, _| bail!("no network");
+        let file = home.join("My Tiny.Q8_0.gguf");
+        let full = engine::quant::Format::Eight;
+        engine::gguf::write(&tiny(), None, full, "tiny", &file).unwrap();
+        let mut w = wanted(file.to_str().unwrap());
+        w.license = Some("mit".into());
+        let m = add(&home, nowhere, &w, Device::Cpu, &quiet).unwrap();
+        assert_eq!(
+            (m.name.as_str(), m.license.as_str()),
+            ("my-tiny.q8-0", "mit")
+        );
+        assert!(!m.is_public());
+        Store::new(&home).verify(&m.name).unwrap();
+        fs::write(home.join("bad.gguf"), "GGUF").unwrap();
+        let bad = wanted(home.join("bad.gguf").to_str().unwrap());
+        assert!(add(&home, nowhere, &bad, Device::Cpu, &quiet).is_err());
+        let left = fs::read_dir(&home).unwrap().flatten();
+        let left = left.filter(|e| e.file_name().to_string_lossy().starts_with("unpacking"));
+        assert_eq!(left.count(), 0);
         fs::remove_dir_all(&home).unwrap();
     }
 

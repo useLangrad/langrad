@@ -708,6 +708,7 @@ impl App {
             }
             "corrections" => {
                 let mut all = Corrections::open(&self.home)?.list()?;
+                all.retain(|c| c.file.is_empty());
                 all.reverse();
                 json!(all)
             }
@@ -872,7 +873,7 @@ impl App {
         if worker.is_empty() {
             store.path(&model)?;
             ensure!(
-                !Corrections::open(&self.home)?.for_training()?.is_empty(),
+                !Corrections::open(&self.home)?.for_training("")?.is_empty(),
                 "there is no correction your worker may learn from yet"
             );
             worker = own_worker(&Workers::open(&self.home)?, &model)?;
@@ -1270,7 +1271,7 @@ mod tests {
             let c = json!({"who": "model:m", "question": "q", "wrong": "w", "right": "r", "may_train": may});
             assert!(ask(&app, host, key, "/api/correct", &c.to_string()).contains(" 200 "));
             let db = Corrections::open(&home).unwrap();
-            assert_eq!(db.for_training().unwrap().len(), count);
+            assert_eq!(db.for_training("").unwrap().len(), count);
         }
         // Without the model there is nothing to teach, and no worker is left behind.
         let teach = r#"{"who":"model:m"}"#;
@@ -1366,7 +1367,7 @@ mod tests {
         let trained = || {
             Corrections::open(&home)
                 .unwrap()
-                .for_training()
+                .for_training("")
                 .unwrap()
                 .len()
         };

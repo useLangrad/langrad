@@ -4,7 +4,7 @@ use anyhow::{Context, Result, ensure};
 use clap::Args;
 use engine::{
     Config, Device, Model, Tokenizer,
-    adapter::Shape,
+    adapter::{Adapter, Shape},
     chat,
     store::Store,
     train::{Example, Settings, Trainer, schedule},
@@ -84,6 +84,8 @@ pub struct TrainArgs {
 pub struct Lessons {
     pub pairs: Vec<(String, String)>,
     pub corrections: Vec<i64>,
+    /// Examples of the person that are never trained on, to test with
+    pub unseen: Vec<(String, String)>,
 }
 
 impl Default for Recipe {
@@ -107,8 +109,10 @@ fn newest(all: Vec<((String, String), i64)>) -> Vec<((String, String), i64)> {
 }
 
 impl Lessons {
-    pub fn from_corrections(home: &Path) -> Result<Self> {
-        let mut all = Corrections::open(home)?.for_training()?;
+    /// What this worker may learn from; without a name, what all may.
+    pub fn from_corrections(home: &Path, worker: &str) -> Result<Self> {
+        let db = Corrections::open(home)?;
+        let mut all = db.for_training(worker)?;
         // One that the engine refuses must not stop the others.
         all.retain(|c| engine::script::offered(&c.prompt) && engine::script::offered(&c.right));
         ensure!(
@@ -116,8 +120,15 @@ impl Lessons {
             "nothing to learn from: approve a correction with --allow-training first"
         );
         let all = all.into_iter().map(|c| ((c.prompt, c.right), c.id));
-        let (pairs, corrections) = newest(all.collect()).into_iter().unzip();
-        Ok(Self { pairs, corrections })
+        let (pairs, corrections): (Vec<(String, String)>, _) =
+            newest(all.collect()).into_iter().unzip();
+        let mut unseen = db.aside(worker)?;
+        unseen.retain(|c| !pairs.iter().any(|(q, _)| *q == c.prompt));
+        Ok(Self {
+            pairs,
+            corrections,
+            unseen: unseen.into_iter().map(|c| (c.prompt, c.right)).collect(),
+        })
     }
 }
 
@@ -317,6 +328,49 @@ impl Job {
     }
 }
 
+/// How far a model is off, on average, from the right answers of `pairs`: the
+/// loss for each token. Lower is better.
+pub fn off_by(
+    dir: &Path,
+    adapter: Option<&Path>,
+    pairs: &[(String, String)],
+    device: Device,
+) -> Result<f32> {
+    let tokenizer = Tokenizer::load(&dir.join("tokenizer.json"))?;
+    let examples = pairs
+        .iter()
+        .map(|(q, a)| chat::example(&tokenizer, q, a))
+        .collect::<Result<Vec<_>>>()?;
+    let settings = Settings {
+        shape: Shape {
+            rank: 1,
+            alpha: 1.0,
+        },
+        seed: 0,
+        learning_rate: 1.0,
+        weight_decay: 0.0,
+        max_grad_norm: 1.0,
+        inputs: String::new(),
+    };
+    // A new add-on changes nothing until it is trained.
+    let mut trainer = Trainer::new(Model::load(dir)?, settings)?;
+    if let Some(a) = adapter {
+        trainer.model.adapter = Some(Adapter::load(a, &trainer.model.config)?);
+    }
+    let longest = examples.iter().map(|e| e.tokens.len()).max().unwrap_or(0);
+    if device != Device::Cpu
+        && let Err(e) = trainer.use_gpu(longest)
+        && device == Device::Gpu
+    {
+        return Err(e);
+    }
+    let mut sum = 0.0;
+    for some in examples.chunks(4) {
+        sum += trainer.losses(some)?.iter().sum::<f32>();
+    }
+    Ok(sum / examples.len().max(1) as f32)
+}
+
 /// The ordinary conversations that fit this model, in an order set by the seed.
 fn ordinary(t: &Tokenizer, limit: usize, recipe: &Recipe) -> Result<Vec<Example>> {
     if recipe.rehearse == 0 {
@@ -343,8 +397,9 @@ pub fn train(home: &Path, store: &Store, a: &TrainArgs, as_json: bool) -> Result
                 .map(|t| (t.prompt(), t.answer()))
                 .collect(),
             corrections: Vec::new(),
+            unseen: Vec::new(),
         },
-        None => Lessons::from_corrections(home)?,
+        None => Lessons::from_corrections(home, "")?,
     };
     let job = Job::new(store, &a.model, lessons, &a.recipe)?;
     let p = job.run(home, &a.out, |done| {

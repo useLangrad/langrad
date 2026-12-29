@@ -35,7 +35,40 @@ pub struct Correction {
     pub source: String,
     /// What to run to see the problem
     pub command: String,
+    /// Only this worker learns from it; empty for all of them
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub worker: String,
+    /// The file of examples it came from, if it did
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub file: String,
+    /// Kept out of training, to see what was learned beyond the examples
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub aside: bool,
 }
+
+/// A file of examples that one worker learns from
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct File {
+    pub worker: String,
+    pub file: String,
+    pub examples: usize,
+    /// How many of them are kept out of training
+    pub aside: usize,
+}
+
+/// What became of the examples in a file
+#[derive(Serialize, Debug, Clone, Default, PartialEq)]
+pub struct Added {
+    pub added: usize,
+    pub aside: usize,
+    /// Were already there
+    pub known: usize,
+    pub secrets_removed: usize,
+}
+
+/// One in so many examples is kept out of training, from this many on
+const ASIDE: usize = 10;
+const ENOUGH: usize = 20;
 
 /// What a person supplies; everything else is filled in when saving.
 #[derive(Default, Clone)]
@@ -88,7 +121,7 @@ pub fn open_private(path: &Path, steps: &[&str]) -> Result<Connection> {
 pub struct Corrections(Connection);
 
 const FIELDS: &str = "id, created, status, may_train, model, language, family, prompt, wrong, right_, why, \
-     source, command";
+     source, command, worker, file, aside";
 
 fn read(r: &Row) -> rusqlite::Result<Correction> {
     Ok(Correction {
@@ -105,6 +138,9 @@ fn read(r: &Row) -> rusqlite::Result<Correction> {
         why: r.get(10)?,
         source: r.get(11)?,
         command: r.get(12)?,
+        worker: r.get(13)?,
+        file: r.get(14)?,
+        aside: r.get(15)?,
     })
 }
 
@@ -140,6 +176,9 @@ impl Corrections {
                  );",
                 "ALTER TABLE corrections ADD COLUMN source TEXT NOT NULL DEFAULT '';
                ALTER TABLE corrections ADD COLUMN command TEXT NOT NULL DEFAULT '';",
+                "ALTER TABLE corrections ADD COLUMN worker TEXT NOT NULL DEFAULT '';
+               ALTER TABLE corrections ADD COLUMN file TEXT NOT NULL DEFAULT '';
+               ALTER TABLE corrections ADD COLUMN aside INTEGER NOT NULL DEFAULT 0;",
             ],
         )?;
         Ok(Self(db))
@@ -181,17 +220,118 @@ impl Corrections {
         self.select("ORDER BY id")
     }
 
-    /// Only these may ever reach a trainer.
-    pub fn for_training(&self) -> Result<Vec<Correction>> {
-        self.select("WHERE status = 'approved' AND may_train = 1 ORDER BY id")
+    /// Only these may ever reach the trainer of this worker: what all may learn
+    /// from, and its own examples. Without a name, only the former.
+    pub fn for_training(&self, worker: &str) -> Result<Vec<Correction>> {
+        self.select_for(
+            "WHERE status = 'approved' AND may_train = 1 AND aside = 0
+                 AND worker IN ('', ?1) ORDER BY id",
+            [worker],
+        )
+    }
+
+    /// Examples of this worker that are kept out of its training.
+    pub fn aside(&self, worker: &str) -> Result<Vec<Correction>> {
+        self.select_for("WHERE aside = 1 AND worker = ?1 ORDER BY id", [worker])
     }
 
     fn select(&self, rest: &str) -> Result<Vec<Correction>> {
+        self.select_for(rest, [])
+    }
+
+    fn select_for(&self, rest: &str, with: impl rusqlite::Params) -> Result<Vec<Correction>> {
         let mut q = self
             .0
             .prepare(&format!("SELECT {FIELDS} FROM corrections {rest}"))?;
-        let rows = q.query_map([], read)?.collect::<Result<_, _>>()?;
+        let rows = q.query_map(with, read)?.collect::<Result<_, _>>()?;
         Ok(rows)
+    }
+
+    /// Save examples, as questions and right answers, that one worker may learn
+    /// from. The person allowed this by handing them in. All or none are saved.
+    pub fn add_examples(
+        &mut self,
+        worker: &str,
+        file: &str,
+        all: &[(String, String)],
+    ) -> Result<Added> {
+        ensure!(
+            !worker.is_empty() && !file.is_empty(),
+            "say which worker learns from which file"
+        );
+        let now = now()?;
+        let tx = self
+            .0
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let mut done = Added::default();
+        let mut new = Vec::new();
+        for (question, right) in all {
+            let ((question, a), (right, b)) = (remove_secrets(question), remove_secrets(right));
+            check(&question, "", &right)?;
+            let known = tx
+                .query_row(
+                    "SELECT 1 FROM corrections WHERE worker = ?1 AND prompt = ?2 AND right_ = ?3",
+                    params![worker, question, right],
+                    |_| Ok(()),
+                )
+                .optional()?
+                .is_some();
+            if known || new.contains(&(question.clone(), right.clone())) {
+                done.known += 1;
+                continue;
+            }
+            done.secrets_removed += a + b;
+            new.push((question, right));
+        }
+        for (i, (question, right)) in new.iter().enumerate() {
+            let aside = new.len() >= ENOUGH && i % ASIDE == ASIDE - 1;
+            tx.execute(
+                "INSERT INTO corrections (created, status, may_train, model, language, family,
+                     prompt, wrong, right_, why, worker, file, aside)
+                 VALUES (?1, 'approved', ?2, '', '', 'examples', ?3, '', ?4, '', ?5, ?6, ?7)",
+                params![now, !aside, question, right, worker, file, aside],
+            )?;
+            done.added += 1;
+            done.aside += usize::from(aside);
+        }
+        tx.commit()?;
+        Ok(done)
+    }
+
+    pub fn files(&self) -> Result<Vec<File>> {
+        let mut q = self.0.prepare(
+            "SELECT worker, file, COUNT(*), SUM(aside) FROM corrections WHERE file <> ''
+             GROUP BY worker, file ORDER BY MIN(id)",
+        )?;
+        let rows = q.query_map([], |r| {
+            Ok(File {
+                worker: r.get(0)?,
+                file: r.get(1)?,
+                examples: r.get::<_, i64>(2)? as usize,
+                aside: r.get::<_, i64>(3)? as usize,
+            })
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Erase all examples of a file. Returns how many there were, and the
+    /// training runs that had used them.
+    pub fn forget_file(&self, worker: &str, file: &str) -> Result<(usize, Vec<String>)> {
+        let with = [worker, file];
+        let runs = {
+            let mut q = self.0.prepare(
+                "SELECT DISTINCT run FROM used JOIN corrections ON id = correction
+                 WHERE worker = ?1 AND file = ?2 ORDER BY run",
+            )?;
+            q.query_map(with, |r| r.get(0))?
+                .collect::<Result<Vec<_>, _>>()?
+        };
+        let n = self.0.execute(
+            "DELETE FROM corrections WHERE worker = ?1 AND file = ?2 AND file <> ''",
+            with,
+        )?;
+        ensure!(n > 0, "{worker} has no examples from {file:?}");
+        Ok((n, runs))
     }
 
     pub fn get(&self, id: i64) -> Result<Correction> {
@@ -340,6 +480,40 @@ mod tests {
     }
 
     #[test]
+    fn examples_belong_to_one_worker_and_some_stay_unseen() {
+        let home = Home::new("examples");
+        let mut c = Corrections::open(&home.0).unwrap();
+        let shared = c.add(&sample("4")).unwrap().0;
+        c.approve(shared, true).unwrap();
+        let all: Vec<_> = (0..40)
+            .map(|i| (format!("question {i}"), format!("answer {i}")))
+            .collect();
+        let done = c.add_examples("a", "x.csv", &all).unwrap();
+        assert_eq!((done.added, done.aside, done.known), (40, 4, 0));
+        assert_eq!(c.add_examples("a", "x.csv", &all).unwrap().known, 40);
+        // Few are all needed for learning.
+        assert_eq!(c.add_examples("b", "y.csv", &all[..5]).unwrap().aside, 0);
+        assert_eq!(c.for_training("a").unwrap().len(), 37);
+        assert_eq!(c.for_training("b").unwrap().len(), 6);
+        assert_eq!(c.for_training("").unwrap().len(), 1);
+        assert_eq!(c.for_training("other").unwrap().len(), 1);
+        let aside = c.aside("a").unwrap();
+        assert_eq!(aside.len(), 4);
+        assert!(c.record_use("run", &[aside[0].id]).is_err());
+        let used = c.for_training("a").unwrap()[1].id;
+        c.record_use("run", &[used]).unwrap();
+        assert_eq!(c.files().unwrap().len(), 2);
+        let (n, runs) = c.forget_file("a", "x.csv").unwrap();
+        assert_eq!((n, runs), (40, vec!["run".to_string()]));
+        assert!(c.forget_file("a", "").is_err());
+        assert_eq!(c.list().unwrap().len(), 6);
+        // An empty answer refuses the whole file.
+        let bad = [all[0].clone(), ("q".into(), " ".into())];
+        assert!(c.add_examples("a", "z", &bad).is_err());
+        assert!(c.for_training("a").unwrap().len() == 1);
+    }
+
+    #[test]
     fn only_approved_and_allowed_corrections_train() {
         let home = Home::new("consent");
         let mut c = Corrections::open(&home.0).unwrap();
@@ -350,7 +524,7 @@ mod tests {
         c.approve(ids[1], false).unwrap();
         c.reject(ids[2]).unwrap();
         let allowed = |c: &Corrections| -> Vec<i64> {
-            c.for_training().unwrap().iter().map(|x| x.id).collect()
+            c.for_training("").unwrap().iter().map(|x| x.id).collect()
         };
         assert_eq!(allowed(&c), [ids[0]]);
         for id in &ids[1..] {

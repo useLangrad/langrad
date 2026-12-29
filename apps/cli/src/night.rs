@@ -158,10 +158,11 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
     fs::create_dir_all(&folder)?;
     let _lock = alone(home)?;
 
-    let lessons = Lessons::from_corrections(home)?;
+    let lessons = Lessons::from_corrections(home, &a.worker)?;
     let learned_from = lessons.pairs.len();
     let db = Corrections::open(home)?;
-    let not_allowed = db.list()?.len() - db.for_training()?.len();
+    let mine = |c: &learn::Correction| c.worker.is_empty() && !c.may_train;
+    let not_allowed = db.list()?.into_iter().filter(mine).count();
     let all = match &a.suite {
         Some(suite) => eval::load_suite(suite)?,
         None => eval::read_tasks(BUILT_IN)?,

@@ -3,8 +3,8 @@
 //! As after a night, nothing is used before the person keeps it.
 
 use crate::{
-    exam, night,
-    training::{Job, Lessons, Recipe},
+    exam, examples, night,
+    training::{Job, Lessons, Recipe, off_by},
     workers::{self, number_name},
 };
 use anyhow::{Result, bail};
@@ -25,9 +25,17 @@ const EVERY: usize = 4;
 /// Of many corrections, only this many of the newest are asked again.
 const ASKED: usize = 20;
 
+/// Of the examples it never saw, this many are measured, and as many of those
+/// with an answer this short are asked: longer ones can be right in many words.
+const TESTED: usize = 50;
+const SHORT: usize = 60;
+
 #[derive(Args)]
 pub struct TeachArgs {
     worker: String,
+    /// First add the examples in this file: .jsonl, .json or .csv
+    #[arg(long)]
+    from: Option<PathBuf>,
     #[command(flatten)]
     recipe: Recipe,
 }
@@ -49,7 +57,8 @@ impl Teacher<'_> {
     ) -> Result<Value> {
         let _lock = night::alone(self.home)?;
         let old = workers::active(self.home, worker)?;
-        let lessons = Lessons::from_corrections(self.home)?;
+        let lessons = Lessons::from_corrections(self.home, worker)?;
+        let unseen = lessons.unseen.clone();
         // The person is waiting for the newest ones.
         let first = lessons.pairs.len().saturating_sub(ASKED);
         let taught = lessons.pairs[first..].to_vec();
@@ -81,10 +90,41 @@ impl Teacher<'_> {
                 None => Ok(right),
             }
         };
-        let before = general(&mut load(old.adapter.as_ref())?)?;
+        let plain = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        let short: Vec<_> = unseen
+            .iter()
+            .filter(|(_, right)| right.chars().count() <= SHORT)
+            .take(ASKED)
+            .collect();
+        let exact = |chat: &mut Chat| -> Result<usize> {
+            let mut same = 0;
+            for (question, right) in &short {
+                if stop() {
+                    bail!("stopped");
+                }
+                let go_on = |_: &str| ControlFlow::Continue(());
+                let answer = chat.ask(question, SHORT, exam::GREEDY, go_on)?.text;
+                same += usize::from(plain(&answer) == plain(right));
+            }
+            Ok(same)
+        };
+        let tested = &unseen[..unseen.len().min(TESTED)];
+        let off = |adapter: Option<&PathBuf>| -> Result<Option<f32>> {
+            if tested.is_empty() || stop() {
+                return Ok(None);
+            }
+            let adapter = adapter.map(PathBuf::as_path);
+            off_by(&model, adapter, tested, self.recipe.device).map(Some)
+        };
+        // One after another: each needs the memory of the whole model.
+        let (off_before, off_after) = (off(old.adapter.as_ref())?, off(Some(&trained))?);
+        let mut chat = load(old.adapter.as_ref())?;
+        let before = general(&mut chat)?;
+        let same_before = exact(&mut chat)?;
+        drop(chat);
         let mut chat = load(Some(&trained))?;
         let after = general(&mut chat)?;
-        let plain = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+        let same_after = exact(&mut chat)?;
         let (mut learned, mut newest) = (0, (String::new(), String::new()));
         for (question, right) in taught {
             if stop() {
@@ -114,12 +154,21 @@ impl Teacher<'_> {
                   "learned": learned, "total": total, "updates": done.updates,
                   "device": done.device, "question": newest.0, "answer": newest.1,
                   "general": {"before": old_right, "after": new_right,
-                              "total": questions.len(), "damaged": worse}}),
+                              "total": questions.len(), "damaged": worse},
+                  "unseen": off_before.zip(off_after).map(|(b, a)| json!({
+                      "examples": tested.len(), "before": b, "after": a,
+                      "asked": short.len(), "same_before": same_before, "same_after": same_after}))}),
         )
     }
 }
 
 pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<()> {
+    if let Some(file) = &a.from {
+        let added = examples::add_file(home, store, &a.worker, file)?;
+        if !as_json {
+            examples::tell(&added);
+        }
+    }
     let teacher = Teacher {
         home,
         store,
@@ -137,6 +186,21 @@ pub fn run(home: &Path, store: &Store, a: &TeachArgs, as_json: bool) -> Result<(
     );
     if let (Some(q), Some(answer)) = (r["question"].as_str(), r["answer"].as_str()) {
         println!("\n> {q}\n{answer}\n");
+    }
+    let u = &r["unseen"];
+    if !u.is_null() {
+        println!(
+            "Your {} examples it never saw: off by {:.2} before, {:.2} now (lower is better)",
+            u["examples"],
+            u["before"].as_f64().unwrap_or_default(),
+            u["after"].as_f64().unwrap_or_default()
+        );
+        if u["asked"] != json!(0) {
+            println!(
+                "  answered word for word as in your file: {} of {} before, {} now",
+                u["same_before"], u["asked"], u["same_after"]
+            );
+        }
     }
     let g = &r["general"];
     println!(
