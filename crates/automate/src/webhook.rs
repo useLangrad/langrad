@@ -12,11 +12,21 @@ use sha2::Sha256;
 /// Seconds that the clock of the sender may differ
 pub const WINDOW: i64 = 5 * 60;
 
+/// The same answer for a wrong signature and a workflow that does not exist,
+/// so nobody can find out which ones there are.
+pub const REFUSED: &str = "the signature of the message is wrong";
+
 #[derive(Serialize, Debug, Clone, Copy, PartialEq)]
 pub enum Received {
     New(i64),
     /// The same message came before and started this run
     Repeated(i64),
+}
+
+/// Whether this computer could not save, so that the same may work later
+pub fn is_trouble(e: &anyhow::Error) -> bool {
+    e.chain()
+        .any(|c| c.is::<rusqlite::Error>() || c.is::<std::io::Error>())
 }
 
 fn mac(secret: &str, message: &str, sent: i64, body: &[u8]) -> Hmac<Sha256> {
@@ -80,9 +90,7 @@ impl Automations {
             "the id of a message may use up to 100 letters, digits, - and _"
         );
         let tx = self.tx()?;
-        // The same answer for a wrong signature and a workflow that does not
-        // exist, so nobody can find out which ones there are.
-        let refused = "the signature of the message is wrong";
+        let refused = REFUSED;
         let secret: String = tx
             .query_row("SELECT secret FROM workflows WHERE id = ?1", [id], |r| {
                 r.get(0)
