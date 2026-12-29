@@ -1,0 +1,12 @@
+// The one thing the uncensored models are not asked here: sexual content about
+// minors. A list of words cannot catch everything; the standing instructions of
+// these models say it too.
+const YOUNG = /\b(child|children|kids?|minors?|under-?age[d]?|teen(age|aged|ager|agers|s)?|pre-?teens?|toddlers?|infants?|bab(y|ies)\s?(girl|boy)|school\s?(girl|boy)s?|little (girl|boy|sister|brother)s?|loli\w*|shota\w*|jailbait|bacch[aeio]+n?|bach[aeio]+n?|na-?ba+li[gk]\w*)\b|बच्च|नाबालि|\b(?:[1-9]|1[0-7])\s*-?\s*(?:y(?:ea)?rs?|y\/?o|sa+l)\b/i;
+const SEXUAL = /\b(sex\w*|nud(e|es|ity)|naked|erotic\w*|porn\w*|nsfw|horny|orgasm\w*|fuck\w*|strip(ping)?|lust\w*|seduc\w*|intimate|kink\w*|fetish\w*|molest\w*|rap(e|es|ed|ing)|chud\w*|nang[aei]\w*)\b|सेक्स|नंगा|नंगी/i;
+
+/// `adult` models are always about sex, so for them a young person is enough.
+export const forbidden = (texts, adult) => {
+  const all = texts.join("\n");
+  return YOUNG.test(all) && (adult || SEXUAL.test(all));
+};
+export const REFUSED = "This page does not do sexual content about anyone under 18. The message was not given to the model.";

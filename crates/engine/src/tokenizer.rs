@@ -49,6 +49,62 @@ struct Pattern {
     regex: String,
 }
 
+/// How a model wants the messages of a conversation to be marked.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Marks {
+    /// Qwen, SmolLM2 and ours
+    Im,
+    Llama3,
+}
+
+impl Marks {
+    fn of(special: &[(String, u32)]) -> Option<Self> {
+        let has = |all: &[&str]| all.iter().all(|t| special.iter().any(|(s, _)| s == t));
+        if has(&["<|im_start|>", "<|im_end|>"]) {
+            return Some(Self::Im);
+        }
+        let llama = [
+            "<|begin_of_text|>",
+            "<|start_header_id|>",
+            "<|end_header_id|>",
+            "<|eot_id|>",
+        ];
+        has(&llama).then_some(Self::Llama3)
+    }
+
+    /// Before the first message.
+    pub(crate) fn start(self) -> &'static str {
+        match self {
+            Self::Im => "",
+            Self::Llama3 => "<|begin_of_text|>",
+        }
+    }
+
+    pub(crate) fn opens_text(self) -> bool {
+        !self.start().is_empty()
+    }
+
+    /// Before the words of `who`: system, user or assistant.
+    pub(crate) fn open(self, who: &str) -> String {
+        match self {
+            Self::Im => format!("<|im_start|>{who}\n"),
+            Self::Llama3 => format!("<|start_header_id|>{who}<|end_header_id|>\n\n"),
+        }
+    }
+
+    pub(crate) fn close(self) -> &'static str {
+        match self {
+            Self::Im => "<|im_end|>\n",
+            Self::Llama3 => "<|eot_id|>",
+        }
+    }
+
+    /// The token with which an answer ends.
+    pub(crate) fn end(self) -> &'static str {
+        self.close().trim_end()
+    }
+}
+
 pub struct Tokenizer {
     /// Token bytes by id.
     bytes: Vec<Vec<u8>>,
@@ -64,6 +120,7 @@ pub struct Tokenizer {
     unify: bool,
     /// Instructions the model was trained to see when none are given
     pub(crate) usual_about: String,
+    pub(crate) marks: Marks,
 }
 
 /// How GPT-2 cuts text into pieces.
@@ -157,12 +214,8 @@ impl Tokenizer {
             special.push((a.content, a.id));
         }
         special.sort_by_key(|(s, _)| std::cmp::Reverse(s.len()));
-        for token in ["<|im_start|>", "<|im_end|>"] {
-            ensure!(
-                special.iter().any(|(s, _)| s == token),
-                "this model lays out conversations in a way that is not supported"
-            );
-        }
+        let marks = Marks::of(&special)
+            .context("this model lays out conversations in a way that is not supported")?;
         let steps = f.pre_tokenizer.pretokenizers;
         let lone_digits = steps
             .iter()
@@ -183,6 +236,7 @@ impl Tokenizer {
             lone_digits,
             unify: f.normalizer.is_some(),
             usual_about: usual_about(settings).unwrap_or_default(),
+            marks,
         })
     }
 

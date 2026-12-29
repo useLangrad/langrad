@@ -50,12 +50,14 @@ header { position: relative; z-index: 2; display: flex; align-items: center; gap
 #who:hover, #who[aria-expanded=true] { background: var(--mine); } #who svg { width: 16px; transition: transform .3s var(--out); } #who[aria-expanded=true] svg { transform: rotate(180deg); }
 #who b, #models b { display: block; font-weight: 550; font-size: .96875rem; line-height: 1.35; letter-spacing: -.01em; }
 #who small { display: block; color: var(--soft); font-size: .78125rem; line-height: 1.35; }
-#models { position: absolute; inset: calc(100% - 4px) auto auto 18px; width: min(25rem, calc(100vw - 36px)); padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shine), var(--lift); animation: drop .28s var(--out); }
+#models { position: absolute; inset: calc(100% - 4px) auto auto 18px; width: min(25rem, calc(100vw - 36px)); padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; max-height: min(38rem, calc(100dvh - 150px)); overflow-y: auto; box-shadow: var(--shine), var(--lift); animation: drop .28s var(--out); }
 @keyframes drop { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
-#models button { display: flex; align-items: flex-start; gap: 13px; width: 100%; padding: 12px 13px; border-radius: 15px; text-align: start; }
-#models button:hover, #models button[aria-pressed=true] { background: var(--mine); } #models svg { margin-top: 2px; } #models span { flex: 1; }
+#models button, #models a { display: flex; align-items: flex-start; gap: 13px; width: 100%; padding: 12px 13px; border-radius: 15px; text-align: start; text-decoration: none; }
+#models button:hover, #models a:hover, #models button[aria-pressed=true] { background: var(--mine); } #models svg { margin-top: 2px; } #models span { flex: 1; }
 #models small { display: block; color: var(--soft); font-size: .8125rem; line-height: 1.45; margin-top: 2px; }
-#models i { width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.500px var(--soft); }
+#models h3 { margin: 12px 13px 4px; font: 500 .6875rem/1.6 var(--mono); color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+#models button:has(+ .remove) small { padding-inline-end: 3.4rem; } #models .remove { width: auto; margin: -36px 9px 8px auto; position: relative; padding: 3px 9px; border-radius: 99px; color: var(--soft); font-size: .78125rem; } #models .remove:hover { color: var(--bad); }
+#models i { flex: none; width: 18px; height: 18px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 1.500px var(--soft); }
 #models [aria-pressed=true] i { box-shadow: inset 0 0 0 5.500px #fff; }
 #mini { margin-inline-start: auto; display: flex; align-items: center; gap: 9px; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line); font: 500 .78125rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
 #mini i { width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#fff var(--turn, 0turn), #3a3a39 0); -webkit-mask: radial-gradient(circle, transparent 4.500px, #000 5px); mask: radial-gradient(circle, transparent 4.500px, #000 5px); }
@@ -145,3 +147,8 @@ h1 { font-size: clamp(2.1rem, 5vw, 3.400rem); font-weight: 500; line-height: 1.0
 .coin .from { margin-top: 12px; font-size: .75rem; line-height: 1.5; color: var(--soft); white-space: normal; } .coin .noise { width: 100%; height: 80px; margin-top: 14px; } .busy .noise:first-child { margin-top: 0; } .coin .reading { margin-top: 12px; font: .8125rem var(--mono); color: var(--soft); }
 @media (max-width: 47.5em) { .reply:has(.coin) { padding-inline-start: 0; } .reply:has(.coin)::before { display: none; } .coin { padding: 16px; } .coin header { gap: 14px; } .coin .badge { width: 68px; height: 68px; } .coin dl { grid-template-columns: 1fr 1fr; } .coin li { grid-template-columns: 6.8rem 1fr 3.6rem; } .coin li span { display: none; } }
 @media (prefers-reduced-motion: reduce) { .coin, .tip { animation: none; } }
+
+/* One message as the person, the disk and the model have it. */
+.saw { display: grid; gap: 1px; margin-top: 10px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; } .saw section { background: var(--card); padding: 14px 18px; min-width: 0; } .saw h4 { margin: 0 0 6px; font: 500 .6875rem/1.6 var(--mono); color: var(--soft); letter-spacing: .04em; text-transform: uppercase; }
+.saw p { margin: 8px 0 0; color: var(--soft); font-size: .78125rem; line-height: 1.5; } .saw code { display: block; padding: 0; background: none; font-size: .75rem; word-break: break-all; color: #d2d2cf; }
+.pieces { display: flex; flex-wrap: wrap; gap: 4px; } .pieces span { display: flex; flex-direction: column; padding: 3px 7px; border-radius: 7px; background: var(--mine); } .pieces b { font-weight: 500; font-size: .84375rem; white-space: pre; } .pieces i { font: .6875rem/1.4 var(--mono); color: var(--soft); }

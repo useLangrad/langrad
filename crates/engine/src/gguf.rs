@@ -172,6 +172,10 @@ fn layout(t: &Tokenizer) -> String {
 
 fn vocabulary(dir: &Path, c: &Config, facts: &mut Facts) -> Result<()> {
     let t = Tokenizer::load(&dir.join("tokenizer.json"))?;
+    anyhow::ensure!(
+        !c.is_stretched() && !t.marks.opens_text(),
+        "models of the Llama 3 kind cannot be exported yet"
+    );
     let raw = json(&dir.join("tokenizer.json"))?;
     let wrong = "this tokenizer cannot be exported";
     let mut names: Vec<String> = (0..c.vocab_size).map(|i| format!("[PAD{i}]")).collect();
