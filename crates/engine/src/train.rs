@@ -40,6 +40,8 @@ pub struct Settings {
 pub struct Step {
     pub number: u64,
     pub loss: f32,
+    /// How far ordinary answers have moved from the untrained model's
+    pub drift: f32,
     pub grad_norm: f32,
 }
 
@@ -87,11 +89,17 @@ impl Trainer {
         self.model.adapter.as_ref().expect("set in new")
     }
 
-    /// One AdamW update from a batch of examples.
-    pub fn step(&mut self, batch: &[Example]) -> Result<Step> {
-        let (loss, mut grads) = match &self.gpu {
-            Some(gpu) => gpu.gradients(&self.model, self.adapter(), batch)?,
-            None => gradients(&self.model, self.adapter(), batch)?,
+    /// One AdamW update from a batch of examples. `keep` holds ordinary
+    /// conversations on which the model should go on predicting what it did
+    /// before training; it may be empty.
+    pub fn step(&mut self, batch: &[Example], keep: &[Example]) -> Result<Step> {
+        let Slope {
+            loss,
+            drift,
+            mut grads,
+        } = match &self.gpu {
+            Some(gpu) => gpu.gradients(&self.model, self.adapter(), batch, keep)?,
+            None => gradients(&self.model, self.adapter(), batch, keep)?,
         };
         let norm = grads
             .parts()
@@ -102,7 +110,7 @@ impl Trainer {
             .sqrt() as f32;
         // Stop before damaged numbers reach the weights.
         ensure!(
-            loss.is_finite() && norm.is_finite(),
+            loss.is_finite() && drift.is_finite() && norm.is_finite(),
             "training became unstable at step {}; nothing was changed",
             self.step + 1
         );
@@ -128,8 +136,17 @@ impl Trainer {
         Ok(Step {
             number: self.step,
             loss,
+            drift,
             grad_norm: norm,
         })
+    }
+
+    /// Mean loss per learned token of each example, as the model is now.
+    pub fn losses(&self, examples: &[Example]) -> Result<Vec<f32>> {
+        match &self.gpu {
+            Some(gpu) => gpu.losses(&self.model, self.adapter(), examples),
+            None => losses(&self.model, self.adapter(), examples),
+        }
     }
 
     /// Updates made so far, earlier sessions included.
@@ -179,26 +196,60 @@ pub fn schedule(examples: usize, batch: usize, passes: usize, seed: u64) -> Vec<
     out
 }
 
-/// Mean loss per learned token.
-pub fn loss(model: &Model, adapter: &Adapter, batch: &[Example]) -> Result<f32> {
-    let count = learned(model, batch)?;
-    let total: f64 = batch
-        .iter()
-        .map(|e| Pass::forward(model, adapter, e).loss)
-        .sum();
-    Ok((total / count as f64) as f32)
+/// What one batch says about the add-on.
+pub struct Slope {
+    pub loss: f32,
+    pub drift: f32,
+    pub grads: Adapter,
 }
 
-pub fn gradients(model: &Model, adapter: &Adapter, batch: &[Example]) -> Result<(f32, Adapter)> {
-    let count = learned(model, batch)?;
+/// Mean loss per learned token of each example.
+pub fn losses(model: &Model, adapter: &Adapter, examples: &[Example]) -> Result<Vec<f32>> {
+    learned(model, examples)?;
+    Ok(examples
+        .iter()
+        .map(|e| {
+            let mut pass = Pass::forward(model, adapter, e);
+            (pass.learn(e) / (e.tokens.len() - e.answer_from) as f64) as f32
+        })
+        .collect())
+}
+
+/// Gradient of the mean loss per learned token of `batch`, plus that of the
+/// mean distance per token from the untrained model on `keep`. Averaging the
+/// two apart keeps long conversations from drowning a short lesson.
+pub fn gradients(
+    model: &Model,
+    adapter: &Adapter,
+    batch: &[Example],
+    keep: &[Example],
+) -> Result<Slope> {
     let mut grads = adapter.zeros_like();
-    let mut total = 0.0;
-    for e in batch {
-        let pass = Pass::forward(model, adapter, e);
-        total += pass.loss;
-        pass.backward(model, adapter, 1.0 / count as f32, &mut grads);
-    }
-    Ok(((total / count as f64) as f32, grads))
+    let untrained = adapter.zeros_like();
+    let mut mean = |examples: &[Example], stay: bool| -> Result<f32> {
+        let count = learned(model, examples)?;
+        let mut total = 0.0;
+        for e in examples {
+            let mut pass = Pass::forward(model, adapter, e);
+            total += if stay {
+                pass.stay(
+                    &Pass::forward(model, &untrained, e).scores,
+                    model.config.vocab_size,
+                )
+            } else {
+                pass.learn(e)
+            };
+            pass.backward(model, adapter, 1.0 / count as f32, &mut grads);
+        }
+        Ok((total / count as f64) as f32)
+    };
+    let loss = mean(batch, false)?;
+    let drift = if keep.is_empty() {
+        0.0
+    } else {
+        mean(keep, true)?
+    };
+    Ok(Slope { loss, drift, grads })
 }
 
 /// Check a batch and count the tokens to learn.
@@ -241,11 +292,11 @@ struct LayerTape {
 }
 
 struct Pass {
-    loss: f64,
     tape: Vec<LayerTape>,
     last: Vec<f32>,
-    /// d loss / d logits for each learned position, before averaging
-    logit_grads: Vec<f32>,
+    /// Raw scores for each learned position. `learn` and `stay` replace them
+    /// with their gradient, before averaging.
+    scores: Vec<f32>,
     angles: Vec<(f32, f32)>,
     answer_from: usize,
 }
@@ -429,28 +480,46 @@ impl Pass {
         let last = x.split_off((e.answer_from - 1) * h);
         let mut n = last.clone();
         rms_norm(&mut n, &m.norm, eps);
-        let mut logits = matmul(&n, &m.head);
-        let mut loss = 0.0;
-        for (row, want) in logits
-            .chunks_exact_mut(c.vocab_size)
-            .zip(&e.tokens[e.answer_from..])
-        {
-            let want = *want as usize;
-            // Computed from raw scores: the probability itself can round to 0.
-            let top = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-            let total: f64 = row.iter().map(|v| f64::from(v - top).exp()).sum();
-            loss += total.ln() - f64::from(row[want] - top);
-            softmax(row);
-            row[want] -= 1.0;
-        }
         Self {
-            loss,
             tape,
             last,
-            logit_grads: logits,
+            scores: matmul(&n, &m.head),
             angles,
             answer_from: e.answer_from,
         }
+    }
+
+    /// Loss of the wanted answer, summed over its tokens.
+    fn learn(&mut self, e: &Example) -> f64 {
+        let wanted = &e.tokens[e.answer_from..];
+        let vocab = self.scores.len() / wanted.len();
+        let mut loss = 0.0;
+        for (row, want) in self.scores.chunks_exact_mut(vocab).zip(wanted) {
+            let want = *want as usize;
+            loss -= log_softmax(row)[want];
+            softmax(row);
+            row[want] -= 1.0;
+        }
+        loss
+    }
+
+    /// Kullback-Leibler divergence from the untrained model's predictions,
+    /// summed over tokens. Unlike learning its most likely words, this has no
+    /// pull at all while nothing has changed.
+    fn stay(&mut self, before: &[f32], vocab: usize) -> f64 {
+        let mut moved = 0.0;
+        for (row, before) in self
+            .scores
+            .chunks_exact_mut(vocab)
+            .zip(before.chunks_exact(vocab))
+        {
+            let (old, new) = (log_softmax(before), log_softmax(row));
+            for ((s, old), new) in row.iter_mut().zip(old).zip(new) {
+                moved += old.exp() * (old - new);
+                *s = (new.exp() - old.exp()) as f32;
+            }
+        }
+        moved
     }
 
     fn backward(mut self, m: &Model, adapter: &Adapter, weight: f32, grads: &mut Adapter) {
@@ -458,10 +527,10 @@ impl Pass {
         let (h, d, eps) = (c.hidden_size, c.head_dim, c.rms_norm_eps);
         let (heads, kv_heads) = (c.num_attention_heads, c.num_key_value_heads);
         let scale = adapter.scale();
-        for g in &mut self.logit_grads {
+        for g in &mut self.scores {
             *g *= weight;
         }
-        let mut tail = matmul_back(&self.logit_grads, &m.head);
+        let mut tail = matmul_back(&self.scores, &m.head);
         norm_back(&mut tail, &self.last, &m.norm, eps);
         let mut g = vec![0.0; (self.answer_from - 1) * h];
         g.extend(tail);
@@ -525,6 +594,15 @@ impl Pass {
             add(&mut g, &n);
         }
     }
+}
+
+/// Logarithm of each probability. Computed from raw scores, because the
+/// probability itself can round to 0.
+fn log_softmax(row: &[f32]) -> Vec<f64> {
+    let top = row.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+    let total: f64 = row.iter().map(|v| f64::from(v - top).exp()).sum();
+    let rest = total.ln();
+    row.iter().map(|v| f64::from(v - top) - rest).collect()
 }
 
 /// Weights of query `i` (token and head) over all earlier positions, and where
@@ -644,6 +722,37 @@ mod tests {
         ]
     }
 
+    fn ordinary() -> Vec<Example> {
+        vec![Example {
+            tokens: vec![2, 9, 33, 14, 21, 40],
+            answer_from: 2,
+        }]
+    }
+
+    #[test]
+    fn rehearsal_holds_ordinary_answers_in_place() {
+        let drift = |keep: &[Example]| {
+            let (_dir, m) = tiny(&format!("rehearse-{}", keep.len()));
+            let mut t = Trainer::new(m, settings()).unwrap();
+            let start = gradients(&t.model, t.adapter(), &batch(), &ordinary()).unwrap();
+            assert!(start.drift.abs() < 1e-6, "{}", start.drift);
+            let alone = gradients(&t.model, t.adapter(), &batch(), &[]).unwrap();
+            // Nothing has changed yet, so there is nothing to pull back.
+            assert!(mismatch(&alone.grads, &start.grads) < 1e-3);
+            for _ in 0..150 {
+                t.step(&batch(), keep).unwrap();
+            }
+            let learned = t.losses(&batch()).unwrap();
+            let end = gradients(&t.model, t.adapter(), &batch(), &ordinary()).unwrap();
+            (learned, end.drift)
+        };
+        let (_, without) = drift(&[]);
+        let (learned, with) = drift(&ordinary());
+        println!("moved {without} without rehearsal, {with} with it; lessons {learned:?}");
+        assert!(with < without / 5.0, "{without} -> {with}");
+        assert!(learned.iter().all(|l| *l < 0.6), "{learned:?}");
+    }
+
     /// The final normalisation fixes the length of the output vector, which
     /// limits how certain so small a model can be. Finds the best vector for
     /// each target directly, without using the trainer.
@@ -712,6 +821,11 @@ mod tests {
         for family in ["qwen3", "qwen2", "llama"] {
             slopes(&tiny_of(&format!("slopes-{family}"), family, 24).1);
         }
+        let (dir, _) = tiny_of("slopes-small", "qwen3", 32);
+        for format in [Format::Eight, Format::Four] {
+            let copy = small_copy(&dir, &format!("{format:?}"), format);
+            slopes(&Model::load(&copy.0).unwrap());
+        }
     }
 
     fn slopes(m: &Model) {
@@ -724,7 +838,7 @@ mod tests {
                 *v = 0.1 * ((k * 37 % 19) as f32 / 9.0 - 1.0);
             }
         }
-        let (_, grads) = gradients(m, &a, &batch()).unwrap();
+        let grads = gradients(m, &a, &batch(), &ordinary()).unwrap().grads;
         let exact = grads.parts();
         for (part, slope_here) in exact.iter().enumerate() {
             // Step along the gradient itself: the largest, least noisy signal.
@@ -735,7 +849,8 @@ mod tests {
                 for (w, g) in moved.parts_mut()[part].iter_mut().zip(*slope_here) {
                     *w += h * g / size;
                 }
-                f64::from(loss(m, &moved, &batch()).unwrap())
+                let s = gradients(m, &moved, &batch(), &ordinary()).unwrap();
+                f64::from(s.loss) + f64::from(s.drift)
             };
             let h = 0.01;
             let slope = ((at(h) - at(-h)) / f64::from(2.0 * h)) as f32;
@@ -751,11 +866,13 @@ mod tests {
         let (dir, m) = tiny("learns");
         let base = m.embed.bytes().to_vec();
         let mut t = Trainer::new(m, settings()).unwrap();
-        let first = t.step(&batch()).unwrap().loss;
+        let first = t.step(&batch(), &[]).unwrap().loss;
         for _ in 0..150 {
-            t.step(&batch()).unwrap();
+            t.step(&batch(), &[]).unwrap();
         }
-        let last = loss(&t.model, t.adapter(), &batch()).unwrap();
+        let last = gradients(&t.model, t.adapter(), &batch(), &[])
+            .unwrap()
+            .loss;
         let best = lowest_possible(&t.model, &[8, 25, 11, 30, 7, 49]);
         assert!(first > 4.0 && best < 0.5);
         assert!((last - best).abs() < 1e-3, "{first} -> {last}, best {best}");
@@ -786,12 +903,12 @@ mod tests {
             if i == 4 {
                 whole.save(&file).unwrap();
             }
-            whole.step(&batch()).unwrap();
+            whole.step(&batch(), &[]).unwrap();
         }
         let load = || Model::load(&dir.0).unwrap();
         let mut resumed = Trainer::resume(load(), settings(), &file).unwrap();
         for _ in 4..10 {
-            resumed.step(&batch()).unwrap();
+            resumed.step(&batch(), &[]).unwrap();
         }
         assert_eq!(whole.adapter(), resumed.adapter());
 
@@ -823,12 +940,12 @@ mod tests {
                 answer_from: 1,
             },
         ] {
-            assert!(t.step(&[bad]).is_err());
+            assert!(t.step(&[bad], &[]).is_err());
         }
-        assert!(t.step(&[]).is_err());
+        assert!(t.step(&[], &[]).is_err());
         t.model.adapter.as_mut().unwrap().layers[0][0].b[0] = f32::NAN;
         let before = t.adapter().layers[1][3].clone();
-        assert!(t.step(&batch()).is_err());
+        assert!(t.step(&batch(), &[]).is_err());
         assert_eq!(before, t.adapter().layers[1][3]);
         assert_eq!(t.step, 0);
     }
@@ -882,7 +999,7 @@ mod tests {
         let (_dir, m) = tiny("merge");
         let mut t = Trainer::new(m, settings()).unwrap();
         for _ in 0..5 {
-            t.step(&batch()).unwrap();
+            t.step(&batch(), &[]).unwrap();
         }
         let (w, l) = (&t.model.layers[1].down, &t.adapter().layers[1][6]);
         let raw = w
@@ -918,14 +1035,6 @@ mod tests {
                     let b = gpu.forward(tokens).unwrap();
                     assert!(a.iter().zip(&b).all(|(a, b)| (a - b).abs() < 1e-3));
                 }
-                assert!(
-                    GpuGradients::new(
-                        &cpu,
-                        &Adapter::new(&cpu.config, settings().shape, 1).unwrap(),
-                        16
-                    )
-                    .is_err()
-                );
             }
         }
     }
@@ -935,6 +1044,12 @@ mod tests {
     fn gpu_training_matches_cpu() {
         for family in ["qwen3", "qwen2", "llama"] {
             gpu_training(tiny_of(&format!("gpu-{family}"), family, 24));
+            let (dir, _) = tiny_of(&format!("gpu-bits-{family}"), family, 32);
+            for format in [Format::Eight, Format::Four] {
+                let copy = small_copy(&dir, &format!("{format:?}"), format);
+                let m = Model::load(&copy.0).unwrap();
+                gpu_training((copy, m));
+            }
         }
     }
 
@@ -947,16 +1062,25 @@ mod tests {
             tokens: (0..45).map(|i| i * 7 % 50).collect(),
             answer_from: 4,
         });
-        t.step(&b).unwrap(); // moves B away from zero
-        let (cpu_loss, cpu) = gradients(&t.model, t.adapter(), &b).unwrap();
+        t.step(&b, &b[1..]).unwrap(); // moves B away from zero
+        let cpu = gradients(&t.model, t.adapter(), &b, &b[1..]).unwrap();
         let gpu = t.gpu.as_ref().unwrap();
-        let (gpu_loss, got) = gpu.gradients(&t.model, t.adapter(), &b).unwrap();
+        let got = gpu.gradients(&t.model, t.adapter(), &b, &b[1..]).unwrap();
         println!(
-            "loss {cpu_loss} {gpu_loss}, mismatch {}",
-            mismatch(&cpu, &got)
+            "loss {} {}, drift {} {}, mismatch {}",
+            cpu.loss,
+            got.loss,
+            cpu.drift,
+            got.drift,
+            mismatch(&cpu.grads, &got.grads)
         );
-        assert!((cpu_loss - gpu_loss).abs() < 1e-4);
-        assert!(mismatch(&cpu, &got) < 1e-3);
+        assert!((cpu.loss - got.loss).abs() < 1e-4);
+        assert!(cpu.drift > 1e-4 && (cpu.drift - got.drift).abs() < 1e-4);
+        let each = losses(&t.model, t.adapter(), &b).unwrap();
+        for (a, b) in each.iter().zip(t.losses(&b).unwrap()) {
+            assert!((a - b).abs() < 1e-4);
+        }
+        assert!(mismatch(&cpu.grads, &got.grads) < 1e-3);
         assert!(
             gpu.gradients(
                 &t.model,
@@ -964,7 +1088,8 @@ mod tests {
                 &[Example {
                     tokens: vec![1; 49],
                     answer_from: 1
-                }]
+                }],
+                &[]
             )
             .is_err()
         );

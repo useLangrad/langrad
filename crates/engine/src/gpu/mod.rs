@@ -17,6 +17,7 @@ use wgpu::{BufferUsages as Use, util::DeviceExt};
 /// Tokens processed per submission when reading a prompt.
 const BATCH: usize = 64;
 
+#[derive(Clone)]
 struct Kernel {
     pipeline: wgpu::ComputePipeline,
     bind: wgpu::BindGroup,
