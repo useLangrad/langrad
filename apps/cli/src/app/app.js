@@ -1687,6 +1687,14 @@ $("projects").onclick = () => page(showProjects);
 $("crypto").onclick = () => page(showWatch);
 $("share").onclick = () => page(showShare);
 $("tokens").onclick = () => page(showTokens);
+// The newer pages take the key from this tab, so it is never in an address.
+for (const name of ["room", "learning", "devices"]) {
+  $(`to-${name}`).onclick = () => {
+    sessionStorage.setItem("langrad-key", key);
+    location.href = `/new/#/${name}`;
+  };
+}
+get("pages").then((r) => document.querySelectorAll(".newer").forEach((b) => (b.hidden = !r.new))).catch(() => {});
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
   turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
 $("search").oninput = () => chats();

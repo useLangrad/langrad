@@ -342,6 +342,21 @@ fn newest(home: &Path, worker: &str) -> Result<Option<(Version, Report)>> {
     Ok(None)
 }
 
+/// All reports that are left, the newest first.
+pub fn all(home: &Path, worker: &str) -> Result<Vec<Value>> {
+    let mut all = Vec::new();
+    // Asks the database first, so that only the name of a worker becomes a path.
+    for v in Workers::open(home)?.versions(worker)?.into_iter().rev() {
+        let p = home.join(format!("workers/{worker}/reports/{}.json", v.number));
+        if p.exists() {
+            all.push(serde_json::to_value(serde_json::from_slice::<Report>(
+                &fs::read(p)?,
+            )?)?);
+        }
+    }
+    Ok(all)
+}
+
 /// The newest report, for the window.
 pub fn latest(home: &Path, worker: &str) -> Result<Option<Value>> {
     let report = newest(home, worker)?;

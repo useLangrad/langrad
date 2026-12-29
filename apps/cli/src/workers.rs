@@ -1,8 +1,8 @@
 //! Commands for workers and their trained versions.
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Subcommand;
-use engine::{Config, adapter::Adapter, store::Store};
+use engine::{Config, adapter::Adapter, gguf, quant::Format, store::Store};
 use learn::versions::{Active, Workers};
 use serde_json::json;
 use std::path::{Path, PathBuf};
@@ -118,4 +118,45 @@ fn report(home: &Path, worker: &str, as_json: bool) -> Result<()> {
         println!("{worker} now uses {}", number_name(a.number));
     }
     Ok(())
+}
+
+/// Write a model, with an add-on or without, for other programs into the new
+/// folder `out`. Returns the file.
+pub fn write_gguf(
+    store: &Store,
+    model: &str,
+    adapter: Option<PathBuf>,
+    format: Format,
+    name: &str,
+    out: &Path,
+) -> Result<PathBuf> {
+    let dir = store.path(model)?;
+    let addon = adapter
+        .map(|a| Adapter::load(&a, &Config::load(&dir)?))
+        .transpose()?;
+    std::fs::create_dir(out)
+        .with_context(|| format!("creating the new folder {}", out.display()))?;
+    let weights = "model.gguf";
+    let file = out.join(weights);
+    gguf::write(&dir, addon.as_ref(), format, name, &file)?;
+    std::fs::write(out.join("Modelfile"), gguf::modelfile(&dir, weights)?)?;
+    // Licences ask that their text travels with the weights.
+    if dir.join("LICENSE").is_file() {
+        std::fs::copy(dir.join("LICENSE"), out.join("LICENSE"))?;
+    }
+    Ok(file)
+}
+
+/// The version of a worker that is in use, with 8 bits. Returns its size.
+pub fn export(home: &Path, store: &Store, worker: &str, out: &Path) -> Result<u64> {
+    let v = active(home, worker)?;
+    let file = write_gguf(
+        store,
+        &v.model,
+        v.adapter,
+        Format::from_bits(8)?,
+        worker,
+        out,
+    )?;
+    Ok(file.metadata()?.len())
 }

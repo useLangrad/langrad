@@ -21,6 +21,11 @@ export CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=true
 built=${CARGO_TARGET_DIR:-$PWD/target}
 side=apps/desktop/binaries; mkdir -p "$side"
 
+# The newer pages become part of the engine.
+rustup target add wasm32-unknown-unknown
+tools/pages.sh "$built/pages"
+export LANGRAD_PAGES=$built/pages
+
 # The engine goes next to the window, under the name the bundler expects.
 if [ "$target" = universal-apple-darwin ]; then
   parts=()

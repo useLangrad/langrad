@@ -68,6 +68,14 @@ langrad doctor       # is this computer ready?
 langrad app          # opens the window; choose a model there and it is downloaded
 ```
 
+This program has the older window. To add the newer pages (worker room, learning center, projects, devices, a trial in the browser), build them first. The installers do this by themselves.
+
+```sh
+rustup target add wasm32-unknown-unknown
+tools/pages.sh target/pages
+LANGRAD_PAGES=$PWD/target/pages cargo build --release -p langrad
+```
+
 Or everything in the terminal:
 
 ```sh

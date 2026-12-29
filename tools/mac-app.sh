@@ -17,7 +17,9 @@ fi
 mkdir -p "$1"; to=$(cd "$1" && pwd)/Langrad.app
 cd "$(dirname "$0")/.."
 [ ! -e "$to" ] || { echo "$to already exists; move it away first" >&2; exit 1; }
-cargo build --release --locked -p langrad -p desktop
+pages=${CARGO_TARGET_DIR:-$PWD/target}/pages
+tools/pages.sh "$pages"
+LANGRAD_PAGES=$pages cargo build --release --locked -p langrad -p desktop
 built=${CARGO_TARGET_DIR:-target}/release
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 work=$(mktemp -d); trap 'rm -rf "$work"' EXIT

@@ -31,9 +31,7 @@ mod workers;
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, Subcommand};
 use engine::{
-    Answer, Chat, Config, Device, SamplerConfig,
-    adapter::Adapter,
-    gguf,
+    Answer, Chat, Device, SamplerConfig,
     quant::Format,
     store::{Manifest, Store},
 };
@@ -546,22 +544,9 @@ fn run(cli: Cli) -> Result<()> {
                 let active = workers::active(&home, worker)?;
                 (model, adapter) = (active.model, active.adapter);
             }
+            let name = worker.unwrap_or_else(|| model.clone());
             let format = Format::from_bits(bits)?;
-            let dir = store.path(&model)?;
-            let addon = adapter
-                .map(|a| Adapter::load(&a, &Config::load(&dir)?))
-                .transpose()?;
-            let name = worker.unwrap_or(model);
-            std::fs::create_dir(&out)
-                .with_context(|| format!("creating the new folder {}", out.display()))?;
-            let weights = "model.gguf";
-            let file = out.join(weights);
-            gguf::write(&dir, addon.as_ref(), format, &name, &file)?;
-            std::fs::write(out.join("Modelfile"), gguf::modelfile(&dir, weights)?)?;
-            // Licences ask that their text travels with the weights.
-            if dir.join("LICENSE").is_file() {
-                std::fs::copy(dir.join("LICENSE"), out.join("LICENSE"))?;
-            }
+            let file = workers::write_gguf(&store, &model, adapter, format, &name, &out)?;
             let size = file.metadata()?.len();
             if cli.json {
                 println!("{}", json!({"exported": name, "file": file, "bytes": size}));
