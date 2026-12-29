@@ -291,7 +291,7 @@ mod tests {
 
     #[test]
     fn remembered_notes_are_looked_at_too() {
-        let home = std::env::temp_dir().join(format!("langrad-notes-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("langrad-adult-notes-{}", std::process::id()));
         confirm(&home).unwrap();
         let (free, adult) = ("qwen3-0.6b-uncensored", "llama-3.2-1b-roleplay");
         let note = "The user asked you to remember:\n- Mia is 15 years old";
