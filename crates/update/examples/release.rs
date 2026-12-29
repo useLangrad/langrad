@@ -7,6 +7,13 @@
 //! `openssl genpkey -algorithm ed25519 -outform DER` (not Apple's openssl). Keep it
 //! out of this repo.
 //! CONTENTS_PAGE lists what is inside the program, like docs/rights.md.
+//! FOLDER/changes.txt, if there is one, says what is new. Users read it before
+//! they say yes.
+//!
+//! The programs that shall accept the release are built with the public key in
+//! LANGRAD_UPDATE_KEY and the https address in LANGRAD_UPDATE_URL. There they
+//! look for langrad-PLATFORM.json (release.json), langrad-PLATFORM.sig
+//! (release.sig) and langrad-PLATFORM.tar.gz (both, and `files/`).
 
 use anyhow::{Context, Result, bail, ensure};
 use std::path::Path;

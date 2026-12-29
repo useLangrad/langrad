@@ -379,6 +379,14 @@ fn run(cli: Cli) -> Result<()> {
     let home = home()?;
     keep_private(&home, std::env::var_os("LANGRAD_HOME").is_some())?;
     let store = Store::new(&home);
+    // These must work whatever state the databases are in, and the window has
+    // functions to recover them.
+    if !matches!(
+        cli.command,
+        Cmd::App(_) | Cmd::Doctor | Cmd::Stop | Cmd::Resume | Cmd::Models { .. }
+    ) {
+        app::system::ensure_ready(&home)?;
+    }
     if matches!(
         cli.command,
         Cmd::Ask { .. }

@@ -44,6 +44,9 @@ pub struct NightArgs {
     /// Wait until nobody has used the computer for this long. 0 does not wait.
     #[arg(long, default_value_t = 10)]
     idle_minutes: u64,
+    /// End when the program that started this one closes its input
+    #[arg(long, hide = true)]
+    until_closed: bool,
     /// Also run without the charger
     #[arg(long)]
     on_battery: bool,
@@ -147,6 +150,9 @@ fn seconds() -> Result<u64> {
 }
 
 pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<()> {
+    if a.until_closed {
+        crate::app::system::end_with_input(|| {});
+    }
     let folder = home.join("workers").join(&a.worker);
     let old = workers::active(home, &a.worker)?;
     fs::create_dir_all(&folder)?;
@@ -185,7 +191,12 @@ pub fn run(home: &Path, store: &Store, a: &NightArgs, as_json: bool) -> Result<(
         idle_minutes: a.idle_minutes,
         on_battery: a.on_battery,
     };
-    let blocked = |running| rules.blocked(&conditions::read(home), running);
+    let blocked = |running| {
+        if crate::app::system::paused(home) {
+            return Some("you paused all work".into());
+        }
+        rules.blocked(&conditions::read(home), running)
+    };
     // Reading the conditions takes a moment, so quick steps share one reading.
     let checked = Cell::new(None::<Instant>);
     let interrupted = || {
