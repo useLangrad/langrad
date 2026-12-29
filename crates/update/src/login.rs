@@ -212,6 +212,8 @@ mod tests {
             text.contains("Exec=\"/opt/50%% \\\\$x/langrad\" --hidden\n"),
             "{text}"
         );
+        let (file, text) = entry(Path::new("folder"), "/opt/langrad");
+        assert!(file.starts_with("folder") && text.contains("/opt/langrad"));
         assert_eq!(run_line(r"C:\a b\l.exe"), "\"C:\\a b\\l.exe\" --hidden");
         assert!(problem(None).is_some());
         assert!(problem(Some(Path::new("/private/var/x/AppTranslocation/y"))).is_some());

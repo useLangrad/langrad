@@ -1,5 +1,5 @@
 mod common;
-use common::{Folder, GO, Script, Stopped, pages};
+use common::{Folder, GO, Script, Stopped};
 use office::research::*;
 
 const NOW: i64 = 1_773_307_800;
@@ -193,7 +193,9 @@ fn hidden_and_active_parts_of_a_page_are_left_out() {
     html_text(&"<div hidden>".repeat(10_000));
 }
 
+// Making a link needs special rights on Windows.
 #[test]
+#[cfg(unix)]
 fn sources_that_cannot_be_read_are_listed() {
     let f = Folder::new();
     let link = f.0.join("link.txt");
@@ -210,7 +212,7 @@ fn sources_that_cannot_be_read_are_listed() {
         Source::Web("https://example.com/".into()),
         Source::File(f.file(
             "p.pdf",
-            pages(&["BT /F1 9 Tf (The tower has 9 floors) Tj ET", ""]),
+            common::pages(&["BT /F1 9 Tf (The tower has 9 floors) Tj ET", ""]),
         )),
     ];
     let l = collect(&all, NOW).unwrap();

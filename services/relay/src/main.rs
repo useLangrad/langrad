@@ -1,4 +1,4 @@
-use anyhow::{Context, Result};
+use anyhow::Result;
 use clap::Parser;
 use std::{io::Write, net::SocketAddr};
 
@@ -51,6 +51,7 @@ fn main() -> Result<()> {
 
 #[cfg(unix)]
 async fn asked_to_stop() -> Result<()> {
+    use anyhow::Context;
     use tokio::signal::unix::{SignalKind, signal};
     let mut end = signal(SignalKind::terminate()).context("listening for signals")?;
     tokio::select! {

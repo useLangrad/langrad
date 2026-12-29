@@ -1057,7 +1057,9 @@ impl Manager for Workshop<'_> {
     }
 }
 
+// Some of these need the sandbox, which only a Mac has so far.
 #[cfg(test)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code, unused_imports))]
 mod tests {
     use super::*;
     use crate::{plan, store::Store};

@@ -553,11 +553,16 @@ mod tests {
         change.files[0].file = "../outside.rs".into();
         let c = changes.propose(change.clone()).unwrap();
         assert!(changes.apply(c.id, &c.approval()).is_err());
-        fs::remove_file(root.0.join("p/src/lib.rs")).unwrap();
-        std::os::unix::fs::symlink(root.0.join("outside.rs"), root.0.join("p/src/lib.rs")).unwrap();
-        change.files[0].file = "src/lib.rs".into();
-        let c = changes.propose(change).unwrap();
-        assert!(changes.apply(c.id, &c.approval()).is_err());
+        // Making a link needs special rights on Windows.
+        #[cfg(unix)]
+        {
+            let inside = root.0.join("p/src/lib.rs");
+            fs::remove_file(&inside).unwrap();
+            std::os::unix::fs::symlink(root.0.join("outside.rs"), inside).unwrap();
+            change.files[0].file = "src/lib.rs".into();
+            let c = changes.propose(change).unwrap();
+            assert!(changes.apply(c.id, &c.approval()).is_err());
+        }
         let outside = fs::read_to_string(root.0.join("outside.rs")).unwrap();
         assert_eq!(outside, "a\nb\nc\n");
     }
