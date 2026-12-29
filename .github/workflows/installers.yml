@@ -1,14 +1,35 @@
 # Builds the downloads on each system, installs them there and tries them.
-# Start it by hand under Actions, or by pushing a tag such as v0.1.0.
+# A push to main that raises the version in Cargo.toml starts it; it can also be
+# started by hand. If all of them work, a version without a release gets one.
 name: Installers
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: [Cargo.toml]
 permissions:
   contents: read
 jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      new: ${{ steps.look.outputs.new }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: look
+        name: Is this a version without a release?
+        run: |
+          tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' > made
+          if [ "$GITHUB_REF" = refs/heads/main ] && ! grep -qxF "$tag" made; then echo "new=$tag" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
   build:
+    needs: version
+    if: github.event_name == 'workflow_dispatch' || needs.version.outputs.new
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +57,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils file xvfb
       - name: Rust
-        run: rustup toolchain install stable --profile minimal && rustup default stable
+        # Newer ones, 1.101 for example, order the build folder differently, and
+        # tauri-build 2.6 then takes a folder for the engine and fails.
+        run: rustup toolchain install 1.96.0 --profile minimal && rustup default 1.96.0
       - name: Rust for both kinds of Mac
         if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
@@ -69,3 +92,26 @@ jobs:
           name: Langrad-${{ matrix.name }}
           path: out/*
           if-no-files-found: error
+  release:
+    needs: [version, build]
+    if: needs.version.outputs.new
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish the release
+        run: |
+          before=$(git describe --tags --abbrev=0 --match 'v[0-9]*' 2>/dev/null || true)
+          git log --reverse --format='- %s' ${before:+"$before.."}HEAD > notes.md
+          gh release create "$NEW" out/* --target "$GITHUB_SHA" --title "Langrad ${NEW#v}" --notes-file notes.md
+        env:
+          NEW: ${{ needs.version.outputs.new }}
+          GH_TOKEN: ${{ github.token }}

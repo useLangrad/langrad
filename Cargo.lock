@@ -453,7 +453,7 @@ checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
 name = "chain"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "learn",
@@ -533,7 +533,7 @@ dependencies = [
 
 [[package]]
 name = "code"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "eval",
@@ -817,7 +817,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "tauri",
@@ -1013,7 +1013,7 @@ checksum = "4ef6b89e5b37196644d8796de5268852ff179b44e96276cf4290264843743bb7"
 
 [[package]]
 name = "engine"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1047,7 +1047,7 @@ dependencies = [
 
 [[package]]
 name = "eval"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "sandbox",
@@ -2203,7 +2203,7 @@ checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
 name = "langrad"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "chain",
@@ -2224,7 +2224,7 @@ dependencies = [
 
 [[package]]
 name = "learn"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "regex",
@@ -2963,7 +2963,7 @@ dependencies = [
 
 [[package]]
 name = "policy"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "learn",
@@ -3372,7 +3372,7 @@ dependencies = [
 
 [[package]]
 name = "sandbox"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
 ]
@@ -4584,7 +4584,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "update"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "ring",
@@ -4840,7 +4840,7 @@ dependencies = [
 
 [[package]]
 name = "web"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "anyhow",
  "engine",
