@@ -90,7 +90,8 @@ uniform sampler2D a, b; uniform vec2 size, kind; uniform float part, time, ratio
 float hash(float n){ return fract(sin(n*91.7)*4375.5); }
 // One picture like "cover", slowly coming closer, dark towards the bottom
 float shot(sampler2D pic, vec2 px, vec2 whole){
-  float wide=max(whole.x/4.,whole.y/3.)*(1.04+.035*time); vec2 full=vec2(4,3)*wide, middle=vec2(.5,.5-.43*(1.-whole.y/full.y));   // the heads stay in sight
+  bool tall=whole.y>whole.x;                                            // on a phone the picture hangs from the upper bar
+  float wide=max(whole.x/4.,whole.y/3.)*(1.04+.035*time)*(tall?.86:1.); vec2 full=vec2(4,3)*wide, middle=vec2(.5,tall?(whole.y*.5-bar)/full.y:.5-.43*(1.-whole.y/full.y));   // the heads stay in sight
   float c=texture2D(pic,clamp((px-whole*.5)/full+middle,.002,.998)).r, y=px.y/whole.y;
   c*=.82*(1.-.75*smoothstep(.45,1.,y));
   return c*(1.-.35*smoothstep(.3,.75,length(px/whole-.5)));
