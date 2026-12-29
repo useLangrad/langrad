@@ -565,7 +565,7 @@ fn run(cli: Cli) -> Result<()> {
                 top_k: 20,
                 seed,
             };
-            adult::check(&home, &model, [prompt.as_str()].into_iter())?;
+            adult::check(&home, &model, "", [prompt.as_str()].into_iter())?;
             let mut chat = open_chat(&store, &model, device, context, adapter.as_deref())?;
             let answer = ask(&mut chat, &model, &prompt, max_tokens, sampling, cli.json)?;
             corrections::remember(&home, &model, &prompt, &answer.text)

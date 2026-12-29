@@ -817,7 +817,7 @@ impl App {
             .into_iter()
             .find(|m| v["model"] == json!(m.name))
             .context("this model is not offered")?;
-        adult::check(&self.home, &m.name, std::iter::empty())?;
+        adult::check(&self.home, &m.name, "", std::iter::empty())?;
         let total: u64 = m.files.iter().map(|f| f.size).sum();
         let (done, shown) = (Cell::new(0), Cell::new(0));
         let lines = &RefCell::new(lines);
@@ -928,14 +928,20 @@ impl App {
                 answer: t.answer.clone(),
             }));
         }
-        let asked = turns.iter().map(|t| t.question.as_str());
-        adult::check(&self.home, &model, asked.chain([send.question.as_str()]))?;
-        let chat = self.load(loaded, model.clone(), adapter, lines)?;
         let about = if send.temporary {
             String::new()
         } else {
             chatting::about_user(&self.home, &worker)?
         };
+        let notes = adult::notes(&model, &about);
+        let asked = turns.iter().map(|t| t.question.as_str());
+        adult::check(
+            &self.home,
+            &model,
+            notes,
+            asked.chain([send.question.as_str()]),
+        )?;
+        let chat = self.load(loaded, model.clone(), adapter, lines)?;
         let sampling = SamplerConfig {
             temperature: 0.7,
             top_p: 0.8,

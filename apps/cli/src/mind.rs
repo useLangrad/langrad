@@ -101,8 +101,8 @@ impl Mind {
         part: &mut dyn FnMut(&str),
     ) -> Result<Option<Answer>> {
         let asked = q.turns.iter().map(|t| t.question.as_str());
-        let rules = q.about.lines().chain(asked).chain([q.question]);
-        adult::check(&self.home, &which.model, rules)?;
+        let asked = asked.chain([q.question]);
+        adult::check(&self.home, &which.model, q.about, asked)?;
         // Programs give their own instructions, or else get the usual ones.
         let about = match q.about {
             "" => adult::about(&which.model, ""),

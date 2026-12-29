@@ -277,7 +277,8 @@ impl Session<'_> {
             seed: self.turns.len() as u64 * 1000 + self.tries,
         };
         let asked = self.turns.iter().map(|t| t.question.as_str());
-        adult::check(self.home, &self.model, asked.chain([question]))?;
+        let notes = adult::notes(&self.model, &self.about);
+        adult::check(self.home, &self.model, notes, asked.chain([question]))?;
         let q = Question {
             about: &self.about,
             turns: &self.turns,
