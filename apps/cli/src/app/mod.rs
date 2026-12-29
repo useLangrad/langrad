@@ -2,8 +2,10 @@
 //! computer, and only pages that know the key made at each start.
 
 mod coins;
+pub mod devices;
 mod languages;
 mod pictures;
+pub mod projects;
 mod records;
 mod sharing;
 
@@ -48,6 +50,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
+use workspace::{Kind, Projects};
 
 const CONTEXT: usize = 4096;
 const MOST_TOKENS: usize = 1024;
@@ -105,6 +108,9 @@ struct App {
 #[derive(Deserialize)]
 struct Send {
     chat: Option<i64>,
+    /// The project that a new chat starts in
+    #[serde(default)]
+    project: Option<String>,
     temporary: bool,
     who: String,
     question: String,
@@ -175,6 +181,13 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
             std::thread::sleep(Duration::from_secs(60));
         }
     });
+    crate::remote::start(
+        home,
+        crate::remote::Window {
+            address: app.address.clone(),
+            key: app.key.clone(),
+        },
+    );
     // Look at the watched addresses for as long as Langrad is open.
     let folder = home.to_path_buf();
     std::thread::spawn(move || {
@@ -675,7 +688,13 @@ impl App {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
             }
-            _ => anyhow::bail!("not found"),
+            "remote" | "remote-on" | "remote-off" => crate::remote::command(&self.home, name, &v)?,
+            n if n == "devices" || n.starts_with("devices-") => {
+                devices::command(&self.home, n, &v, learn::now()?)?
+            }
+            _ => {
+                projects::command(&self.home, "", name, &v, learn::now()?)?.context("not found")?
+            }
         })
     }
 
@@ -928,10 +947,26 @@ impl App {
                 answer: t.answer.clone(),
             }));
         }
+        let project = match send.chat {
+            _ if send.temporary => None,
+            Some(_) => chatting::project_of(&self.home, send.chat)?,
+            None => send.project.clone(),
+        };
+        if let (None, Some(id)) = (send.chat, &project) {
+            // Before the work, because the chat could not be put there after.
+            let projects = Projects::open(&self.home, learn::now()?)?;
+            let all = projects.list(&projects.here()?)?;
+            let found = all.iter().find(|p| p.id == *id);
+            let found = found.context("there is no such project")?;
+            ensure!(
+                found.state == "active",
+                "this project is archived; unarchive it first"
+            );
+        }
         let about = if send.temporary {
             String::new()
         } else {
-            chatting::about_user(&self.home, &worker)?
+            chatting::about_user(&self.home, &worker, project.as_deref())?
         };
         let notes = adult::notes(&model, &about);
         let asked = turns.iter().map(|t| t.question.as_str());
@@ -979,7 +1014,16 @@ impl App {
             match id {
                 Some(id) if send.again => chats.replace_last(id, &a.text)?,
                 Some(id) => chats.add(id, &e)?,
-                None => id = Some(chats.start(&worker, &e)?),
+                None => {
+                    let new = chats.start(&worker, &e)?;
+                    id = Some(new);
+                    if let Some(project) = &project {
+                        let now = learn::now()?;
+                        let mut projects = Projects::open(&self.home, now)?;
+                        let me = projects.here()?;
+                        projects.link(&me, project, Kind::Chat, &new.to_string(), now)?;
+                    }
+                }
             }
         }
         Ok(
