@@ -36,6 +36,18 @@ pub struct Config {
     mlp_bias: bool,
     #[serde(default)]
     use_sliding_window: bool,
+    #[serde(skip)]
+    stretch: Option<Stretch>,
+}
+
+/// How Llama 3 slows the rotation of far positions, so that a model made for
+/// short texts can read long ones.
+#[derive(Deserialize, Clone, Debug)]
+struct Stretch {
+    factor: f64,
+    low_freq_factor: f64,
+    high_freq_factor: f64,
+    original_max_position_embeddings: f64,
 }
 
 impl Config {
@@ -49,12 +61,10 @@ impl Config {
         // Newer files keep the rotation settings in a group of their own.
         let rope = raw["rope_parameters"].take();
         if !rope.is_null() {
-            ensure!(
-                rope["rope_type"] == "default",
-                "unsupported rope type {}",
-                rope["rope_type"]
-            );
             raw["rope_theta"] = rope["rope_theta"].clone();
+            if rope["rope_type"] != "default" {
+                raw["rope_scaling"] = rope;
+            }
         }
         let mut c: Config = serde_json::from_value(raw).context("config.json")?;
         ensure!(
@@ -63,9 +73,25 @@ impl Config {
             c.model_type
         );
         ensure!(
-            c.rope_scaling.is_none() && !c.attention_bias && !c.mlp_bias && !c.use_sliding_window,
+            !c.attention_bias && !c.mlp_bias && !c.use_sliding_window,
             "this model uses a variant of its architecture that is not supported"
         );
+        if let Some(rope) = c.rope_scaling.take() {
+            ensure!(
+                rope["rope_type"] == "llama3",
+                "unsupported rope type {}",
+                rope["rope_type"]
+            );
+            let s: Stretch = serde_json::from_value(rope).context("config.json")?;
+            ensure!(
+                s.factor > 0.0
+                    && s.low_freq_factor > 0.0
+                    && s.high_freq_factor > s.low_freq_factor
+                    && s.original_max_position_embeddings > 0.0,
+                "config.json has impossible rotation settings"
+            );
+            c.stretch = Some(s);
+        }
         if c.head_dim == 0 {
             c.head_dim = c.hidden_size / c.num_attention_heads.max(1);
         }
@@ -77,6 +103,24 @@ impl Config {
             "config.json has inconsistent attention sizes"
         );
         Ok(c)
+    }
+
+    /// How far pair `i` of a head's numbers turns at position `p`.
+    pub(crate) fn angle(&self, p: usize, i: usize) -> f64 {
+        let slow = self.rope_theta.powf(i as f64 / (self.head_dim / 2) as f64);
+        let a = p as f64 / slow;
+        let Some(s) = &self.stretch else {
+            return a;
+        };
+        // Full turns that fit into the length the model was first made for
+        let turns = s.original_max_position_embeddings / (std::f64::consts::TAU * slow);
+        let part = (turns - s.low_freq_factor) / (s.high_freq_factor - s.low_freq_factor);
+        let part = part.clamp(0.0, 1.0);
+        a * (part + (1.0 - part) / s.factor)
+    }
+
+    pub(crate) fn is_stretched(&self) -> bool {
+        self.stretch.is_some()
     }
 
     /// Whether queries and keys are normalised.
@@ -339,7 +383,7 @@ impl Model {
         let angles: Vec<(f32, f32)> = (start..start + tokens.len())
             .flat_map(|p| {
                 (0..half).map(move |i| {
-                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
+                    let a = c.angle(p, i);
                     (a.cos() as f32, a.sin() as f32)
                 })
             })
@@ -458,6 +502,13 @@ mod tests {
         assert_eq!(old.rope_theta, load(new).unwrap().rope_theta);
         let other = r#","rope_parameters":{"rope_theta":5000,"rope_type":"yarn"}"#;
         assert!(load(other).is_err());
+        assert!(!old.is_stretched());
+        // Fast turns stay, slow ones become `factor` times slower.
+        let far = r#","rope_theta":5000,"rope_scaling":{"rope_type":"llama3","factor":32.0,
+            "low_freq_factor":1.0,"high_freq_factor":4.0,"original_max_position_embeddings":64}"#;
+        let far = load(far).unwrap();
+        assert_eq!(far.angle(3, 0), old.angle(3, 0));
+        assert_eq!(far.angle(3, 1), old.angle(3, 1) / 32.0);
         assert!(load("").is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }

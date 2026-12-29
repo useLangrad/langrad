@@ -1,12 +1,14 @@
 // The model on this device: keeps its files in the browser and runs it on the
 // graphics card, beside the page. It only gets files and never sends a word.
 import start, { begin_card, next_card, open_card } from "./card/langrad.js";
+import { MODELS } from "./models.js";
 
-const BASE = new URL("../models/qwen3-1.7b-4bit/", import.meta.url);
-const FOLDER = "qwen3-1.7b-4bit";
+// The page starts one of these for each model it uses: device.js?its-id
+const MODEL = MODELS[decodeURIComponent(location.search.slice(1))];
+const FOLDER = MODEL.folder;
+const BASE = new URL(`../models/${FOLDER}/`, import.meta.url);
 const AT_ONCE = 4;
 const CONTEXT = 2048;
-const NEEDS = 700e6; // bytes that the largest table takes on the card
 const say = (m) => postMessage(m);
 
 let engine;
@@ -39,13 +41,13 @@ async function sizes(dir) {
 
 // Why this browser cannot do it, or nothing.
 async function problem() {
-  if (/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)))
-    return "This model is too large for phones and tablets. Open this page on a computer.";
+  if (MODEL.size > 200e6 && (/iPhone|iPad|Android|Mobile/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))))
+    return "This model is too large for phones and tablets. Choose a smaller one, or open this page on a computer.";
   if (!navigator.gpu) return "This browser does not let pages use the graphics card. A new Chrome, Edge or Safari on a computer does.";
   const card = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }).catch(() => null);
   if (!card || card.info?.isFallbackAdapter) return "No usable graphics card was found.";
-  if (card.limits.maxStorageBufferBindingSize < NEEDS || card.limits.maxBufferSize < NEEDS) return "The graphics card is too small for this model.";
-  if (navigator.deviceMemory < 8) return "This device has too little memory for this model.";
+  if (card.limits.maxStorageBufferBindingSize < MODEL.needs || card.limits.maxBufferSize < MODEL.needs) return "The graphics card is too small for this model.";
+  if (navigator.deviceMemory < MODEL.memory) return "This device has too little memory for this model.";
   if (!navigator.storage?.getDirectory) return "This browser cannot keep the model.";
 }
 
@@ -187,7 +189,15 @@ async function remove() {
   await look();
 }
 
-const orders = { look, get, open, ask, remove };
+function pieces({ text: words }) {
+  const bytes = new TextEncoder().encode(words);
+  const at = engine.room(bytes.length);
+  new Uint8Array(engine.memory.buffer, at, bytes.length).set(bytes);
+  right(engine.pieces());
+  say({ is: "pieces", pieces: JSON.parse(text()) });
+}
+
+const orders = { look, get, open, ask, remove, pieces };
 onmessage = async ({ data }) => {
   if (data.do === "pause") return pause?.abort();
   if (data.do === "stop") return void (stop = true);

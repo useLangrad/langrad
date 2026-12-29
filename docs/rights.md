@@ -16,7 +16,7 @@
 | [Huihui-Qwen3-1.7B-abliterated-v2](https://huggingface.co/huihui-ai/Huihui-Qwen3-1.7B-abliterated-v2) | huihui-ai, from Qwen3 1.7B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 | [Qwen3-0.6B-heretic](https://huggingface.co/p-e-w/Qwen3-0.6B-heretic) | p-e-w, from Qwen3 0.6B | Apache-2.0, as stated on its page | Optional model for chat that refuses fewer questions |
 
-The exact versions and the digest of every file are in the file of each model in `fixtures`, such as `fixtures/qwen3-0.6b.json`. The models are downloaded by the user and are not part of this repository, except Langrad Tiny, whose files are in `models/langrad-tiny`.
+The exact versions and the digest of every file are in the file of each model in `fixtures`, such as `fixtures/qwen3-0.6b.json`. The website offers the models for chat in its own copies with weights in 4 or 8 bits, made with `tools/web-model.py`; each copy has a `LICENSE.txt` that says where it is from and that we changed it. The models are downloaded by the user and are not part of this repository, except Langrad Tiny, whose files are in `models/langrad-tiny`.
 
 ## Data
 

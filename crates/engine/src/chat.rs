@@ -105,19 +105,20 @@ fn about_tokens(t: &Tokenizer, about: &str) -> Result<Vec<u32>> {
     } else {
         about
     };
+    let mut ids = t.encode_template(t.marks.start())?;
     if about.is_empty() {
-        return Ok(Vec::new());
+        return Ok(ids);
     }
-    let mut ids = t.encode_template("<|im_start|>system\n")?;
+    ids.extend(t.encode_template(&t.marks.open("system"))?);
     ids.extend(t.encode(about)?);
-    ids.extend(t.encode_template("<|im_end|>\n")?);
+    ids.extend(t.encode_template(t.marks.close())?);
     Ok(ids)
 }
 
 fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
-    let mut ids = t.encode_template("<|im_start|>user\n")?;
+    let mut ids = t.encode_template(&t.marks.open("user"))?;
     ids.extend(t.encode(question)?);
-    ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n")?);
+    ids.extend(t.encode_template(&(t.marks.close().to_string() + &t.marks.open("assistant")))?);
     // Models that can think aloud first are told that this is done.
     if t.special_id("<think>").is_some() {
         ids.extend(t.encode_template("<think>\n\n</think>\n\n")?);
@@ -146,11 +147,11 @@ pub fn conversation_tokens(
     let mut used = start.len() + end.len();
     let mut kept = Vec::new();
     for turn in turns.iter().rev() {
-        let mut ids = t.encode_template("<|im_start|>user\n")?;
+        let mut ids = t.encode_template(&t.marks.open("user"))?;
         ids.extend(t.encode(&turn.question)?);
-        ids.extend(t.encode_template("<|im_end|>\n<|im_start|>assistant\n")?);
+        ids.extend(t.encode_template(&(t.marks.close().to_string() + &t.marks.open("assistant")))?);
         ids.extend(t.encode(&turn.answer)?);
-        ids.extend(t.encode_template("<|im_end|>\n")?);
+        ids.extend(t.encode_template(t.marks.close())?);
         if used + ids.len() > room {
             break;
         }
@@ -169,7 +170,7 @@ pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
     tokens.extend(question_tokens(t, question)?);
     let answer_from = tokens.len();
     tokens.extend(t.encode(answer)?);
-    tokens.push(t.special_id("<|im_end|>").context("no end token")?);
+    tokens.push(t.special_id(t.marks.end()).context("no end token")?);
     Ok(Example {
         tokens,
         answer_from,
@@ -262,10 +263,16 @@ impl Chat {
     }
 
     fn with(tokenizer: Tokenizer, backend: Backend, context: usize, note: Option<String>) -> Self {
-        let stops = ["<|im_end|>", "<|endoftext|>"]
-            .iter()
-            .filter_map(|s| tokenizer.special_id(s))
-            .collect();
+        let stops = [
+            "<|im_end|>",
+            "<|endoftext|>",
+            "<|eot_id|>",
+            "<|eom_id|>",
+            "<|end_of_text|>",
+        ]
+        .iter()
+        .filter_map(|s| tokenizer.special_id(s))
+        .collect();
         Self {
             tokenizer,
             backend,
@@ -367,6 +374,18 @@ impl Chat {
             finish: "length",
         });
         Ok(())
+    }
+
+    /// What the model reads of this text: each piece with its number.
+    pub fn pieces(&self, text: &str) -> Result<Vec<(u32, String)>> {
+        let ids = self.tokenizer.encode(text)?;
+        Ok(ids
+            .into_iter()
+            .map(|id| {
+                let bytes = self.tokenizer.token_bytes(id);
+                (id, String::from_utf8_lossy(bytes).into_owned())
+            })
+            .collect())
     }
 
     /// The next piece of the answer, in whole characters. `None` at its end.

@@ -236,7 +236,7 @@ impl Gpu {
         let angles: Vec<f32> = (0..positions)
             .flat_map(|p| {
                 (0..half).flat_map(move |i| {
-                    let a = p as f64 / c.rope_theta.powf(i as f64 / half as f64);
+                    let a = c.angle(p, i);
                     [a.cos() as f32, a.sin() as f32]
                 })
             })

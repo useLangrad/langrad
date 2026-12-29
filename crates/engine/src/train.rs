@@ -442,7 +442,7 @@ impl Pass {
         (0..e.tokens.len() - 1)
             .flat_map(|p| {
                 (0..half).map(move |i| {
-                    let a = p as f64 / m.config.rope_theta.powf(i as f64 / half as f64);
+                    let a = m.config.angle(p, i);
                     (a.cos() as f32, a.sin() as f32)
                 })
             })

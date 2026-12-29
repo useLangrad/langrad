@@ -32,6 +32,8 @@ struct Ask {
     question: String,
     most: usize,
     seed: u32,
+    /// How freely words are chosen; low for facts, higher for stories
+    temperature: Option<f32>,
 }
 
 /// A question that has been read.
@@ -73,7 +75,7 @@ impl State {
             question: ask.question,
             most: ask.most,
             sampling: SamplerConfig {
-                temperature: 0.2,
+                temperature: ask.temperature.unwrap_or(0.2),
                 top_p: 0.9,
                 top_k: 40,
                 seed: u64::from(ask.seed),
@@ -95,6 +97,14 @@ impl State {
             .context("no model is open")?
             .next_part()?;
         Ok(self.say(part))
+    }
+
+    /// The pieces of a text as the model reads them, as JSON.
+    fn pieces(&mut self) -> Result<bool> {
+        let raw = self.given.pop().context("no text")?;
+        let chat = self.chat.as_ref().context("no model is open")?;
+        self.text = serde_json::to_string(&chat.pieces(std::str::from_utf8(&raw)?)?)?;
+        Ok(true)
     }
 
     fn say(&mut self, part: Option<String>) -> bool {
@@ -136,6 +146,12 @@ pub extern "C" fn open(context: usize) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn begin() -> i32 {
     answer(State::begin)
+}
+
+/// Write what the model reads of a text into the text: `[[number, piece], …]`.
+#[unsafe(no_mangle)]
+pub extern "C" fn pieces() -> i32 {
+    answer(State::pieces)
 }
 
 /// Write the next piece of the answer into the text.
