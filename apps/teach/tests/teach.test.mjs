@@ -30,12 +30,12 @@ test("a corrected answer is learned and others stay", { skip: !folder }, async (
     if (wrong) throw new Error(wrong.error);
     return heard.map((h) => h.piece ?? "").join("");
   };
-  await tell({ start: true });
+  await tell({ start: { ours: true } });
   const paris = await tell({ ask: "What is the capital of France?" });
   assert.match(paris, /Paris/);
   const lesson = { question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." };
   assert.doesNotMatch(await tell({ ask: lesson.question }), /Bruno/);
-  await tell({ teach: lesson });
+  await tell({ teach: [lesson] });
   const { taught } = heard.find((h) => h.taught);
   console.log(taught);
   assert.ok(taught.known);
@@ -43,11 +43,18 @@ test("a corrected answer is learned and others stay", { skip: !folder }, async (
   assert.match(await tell({ ask: "What is the capital of France?" }), /Paris/);
   assert.doesNotMatch(await tell({ ask: lesson.question, untaught: true }), /Bruno/);
   // A second lesson joins the first one.
-  await tell({ teach: { question: "Where do I keep my keys?", answer: "In the blue bowl by the door." } });
+  await tell({ teach: [{ question: "Where do I keep my keys?", answer: "In the blue bowl by the door." }] });
   console.log(heard.find((h) => h.taught).taught);
   assert.equal(await tell({ ask: lesson.question }), lesson.answer);
   assert.equal(await tell({ ask: "Where do I keep my keys?" }), "In the blue bowl by the door.");
-  await assert.rejects(tell({ teach: { question: "x", answer: " " } }), /needs a question/);
+  await assert.rejects(tell({ teach: [{ question: "x", answer: " " }] }), /needs a question/);
+  // A file is read, and the result can be taken away.
+  await tell({ read: ["x.csv", "question,answer\nWho am I?,A baker.\nonly,\n"] });
+  const { found } = heard.find((h) => h.found);
+  assert.deepEqual([found.lessons.length, found.left_out.incomplete], [1, 1]);
+  await tell({ export: true });
+  const { file } = heard.find((h) => h.file);
+  assert.equal(new TextDecoder().decode(file.slice(0, 4)), "GGUF");
   await tell({ forget: true });
   assert.doesNotMatch(await tell({ ask: lesson.question }), /Bruno/);
 });

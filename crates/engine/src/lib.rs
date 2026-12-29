@@ -16,6 +16,7 @@ pub mod gpu;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod grow;
 pub mod model;
+pub mod pairs;
 pub mod quant;
 pub mod sample;
 pub mod script;

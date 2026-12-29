@@ -234,10 +234,11 @@ impl Chat {
         config: &[u8],
         tokenizer: &[u8],
         settings: &[u8],
-        weights: Vec<u8>,
+        weights: impl Into<Arc<Vec<u8>>>,
         context: usize,
     ) -> Result<Self> {
-        let weights = Checkpoint::read(Arc::new(weights))?;
+        let weights: Arc<Vec<u8>> = weights.into();
+        let weights = Checkpoint::read(weights)?;
         let model = Model::build(Config::read(config)?, &weights)?;
         let context = context.min(model.config.max_position_embeddings);
         let cache = KvCache::new(&model.config, context)?;

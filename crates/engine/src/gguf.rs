@@ -170,13 +170,11 @@ fn layout(t: &Tokenizer) -> String {
     )
 }
 
-fn vocabulary(dir: &Path, c: &Config, facts: &mut Facts) -> Result<()> {
-    let t = Tokenizer::load(&dir.join("tokenizer.json"))?;
+fn vocabulary(t: &Tokenizer, raw: &Value, c: &Config, facts: &mut Facts) -> Result<()> {
     anyhow::ensure!(
         !c.is_stretched() && !t.marks.opens_text(),
         "models of the Llama 3 kind cannot be exported yet"
     );
-    let raw = json(&dir.join("tokenizer.json"))?;
     let wrong = "this tokenizer cannot be exported";
     let mut names: Vec<String> = (0..c.vocab_size).map(|i| format!("[PAD{i}]")).collect();
     let mut kinds = vec![5; c.vocab_size]; // unused
@@ -216,7 +214,7 @@ fn vocabulary(dir: &Path, c: &Config, facts: &mut Facts) -> Result<()> {
     let pad = t.special_id("<|endoftext|>").map_or(end, |id| id as usize);
     facts.number("tokenizer.ggml.padding_token_id", pad)?;
     facts.add("tokenizer.ggml.add_bos_token", 7, &[0]);
-    facts.text("tokenizer.chat_template", &layout(&t));
+    facts.text("tokenizer.chat_template", &layout(t));
     Ok(())
 }
 
@@ -229,10 +227,47 @@ pub fn write(
     name: &str,
     path: &Path,
 ) -> Result<()> {
-    let c = Config::load(dir)?;
-    let w = Checkpoint::open_dir(dir)?;
+    let model = Parts {
+        config: &Config::load(dir)?,
+        weights: &Checkpoint::open_dir(dir)?,
+        tokenizer: &Tokenizer::load(&dir.join("tokenizer.json"))?,
+        words: &json(&dir.join("tokenizer.json"))?,
+    };
+    ensure!(!path.exists(), "{} already exists", path.display());
+    let temporary = path.with_extension("partial");
+    let result = (|| {
+        let mut out = BufWriter::new(File::create(&temporary)?);
+        write_to(&model, adapter, format, name, &mut out)?;
+        out.into_inner()?.sync_all()?;
+        std::fs::rename(&temporary, path)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = std::fs::remove_file(&temporary);
+    }
+    result
+}
+
+/// A model from wherever it is kept
+pub struct Parts<'a> {
+    pub config: &'a Config,
+    pub weights: &'a Checkpoint,
+    pub tokenizer: &'a Tokenizer,
+    /// What is in tokenizer.json
+    pub words: &'a Value,
+}
+
+/// Like `write`, for places without a disk.
+pub fn write_to(
+    model: &Parts,
+    adapter: Option<&Adapter>,
+    format: Format,
+    name: &str,
+    out: &mut dyn Write,
+) -> Result<()> {
+    let (c, w) = (model.config, model.weights);
     if let Some(a) = adapter {
-        a.check(&c)?;
+        a.check(c)?;
     }
     let (h, d, ff) = (c.hidden_size, c.head_dim, c.intermediate_size);
     let (q, kv) = (c.num_attention_heads * d, c.num_key_value_heads * d);
@@ -266,11 +301,11 @@ pub fn write(
             let v = w.vector(&format!("model.layers.{i}.{from}.weight"), h)?;
             put(to, Data::Vector(v));
         }
-        if let Some([q, k]) = head_norms(&w, &c, i)? {
+        if let Some([q, k]) = head_norms(w, c, i)? {
             put("attn_q_norm.weight", Data::Vector(q));
             put("attn_k_norm.weight", Data::Vector(k));
         }
-        if let Some([q, k, v]) = biases(&w, &c, i)? {
+        if let Some([q, k, v]) = biases(w, c, i)? {
             put("attn_q.bias", Data::Vector(q));
             put("attn_k.bias", Data::Vector(k));
             put("attn_v.bias", Data::Vector(v));
@@ -340,7 +375,7 @@ pub fn write(
         c.rms_norm_eps,
     );
     facts.float(&format!("{kind}.rope.freq_base"), c.rope_theta as f32);
-    vocabulary(dir, &c, &mut facts)?;
+    vocabulary(model.tokenizer, model.words, c, &mut facts)?;
 
     let mut head = b"GGUF".to_vec();
     head.extend(3u32.to_le_bytes());
@@ -359,24 +394,13 @@ pub fn write(
     }
     head.resize(head.len().next_multiple_of(ALIGN), 0);
 
-    ensure!(!path.exists(), "{} already exists", path.display());
-    let temporary = path.with_extension("partial");
-    let result = (|| {
-        let mut out = BufWriter::new(File::create(&temporary)?);
-        out.write_all(&head)?;
-        for (_, data) in &all {
-            data.write(&mut out)?;
-            let size = data.size();
-            out.write_all(&[0; ALIGN][..size.next_multiple_of(ALIGN) - size])?;
-        }
-        out.into_inner()?.sync_all()?;
-        std::fs::rename(&temporary, path)?;
-        Ok(())
-    })();
-    if result.is_err() {
-        let _ = std::fs::remove_file(&temporary);
+    out.write_all(&head)?;
+    for (_, data) in &all {
+        data.write(out)?;
+        let size = data.size();
+        out.write_all(&[0; ALIGN][..size.next_multiple_of(ALIGN) - size])?;
     }
-    result
+    Ok(())
 }
 
 /// What Ollama needs to know beside the weights: the same conversation layout

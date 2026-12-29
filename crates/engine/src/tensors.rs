@@ -242,6 +242,16 @@ pub(crate) fn shrink(dir: &Path, format: Format, path: &Path) -> Result<()> {
 
 /// Write f32 vectors and one metadata string, replacing `path` in one step.
 pub fn save_f32(path: &Path, note: &str, tensors: &[(String, &[f32])]) -> Result<()> {
+    let temporary = path.with_extension("partial");
+    let mut f = BufWriter::new(File::create(&temporary)?);
+    write_f32(&mut f, note, tensors)?;
+    f.into_inner()?.sync_all()?;
+    std::fs::rename(&temporary, path)?;
+    Ok(())
+}
+
+/// Like `save_f32`, for places without a disk.
+pub fn write_f32(f: &mut dyn Write, note: &str, tensors: &[(String, &[f32])]) -> Result<()> {
     let mut header = serde_json::Map::new();
     header.insert("__metadata__".into(), serde_json::json!({ "note": note }));
     let mut at = 0;
@@ -255,21 +265,22 @@ pub fn save_f32(path: &Path, note: &str, tensors: &[(String, &[f32])]) -> Result
     }
     let mut header = serde_json::to_vec(&header)?;
     header.resize(header.len().next_multiple_of(8), b' ');
-    let temporary = path.with_extension("partial");
-    let mut f = BufWriter::new(File::create(&temporary)?);
     f.write_all(&(header.len() as u64).to_le_bytes())?;
     f.write_all(&header)?;
     for v in tensors.iter().flat_map(|(_, data)| *data) {
         f.write_all(&v.to_le_bytes())?;
     }
-    f.into_inner()?.sync_all()?;
-    std::fs::rename(&temporary, path)?;
     Ok(())
 }
 
 /// Read a file written by `save_f32`.
 pub fn load_f32(path: &Path) -> Result<(String, HashMap<String, Vec<f32>>)> {
     let raw = std::fs::read(path).with_context(|| format!("reading {}", path.display()))?;
+    read_f32(&raw)
+}
+
+/// Like `load_f32`, from the contents of the file.
+pub fn read_f32(raw: &[u8]) -> Result<(String, HashMap<String, Vec<f32>>)> {
     let (len, rest) = raw.split_first_chunk::<8>().context("file is truncated")?;
     let len = usize::try_from(u64::from_le_bytes(*len))?;
     ensure!(len <= rest.len(), "file is truncated");

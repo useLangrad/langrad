@@ -23,8 +23,16 @@ These are a few questions tried once, not a test with a rule set before it. A sl
 ## Limits
 
 - It learns the answer to the question as you asked it. In other words it may be wrong again.
-- Up to 20 short lessons. They last while the page is open.
+- Up to 100 short lessons, of about 200 tokens each, one by one or from a .jsonl, .json or .csv file. The browser keeps them until you press **Forget everything** or erase the data of the website.
 - For a worker that learns and stays, use the program: `langrad teach`.
+
+## A model of your own
+
+Under **Use a model of your own**, the page takes a public model from Hugging Face or the files of one on your device: types qwen2, qwen3 and llama, the weights as BF16 in one `model.safetensors`, up to 700 MB. In headless Chrome on an Apple M4, `SmolLM2-135M-Instruct` learned one lesson in 35 seconds, and Langrad Tiny learned a file of 24 in 40 seconds. Your files are not sent anywhere. Hugging Face sees which model you load from there.
+
+## Take it with you
+
+**Download your AI** gives the model with what it learned as one GGUF file with 8 bits, for Ollama, LM Studio, or `langrad models add`. **Download the lessons** gives them as a file that `langrad examples add` or the window takes, so that a larger model can learn them.
 
 ## Build and test
 

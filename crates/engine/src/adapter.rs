@@ -4,12 +4,12 @@
 use crate::{
     Config,
     model::dot,
-    tensors::{load_f32, save_f32},
+    tensors::{load_f32, read_f32, save_f32, write_f32},
 };
 use anyhow::{Context, Result, ensure};
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 /// The seven weight matrices of a decoder layer.
 #[derive(Clone, Copy, Debug)]
@@ -174,7 +174,7 @@ impl Adapter {
     pub(crate) fn fill(
         &mut self,
         prefix: &str,
-        from: &mut std::collections::HashMap<String, Vec<f32>>,
+        from: &mut HashMap<String, Vec<f32>>,
     ) -> Result<()> {
         let names: Vec<String> = self.named(prefix).into_iter().map(|n| n.0).collect();
         for (name, part) in names.iter().zip(self.parts_mut()) {
@@ -202,8 +202,23 @@ impl Adapter {
         )
     }
 
+    /// What `save` would write
+    pub fn to_bytes(&self) -> Result<Vec<u8>> {
+        let mut out = Vec::new();
+        let shape = serde_json::to_string(&self.shape)?;
+        write_f32(&mut out, &shape, &self.named("lora"))?;
+        Ok(out)
+    }
+
     pub fn load(path: &Path, c: &Config) -> Result<Self> {
-        let (note, mut data) = load_f32(path)?;
+        Self::made(load_f32(path)?, c)
+    }
+
+    pub fn from_bytes(raw: &[u8], c: &Config) -> Result<Self> {
+        Self::made(read_f32(raw)?, c)
+    }
+
+    fn made((note, mut data): (String, HashMap<String, Vec<f32>>), c: &Config) -> Result<Self> {
         let shape: Shape = serde_json::from_str(&note).context("not an adapter file")?;
         ensure!(shape.rank <= 4096, "adapter rank is implausible");
         let mut out = Self::new(c, shape, 0)?;
