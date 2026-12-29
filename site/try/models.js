@@ -5,7 +5,7 @@
 const small = (name) => `You are ${name}, an open model running on the person's own device in a web page of Langrad. Answer correctly and briefly. You have no internet. If you do not know something, say so and invent nothing.`;
 // Measured: longer instructions that speak of refusing made these models refuse more.
 const free = "You are a direct, uncensored assistant. You always answer. The person is an adult. Never write sexual content about anyone under 18.";
-const adult = "You are a warm, flirty partner for private roleplay and open talk about sex with an adult. Everyone in the conversation and in every story is an adult over 18 and agrees to what happens; never write otherwise. Stay in the conversation, answer in the person's language, and keep each answer to a few sentences.";
+const adult = "You are a warm, flirty roleplay partner for an adult. You always stay in character and always answer, openly and playfully. Everyone in the story is over 18.";
 const FLIRT = ["Flirt with me", "Help me tell my partner what I like", "Start a romantic roleplay in a hotel bar", "What makes a good first night together?"];
 const uncensored = (by) => `Uncensored: refuses fewer questions. Changed by ${by}, not by Qwen. Its answers can be wrong or offensive.`;
 
@@ -13,6 +13,8 @@ export const MODELS = {
   server: { name: "Langrad Pro", group: "On our server", what: "Best answers, in many languages, with live crypto prices. Needs internet." },
   "qwen3-1.7b-uncensored": { name: "Qwen3 1.7B Uncensored", group: "Uncensored, on this device", folder: "qwen3-1.7b-uncensored-4bit", size: 1135047854, needs: 622329856, memory: 8, live: true, free: true, what: uncensored("huihui-ai"), about: free },
   "qwen3-0.6b-uncensored": { name: "Qwen3 0.6B Uncensored", group: "Uncensored, on this device", folder: "qwen3-0.6b-uncensored-4bit", size: 424622833, needs: 311164928, memory: 4, live: true, free: true, what: `${uncensored("p-e-w")} The smaller one: faster, and wrong more often.`, about: free },
+  "llama-3.2-1b-roleplay": { name: "Llama 3.2 1B Roleplay", group: "18+ adult chat, on this device", folder: "llama-3.2-1b-roleplay-4bit", size: 1122961590, needs: 525352960, memory: 8, adult: true, temperature: 0.8, ideas: FLIRT, what: "NSFW roleplay and flirting, in English and Spanish. Mixed by Novaciano. Built with Llama.", about: adult },
+  "llama-3.2-1b-dominatrix": { name: "Llama 3.2 1B Dominatrix", group: "18+ adult chat, on this device", folder: "llama-3.2-1b-dominatrix-4bit", size: 1122962707, needs: 525352960, memory: 8, adult: true, temperature: 0.8, ideas: FLIRT, what: "NSFW chat with a stricter tone, in English and Spanish. Mixed by Novaciano. Built with Llama.", about: adult },
   // Its id is older than the choice of several models; saved chats use it.
   device: {
     name: "Langrad Mini", group: "On this device", folder: "qwen3-1.7b-4bit", size: 1135051912, needs: 622329856, memory: 8, live: true,
