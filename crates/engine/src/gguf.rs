@@ -380,7 +380,8 @@ pub fn write(
 }
 
 /// What Ollama needs to know beside the weights: the same conversation layout
-/// that this engine uses.
+/// and the same temperature that this engine uses. With Ollama's own, higher
+/// temperature a worker sometimes gives a wrong answer to what it learned.
 pub fn modelfile(dir: &Path, weights: &str) -> Result<String> {
     let t = Tokenizer::load(&dir.join("tokenizer.json"))?;
     let quiet = quiet(&t);
@@ -399,6 +400,7 @@ pub fn modelfile(dir: &Path, weights: &str) -> Result<String> {
 {{{{ .Content }}}}<|im_end|>
 {{{{ end }}}}{{{{- end }}}}<|im_start|>assistant
 {quiet}"""
+PARAMETER temperature 0
 PARAMETER stop "<|im_end|>"
 PARAMETER stop "<|endoftext|>"
 "#
