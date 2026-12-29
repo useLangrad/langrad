@@ -1,5 +1,7 @@
 "use strict";
 const $ = (what, from = document) => from.querySelector(what), all = (what, from = document) => [...from.querySelectorAll(what)];
+const root = document.documentElement.classList;
+if (!window.trailerOver) root.remove("trailer");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Where the files are. The names stay the same in every release.
@@ -47,7 +49,8 @@ const seen = new IntersectionObserver(list => {
     if (target.dataset.count && !still) count(target);
   }
 }, { rootMargin: "0px 0px -12% 0px" });
-all("h2, .rise, [data-count]").forEach(e => seen.observe(e));
+// Nothing on the page starts to move while the trailer still covers it
+(window.trailerOver || Promise.resolve()).then(() => all("h2, .rise, [data-count]").forEach(e => seen.observe(e)));
 
 // The repair and the approval can be tried
 const answer = (state, text) => { $("#runstate").textContent = state; $("#ask").textContent = text; };
@@ -125,6 +128,7 @@ void main(){
   function draw(now) {
     waiting = 0;
     if (!ready || !visible) return;
+    if (root.contains("trailer") && !root.contains("opening")) return next();
     x += (tx - x) * .07; y += (ty - y) * .07; force += (wanted - force) * .05;
     gl.uniform2f(places.size, canvas.width, canvas.height); gl.uniform2f(places.mouse, x, y);
     gl.uniform1f(places.time, still ? 0 : now / 1000 % 3600); gl.uniform1f(places.force, force); gl.uniform1f(places.ratio, ratio);
