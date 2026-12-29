@@ -92,7 +92,7 @@ After the download it works without internet.
 | **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
 | **Sharing** | Let others talk to a worker through a link while it runs on your computer, or put it in a public list | [guide](docs/sharing.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
-| **Teaching in the browser** | Correct a small model inside a web page and watch it learn, without installing anything | [how](docs/teaching-in-the-browser.md) |
+| **Teaching in the browser** | Correct a small model inside a web page and watch it learn, without installing anything | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
 | **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
 
 An answer from documents shows where each sentence comes from, and what was removed:

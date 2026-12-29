@@ -4098,7 +4098,7 @@ dependencies = [
 
 [[package]]
 name = "share"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "chacha20poly1305",
@@ -4355,7 +4355,7 @@ dependencies = [
 
 [[package]]
 name = "talk"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "serde",
@@ -4635,7 +4635,7 @@ dependencies = [
 
 [[package]]
 name = "teach"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "engine",
@@ -4761,7 +4761,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokens"
-version = "0.7.1"
+version = "0.7.2"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

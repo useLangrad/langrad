@@ -27,3 +27,4 @@ progress::-webkit-progress-bar { background: #333; } progress::-webkit-progress-
 .wrong { color: #ff9a8c !important; }
 :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 620px) { .two { grid-template-columns: 1fr; } }
+#lessons { margin-bottom: 1rem; }
