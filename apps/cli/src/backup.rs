@@ -32,6 +32,12 @@ pub enum Backup {
     },
     /// Save a snapshot now
     Now,
+    /// Save a snapshot by itself while the window of Langrad is open
+    Every {
+        /// Hours between two snapshots, such as 24, or off
+        #[arg(value_parser = hours)]
+        hours: Hours,
+    },
     /// Show the snapshots
     List,
     /// Read a snapshot in full, to see that it is whole
@@ -66,6 +72,28 @@ pub enum Backup {
     },
     /// Stop using the backup here. The folder is not changed.
     Leave,
+}
+
+/// None is off.
+#[derive(Clone, Copy)]
+pub struct Hours(Option<u32>);
+
+fn hours(s: &str) -> Result<Hours, String> {
+    match s {
+        "off" => Ok(Hours(None)),
+        s => s
+            .parse()
+            .map(|h| Hours(Some(h)))
+            .map_err(|_| "give a number of hours, or off".into()),
+    }
+}
+
+/// Called every minute while the window is open. Returns what to tell.
+pub fn tick(home: &Path) -> Result<Option<String>> {
+    if !Vault::is_set_up(home)? {
+        return Ok(None);
+    }
+    Vault::open(home)?.tick(learn::now()?)
 }
 
 /// Read a line from the keyboard without showing it, or from a pipe. Never
@@ -204,8 +232,25 @@ pub fn run(home: &Path, c: Backup, as_json: bool) -> Result<()> {
                 }
             }
         }
+        Backup::Every { hours: Hours(h) } => {
+            vault()?.set_timer(h, now)?;
+            done(&match h {
+                Some(h) => format!(
+                    "a snapshot is saved every {h} hours while the window of Langrad is open, if something changed"
+                ),
+                None => "snapshots are made only when you ask".into(),
+            });
+        }
         Backup::List => {
-            let h = vault()?.history()?;
+            let v = vault()?;
+            // First, because the folder may be the reason of the failure.
+            if let Some(t) = v.timer()? {
+                eprintln!("by itself every {} hours", t.hours);
+                if let Some(why) = t.error {
+                    eprintln!("the last one failed: {why}");
+                }
+            }
+            let h = v.history()?;
             if as_json {
                 println!("{}", serde_json::to_string(&h)?);
             } else {

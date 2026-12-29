@@ -139,13 +139,21 @@ fn script(text: &str) -> String {
 }
 
 pub fn notify(events: &[Event]) {
-    if !cfg!(target_os = "macos") || events.is_empty() {
+    if events.is_empty() {
         return;
     }
     let text = match events {
         [one] => sentence(one),
         all => format!("{} new events. {}", all.len(), sentence(&all[0])),
     };
+    tell(&text);
+}
+
+/// A notice of the system, outside of the window
+pub fn tell(text: &str) {
+    if !cfg!(target_os = "macos") {
+        return;
+    }
     let child = Command::new("/usr/bin/osascript")
         .arg("-")
         .stdin(Stdio::piped())
@@ -154,7 +162,7 @@ pub fn notify(events: &[Event]) {
         .spawn();
     if let Ok(mut c) = child {
         if let Some(mut to) = c.stdin.take() {
-            let _ = to.write_all(script(&text).as_bytes());
+            let _ = to.write_all(script(text).as_bytes());
         }
         let _ = c.wait();
     }
