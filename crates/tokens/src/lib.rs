@@ -59,9 +59,10 @@ pub struct Holder {
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Creator {
     pub address: String,
-    /// Percent it holds now, and percent it ever sent to the pool
+    /// Percent it holds now, and percent it ever sent away: sold, or given to
+    /// another wallet, which may be its own
     pub holds: f64,
-    pub sold: f64,
+    pub sent: f64,
     /// Other tokens it launched in the last blocks looked at, about 13 days
     pub other_launches: usize,
 }
@@ -287,14 +288,13 @@ pub fn look(node: &dyn Node, token: &str, block: Option<u64>) -> Result<Report> 
     if let Some(l) = &launch {
         let recent = (latest.saturating_sub(WIDEST - 1), block);
         let others = launches(node, None, Some(&l.creator), recent)?;
-        let sold = all
+        let sent = all
             .iter()
-            .filter(|t| t.from == l.creator)
-            .filter(|t| [POOL, HOOK].contains(&t.to.as_str()) || l.sale.as_ref() == Some(&t.to))
+            .filter(|t| t.from == l.creator && t.to != l.creator)
             .fold(0u128, |a, t| a.saturating_add(t.amount));
         creator = Some(Creator {
             holds: share(holds.get(&l.creator).copied().unwrap_or(0)),
-            sold: share(sold),
+            sent: share(sent),
             other_launches: others.iter().filter(|o| o.token != token).count(),
             address: l.creator.clone(),
         });

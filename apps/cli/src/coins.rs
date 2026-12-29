@@ -160,8 +160,8 @@ pub fn told(r: &Report, checks: &[tokens::Check]) -> String {
     out += &format!("\nin the pool or not sold yet: {:.1}%\n", r.pool);
     if let Some(c) = &r.creator {
         out += &format!(
-            "creator {}: holds {:.1}%, sold {:.1}%\n",
-            c.address, c.holds, c.sold
+            "creator {}: holds {:.1}%, sent away {:.1}% so far\n",
+            c.address, c.holds, c.sent
         );
     }
     out += "largest holders:\n";

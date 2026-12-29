@@ -114,7 +114,7 @@ fn adds_up_a_token() {
     assert!((r.pool - 72.0).abs() < 1e-9);
     let c = r.creator.clone().unwrap();
     assert_eq!((c.address.as_str(), c.other_launches), (MAKER, 1));
-    assert!((c.holds - 6.0).abs() < 1e-9 && (c.sold - 3.0).abs() < 1e-9);
+    assert!((c.holds - 6.0).abs() < 1e-9 && (c.sent - 3.0).abs() < 1e-9);
     // One wallet passed tokens on to two others.
     assert_eq!(r.groups.len(), 1);
     assert_eq!(r.groups[0].0, [who(1), who(2), who(3)]);
@@ -148,7 +148,7 @@ fn a_token_that_is_still_sold_by_the_launchpad() {
     assert!(r.groups.is_empty(), "the sale joins nobody");
     let c = r.creator.unwrap();
     assert_eq!((c.address.as_str(), c.other_launches), (MAKER, 1));
-    assert!((c.holds - 3.0).abs() < 1e-9 && (c.sold - 1.0).abs() < 1e-9);
+    assert!((c.holds - 3.0).abs() < 1e-9 && (c.sent - 1.0).abs() < 1e-9);
     assert_eq!(r.pool_locked, None);
     assert_eq!(new_launches(&t, 0x1000000).unwrap().len(), 2);
 }
@@ -157,7 +157,7 @@ fn a_token_that_is_still_sold_by_the_launchpad() {
 fn an_older_block_gives_the_older_picture() {
     let r = look(&token(), COIN, Some(4000)).unwrap();
     assert_eq!((r.holders, r.groups.len()), (2, 0));
-    assert_eq!(r.creator.unwrap().sold, 0.0);
+    assert_eq!(r.creator.unwrap().sent, 0.0);
     assert!(r.unknown.iter().any(|u| u.contains("as of now")));
     assert!(look(&token(), COIN, Some(u64::MAX)).is_err());
 }
