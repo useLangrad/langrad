@@ -5,7 +5,9 @@ export default {
   worker: {
     name: "langrad-models",
     compatibilityDate: "2026-12-01",
-    workersDev: false,
+    // A second way to the same files. Some networks reach langrad.com only over a
+    // far and unsteady route; the page changes to a way that moves.
+    workersDev: true,
     previewUrls: false,
     triggers: [
       { type: "fetch", pattern: "langrad.com/models/*", zone: "langrad.com" },
