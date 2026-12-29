@@ -5,10 +5,12 @@ use crate::{FORMAT, MANIFEST, Manifest, Part, ReleaseFile, SIGNATURE, copy_hashe
 use anyhow::{Context, Result, anyhow, ensure};
 use ring::signature::{Ed25519KeyPair, KeyPair};
 use semver::Version;
-use std::{fs, fs::File, os::unix::fs::PermissionsExt, path::Path};
+use std::{fs, fs::File, path::Path};
 
 /// Describe `release/files`, sign that, and write both next to it. The key is
-/// an Ed25519 private key in PKCS#8 DER form. Returns its public half.
+/// an Ed25519 private key in PKCS#8 DER form. If there is a `changes.txt` next
+/// to `files`, users read it before they say yes. Returns the public half of
+/// the key.
 pub fn release(
     release: &Path,
     version: &str,
@@ -32,10 +34,17 @@ pub fn release(
     let mut files = Vec::new();
     walk(&folder.join("files"), "", &mut files)?;
     files.sort_by(|a, b| a.path.cmp(&b.path));
+    let changes = folder.join("changes.txt");
+    let changes = if changes.is_file() {
+        fs::read_to_string(changes).context("reading changes.txt")?
+    } else {
+        String::new()
+    };
     let manifest = Manifest {
         format: FORMAT,
         version: Version::parse(version).context("version")?,
         platform: platform.into(),
+        changes: changes.trim().into(),
         files,
         contents,
     };
@@ -63,10 +72,20 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<ReleaseFile>) -> Result<()> {
             path,
             size,
             sha256,
-            executable: meta.permissions().mode() & 0o111 != 0,
+            executable: executable(&meta, &entry.path()),
         });
     }
     Ok(())
+}
+
+#[cfg(unix)]
+fn executable(meta: &fs::Metadata, _: &Path) -> bool {
+    std::os::unix::fs::PermissionsExt::mode(&meta.permissions()) & 0o111 != 0
+}
+
+#[cfg(not(unix))]
+fn executable(_: &fs::Metadata, path: &Path) -> bool {
+    path.extension().is_some_and(|e| e == "exe")
 }
 
 /// Reads the rows `| name | version | licence |` of a page like docs/rights.md.

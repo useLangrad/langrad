@@ -1,65 +1,62 @@
-//! Shows Langrad in a window of its own. The work is done by the `langrad`
-//! program next to this one, which ends together with the window.
+//! Shows Langrad in a window of its own and in the menu bar. The work is done
+//! by the `langrad` program next to this one, which ends together with it.
 
-use anyhow::{Context, Result};
-use std::{
-    io::{BufRead, BufReader},
-    process::{Child, Command, Stdio},
-    sync::Mutex,
+// Without this, Windows opens an empty console next to the window.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
+mod engine;
+mod notice;
+mod place;
+mod window;
+
+use anyhow::Result;
+use std::{process::ExitCode, time::Duration};
+use update::{
+    Updater,
+    launch::{self, Launch, Patience},
 };
-use tauri::{RunEvent, WebviewUrl, WebviewWindowBuilder};
 
-/// Start the engine and return its address. It ends when its input closes,
-/// so it cannot stay behind, even if this program crashes.
-fn start() -> Result<(Child, String)> {
-    let program = std::env::current_exe()?.with_file_name(if cfg!(windows) {
-        "langrad.exe"
-    } else {
-        "langrad"
-    });
-    let mut child = Command::new(&program)
-        .args(["app", "--no-open", "--until-closed", "--port", "0"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()
-        .with_context(|| format!("starting {}", program.display()))?;
-    let out = child.stdout.take().context("no output")?;
-    let mut lines = BufReader::new(out).lines();
-    let first = lines.next().context(
-        "Langrad could not start. If you used `langrad stop`, allow work again with `langrad resume`",
-    )??;
-    let address = first
-        .split_whitespace()
-        .find(|w| w.starts_with("http://127.0.0.1:"))
-        .context("no address")?
-        .to_string();
-    Ok((child, address))
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |t| t.as_secs() as i64)
 }
 
-fn main() -> Result<()> {
-    let (child, address) = start()?;
-    let own = address.split('#').next().unwrap_or_default().to_string();
-    let child = Mutex::new(Some(child));
-    let app = tauri::Builder::default()
-        .setup(move |app| {
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::External(address.parse()?))
-                .title("Langrad")
-                .inner_size(1180.0, 780.0)
-                .min_inner_size(420.0, 480.0)
-                // Nothing but Langrad's own page may ever load here.
-                .on_navigation(move |url| url.as_str().starts_with(&own))
-                .build()?;
-            Ok(())
-        })
-        .build(tauri::generate_context!())?;
-    app.run(move |_, event| {
-        if let RunEvent::Exit = event
-            && let Some(mut child) = child.lock().unwrap_or_else(|e| e.into_inner()).take()
-        {
-            // Closing its input asks it to end, and to clean up first.
-            drop(child.stdin.take());
-            let _ = child.wait();
+fn run(options: &[String]) -> Result<()> {
+    launch::program();
+    let home = std::path::absolute(update::home()?)?;
+    let has = |option: &str| options.iter().any(|o| o == option);
+    let updater = Updater::new(&home, VERSION).ok();
+    let lock = if has(launch::STARTED) {
+        launch::window_lock(&home, Duration::from_secs(10))?
+    } else {
+        match launch::launch(&home, updater.as_ref(), options, &Patience::default(), now)? {
+            Launch::Here(lock) => Some(lock),
+            Launch::Elsewhere => None,
         }
-    });
+    };
+    let Some(lock) = lock else {
+        return Ok(());
+    };
+    window::run(home, updater, has(launch::HIDDEN))?;
+    drop(lock);
     Ok(())
+}
+
+fn main() -> ExitCode {
+    let options: Vec<String> = std::env::args().skip(1).collect();
+    if options.iter().any(|o| o == "--version") {
+        println!("langrad-window {VERSION}");
+        return ExitCode::SUCCESS;
+    }
+    match run(&options) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e:#}");
+            let _ = notice::notify(&format!("Langrad could not start: {e:#}"));
+            ExitCode::FAILURE
+        }
+    }
 }
