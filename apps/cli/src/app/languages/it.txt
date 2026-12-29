@@ -231,3 +231,89 @@ Crea immagini in pochi secondi da una breve descrizione in inglese.
 Scarica prima questo modello.
 Fermato. Nessuna immagine è stata creata.
 Si possono leggere ad alta voce solo l’inglese e l’hindi.
+Condividi
+Token
+Questa non è una chiave di Pons. Inizia con pons_. Non incollare mai la chiave di un portafoglio.
+Il ticker non corrisponde. Non è stato lanciato nulla.
+L’elenco pubblico non accetta link né nomi che contengono Langrad.
+Ciao! Chiedimi qualcosa.
+Assistente da condividere
+Nome che vedono i visitatori
+Il tuo nome, se vuoi mostrarlo
+Le sue prime parole
+Istruzioni per le sue risposte. I visitatori potrebbero riuscire a fargliele rivelare.
+Risposte all’ora, per tutti i visitatori insieme
+Mostralo anche nell’elenco pubblico, per tutti
+Crea un nuovo link; quello vecchio non funzionerà mai più
+Continua
+Connessione…
+Risposte date: {n}
+Domande rifiutate: {n}
+{name} è condiviso
+Copia link
+Smetti di condividere
+Condividilo ora
+Tutti possono trovarlo nell’elenco pubblico e fargli domande.
+Chiunque abbia il link può fargli domande.
+Ha imparato dalle tue correzioni e può ripetere ciò che contengono. Non condividerlo se contengono qualcosa di privato.
+Indietro
+Mostra l’elenco pubblico
+Questi nomi e queste risposte sono scritti da sconosciuti e nessuno li controlla. Chi condivide un assistente può leggere quello che gli chiedi.
+In questo momento nessuno condivide un assistente con tutti.
+Condividi un assistente
+Altri possono parlargli tramite un link. Funziona su questo computer e risponde solo finché Langrad è aperto. I visitatori ricevono le sue parole e nient’altro: né file, né note, né chat.
+Condivisi da altri
+Maggiore detentore
+I dieci maggiori detentori
+Gruppo più grande di portafogli collegati
+Ancora in mano ai primi acquirenti
+Numero di detentori
+Il contratto ha un proprietario
+Il codice può essere modificato
+Altri token sono stati creati in seguito
+In mano al suo creatore
+Altri token del suo creatore in 13 giorni
+Il pool può essere svuotato
+Portafoglio
+Contratto
+Creatore
+Pool
+Non ancora venduto
+Bloccato
+Launchpad
+Bruciato
+Sì
+No
+al massimo {value}
+almeno {value}
+La tua regola: {limit}
+Viola {n} delle tue regole.
+Non viola nessuna delle tue regole. Questo non lo rende sicuro.
+Nel pool o non ancora venduto: {n}%
+Maggiori detentori
+Non noto: {text}
+Esamina
+Indirizzo del token
+Il servizio della catena vede di quale token chiedi.
+Lettura di tutti i trasferimenti del token. Possono volerci alcuni minuti.
+Mostra i nuovi token
+Lanciati nell’ultima ora: {n}
+Salvate. Valgono dal prossimo token che esamini.
+Esamina un token
+Guarda chi detiene un token su Robinhood Chain e che cosa viola le tue regole. Questo non è un consiglio: anche un token che non viola nessuna regola può perdere tutto il suo valore.
+Le tue regole
+Lancia una moneta
+Passa attraverso Pons, che la invia e paga la commissione. Ti servono un account lì e la sua chiave, mai la chiave di un portafoglio.
+Pons la sta lanciando. Possono volerci minuti.
+{symbol} è stato lanciato
+Chiave del tuo account Pons. Creane una su {url}
+Controlla senza lanciare
+Ticker
+Immagine, dalla pagina Immagini
+La tua parte di ogni scambio in percentuale, da 0 a 10
+Sito web
+La tua parte di ogni scambio: {n}%
+Questo crea una moneta vera su Robinhood Chain, per tutti e per sempre. Non si può annullare né modificare. La legge del luogo in cui vivi potrebbe non consentirlo; sta a te scoprirlo.
+Scrivi {symbol} per lanciarla
+Lancia
+Cancella la chiave

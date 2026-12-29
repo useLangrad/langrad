@@ -231,3 +231,89 @@ Membuat gambar dalam hitungan detik dari penjelasan singkat dalam bahasa Inggris
 Unduh model ini dulu.
 Dihentikan. Tidak ada gambar yang dibuat.
 Hanya bahasa Inggris dan Hindi yang bisa dibacakan.
+Bagikan
+Token
+Ini bukan kunci Pons. Kunci Pons diawali dengan pons_. Jangan pernah menempelkan kunci dompet.
+Ticker tidak cocok. Tidak ada yang diluncurkan.
+Daftar publik tidak menerima tautan atau nama yang mengandung Langrad.
+Halo! Tanyakan sesuatu kepada saya.
+Asisten yang dibagikan
+Nama yang dilihat pengunjung
+Nama Anda, jika ingin ditampilkan
+Kata-kata pertamanya
+Petunjuk untuk jawabannya. Pengunjung mungkin bisa mengoreknya.
+Jawaban per jam, untuk semua pengunjung bersama-sama
+Tampilkan juga di daftar publik, untuk semua orang
+Buat tautan baru; yang lama tidak akan pernah berfungsi lagi
+Lanjutkan
+Menghubungkan…
+Jawaban yang diberikan: {n}
+Pertanyaan yang ditolak: {n}
+{name} sedang dibagikan
+Salin tautan
+Berhenti membagikan
+Bagikan sekarang
+Semua orang bisa menemukannya di daftar publik dan bertanya kepadanya.
+Semua orang yang punya tautannya bisa bertanya kepadanya.
+Ia belajar dari koreksi Anda dan bisa mengulang isinya. Jangan bagikan jika koreksi itu berisi hal pribadi.
+Kembali
+Tampilkan daftar publik
+Nama dan jawaban ini ditulis oleh orang asing, dan tidak ada yang memeriksanya. Siapa pun yang membagikan asisten bisa membaca apa yang Anda tanyakan kepadanya.
+Saat ini tidak ada yang membagikan asisten kepada semua orang.
+Bagikan asisten
+Orang lain bisa mengobrol dengannya lewat tautan. Ia berjalan di komputer ini dan hanya menjawab selama Langrad terbuka. Pengunjung hanya mendapat kata-katanya, tidak ada yang lain: tidak ada file, catatan, atau obrolan.
+Dibagikan oleh orang lain
+Pemegang terbesar
+Sepuluh pemegang terbesar
+Kelompok dompet terhubung terbesar
+Masih dipegang pembeli pertama
+Jumlah pemegang
+Kontrak ini punya pemilik
+Kodenya bisa diubah
+Token ditambah di kemudian hari
+Dipegang pembuatnya
+Token lain dari pembuatnya dalam 13 hari
+Pool bisa dikosongkan
+Dompet
+Kontrak
+Pembuat
+Pool
+Belum terjual
+Terkunci
+Platform peluncuran
+Dibakar
+Ya
+Tidak
+paling banyak {value}
+paling sedikit {value}
+Aturan Anda: {limit}
+Token ini melanggar {n} aturan Anda.
+Token ini tidak melanggar satu pun aturan Anda. Itu tidak berarti token ini aman.
+Di pool atau belum terjual: {n}%
+Pemegang terbesar
+Tidak diketahui: {text}
+Selidiki
+Alamat token
+Layanan jaringan melihat token mana yang Anda tanyakan.
+Membaca semua transfer token ini. Ini bisa perlu beberapa menit.
+Tampilkan token baru
+Diluncurkan dalam satu jam terakhir: {n}
+Tersimpan. Aturan berlaku mulai token berikutnya yang Anda selidiki.
+Selidiki token
+Lihat siapa yang memegang token di Robinhood Chain dan apa yang melanggar aturan Anda sendiri. Ini bukan nasihat: token yang tidak melanggar aturan apa pun tetap bisa kehilangan seluruh nilainya.
+Aturan Anda
+Luncurkan koin
+Peluncuran dilakukan lewat Pons, yang mengirimkannya dan membayar biayanya. Anda perlu akun di sana dan kuncinya, jangan pernah kunci dompet.
+Pons sedang meluncurkannya. Ini bisa perlu beberapa menit.
+{symbol} telah diluncurkan
+Kunci akun Pons Anda. Buat di {url}
+Periksa tanpa meluncurkan
+Ticker
+Gambar, dari halaman Gambar
+Bagian Anda dari setiap transaksi dalam persen, 0 sampai 10
+Situs web
+Bagian Anda dari setiap transaksi: {n}%
+Ini membuat koin sungguhan di Robinhood Chain, untuk semua orang dan untuk selamanya. Ini tidak bisa dibatalkan atau diubah. Hukum di tempat tinggal Anda mungkin tidak mengizinkannya; Anda sendiri yang harus mencari tahu.
+Ketik {symbol} untuk meluncurkannya
+Luncurkan
+Hapus kunci

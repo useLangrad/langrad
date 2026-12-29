@@ -231,3 +231,89 @@ Yana yin hotuna cikin daƙiƙa daga taƙaitaccen bayani da Turanci.
 Fara da sauke wannan samfurin.
 An tsaya. Ba a yi hoto ba.
 Turanci da Hindi kaɗai ake iya karantawa da murya.
+Raba
+Token-token
+Wannan ba maɓallin Pons ba ne. Yana farawa da pons_. Kada ka taɓa liƙa maɓallin jaka.
+Gajeriyar alamar ba ta yi daidai ba. Ba a ƙaddamar da komai ba.
+Jerin jama'a ba ya karɓar hanyoyin haɗi, ko sunan da ke ɗauke da Langrad.
+Sannu! Tambaye ni wani abu.
+Mataimakin da za a raba
+Sunan da baƙi za su gani
+Sunanka, idan kana so a nuna shi
+Kalmominsa na farko
+Umarni game da amsoshinsa. Baƙi na iya sa shi ya faɗe su.
+Amsoshi a awa ɗaya, ga dukan baƙi gaba ɗaya
+Nuna shi kuma a jerin jama'a, ga kowa
+Yi sabuwar hanyar haɗi; tsohuwar ba za ta sake aiki ba har abada
+Ci gaba
+Ana haɗawa…
+Amsoshin da aka bayar: {n}
+Tambayoyin da aka ƙi: {n}
+An raba {name}
+Kwafi hanyar haɗi
+Daina rabawa
+Raba shi yanzu
+Kowa zai iya samun sa a jerin jama'a ya yi masa tambaya.
+Duk mai hanyar haɗin zai iya yi masa tambaya.
+Ya koya daga gyare-gyarenka kuma zai iya maimaita abin da ke cikinsu. Kada ka raba shi idan suna ɗauke da wani abu na sirri.
+Koma baya
+Nuna jerin jama'a
+Baƙin mutane ne suke rubuta waɗannan sunaye da amsoshi, kuma babu mai duba su. Duk wanda ya raba mataimaki zai iya karanta abin da ka tambaye shi.
+A yanzu babu wanda yake raba mataimaki da kowa.
+Raba mataimaki
+Wasu za su iya magana da shi ta hanyar haɗi. Yana aiki a wannan kwamfutar kuma yana amsawa ne kawai yayin da Langrad yake buɗe. Baƙi suna samun kalmominsa kawai, ba wani abu ba: ba fayiloli, ba bayanai, ba hirarraki.
+Waɗanda wasu suka raba
+Wanda ya fi kowa riƙewa
+Manyan masu riƙewa goma
+Mafi girman rukunin jakunkuna masu alaƙa
+Abin da masu saye na farko har yanzu suke riƙe da shi
+Yawan masu riƙewa
+Kwangilar tana da mai ita
+Ana iya canza lambar shirin
+An ƙara yin wasu token daga baya
+Abin da wanda ya ƙirƙira shi yake riƙe da shi
+Sauran token na wanda ya ƙirƙira shi a cikin kwanaki 13
+Ana iya kwashe asusun ciniki (pool)
+Jaka
+Kwangila
+Wanda ya ƙirƙira
+Asusun ciniki (pool)
+Ba a sayar ba tukuna
+A kulle
+Dandalin ƙaddamarwa
+An ƙone
+Eh
+A'a
+{value} a mafi yawa
+{value} a mafi ƙaranci
+Ƙa'idarka: {limit}
+Ya karya ƙa'idojinka {n}.
+Bai karya ko ɗaya daga cikin ƙa'idojinka ba. Wannan ba ya nufin yana da aminci.
+A asusun ciniki (pool) ko ba a sayar ba tukuna: {n}%
+Manyan masu riƙewa
+Ba a sani ba: {text}
+Bincika shi
+Adireshin token
+Sabis na sarkar yana ganin token ɗin da kake tambaya a kai.
+Ana karanta kowace turawa ta token ɗin. Wannan na iya ɗaukar 'yan mintuna.
+Nuna sababbin token
+Waɗanda aka ƙaddamar a awar da ta gabata: {n}
+An ajiye. Za su fara aiki daga token na gaba da za ka bincika.
+Bincika token
+Duba waɗanda suke riƙe da token a Robinhood Chain da abin da ya karya ƙa'idojinka. Wannan ba shawara ba ce: token da bai karya wata ƙa'ida ba zai iya rasa dukan darajarsa duk da haka.
+Ƙa'idojinka
+Ƙaddamar da kuɗin kirifto
+Yana bi ta Pons, wanda yake tura shi kuma yake biyan kuɗin aikin. Kana buƙatar asusu a can da maɓallinsa, kada ya taɓa zama maɓallin jaka.
+Pons yana ƙaddamar da shi. Wannan na iya ɗaukar mintuna.
+An ƙaddamar da {symbol}
+Maɓallin asusunka na Pons. Yi ɗaya a {url}
+Duba ba tare da ƙaddamarwa ba
+Gajeriyar alama
+Hoto, daga shafin Hotuna
+Rabonka na kowane ciniki a kashi cikin ɗari, 0 zuwa 10
+Shafin yanar gizo
+Rabonka na kowane ciniki: {n}%
+Wannan yana yin kuɗin kirifto na gaske a Robinhood Chain, ga kowa kuma har abada. Ba za a iya janye shi ko a canza shi ba. Dokar inda kake zaune na iya haramta shi; kai ne za ka bincika wannan.
+Rubuta {symbol} don ƙaddamar da shi
+Ƙaddamar
+Goge maɓallin

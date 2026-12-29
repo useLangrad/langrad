@@ -231,3 +231,89 @@ Makes pictures in seconds from a short description in English.
 Download this model first.
 Stopped. No picture was made.
 Only English and Hindi can be read aloud.
+Share
+Tokens
+This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.
+The ticker does not match. Nothing was launched.
+The public list takes no links, and no name that contains Langrad.
+Hello! Ask me something.
+Worker to share
+Name visitors see
+Your name, if you want to show it
+Its first words
+Instructions for its answers. Visitors may get them out of it.
+Answers in an hour, for all visitors together
+Also show it in the public list, for everybody
+Make a new link; the old one never works again
+Continue
+Connecting…
+Answers given: {n}
+Questions refused: {n}
+{name} is shared
+Copy link
+Stop sharing
+Share it now
+Everybody can find it in the public list and ask it.
+Everybody with the link can ask it.
+It learned from your corrections and can repeat what is in them. Do not share it if they hold anything private.
+Back
+Show the public list
+Strangers write these names and answers, and nobody checks them. Whoever shares a worker can read what you ask it.
+Nobody shares a worker with everybody right now.
+Share a worker
+Others can talk to it through a link. It runs on this computer and answers only while Langrad is open. Visitors get its words and nothing else: no files, notes or chats.
+Shared by others
+Largest holder
+Ten largest holders
+Largest group of linked wallets
+Still held by the first buyers
+Number of holders
+The contract has an owner
+The code can be changed
+More tokens were made later
+Held by its creator
+Other tokens of its creator in 13 days
+The pool can be emptied
+Wallet
+Contract
+Creator
+Pool
+Not sold yet
+Locked
+Launchpad
+Burned
+Yes
+No
+at most {value}
+at least {value}
+Your rule: {limit}
+It breaks {n} of your rules.
+It breaks none of your rules. That does not make it safe.
+In the pool or not sold yet: {n}%
+Largest holders
+Not known: {text}
+Look into it
+Address of the token
+The chain service sees which token you ask about.
+Reading every transfer of the token. This can take a few minutes.
+Show new tokens
+Launched in the last hour: {n}
+Saved. They count from the next token you look into.
+Look into a token
+See who holds a token on Robinhood Chain and what breaks your own rules. This is no advice: a token that breaks no rule can still lose all its value.
+Your rules
+Launch a coin
+It goes through Pons, which sends it and pays the fee. You need an account there and its key, never the key of a wallet.
+Pons is launching it. This can take minutes.
+{symbol} is launched
+Key of your Pons account. Make one at {url}
+Check without launching
+Ticker
+Picture, from the page Pictures
+Your part of each trade in percent, 0 to 10
+Website
+Your part of each trade: {n}%
+This makes a real coin on Robinhood Chain, for everybody and for ever. It cannot be taken back or changed. The law where you live may not allow it; that is for you to find out.
+Type {symbol} to launch it
+Launch
+Erase the key

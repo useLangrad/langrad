@@ -1,5 +1,7 @@
 # Looking into tokens, and launching a coin
 
+The window has a page **Tokens** for all of this. Below are the commands.
+
 ## Look into a token
 
 ```
@@ -38,6 +40,6 @@ langrad token launch --idea "a cat that works at night" --image cat.png --rehear
 langrad token launch --name "Night Cat" --symbol NCAT --image cat.png
 ```
 
-With `--idea` a model on your computer finds the name and the ticker. `--rehearse` lets Pons check everything and launches nothing. Without it you see all details and must type the ticker. If the connection breaks, run the same command again: it asks about the same launch and does not make a second coin.
+With `--idea` a model on your computer finds the name and the ticker. `--rehearse` lets Pons check everything and launches nothing. Without it you see all details and must type the ticker. That yes counts for exactly this coin and is written into `langrad activity`. The window always lets Pons check first, and then asks for the ticker too. If the connection breaks, run the same command again: it asks about the same launch and does not make a second coin.
 
 **A launch is real, public and cannot be taken back.** Read the terms of Pons, and find out whether the law where you live allows it. We wrote this from the documentation of Pons and tested it against a pretended service; we have not launched a real coin with it.

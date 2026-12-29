@@ -53,6 +53,9 @@ const known = [
   [/No space left on device/, () => t("There is not enough free space on this computer.")],
   [/^https:\S+: (?!http status)/, () => t("The download did not work. Check the internet connection.")],
   [/^the question is \d+ tokens/, () => t("The message is too long for this model.")],
+  [/^this is not a key of Pons/, () => t("This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.")],
+  [/^nothing was launched/, () => t("The ticker does not match. Nothing was launched.")],
+  [/^the public list takes no links/, () => t("The public list takes no links, and no name that contains Langrad.")],
   [/^this looks like a private key/, () => t("This looks like a private key or a recovery phrase. Never give it to anyone, not even here.")],
   [/^this is not an address/, () => t("This is not an address. An address is 0x and 40 letters or digits.")],
   [/^this address has a typing mistake/, () => t("This address has a typing mistake.")],
@@ -161,7 +164,7 @@ let chat = null;       // number of the saved chat on screen
 let temporary = false;
 let turns = [];        // [{question, answer}]
 let busy = false;
-let place = "";        // "projects", "pictures", "workers", "models" or "crypto" when that page is on screen
+let place = "";        // "projects", "pictures", "workers", "models", "share", "crypto" or "tokens" when that page is on screen
 
 // ---- text with code blocks, lists and emphasis, built without HTML strings
 
@@ -214,7 +217,7 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "pictures", "workers", "models", "crypto"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "pictures", "workers", "models", "share", "crypto", "tokens"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
 }
 
@@ -1174,6 +1177,285 @@ setInterval(() => {
   drawWatch().then(() => ($("talk").scrollTop = at)).catch(() => {});
 }, 30000);
 
+// ---- sharing a worker, and the workers of others
+
+const field = (id, text, input) => [el("label", { htmlFor: id, textContent: text }), Object.assign(input, { id })];
+const copyButton = (name, value, about) => {
+  const b = el("button", { type: "button", className: "quiet" });
+  label(b, name, about);
+  b.onclick = async () => {
+    await navigator.clipboard.writeText(value);
+    label(b, t("Copied"), about);
+    say(t("Copied"));
+    setTimeout(() => label(b, name, about), 1500);
+  };
+  return b;
+};
+// Ask again every second while `more` says so and the page is on screen.
+async function follow(name, more) {
+  while (place === name && (await more())) await new Promise((r) => setTimeout(r, 1000));
+}
+
+async function showShare() {
+  if (busy) return;
+  enter("share", t("Share"));
+  $("talk").replaceChildren(glass());
+  const [all, status] = await Promise.all([get("who"), get("share-status")]);
+  if (place !== "share") return;
+  const workers = all.filter((w) => w.id.startsWith("worker:"));
+  const now = el("div"), others = el("div");
+  const worker = el("select", {}, ...workers.map((w) => el("option", { value: w.name, textContent: w.name })));
+  if (using.startsWith("worker:")) worker.value = using.slice(7);
+  const name = el("input", { dir: "auto", maxLength: 40, placeholder: worker.value });
+  worker.onchange = () => (name.placeholder = worker.value);
+  const mine = el("input", { dir: "auto", maxLength: 40 });
+  const hello = el("input", { dir: "auto", maxLength: 280, value: t("Hello! Ask me something.") });
+  const about = el("textarea", { dir: "auto", maxLength: 2000 });
+  const most = el("input", { dir: "ltr", type: "number", min: 1, max: 1000, value: 60, required: true });
+  const open = el("input", { type: "checkbox" }), fresh = el("input", { type: "checkbox" });
+  const told = el("div", { role: "alert" });
+  const form = el("form", { className: "job" }, ...field("share-worker", t("Worker to share"), worker), ...field("share-name", t("Name visitors see"), name),
+    ...field("share-by", t("Your name, if you want to show it"), mine), ...field("share-hello", t("Its first words"), hello),
+    ...field("share-about", t("Instructions for its answers. Visitors may get them out of it."), about),
+    ...field("share-most", t("Answers in an hour, for all visitors together"), most),
+    el("label", { className: "check" }, open, t("Also show it in the public list, for everybody")),
+    el("label", { className: "check" }, fresh, t("Make a new link; the old one never works again")),
+    el("button", { textContent: t("Continue") }), told);
+  const sure = el("div");
+  const draw = ({ running: r, trouble }) => {
+    form.hidden = !!r || !workers.length || !!sure.firstChild;
+    if (!r) {
+      const had = now.firstChild && lost(); // a button that waits has no focus
+      now.replaceChildren(...(trouble ? [wrong(plain(trouble))] : []));
+      if (had) form.querySelector("button").focus();
+      return;
+    }
+    const state = r.state === "loading" ? t("Starting the model") : r.state === "ending" ? t("Stopped") : r.relays ? "" : t("Connecting…");
+    const text = [state, t("Answers given: {n}", { n: r.answered }), ...(r.refused + r.failed ? [t("Questions refused: {n}", { n: r.refused + r.failed })] : [])].filter(Boolean).join(" · ");
+    // Only the line changes, so that the buttons keep the focus.
+    const line = now.querySelector(".told");
+    if (line && now.querySelector(".link")) return void (line.textContent = text);
+    now.replaceChildren(el("article", { className: "change", ariaLabel: r.worker }, el("h3", { textContent: t("{name} is shared", { name: r.worker }) }), said(text),
+      el("p", { className: "link", dir: "ltr" }, el("code", { textContent: r.link })),
+      el("div", { className: "acts" }, copyButton(t("Copy link"), r.link), action(t("Stop sharing"), "share-stop", {}, async () => {}))));
+    if (lost()) land(now.firstChild);
+  };
+  const watch = () => follow("share", async () => {
+    const s = await get("share-status");
+    if (place === "share") draw(s);
+    return s.running;
+  }).catch((err) => now.replaceChildren(wrong(err.message)));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    told.replaceChildren();
+    try {
+      const r = await get("share-ask", { worker: worker.value, name: name.value, by: mine.value, hello: hello.value, about: about.value, most: Number(most.value), public: open.checked, new_link: fresh.checked });
+      const back = (from) => {
+        sure.replaceChildren();
+        form.hidden = false;
+        if (from) form.querySelector("button").focus();
+      };
+      const go = action(t("Share it now"), "share-start", { approval: r.approval }, () => {
+        back();
+        form.hidden = true;
+        now.replaceChildren();
+        return void watch();
+      }, { quiet: false });
+      sure.replaceChildren(el("article", { className: "change", ariaLabel: r.card.name }, el("h3", { dir: "auto", textContent: r.card.name }),
+        said([r.card.by, r.card.model].filter(Boolean).join(" · ")), el("p", { dir: "auto", textContent: r.card.hello }),
+        said(open.checked ? t("Everybody can find it in the public list and ask it.") : t("Everybody with the link can ask it."), true),
+        ...(r.learned ? [said(t("It learned from your corrections and can repeat what is in them. Do not share it if they hold anything private."), true)] : []),
+        el("div", { className: "acts" }, go, el("button", { type: "button", className: "quiet", textContent: t("Back"), onclick: back }))));
+      form.hidden = true;
+      go.focus();
+    } catch (err) { told.replaceChildren(problem(err)); }
+  };
+  const list = el("button", { type: "button", className: "quiet", textContent: t("Show the public list") });
+  list.onclick = async () => {
+    list.disabled = true;
+    others.replaceChildren(glass());
+    try {
+      const all = await get("share-list");
+      others.replaceChildren(said(t("Strangers write these names and answers, and nobody checks them. Whoever shares a worker can read what you ask it.")),
+        ...(all.length ? all.map(({ link, card: c }) => el("article", { className: "change", ariaLabel: c.name }, el("h3", { dir: "auto", textContent: c.name }), said([c.by, c.model, c.terms].filter(Boolean).join(" · ")),
+          el("p", { dir: "auto", textContent: c.hello }), el("div", { className: "acts" }, copyButton(t("Copy link"), link, c.name)))) : [said(t("Nobody shares a worker with everybody right now."))]));
+    } catch (err) { others.replaceChildren(wrong(err.message)); }
+    list.disabled = false;
+  };
+  $("talk").replaceChildren(el("div", { className: "intro" }, el("h2", { textContent: t("Share a worker") }),
+      el("p", { textContent: t("Others can talk to it through a link. It runs on this computer and answers only while Langrad is open. Visitors get its words and nothing else: no files, notes or chats.") })),
+    now, form, sure, ...(workers.length ? [] : [said(t("You have no worker yet. Give the first one a name.")), el("button", { type: "button", className: "quiet", textContent: t("Workers"), onclick: () => page(showWorkers) })]),
+    el("h2", { textContent: t("Shared by others") }), el("div", { className: "acts" }, list), others);
+  draw(status);
+  $("talk").scrollTop = 0;
+  chats();
+  if (status.running) watch();
+}
+
+// ---- looking into tokens, and launching a coin
+
+const checks = () => ({
+  "largest holder": t("Largest holder"), "ten largest holders": t("Ten largest holders"), "largest group of linked wallets": t("Largest group of linked wallets"),
+  "still held by the first buyers": t("Still held by the first buyers"), holders: t("Number of holders"), "contract has an owner": t("The contract has an owner"),
+  "code can be changed": t("The code can be changed"), "tokens made after the start": t("More tokens were made later"), "held by its creator": t("Held by its creator"),
+  "other tokens of the creator, 13 days": t("Other tokens of its creator in 13 days"), "pool can be emptied": t("The pool can be emptied"),
+});
+const kinds = () => ({ wallet: t("Wallet"), contract: t("Contract"), creator: t("Creator"), pool: t("Pool"), sale: t("Not sold yet"), locked: t("Locked"), launchpad: t("Launchpad"), burned: t("Burned") });
+const found = (text) => (/^yes/.test(text) ? t("Yes") : /^no/.test(text) ? t("No") : text);
+const limit = (text) => {
+  const [, value, way] = /^(\S+) at (most|least)$/.exec(text) || [];
+  return !value ? found(text) : way === "most" ? t("at most {value}", { value }) : t("at least {value}", { value });
+};
+
+function reportCard({ report: r, checks: all }) {
+  const broken = all.filter((c) => c.broken).length;
+  const row = (c) => el("li", { className: c.broken ? "broken" : "" }, el("span", { textContent: checks()[c.what] || c.what }), el("b", { textContent: found(c.found) }),
+    el("small", { textContent: t("Your rule: {limit}", { limit: limit(c.limit) }) }));
+  return el("article", { className: "change", ariaLabel: r.symbol }, el("h3", { dir: "auto", textContent: r.symbol }), el("p", { className: "told", dir: "ltr", textContent: r.token }),
+    said(broken ? t("It breaks {n} of your rules.", { n: broken }) : t("It breaks none of your rules. That does not make it safe."), true),
+    el("ul", { className: "checks" }, ...all.map(row)),
+    said(t("In the pool or not sold yet: {n}%", { n: number(r.pool, 1) })),
+    el("details", {}, el("summary", { textContent: t("Largest holders") }), el("ul", { className: "checks" }, ...r.top.slice(0, 10).map((h) =>
+      el("li", {}, el("code", { dir: "ltr", textContent: h.address }), el("b", { textContent: number(h.share, 1) + "%" }), el("small", { textContent: kinds()[h.kind] || h.kind }))))),
+    ...r.unknown.map((u) => said(t("Not known: {text}", { text: u }))));
+}
+
+async function showTokens() {
+  if (busy) return;
+  enter("tokens", t("Tokens"));
+  $("talk").replaceChildren(glass());
+  const first = await get("token-status");
+  if (place !== "tokens") return;
+
+  const address = el("input", { dir: "ltr", required: true, placeholder: "0x…", autocomplete: "off", spellcheck: false, maxLength: 400 });
+  const result = el("div", { className: "result" });
+  const go = el("button", { textContent: t("Look into it") });
+  const form = el("form", { className: "job" }, ...field("token-address", t("Address of the token"), address), said(t("The chain service sees which token you ask about.")), go);
+  const looking = () => follow("tokens", async () => {
+    const { look } = await get("token-status");
+    if (place !== "tokens") return false;
+    go.disabled = !!look && "going" in look;
+    if (go.disabled) {
+      if (!result.querySelector(".glass")) result.replaceChildren(glass(t("Reading every transfer of the token. This can take a few minutes.")));
+    } else result.replaceChildren(...(!look ? [] : [look.done ? reportCard(look.done) : wrong(plain(look.error))]));
+    return go.disabled;
+  }).catch((err) => { go.disabled = false; result.replaceChildren(wrong(err.message)); });
+  const check = async (value) => {
+    address.value = value;
+    try {
+      await get("token-check", { address: value });
+      await looking();
+    } catch (err) {
+      if (/private key/.test(err.cause || "")) address.value = ""; // never leave it on the screen
+      result.replaceChildren(wrong(err.message));
+    }
+  };
+  form.onsubmit = (e) => { e.preventDefault(); check(address.value); };
+
+  const fresh = el("div");
+  const show = el("button", { type: "button", className: "quiet", textContent: t("Show new tokens") });
+  show.onclick = async () => {
+    show.disabled = true;
+    fresh.replaceChildren(glass());
+    try {
+      const { count, tokens } = await get("token-new");
+      fresh.replaceChildren(said(t("Launched in the last hour: {n}", { n: count })), el("ul", { className: "checks" }, ...tokens.map((a) => {
+        const b = el("button", { type: "button", className: "quiet", disabled: go.disabled, onclick: () => { form.scrollIntoView({ block: "center" }); check(a); } });
+        label(b, t("Look into it"), a);
+        return el("li", {}, el("code", { dir: "ltr", textContent: a }), b);
+      })));
+    } catch (err) { fresh.replaceChildren(wrong(err.message)); }
+    show.disabled = false;
+  };
+
+  const names = checks();
+  const limits = Object.entries({ largest: "largest holder", ten: "ten largest holders", creator: "held by its creator", group: "largest group of linked wallets", early: "still held by the first buyers", holders: "holders", launches: "other tokens of the creator, 13 days" })
+    .map(([rule, what]) => [rule, el("input", { type: "number", dir: "ltr", min: 0, step: "any", required: true, value: first.rules[rule] }), names[what] + (["holders", "launches"].includes(rule) ? "" : " (%)")]);
+  const kept = el("p", { className: "told", role: "status" });
+  const rules = el("form", { className: "job" }, ...limits.flatMap(([rule, input, text]) => field("rule-" + rule, text, input)), el("button", { textContent: t("Save") }), kept);
+  rules.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await get("token-rules", { rules: Object.fromEntries(limits.map(([rule, input]) => [rule, Number(input.value)])) });
+      [kept.className, kept.textContent] = ["told", t("Saved. They count from the next token you look into.")];
+    } catch (err) { [kept.className, kept.textContent] = ["told wrong", err.message]; }
+  };
+
+  const coin = el("div");
+  $("talk").replaceChildren(el("div", { className: "intro" }, el("h2", { textContent: t("Look into a token") }),
+      el("p", { textContent: t("See who holds a token on Robinhood Chain and what breaks your own rules. This is no advice: a token that breaks no rule can still lose all its value.") })),
+    form, result, el("div", { className: "acts" }, show), fresh, el("details", { className: "change more" }, el("summary", { textContent: t("Your rules") }), rules),
+    el("h2", { textContent: t("Launch a coin") }), said(t("It goes through Pons, which sends it and pays the fee. You need an account there and its key, never the key of a wallet.")), coin);
+  $("talk").scrollTop = 0;
+  chats();
+  if (first.look) looking();
+  await drawCoin(coin, first);
+}
+
+async function drawCoin(into, { key: saved, keys, launch }) {
+  const redraw = async () => drawCoin(into, await get("token-status"));
+  if (launch && "going" in launch) {
+    into.replaceChildren(glass(t("Pons is launching it. This can take minutes.")));
+    return follow("tokens", async () => {
+      const s = await get("token-status");
+      if (place !== "tokens" || (s.launch && "going" in s.launch)) return true;
+      await drawCoin(into, s);
+      return false;
+    });
+  }
+  const before = !launch ? [] : launch.done ? [el("article", { className: "change" }, el("h3", { textContent: t("{symbol} is launched", { symbol: launch.done.symbol }) }),
+    el("p", { className: "told", dir: "ltr", textContent: launch.done.token }), el("div", { className: "acts" }, copyButton(t("Copy link"), launch.done.page)))] : [wrong(plain(launch.error))];
+  const told = el("div", { role: "alert" });
+  if (!saved) {
+    const secret = el("input", { type: "password", dir: "ltr", required: true, autocomplete: "off", placeholder: "pons_…" });
+    const form = el("form", { className: "job" }, ...field("pons-key", t("Key of your Pons account. Make one at {url}", { url: keys }), secret), el("button", { textContent: t("Save") }), told);
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const value = secret.value;
+      secret.value = ""; // never leave it on the screen
+      try {
+        await get("token-key", { key: value });
+        await redraw();
+      } catch (err) { told.replaceChildren(wrong(err.message)); }
+    };
+    return into.replaceChildren(...before, form);
+  }
+  const { all } = await get("pictures");
+  const text = (more = {}) => el("input", { dir: "auto", maxLength: 200, ...more });
+  const name = text({ required: true, maxLength: 32 }), symbol = text({ required: true, maxLength: 10, dir: "ltr" });
+  const picture = el("select", { required: true }, ...all.map((p) => el("option", { value: p.id, textContent: p.text.slice(0, 60) || p.id })));
+  const part = el("input", { type: "number", dir: "ltr", min: 0, max: 10, step: "0.1", value: 0, required: true });
+  const [website, twitter, telegram] = [text({ dir: "ltr" }), text({ dir: "ltr" }), text({ dir: "ltr" })];
+  const go = el("button", { textContent: t("Check without launching") });
+  const form = el("form", { className: "job" }, ...field("coin-name", t("Name"), name), ...field("coin-symbol", t("Ticker"), symbol),
+    ...field("coin-picture", t("Picture, from the page Pictures"), picture), ...field("coin-part", t("Your part of each trade in percent, 0 to 10"), part),
+    ...field("coin-website", t("Website"), website), ...field("coin-twitter", "Twitter", twitter), ...field("coin-telegram", "Telegram", telegram), go, told);
+  const sure = el("div");
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    told.replaceChildren(glass());
+    go.disabled = true;
+    try {
+      const { plan: p, approval } = await get("token-ask", { name: name.value, symbol: symbol.value, picture: picture.value, creator_tax: Number(part.value), website: website.value, twitter: twitter.value, telegram: telegram.value });
+      told.replaceChildren();
+      const typed = text({ dir: "ltr", autocomplete: "off", maxLength: 10 });
+      const image = el("img", { className: "coin", alt: "" });
+      image.src = URL.createObjectURL(await (await call("picture", { id: picture.value })).blob());
+      image.onload = () => URL.revokeObjectURL(image.src);
+      sure.replaceChildren(el("article", { className: "change", ariaLabel: p.symbol }, image, el("h3", { textContent: `${p.name} (${p.symbol})` }),
+        said(t("Your part of each trade: {n}%", { n: p.creator_tax })), ...[p.website, p.twitter, p.telegram].filter(Boolean).map((x) => said(x)),
+        said(t("This makes a real coin on Robinhood Chain, for everybody and for ever. It cannot be taken back or changed. The law where you live may not allow it; that is for you to find out."), true),
+        el("div", { className: "job" }, ...field("coin-typed", t("Type {symbol} to launch it", { symbol: p.symbol }), typed)),
+        el("div", { className: "acts" }, action(t("Launch"), "token-launch", () => ({ approval, typed: typed.value }), redraw, { quiet: false }),
+          el("button", { type: "button", className: "quiet", textContent: t("Back"), onclick: () => { sure.replaceChildren(); form.hidden = false; go.focus(); } }))));
+      form.hidden = true;
+      typed.focus();
+    } catch (err) { told.replaceChildren(wrong(err.message)); }
+    go.disabled = false;
+  };
+  into.replaceChildren(...before, form, sure, el("div", { className: "acts" }, action(t("Erase the key"), "token-key", {}, redraw, { sure: t("Erase for good?") })));
+}
+
 // The worker or model that answers. The list also shows models that are not
 // downloaded yet; choosing one of those opens its card instead.
 let using = "";
@@ -1294,6 +1576,8 @@ $("pictures").onclick = () => page(showPictures);
 $("dictate").onclick = dictate;
 $("projects").onclick = () => page(showProjects);
 $("crypto").onclick = () => page(showWatch);
+$("share").onclick = () => page(showShare);
+$("tokens").onclick = () => page(showTokens);
 $("export").onclick = () => save((turns[0].question.replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40) || "chat") + ".md",
   turns.map((t) => `## You\n\n${t.question}\n\n## Langrad\n\n${t.answer}\n`).join("\n"));
 $("search").oninput = () => chats();
