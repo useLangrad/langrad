@@ -3,68 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Download Langrad for Mac, Windows and Linux</title>
-<meta name="description" content="AI that runs on your own computer, also without internet. Download Langrad for Mac, Windows or Linux.">
+<title>Langrad: language models that learn, on your own computer</title>
+<meta name="description" content="AI workers you own. They run on your computer, learn from your corrections, and show whether they got better. For Mac, Windows and Linux.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Langrad: language models that learn">
+<meta property="og:description" content="AI workers you own. They run on your computer, learn from your corrections, and show whether they got better.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://uselangrad.github.io/langrad-app/">
+<meta property="og:image" content="https://uselangrad.github.io/langrad-app/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<header><img src="icon.svg" alt="" width="36" height="36"><strong>Langrad</strong></header>
-<main>
-  <h1>AI that lives on your own computer</h1>
-  <p class="lead">Chat with open models that run on your machine. Your questions stay with you, and it works without internet once a model is downloaded.</p>
+<a class="skip" href="#main">Skip to the content</a>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="logo" viewBox="98 8 465 645"><path fill="currentColor" d="M379.5,9.5A4.6,4.6 0 0 1 387.3,12.7L387.3,88.7A29.5,29.5 0 0 1 378.8,109.4L104.8,387.9A4.1,4.1 0 0 1 98.4,382.7L181.8,253.3A63.0,63.0 0 0 0 191.8,220L192,209.4A23.6,23.6 0 0 1 198.8,193.2zM379.5,140.9A4.5,4.5 0 0 1 387.3,144.1L387.3,219.8A30.4,30.4 0 0 1 378.5,241.2L104.5,519.5A3.9,3.9 0 0 1 98.4,514.6L182,384.1A62.6,62.6 0 0 0 191.9,349.6L191.8,342.1A24.8,24.8 0 0 1 199,324.4zM379.4,272.4A4.6,4.6 0 0 1 387.3,275.6L387.3,351.3A30.3,30.3 0 0 1 378.6,372.5L104.6,650.9A4.0,4.0 0 0 1 98.3,645.9L182.1,515.4A60.6,60.6 0 0 0 191.7,484L192,471.9A23.2,23.2 0 0 1 198.6,456.1zM227.4,560.2A4.0,4.0 0 0 0 230.2,567L297.2,567A26.4,26.4 0 0 0 315.7,559.4L561.3,317.7A3.6,3.6 0 0 0 556.9,312.1L441.4,386.3A50.5,50.5 0 0 1 416.9,394.2L401.9,395A18.8,18.8 0 0 0 389.7,400.4z"/></symbol>
+</svg>
 
-  <h2 id="choose">Choose your system</h2>
-  <ul class="systems" aria-labelledby="choose">
-    <li id="mac">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <defs><clipPath id="apple"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></clipPath></defs>
-        <g clip-path="url(#apple)"><path fill="#61bb46" d="M0 0h24v8.6H0z"/><path fill="#fdb827" d="M0 8.6h24v3.1H0z"/><path fill="#f5821f" d="M0 11.7h24v3.1H0z"/><path fill="#e03a3e" d="M0 14.8h24v3.1H0z"/><path fill="#963d97" d="M0 17.9h24V21H0z"/><path fill="#009ddc" d="M0 21h24v3H0z"/></g>
-      </svg>
-      <h3>Mac</h3>
-      <p>macOS 13 or newer, Apple and Intel chips</p>
-      <a class="get" data-file="Langrad-mac.dmg">Download<span class="sr"> for Mac</span></a>
-    </li>
-    <li id="windows">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f25022" d="M1 1h10.5v10.5H1z"/><path fill="#7fba00" d="M12.5 1H23v10.5H12.5z"/><path fill="#00a4ef" d="M1 12.5h10.5V23H1z"/><path fill="#ffb900" d="M12.5 12.5H23V23H12.5z"/></svg>
-      <h3>Windows</h3>
-      <p>Windows 10 or 11, 64-bit</p>
-      <a class="get" data-file="Langrad-windows-setup.exe">Download<span class="sr"> for Windows</span></a>
-    </li>
-    <li id="linux">
-      <svg viewBox="0 0 48 48" aria-hidden="true">
-        <path fill="#20242b" d="M24 1.5c-6 0-9 4.300-9 10 0 4.600.4 7.200-2.300 11.300C9.700 27.300 7.500 31 7.500 36c0 6.500 6.500 10 16.500 10s16.500-3.500 16.500-10c0-5-2.200-8.700-5.200-13.200C32.600 18.700 33 16.100 33 11.500c0-5.700-3-10-9-10z"/>
-        <path fill="#fff" d="M24 17.500c-4.500 0-6.200 2.700-7.700 6.500-1.600 4-3.300 6.600-3.300 11C13 40.500 17.500 44 24 44s11-3.500 11-9c0-4.400-1.700-7-3.300-11-1.500-3.800-3.200-6.500-7.700-6.500z"/>
-        <ellipse cx="20.300" cy="10.500" rx="2.800" ry="3.600" fill="#fff"/><ellipse cx="27.700" cy="10.500" rx="2.800" ry="3.600" fill="#fff"/>
-        <circle cx="21" cy="11.200" r="1.400" fill="#20242b"/><circle cx="27" cy="11.200" r="1.400" fill="#20242b"/>
-        <path fill="#fcb514" d="M24 13c-2.600 0-5.200 1.600-5.200 2.800 0 1.300 2.700 3.200 5.200 3.200s5.200-1.900 5.200-3.200c0-1.200-2.600-2.800-5.200-2.800z"/>
-        <path fill="none" stroke="#c97f00" stroke-width=".8" stroke-linecap="round" d="M19.600 16c2.800 1.500 6 1.500 8.800 0"/>
-        <path fill="#fcb514" d="M12.300 35.500c2.200.2 3.600 3 5.200 5.500 1.500 2.300.8 5.300-2.500 5.700-3 .4-5.500-1.200-8.700-1.700-2.300-.4-2.600-1.700-1.900-3.600.6-1.600-.2-3 1-3.900 1.100-.8 2.300-.2 3.500-.7 1.200-.4 1.800-1.500 3.400-1.300zM35.700 35.500c-2.200.2-3.600 3-5.200 5.500-1.500 2.300-.8 5.300 2.500 5.700 3 .4 5.500-1.200 8.700-1.700 2.300-.4 2.600-1.700 1.900-3.600-.6-1.600.2-3-1-3.900-1.100-.8-2.300-.2-3.500-.7-1.200-.4-1.800-1.500-3.400-1.300z"/>
-      </svg>
-      <h3>Linux</h3>
-      <p>64-bit Intel or AMD, from Ubuntu 22.04</p>
-      <a class="get" data-file="Langrad-linux.AppImage">Download<span class="sr"> for Linux</span></a>
-      <a class="also" data-file="Langrad-linux.deb">or .deb for Ubuntu and Debian</a>
-    </li>
+<header id="top">
+  <a class="brand" href="#main"><svg aria-hidden="true"><use href="#logo"/></svg>Langrad</a>
+  <nav id="menu" aria-label="Main">
+    <a href="#learning">Learning</a><a href="#work">What it does</a><a href="#results">Results</a><a href="#models">Models</a><a href="#questions">Questions</a>
+  </nav>
+  <a class="pill" href="#download">Download</a>
+  <button id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main id="main">
+<section class="hero">
+  <canvas id="glass" aria-hidden="true"></canvas>
+  <div class="columns" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="label dot">AI workers you own</p>
+  <div class="hero-text">
+    <h1>Language models <br>that learn. <span>On your computer.</span></h1>
+  </div>
+  <div class="hero-side">
+    <p>A worker is a small AI model on your own machine. It learns from your corrections, takes a test, and shows whether it got better.</p>
+    <p class="buttons"><a class="pill big" id="first" href="#download">Download</a><a class="pill big ghost" href="#learning">See how it learns</a></p>
+  </div>
+</section>
+
+<section class="facts" aria-label="In numbers">
+  <p><span>Small code bugs fixed, of 60, after training. It was 30 before</span><b data-count="44">44</b></p>
+  <p><span>Languages for the window</span><b data-count="17">17</b></p>
+  <p><span>Download of the smallest model</span><b><em data-count="269">269</em><small>MB</small></b></p>
+  <p><span>Accounts, trackers and chats sent to us</span><b>0</b></p>
+</section>
+
+<section id="repair">
+  <div class="head">
+    <div><p class="label">Watch one repair</p><h2>It finds the bug. You decide.</h2></div>
+    <p>A real repair of our small example project, done by a 1.7B model on a Mac in 32 seconds.</p>
+  </div>
+  <div class="card run rise">
+    <div class="bar"><span class="label">langrad / rust-helper / src/cart.rs</span><span class="label" id="runstate" role="status">Waiting for you</span></div>
+    <div class="run-in">
+      <ol id="log">
+        <li><i>01</i><b>copy</b><span>The project is copied into a closed folder</span></li>
+        <li><i>02</i><b>lock</b><span>No internet, no access to your other files</span></li>
+        <li><i>03</i><b>test</b><span>counts_every_item fails</span></li>
+        <li><i>04</i><b>find</b><span>The price is added to the count, not multiplied</span></li>
+        <li><i>05</i><b>change</b><span>One line in the function total</span></li>
+        <li><i>06</i><b>test</b><span>counts_every_item passes</span></li>
+      </ol>
+      <div class="diff">
+        <pre aria-label="The proposed change"><span>pub fn total(&amp;self) -&gt; u64 {
+    let mut sum = 0;
+    for (_, cents, count) in &amp;self.lines {</span>
+<del>-       sum += cents + u64::from(*count);</del>
+<ins>+       sum += cents * u64::from(*count);</ins>
+<span>    }
+    sum
+}</span></pre>
+        <p id="ask">Your project is still unchanged.</p>
+        <p class="buttons"><button class="pill" id="use">Use this change</button><button class="pill ghost" id="refuse">Refuse</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="learning">
+  <div class="head">
+    <div><p class="label">How it learns</p><h2>You teach it. Then it has to prove it.</h2></div>
+    <p>Most assistants forget your corrections. A worker keeps the ones you allow and turns them into a new version.</p>
+  </div>
+  <div class="stack">
+    <article class="card"><div><p class="label">01 / Correct</p><h3>Write what the answer should have been</h3><p>Click Correct below an answer. The box for learning is empty until you tick it. Passwords and keys that are recognised are taken out before saving.</p><p class="fact"><b>You</b><span>choose what it may learn from</span></p></div><img src="img/hand.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a hand touching ribbed glass"></article>
+    <article class="card"><div><p class="label">02 / Train</p><h3>It trains while you are away</h3><p>A small add-on is trained and the model itself stays unchanged. On a Mac this can happen at night, while it is idle and plugged in.</p><p class="fact"><b>Local</b><span>your corrections stay on your computer</span></p></div><img src="img/work.webp" width="1200" height="900" loading="lazy" alt="Silhouette of a person at a laptop behind ribbed glass"></article>
+    <article class="card"><div><p class="label">03 / Test</p><h3>Old and new take the same test</h3><p>Both versions solve the same tasks. The report shows what was won and also what was lost.</p><p class="fact"><b>30 to 44</b><span>of 60 small bugs, average of three runs</span></p></div><img src="img/two.webp" width="1200" height="900" loading="lazy" alt="Silhouettes of two people facing each other behind ribbed glass"></article>
+    <article class="card"><div><p class="label">04 / Choose</p><h3>Keep it, refuse it, or go back</h3><p>Nothing replaces your worker without you. Every version stays yours, and the old one is one command away.</p><p class="fact"><b>Undo</b><span>works at any time</span></p></div><img src="img/walk.webp" width="1200" height="900" loading="lazy" alt="Blurred silhouette of a person walking behind ribbed glass"></article>
+  </div>
+</section>
+
+<section id="work">
+  <div class="head">
+    <div><p class="label">What it can do</p><h2>One worker for the small jobs of your day.</h2></div>
+    <p>It drafts, repairs, looks things up and waits for your approval before anything important.</p>
+  </div>
+  <div class="bento">
+    <article class="card wide rise">
+      <div class="chat" aria-label="Example of a chat">
+        <p class="me">Why does this loop add up the odd numbers and not the even ones?</p>
+        <p class="it">The loop adds up the odd numbers because it checks if <code>x % 2 == 1</code>. To add even numbers, change it to <code>x % 2 == 0</code>.</p>
+        <p class="label">Copy &nbsp; Try again &nbsp; Correct</p>
+      </div>
+      <h3>Chat that stays with you</h3><p>Saved, temporary and searchable chats, with notes it remembers. After the model is downloaded it works without internet.</p>
+    </article>
+    <article class="card rise">
+      <div class="cite"><p>The bridge at Holm was closed for 6 days. <sup>1</sup></p><p><del>The repair cost 2.4 million euros.</del></p><p class="label">Removed: not in the named passage</p></div>
+      <h3>Answers with their source</h3><p>Ask your documents. Each sentence is checked against the passage it comes from.</p>
+    </article>
+    <article class="card rise">
+      <div class="approve"><p class="label">Needs your approval</p><p>Write <code>today.txt</code> outside my folder?</p><p class="buttons"><button class="pill small" data-say="Approved. Written once.">Approve</button><button class="pill small ghost" data-say="Refused. Nothing changed.">Refuse</button></p><p class="said" role="status"></p></div>
+      <h3>It knows when to ask</h3><p>Workflows run at set times. What reaches outside waits for you, with its exact content.</p>
+    </article>
+    <article class="card rise">
+      <div class="lock" aria-hidden="true"><svg viewBox="0 0 120 120"><path pathLength="1" d="M35 55V38a25 25 0 0 1 50 0v17M24 55h72v46H24zM60 72v13"/></svg></div>
+      <h3>Encrypted backup</h3><p>On a USB disk or in a synced folder. It is encrypted before it leaves your computer, and off until you set it up.</p>
+    </article>
+    <article class="card rise">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <h3>Watch public addresses</h3><p>It tells you about transfers, permissions and changed contracts. It only looks and refuses private keys.</p>
+    </article>
+  </div>
+</section>
+
+<section id="connect">
+  <div class="head">
+    <div><p class="label">How it connects</p><h2>Your things in. Your things out.</h2></div>
+    <p>Editors and other programs on your computer can use your workers through a local API or MCP.</p>
+  </div>
+  <div class="wires rise">
+    <ul><li>Your documents</li><li>Your corrections</li><li>Your Rust project</li><li>Your editor, through MCP</li></ul>
+    <svg viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C190 40 160 155 270 160M0 127C150 127 170 163 270 166M0 213C150 213 170 177 270 174M0 300C190 300 160 185 270 180M330 160C440 155 410 40 600 40M330 166C430 163 450 127 600 127M330 174C430 177 450 213 600 213M330 180C440 185 410 300 600 300"/></svg>
+    <div class="core"><svg aria-hidden="true"><use href="#logo"/></svg></div>
+    <ul><li>Drafts and answers</li><li>Repairs you approve</li><li>A new version</li><li>Export to Ollama, llama.cpp</li></ul>
+  </div>
+</section>
+
+<section id="results">
+  <div class="head">
+    <div><p class="label">What we measured</p><h2>We publish the bad results too.</h2></div>
+    <p>The rules are written down before each test. Qwen3 1.7B, trained three times. Bars show the untrained model and the average after training.</p>
+  </div>
+  <div class="ledger">
+    <article class="rise"><h3>Small Rust bugs it had never seen</h3><div class="bars"><p style="--v:.5"><i></i><span>Before</span><b>30 of 60</b></p><p style="--v:.733" class="new"><i></i><span>After</span><b>41, 45, 46</b></p></div><p class="verdict">Better</p></article>
+    <article class="rise"><h3>General questions</h3><div class="bars"><p style="--v:.91"><i></i><span>Before</span><b>91 of 100</b></p><p style="--v:.837" class="new"><i></i><span>After</span><b>87, 81, 83</b></p></div><p class="verdict">Worse</p></article>
+    <article class="rise"><h3>Real bugs from open source projects</h3><div class="bars"><p style="--v:0"><i></i><span>Before</span><b>0 of 56</b></p><p style="--v:.036" class="new"><i></i><span>After</span><b>2, 2, 2</b></p></div><p class="verdict">Not passed</p></article>
+  </div>
+  <p class="note">Training makes a worker better at the job it was trained for and a bit worse at others. Part of the first gain is the form of the answers: scored less strictly, the untrained model fixes 33, and one of the three runs misses our rule. Large real projects are still too hard.</p>
+</section>
+
+<section id="models">
+  <div class="head">
+    <div><p class="label">Choose a model</p><h2>Start small. Change it any time.</h2></div>
+    <p>You download a model once, inside the app. Smaller copies need less memory and answer a little less well.</p>
+  </div>
+  <div class="card picker rise">
+    <fieldset><legend class="label">Model</legend><div id="which"></div></fieldset>
+    <div class="answer">
+      <p class="label" id="good"></p>
+      <p class="size"><b id="size">4.1 GB</b><span id="sizenote">to download</span></p>
+      <fieldset class="switch"><legend class="sr">Size of the copy</legend>
+        <label><input type="radio" name="bits" value="0" checked><span>Original</span></label><label><input type="radio" name="bits" value="1"><span>8 bits</span></label><label><input type="radio" name="bits" value="2"><span>4 bits</span></label>
+      </fieldset>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="head">
+    <div><p class="label">Download</p><h2>Choose your system.</h2></div>
+    <p>An early version. Small models make mistakes, so check important answers.</p>
+  </div>
+  <ul class="systems">
+    <li id="mac" class="card rise"><h3>Mac</h3><p>macOS 13 or newer, Apple and Intel chips</p><a class="pill get" data-file="Langrad-mac.dmg">Download<span class="sr"> for Mac</span></a></li>
+    <li id="windows" class="card rise"><h3>Windows</h3><p>Windows 10 or 11, 64-bit</p><a class="pill get" data-file="Langrad-windows-setup.exe">Download<span class="sr"> for Windows</span></a></li>
+    <li id="linux" class="card rise"><h3>Linux</h3><p>64-bit Intel or AMD, from Ubuntu 22.04</p><a class="pill get" data-file="Langrad-linux.AppImage">Download<span class="sr"> for Linux</span></a><a class="also" data-file="Langrad-linux.deb">or .deb for Ubuntu and Debian</a></li>
   </ul>
-  <p id="phone" hidden>Langrad runs on a computer. Open this page on your Mac, Windows or Linux computer to install it.</p>
+  <p id="phone" class="note" hidden>Langrad runs on a computer. Open this page on your Mac, Windows or Linux computer to install it.</p>
+  <p class="label first">The first start: your computer will ask, because Apple and Microsoft do not know Langrad yet</p>
+  <details id="help-mac"><summary>On a Mac</summary><ol><li>Open the downloaded file and drag Langrad into Applications.</li><li>Open Langrad. When the Mac refuses, close the message.</li><li>Go to System Settings, then Privacy &amp; Security, and choose <b>Open Anyway</b>.</li></ol></details>
+  <details id="help-windows"><summary>On Windows</summary><ol><li>Open the downloaded file.</li><li>If a blue window appears, choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Follow the steps, then open Langrad from the Start menu.</li></ol></details>
+  <details id="help-linux"><summary>On Linux</summary><ol><li>For the .deb: <code>sudo apt install ./Langrad-linux.deb</code></li><li>For the AppImage: <code>chmod +x Langrad-linux.AppImage</code>, then open it. Some systems need the package <code>libfuse2</code> first.</li></ol></details>
+</section>
 
-  <h2>The first start</h2>
-  <p>Langrad is new, and Apple and Microsoft do not know it yet. Your computer will ask before it opens.</p>
-  <details id="help-mac"><summary>On a Mac</summary>
-    <ol><li>Open the downloaded file and drag Langrad into Applications.</li><li>Open Langrad. When the Mac refuses, close the message.</li><li>Go to System Settings, then Privacy &amp; Security, and choose <b>Open Anyway</b>.</li></ol></details>
-  <details id="help-windows"><summary>On Windows</summary>
-    <ol><li>Open the downloaded file.</li><li>If a blue window appears, choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Follow the steps, then open Langrad from the Start menu.</li></ol></details>
-  <details id="help-linux"><summary>On Linux</summary>
-    <ol><li>For the .deb: <code>sudo apt install ./Langrad-linux.deb</code></li><li>For the AppImage: <code>chmod +x Langrad-linux.AppImage</code>, then open it. Some systems need the package <code>libfuse2</code> first.</li></ol></details>
+<section id="questions" class="split">
+  <div><p class="label">Questions</p><h2>Before you ask.</h2></div>
+  <div>
+    <details><summary>Does anything I write leave my computer?</summary><p>No chat does. Langrad uses the internet to download a model you chose, and for watching addresses, where the chain service sees which addresses you watch. There is no account and no tracking.</p></details>
+    <details><summary>What computer do I need?</summary><p>16 GB of memory for the best model here. The smallest one is 269 MB and made for trying it out on older computers.</p></details>
+    <details><summary>What works on which system?</summary><p>Chat, smaller copies and export work on Mac and Linux. The Windows version is built and tested automatically but not yet tried on a real PC. Repairing code and learning at night work on a Mac only.</p></details>
+    <details><summary>How good are the answers?</summary><p>These are small models. They can state wrong things with confidence, also about programming, and are best in English.</p></details>
+    <details><summary>Which code can it repair?</summary><p>Rust projects with a failing test, best when the mistake is inside one function. Large real projects are still too hard.</p></details>
+    <details><summary>Can I take my worker somewhere else?</summary><p>Yes. Export a model, or a worker with what it learned, to Ollama or llama.cpp.</p></details>
+  </div>
+</section>
 
-  <h2>Good to know</h2>
-  <ul class="facts">
-    <li>In the app you choose a model to download once, from 0.3 to 4.1 GB. The best one needs a computer with 16 GB of memory.</li>
-    <li>Repairing Rust projects and learning at night work on a Mac only for now.</li>
-    <li>This is an early version. Small models make mistakes, so check important answers.</li>
-  </ul>
+<section class="end card">
+  <img src="img/wave.webp" width="1920" height="1080" loading="lazy" alt="">
+  <h2>Teach it once. Own it for good.</h2>
+  <p>Free to download. No account.</p>
+  <a class="pill big" href="#download">Download Langrad</a>
+</section>
 </main>
+
+<footer>
+  <div class="foot">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Langrad</a>
+    <p>AI workers you own, that learn and prove it.</p>
+    <nav aria-label="Footer"><a href="#learning">Learning</a><a href="#work">What it does</a><a href="#results">Results</a><a href="#models">Models</a><a href="#download">Download</a><a href="https://github.com/useLangrad/langrad-app/releases">All versions</a></nav>
+  </div>
+  <p class="giant" aria-hidden="true">Langrad</p>
+</footer>
 <script src="site.js"></script>
 </body>
 </html>

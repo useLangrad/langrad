@@ -20,6 +20,13 @@ The exact versions and the digest of every file are in the file of each model in
 | `fixtures/bugs`, `fixtures/learning`, `fixtures/project`, `fixtures/other-skills.jsonl`, `fixtures/other-skills-tuning.jsonl` | Written for Langrad |
 | Bugs of the [real bugs test](real-bugs-test.md) | History of open source projects. Never used for training; the projects are not copied into this repository |
 
+## The page
+
+| Part | Source |
+|---|---|
+| Fonts Geist and Geist Mono in `site/fonts` | The Geist Project Authors, SIL Open Font License 1.1, in `site/fonts/OFL.txt` |
+| Pictures in `site/img` | The figures were generated with Canva's image tool; the ribbed glass was drawn over them by us. They show no real person |
+
 ## Libraries
 
 The list below includes libraries for systems other than macOS. Certificates in `webpki-roots` are data under CDLA-Permissive-2.0. A few libraries of the desktop window are under MPL-2.0. We use them unchanged, so the only duty is to say where their source is: on [crates.io](https://crates.io), under the name and version listed here.

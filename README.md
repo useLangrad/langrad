@@ -212,7 +212,7 @@ cargo test -p engine --test reference -- --ignored    # needs the imported model
 `tools/installers.sh FOLDER` makes what users install: `Langrad-mac.dmg`, `Langrad-windows-setup.exe`, or
 `Langrad-linux.AppImage` and `.deb`, on the system it runs on. The workflow in `.github/workflows/installers.yml`
 does this on all three, installs the result there, lets a model answer and opens the window.
-`site` is the page where users choose their system.
+`site` is the website, where users also choose their system. It has no build step: `python3 -m http.server -d site` shows it.
 
 A push to `main` that raises the version in `Cargo.toml` becomes a release with these files, if all of them work.
 `tools/publish.sh VERSION` then puts the files and the page into the public repository `langrad-app`.
