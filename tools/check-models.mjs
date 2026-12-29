@@ -22,10 +22,10 @@ await Promise.all(Object.entries(MODELS).filter(([, m]) => m.folder).map(async (
     const c = JSON.parse(await get(`${m.folder}/${parts[0].path}`));
     if (2 * c.vocab_size * c.hidden_size !== m.needs) wrong.push(`needs should be ${2 * c.vocab_size * c.hidden_size}`);
     if (!/Apache License|LLAMA 3.2 COMMUNITY LICENSE/.test(await get(`${m.folder}/LICENSE.txt`))) wrong.push("no licence");
-    if (web) for (const p of parts) {
+    if (web) await Promise.all(parts.map(async (p) => {
       const r = await fetch(`${base}/${m.folder}/${p.path}`, { method: "HEAD" });
       if (!r.ok) wrong.push(`${p.path}: ${r.status}`);
-    }
+    }));
   } catch (e) { wrong.push(e.message); }
   bad += wrong.length;
   console.log(wrong.length ? `BAD   ${id}: ${wrong.join("; ")}` : `good  ${id}`);
