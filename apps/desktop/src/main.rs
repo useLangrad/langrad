@@ -1,6 +1,9 @@
 //! Shows Langrad in a window of its own. The work is done by the `langrad`
 //! program next to this one, which ends together with the window.
 
+// Without this, Windows opens an empty console next to the window.
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 use anyhow::{Context, Result};
 use std::{
     io::{BufRead, BufReader},
@@ -17,7 +20,13 @@ fn start() -> Result<(Child, String)> {
     } else {
         "langrad"
     });
-    let mut child = Command::new(&program)
+    let mut command = Command::new(&program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+    }
+    let mut child = command
         .args(["app", "--no-open", "--until-closed", "--port", "0"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

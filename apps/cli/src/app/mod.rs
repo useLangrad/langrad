@@ -420,7 +420,10 @@ impl App {
                 }
                 let like: Vec<String> =
                     serde_json::from_value(v["like"].clone()).unwrap_or_default();
-                languages::texts(&self.home, &like)
+                let mut texts = languages::texts(&self.home, &like);
+                // Without a sandbox the window does not offer to repair projects.
+                texts["repairs"] = json!(sandbox::available().is_ok());
+                texts
             }
             "models" => {
                 let store = Store::new(&self.home);
