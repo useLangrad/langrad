@@ -1134,12 +1134,12 @@ mod tests {
 
     #[test]
     fn an_answer_in_lines_must_have_its_end() {
-        let whole = "{\"text\":\"বাংলা\"}\n{\"done\":true}\n";
+        let whole = "{\"text\":\"தமிழ்\"}\n{\"done\":true}\n";
         for at in (0..=whole.len()).filter(|n| whole.is_char_boundary(*n)) {
             let mut cutter = Cutter::default();
             let mut all = cutter.push(&whole[..at]);
             all.extend(cutter.push(&whole[at..]));
-            assert_eq!(all, [json!({"text": "বাংলা"}), json!({"done": true})]);
+            assert_eq!(all, [json!({"text": "தமிழ்"}), json!({"done": true})]);
         }
         assert!(finished(json!({"done": true, "chat": 1})).is_ok());
         assert_eq!(

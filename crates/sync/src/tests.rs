@@ -494,7 +494,7 @@ fn names_from_a_browser_cannot_deceive() {
         ("  Fire   fox ", "Fire fox"),
         ("\u{0}\u{7}", "Browser"),
         (&"x".repeat(5000), &"x".repeat(60)),
-        ("ব্রাউজার", "ব্রাউজার"),
+        ("உலாவி", "உலாவி"),
     ] {
         let code = db.start_code(NOW).unwrap().code;
         let (_, _, _) = ask(&db, &code, sent, NOW);

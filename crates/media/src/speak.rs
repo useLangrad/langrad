@@ -3,7 +3,7 @@
 use crate::{
     ops::{Conv1d, Linear, Random, add, affine, attention, group_norm, layer_norm},
     sound::Sound,
-    spell::{Speller, Tongue},
+    spell::Speller,
     weights::Weights,
 };
 use anyhow::{Context, Result, ensure};
@@ -483,7 +483,8 @@ impl Speaker {
         for entry in std::fs::read_dir(dir)? {
             let path = entry?.path();
             let name = path.file_stem().and_then(|n| n.to_str()).unwrap_or("");
-            if path.extension().is_some_and(|e| e == "pt") {
+            // The others were made for languages that are not read here.
+            if name.starts_with('a') && path.extension().is_some_and(|e| e == "pt") {
                 let w = Weights::open(&[&path])?;
                 let only = w.names().next().context("the voice is empty")?.to_string();
                 let s = w.stored(&only)?;
@@ -585,7 +586,7 @@ impl Speaker {
             .collect()
     }
 
-    /// Say a text. Speed 1 is normal; the voice decides the language.
+    /// Say a text. Speed 1 is normal.
     pub fn say(&self, text: &str, voice: &str, speed: f32) -> Result<Sound> {
         ensure!(
             (0.5..=2.0).contains(&speed),
@@ -597,12 +598,7 @@ impl Speaker {
                 self.voices().join(", ")
             )
         })?;
-        let tongue = match voice.as_bytes().first() {
-            Some(b'a') => Tongue::English,
-            Some(b'h') => Tongue::Hindi,
-            _ => anyhow::bail!("the language of the voice {voice} cannot be read yet"),
-        };
-        let spelled = self.speller.spell(text, tongue);
+        let spelled = self.speller.spell(text);
         let mut samples = Vec::new();
         for (i, piece) in pieces(&self.ids(&spelled), self.longest, &self.vocab)
             .iter()
@@ -840,7 +836,6 @@ fn pieces(ids: &[usize], longest: usize, vocab: &HashMap<char, usize>) -> Vec<Ve
             end = [".!?…", ";:,—", " "]
                 .iter()
                 .find_map(|signs| {
-                    // Inside a word a full stop belongs to a Hindi sound.
                     let ends =
                         |i: &usize| is(part[*i], signs) && (*signs == " " || is(rest[i + 1], " "));
                     (40..part.len()).rev().find(ends).map(|i| i + 1)

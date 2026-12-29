@@ -226,11 +226,11 @@ Nie ma jeszcze obrazów.
 Obraz jest gotowy.
 Zmień ten obraz
 Zamienia mowę na tekst.
-Czyta odpowiedzi na głos, po angielsku i w hindi.
+Czyta odpowiedzi na głos, po angielsku.
 Tworzy obrazy w kilka sekund na podstawie krótkiego opisu po angielsku.
 Najpierw pobierz ten model.
 Zatrzymano. Nie utworzono obrazu.
-Na głos można czytać tylko po angielsku i w hindi.
+Na głos można czytać tylko po angielsku.
 Udostępnianie
 Tokeny
 To nie jest klucz Pons. Taki klucz zaczyna się od pons_. Nigdy nie wklejaj klucza portfela.
@@ -983,3 +983,4 @@ Zatrzymaj wszystko
 Zatrzymać wszystko? Langrad na komputerze też się zamknie. Tylko tam można ponownie zezwolić na pracę.
 Połączenie z twoim komputerem zostało zakończone. Rozpoczęta praca trwa tam dalej; sprawdź w części „Stan”.
 Bardzo mały i często się myli.
+Ten język nie jest obsługiwany.

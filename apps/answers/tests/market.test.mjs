@@ -27,7 +27,6 @@ const found = (q, last = "") => coinsIn(q, last, now.coins).map((c) => c.symbol)
 
 test("coins are found in many ways of asking, and not in other questions", () => {
   assert.equal(found("ETH price"), "ETH");
-  assert.equal(found("ethereum ka bhav kya hai"), "ETH");
   assert.equal(found("bitcoin or $sol?"), "BTC,SOL");
   assert.equal(found("比特币价格"), "BTC");
   assert.equal(found("should I buy it?", "SOL price"), "SOL");

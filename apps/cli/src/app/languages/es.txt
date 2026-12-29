@@ -226,11 +226,11 @@ Aún no hay imágenes.
 La imagen está lista.
 Cambiar esta imagen
 Convierte la voz en texto.
-Lee las respuestas en voz alta, en inglés e hindi.
+Lee las respuestas en voz alta, en inglés.
 Crea imágenes en segundos a partir de una breve descripción en inglés.
 Descarga primero este modelo.
 Detenido. No se creó ninguna imagen.
-Solo se puede leer en voz alta en inglés e hindi.
+Solo se puede leer en voz alta en inglés.
 Compartir
 Tokens
 Esta no es una clave de Pons. Empieza por pons_. No pegues nunca la clave de una cartera.
@@ -983,3 +983,4 @@ Detener todo
 ¿Detener todo? También se cierra Langrad en el ordenador. Solo allí se puede volver a permitir el trabajo.
 La conexión con tu ordenador ha terminado. El trabajo iniciado continúa allí; mira en «Estado».
 Muy pequeño y se equivoca a menudo.
+Este idioma no es compatible.

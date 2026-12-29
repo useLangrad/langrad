@@ -226,11 +226,11 @@ Noch keine Bilder.
 Das Bild ist fertig.
 Dieses Bild ändern
 Wandelt Sprache in Text um.
-Liest Antworten vor, auf Englisch und Hindi.
+Liest Antworten vor, auf Englisch.
 Erstellt in Sekunden Bilder nach einer kurzen Beschreibung auf Englisch.
 Lade zuerst dieses Modell herunter.
 Angehalten. Es wurde kein Bild erstellt.
-Nur Englisch und Hindi können vorgelesen werden.
+Nur Englisch kann vorgelesen werden.
 Teilen
 Tokens
 Das ist kein Schlüssel von Pons. Er beginnt mit pons_. Füge niemals den Schlüssel einer Wallet ein.
@@ -983,3 +983,4 @@ Alles anhalten
 Alles anhalten? Auch Langrad auf dem Computer wird geschlossen. Arbeit kann nur dort wieder erlaubt werden.
 Die Verbindung zu deinem Computer ist beendet. Begonnene Arbeit geht dort weiter; sieh unter „Status“ nach.
 Sehr klein und oft falsch.
+Diese Sprache wird nicht unterstützt.

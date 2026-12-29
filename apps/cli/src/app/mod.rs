@@ -827,6 +827,7 @@ impl App {
             well: bool,
         }
         let w: Wanted = serde_json::from_str(body)?;
+        engine::script::check(&w.text)?;
         let dir = Store::new(&self.home).path(if w.well {
             media::DRAWS_WELL
         } else {

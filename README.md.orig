@@ -83,7 +83,7 @@ After the download it works without internet.
 | **Chat** | Saved, temporary and searchable chats, notes it remembers, export | `langrad app`, `langrad chat` |
 | **Code repair** | Fixes failing tests of Rust projects in a closed copy, and asks before changing yours | `langrad run` |
 | **Learning** | Trains on corrections you allowed, compares versions, can be undone | [below](#how-learning-works) |
-| **Speech** | Dictate a message or turn a recording into text; hear answers in English and Hindi | [guide](docs/speech-and-pictures.md) |
+| **Speech** | Dictate a message or turn a recording into text; hear answers in English | [guide](docs/speech-and-pictures.md) |
 | **Pictures** | Make a picture from a short description, in seconds | [guide](docs/speech-and-pictures.md) |
 | **Office** | Drafts with checked names and numbers, invoices that are added up again, holdings, answers from your documents | [guide](docs/office.md) |
 | **Workflows** | Ask a worker at set times. What reaches outside waits for your approval | [guide](docs/automation.md) |

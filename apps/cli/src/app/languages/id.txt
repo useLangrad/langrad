@@ -226,11 +226,11 @@ Belum ada gambar.
 Gambar sudah siap.
 Ubah gambar ini
 Mengubah ucapan menjadi teks.
-Membacakan jawaban, dalam bahasa Inggris dan Hindi.
+Membacakan jawaban, dalam bahasa Inggris.
 Membuat gambar dalam hitungan detik dari penjelasan singkat dalam bahasa Inggris.
 Unduh model ini dulu.
 Dihentikan. Tidak ada gambar yang dibuat.
-Hanya bahasa Inggris dan Hindi yang bisa dibacakan.
+Hanya bahasa Inggris yang bisa dibacakan.
 Bagikan
 Token
 Ini bukan kunci Pons. Kunci Pons diawali dengan pons_. Jangan pernah menempelkan kunci dompet.
@@ -983,3 +983,4 @@ Hentikan semuanya
 Hentikan semuanya? Langrad di komputer juga ditutup. Pekerjaan hanya dapat diizinkan lagi di sana.
 Koneksi ke komputer Anda berakhir. Pekerjaan yang sudah dimulai berlanjut di sana; lihat di “Status”.
 Sangat kecil dan sering salah.
+Bahasa ini tidak didukung.

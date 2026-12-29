@@ -440,7 +440,7 @@ mod tests {
     #[test]
     fn text_is_split_like_clip() {
         assert_eq!(
-            words("it's 25 cats, ok?!  नमस्"),
+            words("it's 25 cats, ok?!  கமல்"),
             [
                 "it",
                 "'s",
@@ -450,8 +450,8 @@ mod tests {
                 ",",
                 "ok",
                 "?!",
-                "नमस",
-                "\u{94d}"
+                "கமல",
+                "\u{bcd}"
             ]
         );
         assert_eq!((sign(b'a'), sign(b' '), sign(0)), ('a', 'Ġ', 'Ā'));

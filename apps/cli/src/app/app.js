@@ -35,7 +35,8 @@ const known = [
   [/^the project is larger than 500 MB/, () => t("The project is larger than 500 MB.")],
   [/^Rust is needed for this/, () => t("Rust is needed for this. Install it from {url}", { url: "https://rustup.rs" })],
   [/^model (?<name>\S+) is not installed/, (v) => t("The model {name} is not installed.", v)],
-  [/^only English and Hindi can/, () => t("Only English and Hindi can be read aloud.")],
+  [/^only English can/, () => t("Only English can be read aloud.")],
+  [/^this language is not supported/, () => t("This language is not supported.")],
   [/^choose a worker or a model/, () => t("Choose a worker or a model first.")],
   [/^Your worker is still busy/, () => t("Your worker is still busy with something else.")],
   [/^This page is from an earlier start/, () => t("This page is from an earlier start. Open the address shown in the terminal.")],
@@ -647,7 +648,7 @@ async function aloud(text, b, bar) {
   b.textContent = t("Stop");
   bar.parentNode.querySelector(".aloud")?.remove();
   const words = text.replace(/^```[^]*?^```/gm, "").replace(/[*`#]+/g, "");
-  const pieces = words.match(/[^.!?।\n]+[.!?।\n]*\s*/g)?.filter((p) => /[\p{L}\p{N}]/u.test(p)) || [];
+  const pieces = words.match(/[^.!?\n]+[.!?\n]*\s*/g)?.filter((p) => /[\p{L}\p{N}]/u.test(p)) || [];
   const fetchPiece = async (p) => (p ? (await call("say", { text: p })).arrayBuffer() : null);
   try {
     let next = fetchPiece(pieces[0]);
@@ -933,7 +934,7 @@ const purpose = (name) => ({
   "smollm2-360m": () => t("Small: for short and simple questions, best in English."),
   "smollm2-135m": () => t("The smallest and fastest. Often wrong, so only for a first try. Best in English."),
   "whisper-small": () => t("Turns speech into text."),
-  "kokoro-82m": () => t("Reads answers aloud, in English and Hindi."),
+  "kokoro-82m": () => t("Reads answers aloud, in English."),
   "sdxs-512": () => t("Makes pictures in seconds from a short description in English."),
   "llama-3.2-1b-roleplay": () => t("18+ roleplay and flirting, best in English and Spanish. Mixed by Novaciano. Built with Llama."),
   "llama-3.2-1b-dominatrix": () => t("18+ chat with a stricter tone, best in English and Spanish. Mixed by Novaciano. Built with Llama."),

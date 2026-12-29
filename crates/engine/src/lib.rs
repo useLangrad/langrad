@@ -18,6 +18,7 @@ pub mod grow;
 pub mod model;
 pub mod quant;
 pub mod sample;
+pub mod script;
 pub mod store;
 pub mod tail;
 pub mod tensors;

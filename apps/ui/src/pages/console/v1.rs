@@ -488,7 +488,7 @@ mod tests {
 
     #[test]
     fn a_stream_survives_any_cut() {
-        let whole = "event: x\r\ndata: {\"model\":\"test/a@v1\",\"choices\":[{\"delta\":{\"content\":\"বাং\"}}]}\r\n\r\n: note\ndata:{\"choices\":[{\"delta\":{\"content\":\"লা\"}}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":4,\"completion_tokens\":2}}\n\ndata: [DONE]\n\n".as_bytes();
+        let whole = "event: x\r\ndata: {\"model\":\"test/a@v1\",\"choices\":[{\"delta\":{\"content\":\"தமி\"}}]}\r\n\r\n: note\ndata:{\"choices\":[{\"delta\":{\"content\":\"ழ்\"}}]}\n\ndata: {\"choices\":[],\"usage\":{\"prompt_tokens\":4,\"completion_tokens\":2}}\n\ndata: [DONE]\n\n".as_bytes();
         for at in 0..=whole.len() {
             let (mut events, mut answer) = (Events::default(), Answer::default());
             for piece in [&whole[..at], &whole[at..]] {
@@ -496,7 +496,7 @@ mod tests {
                     answer.take(&e).unwrap();
                 }
             }
-            assert_eq!((answer.text.as_str(), answer.whole), ("বাংলা", true));
+            assert_eq!((answer.text.as_str(), answer.whole), ("தமிழ்", true));
             assert_eq!(answer.model, "test/a@v1");
             assert_eq!(
                 answer.usage,

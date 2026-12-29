@@ -95,7 +95,7 @@ fn all_words(words: &str) -> String {
 
 /// Fill the index. Returns whether something was left out for its size.
 fn index(db: &Connection, sources: &Sources, member: &str, q: &Query) -> Result<bool> {
-    // Marks belong to words in Bengali, Hindi and other languages.
+    // Marks belong to words in many languages.
     db.execute_batch(
         "CREATE VIRTUAL TABLE temp.found USING fts5(
              title, body, project UNINDEXED, item UNINDEXED, kind UNINDEXED, added UNINDEXED,

@@ -226,11 +226,11 @@ Kò tíì sí àwòrán.
 Àwòrán náà ti ṣetán.
 Yí àwòrán yìí padà
 Ó ń sọ ọ̀rọ̀ ẹnu di àkọsílẹ̀.
-Ó ń ka ìdáhùn sókè, ní Gẹ̀ẹ́sì àti Hindi.
+Ó ń ka ìdáhùn sókè, ní Gẹ̀ẹ́sì.
 Ó ń ṣe àwòrán láàárín ìṣẹ́jú-àáyá láti inú àpèjúwe kúkúrú ní Gẹ̀ẹ́sì.
 Kọ́kọ́ gba àwòṣe yìí sílẹ̀.
 Ó ti dúró. A kò ṣe àwòrán kankan.
-Gẹ̀ẹ́sì àti Hindi nìkan ni a lè kà sókè.
+Gẹ̀ẹ́sì nìkan ni a lè kà sókè.
 Pín
 Àwọn tókìnì
 Èyí kì í ṣe kọ́kọ́rọ́ Pons. Ó máa ń bẹ̀rẹ̀ pẹ̀lú pons_. Má ṣe lẹ kọ́kọ́rọ́ àpamọ́wọ́ mọ́ ibí láé.
@@ -983,3 +983,4 @@ Dá gbogbo rẹ̀ dúró
 Ṣé kí a dá gbogbo rẹ̀ dúró? Langrad tó wà lórí kọ̀ǹpútà náà yóò pa pẹ̀lú. Ibẹ̀ nìkan ni a ti lè tún gba iṣẹ́ láàyè.
 Ìsopọ̀ mọ́ kọ̀ǹpútà rẹ ti parí. Iṣẹ́ tí a ti bẹ̀rẹ̀ ń lọ lọ́wọ́ níbẹ̀; wo abẹ́ “Ipò”.
 Ó kéré gan-an, ó sì máa ń ṣàṣìṣe lọ́pọ̀ ìgbà.
+A kò ṣe àtìlẹ́yìn fún èdè yìí.

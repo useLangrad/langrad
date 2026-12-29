@@ -226,11 +226,11 @@ Nog geen afbeeldingen.
 De afbeelding is klaar.
 Deze afbeelding veranderen
 Zet spraak om in tekst.
-Leest antwoorden voor, in het Engels en Hindi.
+Leest antwoorden voor, in het Engels.
 Maakt in seconden afbeeldingen van een korte beschrijving in het Engels.
 Download eerst dit model.
 Gestopt. Er is geen afbeelding gemaakt.
-Alleen Engels en Hindi kunnen worden voorgelezen.
+Alleen Engels kan worden voorgelezen.
 Delen
 Tokens
 Dit is geen sleutel van Pons. Die begint met pons_. Plak nooit de sleutel van een wallet.
@@ -983,3 +983,4 @@ Alles stoppen
 Alles stoppen? Langrad op de computer sluit ook. Werk kan alleen daar weer worden toegestaan.
 De verbinding met je computer is verbroken. Gestart werk gaat daar door; kijk onder ‘Status’.
 Heel klein en vaak fout.
+Deze taal wordt niet ondersteund.

@@ -1,16 +1,10 @@
 //! Writes text down in the signs of the phonetic alphabet the speaking model
 //! was trained on. English comes from an open dictionary with rules for the
-//! rest; Hindi is written as it is spoken, so rules are enough.
+//! rest.
 
 use anyhow::{Context, Result};
 use serde::Deserialize;
 use std::{collections::HashMap, path::Path};
-
-#[derive(Clone, Copy, PartialEq)]
-pub enum Tongue {
-    English,
-    Hindi,
-}
 
 #[derive(Deserialize)]
 #[serde(untagged)]
@@ -29,7 +23,6 @@ pub struct Speller {
 enum Token<'a> {
     Word(&'a str),
     Number(&'a str),
-    Hindi(&'a str),
     Space,
     Sign(char),
 }
@@ -38,14 +31,6 @@ const VOWELS: &str = "AIOQWYaiuæɑɒɔəɛɜɪʊʌᵻᵊ";
 const PAUSES: &str = ";:,.!?—…";
 /// After these a `t` between vowels is spoken as a quick d.
 const TAPS: &str = "AIOWYiuæɑəɛɪɹʊʌ";
-
-fn devanagari(c: char) -> bool {
-    matches!(c, '\u{900}'..='\u{963}' | '\u{970}'..='\u{97f}' | '\u{200c}' | '\u{200d}')
-}
-
-fn digit(c: char) -> bool {
-    c.is_ascii_digit() || matches!(c, '\u{966}'..='\u{96f}')
-}
 
 fn tokens(text: &str) -> Vec<Token<'_>> {
     let mut out: Vec<Token> = Vec::new();
@@ -57,25 +42,21 @@ fn tokens(text: &str) -> Vec<Token<'_>> {
                 .map_or(rest.len(), |(i, _)| i)
         };
         let after = |d: Option<char>, f: fn(char) -> bool| d.is_some_and(f);
-        let len = if devanagari(c) {
-            let n = end(&|c, _| devanagari(c));
-            out.push(Token::Hindi(&rest[..n]));
-            n
-        } else if c.is_alphabetic() {
+        let len = if c.is_alphabetic() {
             let n = end(&|c, next| {
-                c.is_alphabetic() && !devanagari(c)
-                    || matches!(c, '\'' | '’') && after(next, char::is_alphabetic)
+                c.is_alphabetic() || matches!(c, '\'' | '’') && after(next, char::is_alphabetic)
             });
             out.push(Token::Word(&rest[..n]));
             n
-        } else if digit(c) {
-            let n = end(&|c, next| digit(c) || matches!(c, '.' | ',') && after(next, digit));
+        } else if c.is_ascii_digit() {
+            let n = end(&|c, next| {
+                c.is_ascii_digit() || matches!(c, '.' | ',') && after(next, |c| c.is_ascii_digit())
+            });
             out.push(Token::Number(&rest[..n]));
             n
         } else {
             out.push(match c {
                 c if c.is_whitespace() => Token::Space,
-                '।' | '॥' => Token::Sign('.'),
                 '–' => Token::Sign('—'),
                 c => Token::Sign(c),
             });
@@ -98,7 +79,7 @@ impl Speller {
         Ok(Self { words })
     }
 
-    pub fn spell(&self, text: &str, tongue: Tongue) -> String {
+    pub fn spell(&self, text: &str) -> String {
         let all = tokens(text);
         // Backwards, because "the" and "to" depend on the sound after them.
         let mut parts: Vec<String> = Vec::new();
@@ -107,37 +88,22 @@ impl Speller {
             let before = i.checked_sub(1).map(|i| all[i]);
             let after = all.get(i + 1).copied();
             let part = match *t {
-                Token::Hindi(w) => hindi(w),
                 Token::Word(w) => self.english(w, &all, i, next),
-                Token::Number(n) => {
-                    let plain: String = n
-                        .chars()
-                        .map(|c| match c {
-                            '\u{966}'..='\u{96f}' => {
-                                char::from(b'0' + (u32::from(c) - 0x966) as u8)
-                            }
-                            c => c,
-                        })
-                        .collect();
-                    self.number(&plain, before, after, tongue)
-                }
+                Token::Number(n) => self.number(n, before, after),
                 Token::Space => " ".to_string(),
                 Token::Sign(c) => {
-                    let name = match (c, tongue) {
-                        ('%', Tongue::English) => " percent ",
-                        ('&', Tongue::English) => " and ",
-                        ('+', Tongue::English) => " plus ",
-                        ('@', Tongue::English) => " at ",
-                        ('=', Tongue::English) => " equals ",
-                        ('%', Tongue::Hindi) => " प्रतिशत ",
-                        ('&' | '+', Tongue::Hindi) => " और ",
-                        ('=', Tongue::Hindi) => " बराबर ",
+                    let name = match c {
+                        '%' => " percent ",
+                        '&' => " and ",
+                        '+' => " plus ",
+                        '@' => " at ",
+                        '=' => " equals ",
                         _ => "",
                     };
                     let title = matches!(before, Some(Token::Word(w))
                         if c == '.' && ["Mr", "Mrs", "Ms", "Dr", "St", "vs", "Prof"].contains(&w));
                     if !name.is_empty() {
-                        self.spell(name, tongue)
+                        self.spell(name)
                     } else if title || (c == ':' && matches!(after, Some(Token::Number(_)))) {
                         " ".to_string()
                     } else if PAUSES.contains(c) || "\"“”()".contains(c) {
@@ -398,13 +364,7 @@ impl Speller {
         })
     }
 
-    fn number(
-        &self,
-        n: &str,
-        before: Option<Token>,
-        after: Option<Token>,
-        tongue: Tongue,
-    ) -> String {
+    fn number(&self, n: &str, before: Option<Token>, after: Option<Token>) -> String {
         // "1,234" and "1.5", but "1.2.3" is read part by part.
         let commas: Vec<&str> = n.split(',').collect();
         let grouped = commas[1..]
@@ -412,27 +372,20 @@ impl Speller {
             .all(|g| g.len() >= 2 && g[..2].parse::<u8>().is_ok());
         let joined = n.replace(',', if grouped { "" } else { "." });
         let parts: Vec<&str> = joined.split('.').collect();
-        let digits = |s: &str| -> Vec<String> {
-            s.bytes()
-                .map(|b| count(u64::from(b - b'0'), tongue))
-                .collect()
-        };
+        let digits =
+            |s: &str| -> Vec<String> { s.bytes().map(|b| count(u64::from(b - b'0'))).collect() };
         let whole = |s: &str| match s.parse::<u64>() {
             Ok(v) if s.len() <= 15 && (s.len() == 1 || !s.starts_with('0')) => {
-                vec![count(v, tongue)]
+                vec![count(v)]
             }
             _ => digits(s),
         };
-        let point = if tongue == Tongue::Hindi {
-            "दशमलव"
-        } else {
-            "point"
-        };
+        let point = "point";
         let mut words = match parts.as_slice() {
             [one] => {
                 let year = one.len() == 4 && !n.contains(',') && one.starts_with(['1', '2']);
                 match one.parse::<u64>() {
-                    Ok(v) if year && tongue == Tongue::English => vec![self::year(v)],
+                    Ok(v) if year => vec![self::year(v)],
                     _ => whole(one),
                 }
             }
@@ -449,21 +402,17 @@ impl Speller {
         if let Some(Token::Word(end)) = after {
             let small = joined.parse::<u64>().ok();
             if let (Some(v), "st" | "nd" | "rd" | "th") = (small, end) {
-                words = vec![ordinal(&count(v, tongue))];
+                words = vec![ordinal(&count(v))];
             }
         }
         if let Some(Token::Sign(s)) = before {
             let one = joined == "1";
-            let name = match (s, tongue) {
-                ('$', Tongue::English) => ["dollar", "dollars"],
-                ('£', Tongue::English) => ["pound", "pounds"],
-                ('€', Tongue::English) => ["euro", "euros"],
-                ('₹', Tongue::English) => ["rupee", "rupees"],
-                ('$', Tongue::Hindi) => ["डॉलर", "डॉलर"],
-                ('₹', Tongue::Hindi) => ["रुपया", "रुपये"],
-                ('€', Tongue::Hindi) => ["यूरो", "यूरो"],
-                ('£', Tongue::Hindi) => ["पाउंड", "पाउंड"],
-                ('-' | '−', Tongue::English) => {
+            let name = match s {
+                '$' => ["dollar", "dollars"],
+                '£' => ["pound", "pounds"],
+                '€' => ["euro", "euros"],
+                '₹' => ["rupee", "rupees"],
+                '-' | '−' => {
                     words.insert(0, "minus".into());
                     [""; 2]
                 }
@@ -474,10 +423,7 @@ impl Speller {
         let text = words.join(" ");
         let mut out = String::from(" ");
         for w in text.split_whitespace() {
-            out += &match tongue {
-                Tongue::Hindi => hindi(w),
-                Tongue::English => finish(&self.plain(w, &[])),
-            };
+            out += &finish(&self.plain(w, &[]));
             out.push(' ');
         }
         out
@@ -657,57 +603,37 @@ const ONES: [&str; 20] = [
 const TENS: [&str; 10] = [
     "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety",
 ];
-const HINDI: &str = "शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह \
-उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस \
-सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन \
-तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर \
-बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी \
-अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे";
-
-fn count(n: u64, tongue: Tongue) -> String {
-    let big: &[(u64, &str)] = match tongue {
-        Tongue::Hindi if n < 100 => {
-            return HINDI
-                .split_whitespace()
-                .nth(n as usize)
-                .unwrap_or("")
-                .into();
-        }
-        Tongue::Hindi => &[
-            (10_000_000, "करोड़"),
-            (100_000, "लाख"),
-            (1000, "हज़ार"),
-            (100, "सौ"),
-        ],
-        Tongue::English if n < 20 => return ONES[n as usize].into(),
-        Tongue::English if n < 100 => {
-            let (a, b) = (TENS[n as usize / 10], n % 10);
-            return if b == 0 {
-                a.into()
-            } else {
-                format!("{a} {}", ONES[b as usize])
-            };
-        }
-        Tongue::English => &[
-            (1_000_000_000_000, "trillion"),
-            (1_000_000_000, "billion"),
-            (1_000_000, "million"),
-            (1000, "thousand"),
-            (100, "hundred"),
-        ],
-    };
+fn count(n: u64) -> String {
+    if n < 20 {
+        return ONES[n as usize].into();
+    }
+    if n < 100 {
+        let (a, b) = (TENS[n as usize / 10], n % 10);
+        return if b == 0 {
+            a.into()
+        } else {
+            format!("{a} {}", ONES[b as usize])
+        };
+    }
+    let big = [
+        (1_000_000_000_000, "trillion"),
+        (1_000_000_000, "billion"),
+        (1_000_000, "million"),
+        (1000, "thousand"),
+        (100, "hundred"),
+    ];
     let (size, name) = big.iter().find(|(s, _)| n >= *s).unwrap_or(&(100, ""));
-    let head = format!("{} {name}", count(n / size, tongue));
+    let head = format!("{} {name}", count(n / size));
     if n.is_multiple_of(*size) {
         head
     } else {
-        format!("{head} {}", count(n % size, tongue))
+        format!("{head} {}", count(n % size))
     }
 }
 
 fn year(n: u64) -> String {
     let (a, b) = (n / 100, n % 100);
-    let e = |n| count(n, Tongue::English);
+    let e = count;
     match (a % 10, b) {
         (0, 0..=9) => e(n),
         (_, 0) => format!("{} hundred", e(a)),
@@ -733,304 +659,13 @@ fn ordinal(words: &str) -> String {
     format!("{head} {last}")
 }
 
-/// One spoken unit of Hindi: consonants, then a vowel.
-#[derive(Default, Debug)]
-struct Unit {
-    before: Vec<&'static str>,
-    vowel: &'static str,
-    nasal: bool,
-    /// Written with a moon and a dot
-    moon: bool,
-    /// The vowel is the one that is not written.
-    silent: bool,
-    after: &'static str,
-}
-
-fn consonant(c: char, dotted: bool) -> Option<&'static str> {
-    Some(match (c, dotted) {
-        ('क', true) | ('\u{958}', _) => "q",
-        ('ख', true) | ('\u{959}', _) => "x",
-        ('ग', true) | ('\u{95a}', _) => "ɣ",
-        ('ज', true) | ('\u{95b}', _) => "z",
-        ('ड', true) | ('\u{95c}', _) => "r.",
-        ('ढ', true) | ('\u{95d}', _) => "r.h",
-        ('फ', true) | ('\u{95e}', _) => "f",
-        ('क', _) => "k",
-        ('ख', _) => "kʰ",
-        ('ग', _) => "ɡ",
-        ('घ', _) => "ɡʰ",
-        ('ङ', _) => "ŋ",
-        ('च', _) => "c",
-        ('छ', _) => "cʰ",
-        ('ज', _) => "ɟ",
-        ('झ', _) => "ɟʰ",
-        ('ञ', _) => "ɲ",
-        ('ट', _) => "ʈ",
-        ('ठ', _) => "ʈʰ",
-        ('ड', _) => "ɖ",
-        ('ढ', _) => "ɖʰ",
-        ('ण', _) => "ɳ",
-        ('त', _) => "t",
-        ('थ', _) => "tʰ",
-        ('द', _) => "d",
-        ('ध', _) => "dʰ",
-        ('न' | 'ऩ', _) => "n",
-        ('प', _) => "p",
-        ('फ', _) => "pʰ",
-        ('ब', _) => "b",
-        ('भ', _) => "bʰ",
-        ('म', _) => "m",
-        ('य' | '\u{95f}', _) => "j",
-        ('र' | 'ऱ', _) => "ɾ",
-        ('ल' | 'ळ' | 'ऴ', _) => "l",
-        ('व', _) => "ʋ",
-        ('श', _) => "ʃ",
-        ('ष', _) => "ʂ",
-        ('स', _) => "s",
-        ('ह', _) => "h",
-        _ => return None,
-    })
-}
-
-fn vowel(c: char) -> Option<&'static str> {
-    Some(match c {
-        'अ' => "ə",
-        'आ' | 'ा' => "aː",
-        'इ' | 'ि' => "ɪ",
-        'ई' | 'ी' => "iː",
-        'उ' | 'ु' => "ʊ",
-        'ऊ' | 'ू' => "uː",
-        'ऋ' | 'ृ' => "ɾɪ",
-        'ए' | 'े' | 'ऎ' | 'ॆ' => "eː",
-        'ऐ' | 'ै' | 'ऍ' | 'ॅ' => "ɛː",
-        'ओ' | 'ो' | 'ऒ' | 'ॊ' => "oː",
-        'औ' | 'ौ' => "ɔː",
-        'ऑ' | 'ॉ' => "ɔ",
-        _ => return None,
-    })
-}
-
-/// How a Hindi word is spoken.
-fn hindi(word: &str) -> String {
-    let c: Vec<char> = word
-        .chars()
-        .filter(|c| !matches!(c, '\u{200c}' | '\u{200d}'))
-        .collect();
-    let mut units: Vec<Unit> = Vec::new();
-    let mut open: Vec<&'static str> = Vec::new();
-    let mut i = 0;
-    while i < c.len() {
-        let dotted = c.get(i + 1) == Some(&'\u{93c}');
-        if let Some(s) = consonant(c[i], dotted) {
-            i += 1 + usize::from(dotted);
-            // ज्ञ is spoken like gy.
-            if s == "ɲ" && open.last() == Some(&"ɟ") {
-                open.pop();
-                open.extend(["ɡ", "j"]);
-            } else {
-                open.push(s);
-            }
-            if c.get(i) == Some(&'्') {
-                i += 1;
-                continue;
-            }
-            let written = c
-                .get(i)
-                .filter(|c| !matches!(c, 'अ'..='औ'))
-                .and_then(|c| vowel(*c));
-            i += usize::from(written.is_some());
-            units.push(Unit {
-                before: std::mem::take(&mut open),
-                vowel: written.unwrap_or("ə"),
-                silent: written.is_none(),
-                ..Unit::default()
-            });
-            continue;
-        }
-        if let Some(v) = vowel(c[i]) {
-            units.push(Unit {
-                before: std::mem::take(&mut open),
-                vowel: v,
-                ..Unit::default()
-            });
-        } else if let Some(u) = units.last_mut() {
-            match c[i] {
-                'ं' | 'ँ' => (u.nasal, u.silent, u.moon) = (true, false, c[i] == 'ँ'),
-                'ः' => (u.after, u.silent) = ("h", false),
-                _ => {}
-            }
-        }
-        i += 1;
-    }
-    if units.is_empty() {
-        return open.concat();
-    }
-    // The unwritten vowel is dropped at the end of a word, except where the
-    // consonants before it could not be spoken without it.
-    let n = units.len();
-    if n > 1 && units[n - 1].silent {
-        let b = &units[n - 1].before;
-        let hard = b.len() > 1
-            && matches!(b[b.len() - 1], "j" | "ɾ" | "n" | "m" | "ʋ" | "l")
-            && !matches!(b[b.len() - 2], "ɾ" | "n" | "m" | "l")
-            && b[b.len() - 1] != b[b.len() - 2];
-        if !hard {
-            units[n - 1].vowel = "";
-        }
-    }
-    // And between single consonants with vowels on both sides.
-    for i in (1..n.saturating_sub(1)).rev() {
-        let single = |u: &Unit| u.before.len() == 1;
-        if units[i].silent
-            && single(&units[i])
-            && units[i].before[0] != "h"
-            && single(&units[i + 1])
-            && !units[i + 1].vowel.is_empty()
-            && !units[i - 1].vowel.is_empty()
-        {
-            units[i].vowel = "";
-        }
-    }
-    let spoken: Vec<usize> = (0..n).filter(|i| !units[*i].vowel.is_empty()).collect();
-    // Consonants that close the syllable of each vowel
-    let coda = |s: usize| -> usize {
-        let from = spoken[s] + 1;
-        let to = spoken.get(s + 1).copied();
-        let silent: usize = (from..to.unwrap_or(n)).map(|i| units[i].before.len()).sum();
-        silent + to.map_or(0, |t| units[t].before.len().saturating_sub(1))
-    };
-    let long = |s: usize| {
-        let u = &units[spoken[s]];
-        u.vowel.ends_with('ː') || (u.nasal && u.vowel != "ə")
-    };
-    let weight = |s: usize| {
-        let own = usize::from(units[spoken[s]].nasal && units[spoken[s]].vowel == "ə");
-        1 + usize::from(long(s)) + (coda(s) + own).min(2)
-    };
-    let count = spoken.len();
-    let stress = if count > 1 && weight(count - 1) > 2 {
-        count - 1
-    } else {
-        (0..count - 1).rev().find(|s| weight(*s) > 1).unwrap_or(0)
-    };
-    let mark = match word {
-        "है" | "हैं" | "का" | "के" | "की" | "को" | "था" | "थे" | "थी" | "ये" | "वे" | "मैं" | "और" | "से"
-        | "भी" | "तो" | "ही" | "में" | "क्या" => "",
-        "यह" | "वह" | "आप" | "मेरा" | "मेरी" | "मेरे" | "हम" | "तुम" | "मुझे" | "उसका" | "उसकी"
-        | "उसके" | "रहा" | "रहे" | "रही" => "ˌ",
-        _ => "ˈ",
-    };
-    let mut out = String::new();
-    let mut syllable = 0;
-    for (i, u) in units.iter().enumerate() {
-        let next = units.get(i + 1);
-        for (j, b) in u.before.iter().enumerate() {
-            let closes = j + 1 < u.before.len();
-            let double = j > 0 && u.before[j - 1] == *b;
-            if double && !matches!(*b, "l" | "n" | "m" | "b" | "s") {
-                out.push('ː');
-            } else if closes && *b == "ɾ" {
-                out.push('r'); // Rolled before another consonant
-            } else if *b == "ʂ" && j > 0 && u.before[j - 1] == "k" {
-                out.push('ʃ');
-            } else if closes
-                && matches!(
-                    (*b, u.before[j + 1]),
-                    ("c", "cʰ") | ("ʈ", "ʈʰ") | ("t", "tʰ")
-                )
-            {
-                out += u.before[j + 1];
-            } else {
-                out += b;
-            }
-        }
-        if u.vowel.is_empty() {
-            continue;
-        }
-        let stressed = syllable == stress && !mark.is_empty();
-        // The mark stands before the vowel, as in the training data.
-        let (head, vowel) = match u.vowel.strip_prefix('ɾ') {
-            Some(v) => ("ɾ", v),
-            None => ("", u.vowel),
-        };
-        out += head;
-        if stressed {
-            out += mark;
-        }
-        syllable += 1;
-        let end = next.is_none() && u.after.is_empty();
-        let vowel = match vowel {
-            "ə" if stressed && mark == "ˈ" => "ʌ",
-            "ə" if next.is_some_and(|n| n.before == ["j"] && n.vowel.is_empty()) => "ɛ",
-            "iː" | "ɪ" if u.nasal => "i",
-            "uː" | "ʊ" if u.nasal => "u",
-            "iː" if end => "i",
-            "uː" if end => "u",
-            "aː" if u.nasal => "a",
-            "ɛː" if u.nasal => "ɛ",
-            "oː" if u.nasal => "o",
-            v => v,
-        };
-        let following = next.and_then(|n| n.before.first()).copied();
-        match (u.nasal, u.vowel, following) {
-            (false, ..) => out += vowel,
-            (true, "ə", Some(f)) => {
-                out += vowel;
-                out += match f.trim_end_matches('ʰ') {
-                    "k" | "ɡ" | "q" | "x" | "ɣ" => "ŋ",
-                    "c" | "ɟ" => "ɲ",
-                    "ʈ" | "ɖ" | "r." => "ɳ",
-                    "p" | "b" | "m" | "f" | "ʋ" => "m",
-                    _ => "n",
-                };
-            }
-            _ => {
-                let (v, length) = vowel.strip_suffix('ː').map_or((vowel, ""), |v| (v, "ː"));
-                out += v;
-                out.push('\u{303}');
-                out += length;
-                // The moon and dot is followed by a light n: "chaand".
-                if u.moon && following.is_some() && length.is_empty() {
-                    out.push('n');
-                }
-            }
-        }
-        out += u.after;
-    }
-    out + &open.concat()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn hindi_words() {
-        for (word, spoken) in [
-            ("नमस्ते", "nəmˈʌsteː"),
-            ("भारत", "bʰˈaːɾət"),
-            ("लड़की", "lˈʌr.ki"),
-            ("समझ", "sˈʌməɟʰ"),
-            ("कमला", "kˈʌmlaː"),
-            ("किताब", "kɪtˈaːb"),
-            ("धर्म", "dʰˈʌrm"),
-            ("मित्र", "mˈɪtɾə"),
-            ("ज्ञान", "ɡjˈaːn"),
-            ("हिंदी", "hˈi\u{303}di"),
-            ("चाँद", "cˈa\u{303}nd"),
-            ("परीक्षा", "pəɾˈiːkʃaː"),
-            ("गंगा", "ɡˈʌŋɡaː"),
-            ("हैं", "hɛ\u{303}"),
-            ("पहला", "pˈʌhəlaː"),
-            ("राजनीति", "ɾaːɟnˈiːtɪ"),
-        ] {
-            assert_eq!(hindi(word), spoken, "{word}");
-        }
-    }
-
-    #[test]
     fn numbers_in_words() {
-        let e = |n| count(n, Tongue::English);
+        let e = count;
         assert_eq!(
             e(1_234_567),
             "one million two hundred thirty four thousand five hundred sixty seven"
@@ -1041,15 +676,13 @@ mod tests {
         assert_eq!(year(1905), "nineteen oh five");
         assert_eq!(ordinal(&e(21)), "twenty first");
         assert_eq!(ordinal(&e(30)), " thirtieth");
-        assert_eq!(HINDI.split_whitespace().count(), 100);
-        assert_eq!(count(125_000, Tongue::Hindi), "एक लाख पच्चीस हज़ार");
     }
 
     #[test]
     fn text_is_cut_into_tokens() {
         use Token::*;
         assert_eq!(
-            tokens("It’s 1,000.5, ok।"),
+            tokens("It’s 1,000.5, ok."),
             [
                 Word("It’s"),
                 Space,
@@ -1060,7 +693,6 @@ mod tests {
                 Sign('.')
             ]
         );
-        assert_eq!(tokens("भारत 5"), [Hindi("भारत"), Space, Number("5")]);
     }
 
     #[test]

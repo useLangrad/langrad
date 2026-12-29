@@ -164,7 +164,7 @@ pub struct Part {
 
 #[derive(Serialize, Clone, Debug)]
 pub struct Heard {
-    /// Two or three letters, such as `en` or `hi`
+    /// Two or three letters, such as `en` or `de`
     pub language: String,
     pub parts: Vec<Part>,
 }
@@ -193,6 +193,14 @@ fn letters() -> HashMap<char, u8> {
             }
         })
         .collect()
+}
+
+/// Languages this product does not offer, by their letters.
+const BARRED: [&str; 2] = ["hi", "bn"];
+
+/// Whether speech in this language is written down.
+pub fn offered(language: &str) -> bool {
+    !BARRED.contains(&language)
 }
 
 impl Listener {
@@ -272,6 +280,7 @@ impl Listener {
             .lang_to_id
             .keys()
             .map(|l| l.trim_matches(['<', '|', '>']))
+            .filter(|l| offered(l))
             .collect();
         all.sort_unstable();
         all
@@ -424,6 +433,11 @@ impl Listener {
         english: bool,
         mut seen: impl FnMut(&Part) -> Result<()>,
     ) -> Result<Heard> {
+        let check = |l: &str| {
+            ensure!(offered(l), "this language is not supported");
+            Ok(())
+        };
+        check(language.unwrap_or_default())?;
         let sound = sound.at_rate(RATE);
         let mut out = Heard {
             language: language.unwrap_or_default().to_string(),
@@ -437,7 +451,9 @@ impl Listener {
             if piece.len() > 1600 && piece.iter().any(|v| v.abs() > 0.001) {
                 let mut memory = self.remember(&self.encode(piece));
                 if out.language.is_empty() {
-                    out.language = self.language(&mut memory);
+                    let found = self.language(&mut memory);
+                    check(&found)?;
+                    out.language = found;
                 }
                 let text = self.write(&mut memory, &out.language, english)?;
                 if !text.is_empty() {
@@ -494,6 +510,12 @@ mod tests {
         let at = cut(&s, 0);
         assert!((quiet..quiet + 3200).contains(&at));
         assert_eq!(cut(&s, WINDOW + 5), WINDOW * 2);
+    }
+
+    #[test]
+    fn two_languages_are_not_offered() {
+        assert!(!offered("hi") && !offered("bn"));
+        assert!(offered("en") && offered("de") && offered(""));
     }
 
     #[test]

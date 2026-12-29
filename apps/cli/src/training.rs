@@ -108,7 +108,9 @@ fn newest(all: Vec<((String, String), i64)>) -> Vec<((String, String), i64)> {
 
 impl Lessons {
     pub fn from_corrections(home: &Path) -> Result<Self> {
-        let all = Corrections::open(home)?.for_training()?;
+        let mut all = Corrections::open(home)?.for_training()?;
+        // One that the engine refuses must not stop the others.
+        all.retain(|c| engine::script::offered(&c.prompt) && engine::script::offered(&c.right));
         ensure!(
             !all.is_empty(),
             "nothing to learn from: approve a correction with --allow-training first"

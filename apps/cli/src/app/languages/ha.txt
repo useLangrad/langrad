@@ -226,11 +226,11 @@ Babu hotuna tukuna.
 Hoton ya shirya.
 Canza wannan hoto
 Yana mai da magana rubutu.
-Yana karanta amsoshi da murya, da Turanci da Hindi.
+Yana karanta amsoshi da murya, da Turanci.
 Yana yin hotuna cikin daƙiƙa daga taƙaitaccen bayani da Turanci.
 Fara da sauke wannan samfurin.
 An tsaya. Ba a yi hoto ba.
-Turanci da Hindi kaɗai ake iya karantawa da murya.
+Turanci kaɗai ake iya karantawa da murya.
 Raba
 Token-token
 Wannan ba maɓallin Pons ba ne. Yana farawa da pons_. Kada ka taɓa liƙa maɓallin jaka.
@@ -983,3 +983,4 @@ Dakatar da komai
 A dakatar da komai? Langrad a kwamfutar ma zai rufe. A can kawai za a iya sake ba da izinin aiki.
 Haɗin da kwamfutarka ya ƙare. Aikin da aka fara yana ci gaba a can; duba ƙarƙashin "Hali".
 Ƙarami ne sosai kuma yakan yi kuskure sau da yawa.
+Ba a tallafa wa wannan harshe ba.

@@ -226,11 +226,11 @@ Ancora nessuna immagine.
 L’immagine è pronta.
 Modifica questa immagine
 Trasforma la voce in testo.
-Legge le risposte ad alta voce, in inglese e hindi.
+Legge le risposte ad alta voce, in inglese.
 Crea immagini in pochi secondi da una breve descrizione in inglese.
 Scarica prima questo modello.
 Fermato. Nessuna immagine è stata creata.
-Si possono leggere ad alta voce solo l’inglese e l’hindi.
+Si può leggere ad alta voce solo l’inglese.
 Condividi
 Token
 Questa non è una chiave di Pons. Inizia con pons_. Non incollare mai la chiave di un portafoglio.
@@ -983,3 +983,4 @@ Ferma tutto
 Fermare tutto? Si chiude anche Langrad sul computer. Il lavoro può essere permesso di nuovo solo lì.
 La connessione al tuo computer è terminata. Il lavoro avviato continua lì; guarda in «Stato».
 Molto piccolo e sbaglia spesso.
+Questa lingua non è supportata.

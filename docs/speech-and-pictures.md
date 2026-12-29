@@ -20,11 +20,11 @@ In the window, **Dictate** writes what you say into the message field, where you
 langrad hear meeting.wav --times       # with the time of each part
 langrad hear interview.wav --english   # in English, whatever was spoken
 langrad say "Good morning"             # speaks
-langrad say "नमस्ते" --out hello.wav     # saves a file
+langrad say "Hello" --out hello.wav    # saves a file
 ```
 
 - The microphone is on only between **Dictate** and **Stop**, and for five minutes at most. The recording is not saved.
-- Speech is understood in about 100 languages. Reading aloud works in English and Hindi.
+- Speech is understood in many languages. Reading aloud works in English.
 - `hear` reads WAV everywhere; other kinds of sound files only on a Mac.
 
 ## Pictures

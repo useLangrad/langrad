@@ -226,11 +226,11 @@ Pas encore d’images.
 L’image est prête.
 Modifier cette image
 Transforme la parole en texte.
-Lit les réponses à voix haute, en anglais et en hindi.
+Lit les réponses à voix haute, en anglais.
 Crée des images en quelques secondes à partir d’une courte description en anglais.
 Téléchargez d’abord ce modèle.
 Arrêté. Aucune image n’a été créée.
-Seuls l’anglais et le hindi peuvent être lus à voix haute.
+Seul l’anglais peut être lu à voix haute.
 Partager
 Jetons
 Ce n’est pas une clé de Pons. Elle commence par pons_. Ne collez jamais la clé d’un portefeuille.
@@ -983,3 +983,4 @@ Tout arrêter
 Tout arrêter ? Langrad se ferme aussi sur l'ordinateur. Le travail ne peut être autorisé à nouveau que là-bas.
 La connexion à votre ordinateur est terminée. Le travail lancé y continue ; regardez sous « État ».
 Très petit et se trompe souvent.
+Cette langue n’est pas prise en charge.

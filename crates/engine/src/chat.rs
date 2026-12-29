@@ -4,7 +4,7 @@
 use crate::gpu::GpuModel;
 use crate::train::Example;
 use crate::{
-    Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter,
+    Config, KvCache, Model, Sampler, SamplerConfig, Tokenizer, adapter::Adapter, script,
     tensors::Checkpoint,
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -116,6 +116,7 @@ fn about_tokens(t: &Tokenizer, about: &str) -> Result<Vec<u32>> {
 }
 
 fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
+    script::check(question)?;
     let mut ids = t.encode_template(&t.marks.open("user"))?;
     ids.extend(t.encode(question)?);
     ids.extend(t.encode_template(&(t.marks.close().to_string() + &t.marks.open("assistant")))?);
@@ -169,6 +170,7 @@ pub fn example(t: &Tokenizer, question: &str, answer: &str) -> Result<Example> {
     let mut tokens = about_tokens(t, "")?;
     tokens.extend(question_tokens(t, question)?);
     let answer_from = tokens.len();
+    script::check(answer)?;
     tokens.extend(t.encode(answer)?);
     tokens.push(t.special_id(t.marks.end()).context("no end token")?);
     Ok(Example {
@@ -403,7 +405,18 @@ impl Chat {
             if let Some(last) = w.out.last() {
                 w.logits = self.backend.forward(&[*last]).await?;
             }
-            Some(w.sampler.pick(&w.logits))
+            let barred =
+                |id: usize| script::begins(&w.pending, self.tokenizer.token_bytes(id as u32));
+            let mut id = w.sampler.pick(&w.logits);
+            if barred(id as usize) {
+                for (i, l) in w.logits.iter_mut().enumerate() {
+                    if barred(i) {
+                        *l = f32::NEG_INFINITY;
+                    }
+                }
+                id = w.sampler.pick(&w.logits);
+            }
+            Some(id)
         } else {
             None
         };

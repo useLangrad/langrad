@@ -26,7 +26,7 @@ pub const DRAWS_WELL: &str = "flux2-klein-4b";
 pub struct HearArgs {
     /// Sound file. WAV works everywhere, other kinds only on a Mac.
     file: PathBuf,
-    /// Two letters such as `hi` or `en`; found out by itself if left out
+    /// Two letters such as `de` or `en`; found out by itself if left out
     #[arg(long)]
     language: Option<String>,
     /// Write it down in English, whatever language was spoken
@@ -42,7 +42,7 @@ pub struct HearArgs {
 #[derive(Args)]
 pub struct SayArgs {
     text: String,
-    /// Such as `af_heart` or `hf_alpha`; chosen by the language if left out
+    /// Such as `af_heart` or `am_puck`
     #[arg(long)]
     voice: Option<String>,
     /// From 0.5 to 2
@@ -150,18 +150,12 @@ pub fn hear(home: &Path, store: &Store, a: &HearArgs, json: bool) -> Result<()> 
     Ok(())
 }
 
-/// A voice for the letters the text is written in.
+/// The usual voice, for a text it can read.
 pub fn voice_for(text: &str) -> Result<&'static str> {
-    let hindi = text
-        .chars()
-        .filter(|c| matches!(c, '\u{900}'..='\u{97f}'))
-        .count();
+    engine::script::check(text)?;
     let latin = text.chars().filter(char::is_ascii_alphabetic).count();
     let other = text.chars().filter(|c| c.is_alphabetic()).count() - latin;
-    if hindi > latin / 2 && hindi > 0 {
-        return Ok("hf_alpha");
-    }
-    ensure!(other <= latin, "only English and Hindi can be read aloud");
+    ensure!(other <= latin, "only English can be read aloud");
     Ok("af_heart")
 }
 
@@ -202,10 +196,8 @@ fn save(file: &Path, content: &[u8]) -> Result<()> {
 }
 
 pub fn say(home: &Path, store: &Store, a: &SayArgs, json: bool) -> Result<()> {
-    let voice = match &a.voice {
-        Some(v) => v,
-        None => voice_for(&a.text)?,
-    };
+    let usual = voice_for(&a.text)?;
+    let voice = a.voice.as_deref().unwrap_or(usual);
     let speaker = Speaker::load(&installed(store, &a.model)?)?;
     let sound = speaker.say(&a.text, voice, a.speed)?;
     match &a.out {
@@ -230,6 +222,7 @@ pub fn new_seed() -> Result<u64> {
 }
 
 pub fn draw(store: &Store, a: &DrawArgs, json: bool) -> Result<()> {
+    engine::script::check(&a.text)?;
     // Known now, not after minutes of work
     ensure!(
         !a.out.exists(),

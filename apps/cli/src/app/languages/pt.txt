@@ -226,11 +226,11 @@ Ainda não há imagens.
 A imagem está pronta.
 Alterar esta imagem
 Transforma a fala em texto.
-Lê as respostas em voz alta, em inglês e hindi.
+Lê as respostas em voz alta, em inglês.
 Cria imagens em segundos a partir de uma breve descrição em inglês.
 Descarregue primeiro este modelo.
 Parado. Nenhuma imagem foi criada.
-Só inglês e hindi podem ser lidos em voz alta.
+Só inglês pode ser lido em voz alta.
 Partilhar
 Tokens
 Isto não é uma chave da Pons. Essa começa por pons_. Nunca cole a chave de uma carteira.
@@ -983,3 +983,4 @@ Parar tudo
 Parar tudo? O Langrad no computador também fecha. O trabalho só pode ser permitido de novo lá.
 A ligação ao seu computador terminou. O trabalho iniciado continua lá; veja em «Estado».
 Muito pequeno e erra muitas vezes.
+Este idioma não é suportado.

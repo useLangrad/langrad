@@ -840,7 +840,7 @@ fn search_takes_any_text_and_filters() {
     let (mut p, me) = h.open();
     let a = p.create(&me, "Alpha", "first things", 1).unwrap();
     let b = p.create(&me, "Beta", "", 1).unwrap();
-    p.add_file(&me, &a, "a.txt", "Über Größe und আমার বাংলা".as_bytes(), 5)
+    p.add_file(&me, &a, "a.txt", "Über Größe und எனது தமிழ்".as_bytes(), 5)
         .unwrap();
     p.add_task(&me, &a, "Größe messen", "", "", 6).unwrap();
     p.add_note(&me, &b, "", "Größe 42", 7).unwrap();
@@ -848,7 +848,7 @@ fn search_takes_any_text_and_filters() {
     assert_eq!(total(&find("größe")), 3);
     assert_eq!(total(&find("uber grosse")), 0);
     assert_eq!(total(&find("uber")), 1);
-    assert_eq!(total(&find("বাংলা")), 1);
+    assert_eq!(total(&find("தமிழ்")), 1);
     assert_eq!(total(&find("first")), 1);
     for odd in [
         "\"",

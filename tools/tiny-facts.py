@@ -15,9 +15,9 @@ import json, os, random, sys
 
 R = random.Random(29_122_026)
 
-# country: capital, continent, currency, main language(s)
+# country: capital, continent, currency, main language(s) or None
 COUNTRIES = {
-    "India": ("New Delhi", "Asia", "the Indian rupee", "Hindi and English"),
+    "India": ("New Delhi", "Asia", "the Indian rupee", None),
     "Japan": ("Tokyo", "Asia", "the yen", "Japanese"),
     "China": ("Beijing", "Asia", "the yuan (renminbi)", "Mandarin Chinese"),
     "France": ("Paris", "Europe", "the euro", "French"),
@@ -70,7 +70,7 @@ COUNTRIES = {
     "Singapore": ("Singapore", "Asia", "the Singapore dollar", "English, Malay, Mandarin and Tamil"),
     "the Philippines": ("Manila", "Asia", "the Philippine peso", "Filipino and English"),
     "Pakistan": ("Islamabad", "Asia", "the Pakistani rupee", "Urdu and English"),
-    "Bangladesh": ("Dhaka", "Asia", "the taka", "Bengali"),
+    "Bangladesh": ("Dhaka", "Asia", "the taka", None),
     "Nepal": ("Kathmandu", "Asia", "the Nepalese rupee", "Nepali"),
     "Bhutan": ("Thimphu", "Asia", "the ngultrum", "Dzongkha"),
     "Sri Lanka": ("Sri Jayawardenepura Kotte", "Asia", "the Sri Lankan rupee", "Sinhala and Tamil"),
@@ -248,8 +248,9 @@ def facts():
                        f"Where is {capital}?"], f"{capital} is the capital of {c}.", c.replace("the ", "")))
         f.append(([f"What is the currency of {c}?", f"What money is used in {c}?", f"Which currency does {c} use?",
                    f"Currency of {c}?"], f"{c[0].upper() + c[1:]} uses {money}.", money.replace("the ", "").split(" (")[0]))
-        f.append(([f"What language is spoken in {c}?", f"What language do people speak in {c}?",
-                   f"Main language of {c}?"], f"In {c}, people mainly speak {lang}.", lang.split(",")[0].split(" and ")[0]))
+        if lang:
+            f.append(([f"What language is spoken in {c}?", f"What language do people speak in {c}?",
+                       f"Main language of {c}?"], f"In {c}, people mainly speak {lang}.", lang.split(",")[0].split(" and ")[0]))
         f.append(([f"Which continent is {c} in?", f"Where is {c} located?", f"{c} is in which continent?"],
                   f"{c[0].upper() + c[1:]} is in {cont}.", cont.split(" and ")[0]))
     for i, p in enumerate(PLANETS):

@@ -135,30 +135,6 @@
       "sha256": "7f2f7582fa2b1f160e90aafe6d0b442a685e773608b6667e545d743b073e97a7"
     },
     {
-      "path": "hf_alpha.pt",
-      "from": "voices/hf_alpha.pt",
-      "size": 523425,
-      "sha256": "06906fe05746d13a79c5c01e21fd7233b05027221a933c9ada650f5aafc8f044"
-    },
-    {
-      "path": "hf_beta.pt",
-      "from": "voices/hf_beta.pt",
-      "size": 523420,
-      "sha256": "63c0a1a6272e98d43f4511bba40e30dd9c8ceaf5f39af869509b9f51a71c503e"
-    },
-    {
-      "path": "hm_omega.pt",
-      "from": "voices/hm_omega.pt",
-      "size": 523425,
-      "sha256": "b55f02a8e8483fffe0afa566e7d22ed8013acf47ad4f6bbee2795a840155703e"
-    },
-    {
-      "path": "hm_psi.pt",
-      "from": "voices/hm_psi.pt",
-      "size": 523351,
-      "sha256": "2f0f055cea4f1083f4ef127ece48d71606347f6557dbb961c0ca5740a2da485b"
-    },
-    {
       "path": "us_gold.json",
       "from": "https://raw.githubusercontent.com/hexgrad/misaki/fba1236595f2d2bf21d414ba6e57d25256afada3/misaki/data/us_gold.json",
       "size": 3000469,

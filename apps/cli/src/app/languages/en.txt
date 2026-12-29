@@ -226,11 +226,11 @@ No pictures yet.
 The picture is ready.
 Change this picture
 Turns speech into text.
-Reads answers aloud, in English and Hindi.
+Reads answers aloud, in English.
 Makes pictures in seconds from a short description in English.
 Download this model first.
 Stopped. No picture was made.
-Only English and Hindi can be read aloud.
+Only English can be read aloud.
 Share
 Tokens
 This is not a key of Pons. It begins with pons_. Never paste the key of a wallet.
@@ -983,3 +983,4 @@ Stop everything
 Stop everything? Langrad on the computer closes too. Work can be allowed again only there.
 The connection to your computer ended. Work that was started goes on there; look under State.
 Very small and often wrong.
+This language is not supported.

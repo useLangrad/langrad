@@ -5,7 +5,7 @@ use media::{
     picture::{Picture, Studio, Wish},
     sound::Sound,
     speak::Speaker,
-    spell::{Speller, Tongue},
+    spell::Speller,
 };
 use std::{fs, path::Path, time::Instant};
 
@@ -55,15 +55,10 @@ fn main() -> Result<()> {
             pack.stored(&name)?.read((ids.len() - 1) * 256, &mut v);
             save(out, &s.sound(&ids, &v, 1.0, None))?;
         }
-        ["spell", model, tongue, file] => {
+        ["spell", model, file] => {
             let s = Speller::load(Path::new(model))?;
-            let t = if *tongue == "hi" {
-                Tongue::Hindi
-            } else {
-                Tongue::English
-            };
             for line in fs::read_to_string(file)?.lines() {
-                println!("{}", s.spell(line, t));
+                println!("{}", s.spell(line));
             }
         }
         ["read", model, text, out] => save(out, &Studio::open(Path::new(model))?.read(text)?)?,

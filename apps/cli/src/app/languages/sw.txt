@@ -226,11 +226,11 @@ Bado hakuna picha.
 Picha iko tayari.
 Badilisha picha hii
 Hugeuza maneno kuwa maandishi.
-Husoma majibu kwa sauti, kwa Kiingereza na Kihindi.
+Husoma majibu kwa sauti, kwa Kiingereza.
 Hutengeneza picha kwa sekunde chache kutokana na maelezo mafupi kwa Kiingereza.
 Pakua modeli hii kwanza.
 Imesimamishwa. Hakuna picha iliyotengenezwa.
-Ni Kiingereza na Kihindi tu vinavyoweza kusomwa kwa sauti.
+Ni Kiingereza tu kinachoweza kusomwa kwa sauti.
 Shiriki
 Tokeni
 Huu si ufunguo wa Pons. Huanza na pons_. Usibandike kamwe ufunguo wa pochi.
@@ -983,3 +983,4 @@ Simamisha kila kitu
 Usimamishe kila kitu? Langrad kwenye kompyuta itafungwa pia. Kazi inaweza kuruhusiwa tena huko tu.
 Muunganisho na kompyuta yako umeisha. Kazi iliyoanzishwa inaendelea huko; angalia chini ya “Hali”.
 Ndogo sana na hukosea mara nyingi.
+Lugha hii haitumiki.

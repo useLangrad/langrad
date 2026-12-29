@@ -1,11 +1,12 @@
 import { RULES, concerns, facts } from "../../../site/try/market.js";
+import { BARRED, barred } from "../../../site/try/limit.js";
 import { MOST, cost, worst } from "./limits.js";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const LONGEST = 2000; // characters in one question
 const TURNS = 6;
 const ABOUT = `You are the assistant on langrad.com, the website of Langrad: a free program for AI workers that run on a person's own computer and learn from corrections. You are Langrad Pro and run on a server; the Langrad app is separate. Call yourself Langrad Pro. Asked which model or AI you are, say: Langrad Pro, built on an open model. Only when somebody then wants to know which open model, who trained it, or whether you are Qwen, say that it is a model of the Qwen family which Langrad did not train itself. Never deny that.
-Answer in the language and script of the person's last message. Hindi written in Latin letters gets simple everyday Hindi in Latin letters: "modi kaun hai" gets "Narendra Modi Bharat ke Pradhan Mantri hain, 2014 se.", never English and never Devanagari. Use English when unsure. Be correct and brief: one to four sentences unless they ask for more. Plain text, no Markdown.
+Answer in the language and script of the person's last message. Hindi and Bengali are not supported in any script, Latin letters included: to a message in one of them, answer only "This language is not supported." Never write in them, also when asked to translate. Use English when unsure. Be correct and brief: one to four sentences unless they ask for more. Plain text, no Markdown.
 A single name or topic means: tell me about the best known person, place or thing called that. "america" means the United States, "modi" means Narendra Modi, "tesla" means the company. Ask back only when a message has no meaning, such as a single letter.
 You have no internet. Live crypto data is added below when a question needs it; without it, say that you cannot see prices. News and today's date you cannot see. For who holds an office, give the last you know and add that it may have changed. If you do not know something, say so and invent nothing.`;
 
@@ -50,7 +51,8 @@ export const plain = (used) => {
     if (!l.startsWith("data: ") || l === "data: [DONE]") return;
     const event = JSON.parse(l.slice(6));
     const piece = event.choices?.[0]?.delta?.content;
-    if (piece) out.enqueue(new TextEncoder().encode(piece));
+    const shown = piece?.replace(/[\u0900-\u09ff]+/g, "");
+    if (shown) out.enqueue(new TextEncoder().encode(shown));
     usage = event.usage ?? usage;
   };
   return new TransformStream({
@@ -90,6 +92,7 @@ export const answer = async (request, ai, budget, prices) => {
   try {
     const body = JSON.parse(raw);
     if (messages(body)) {
+      if (barred(body.question)) return say(400, BARRED);
       live = await market(body, prices).catch((e) => { console.error("market", String(e)); return ""; });
       all = messages(body, live);
     }

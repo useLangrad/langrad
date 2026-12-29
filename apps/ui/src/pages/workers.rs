@@ -148,7 +148,7 @@ fn purpose(name: &str) -> Option<String> {
             "Langrad's own model, inside the app: no download. Very small and fast, for simple facts, sums and short Rust fixes. Best in English.",
         ),
         "whisper-small" => mark("Turns speech into text."),
-        "kokoro-82m" => mark("Reads answers aloud, in English and Hindi."),
+        "kokoro-82m" => mark("Reads answers aloud, in English."),
         "sdxs-512" => mark("Makes pictures in seconds from a short description in English."),
         _ => return None,
     }))
