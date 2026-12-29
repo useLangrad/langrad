@@ -494,6 +494,38 @@ impl Automations {
         Ok(n)
     }
 
+    /// For when an older copy of this database was put back. It does not know
+    /// what was sent, paused or revoked since. So everything is paused, open
+    /// runs end, connectors are revoked, and nothing approved is sent. What
+    /// was being sent has an unknown outcome.
+    pub fn after_restore(&mut self, now: i64) -> Result<()> {
+        let tx = self.tx()?;
+        tx.execute(
+            "INSERT INTO log (workflow, time, text)
+             SELECT id, ?1, 'paused, because an older copy of the data was put back'
+             FROM workflows",
+            [now],
+        )?;
+        tx.execute("UPDATE workflows SET paused = 1", [])?;
+        tx.execute(
+            "UPDATE runs SET state = 'cancelled', finished = ?1, claim = claim + 1
+             WHERE state IN ('waiting', 'running')",
+            [now],
+        )?;
+        tx.execute(
+            "UPDATE proposals SET result = 'an older copy of the data was put back',
+             state = CASE state WHEN 'sending' THEN 'unknown' ELSE 'withdrawn' END
+             WHERE state IN ('waiting', 'approved', 'sending')",
+            [],
+        )?;
+        tx.execute(
+            "UPDATE connectors SET revoked = ?1 WHERE revoked IS NULL",
+            [now],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn connectors(&self) -> Result<Vec<Connector>> {
         let mut q = self
             .db

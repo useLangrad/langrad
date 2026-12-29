@@ -176,6 +176,12 @@ fn database(home: &Path) -> Result<Connection> {
     )
 }
 
+/// Opens `vault.db` and brings it to the form of this version, also when no
+/// backup is set up. It sets up none.
+pub fn open_store(home: &Path) -> Result<()> {
+    database(home).map(|_| ())
+}
+
 fn here(db: &Connection) -> Result<Option<Here>> {
     let row = db
         .query_row(

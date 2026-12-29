@@ -303,6 +303,19 @@ impl Store {
         )?)
     }
 
+    /// For when an older copy of this database was put back. It may hold keys
+    /// that were revoked and approvals that were refused or used since, so
+    /// all of them end, in every account. Returns how many keys this stopped.
+    pub fn after_restore(&self, now: i64) -> Result<usize> {
+        self.change(|tx| {
+            tx.execute(
+                "UPDATE approvals SET state = 'refused' WHERE state != 'refused'",
+                [],
+            )?;
+            Ok(tx.execute("UPDATE keys SET revoked = ? WHERE revoked IS NULL", [now])?)
+        })
+    }
+
     /// Check a key and count the request. Without a scope any valid key will do.
     pub fn enter(&self, secret: &str, scope: Option<Scope>, now: i64) -> Result<Who> {
         let who = self.change(|tx| {

@@ -61,6 +61,34 @@ fn a_new_secret_stops_the_old_one_at_once() {
 }
 
 #[test]
+fn an_older_copy_put_back_opens_no_door() {
+    let home = Home::new();
+    let store = Store::open(&home.0).unwrap();
+    let (_, a) = key(&store, |k| k.scopes = Scope::ALL.to_vec(), NOW);
+    let (_, b) = key(&store, |k| k.account = "other".into(), NOW);
+    let who = store.enter(&a.0, None, NOW).unwrap();
+    let ask = |content| store.request_approval(&who, "send", "Ann", content, NOW);
+    let (yes, open) = (ask("one").unwrap(), ask("two").unwrap());
+    store
+        .decide("test-account", &yes.id, &yes.digest, true, NOW)
+        .unwrap();
+
+    assert_eq!(store.after_restore(NOW).unwrap(), 2);
+    assert_eq!(store.after_restore(NOW).unwrap(), 0);
+    for secret in [&a.0, &b.0] {
+        let e = store.enter(secret, None, NOW).unwrap_err();
+        assert_eq!(e.code, Code::Unauthorized);
+    }
+    let all = store.approvals("test-account").unwrap();
+    assert!(all.len() == 2 && all.iter().all(|a| a.state == "refused"));
+    let late = store.decide("test-account", &open.id, &open.digest, true, NOW);
+    assert!(late.is_err());
+    // New keys work.
+    let (_, new) = key(&store, |_| {}, NOW);
+    assert!(store.enter(&new.0, None, NOW).is_ok());
+}
+
+#[test]
 fn a_key_does_only_what_it_was_made_for() {
     let home = Home::new();
     let store = Store::open(&home.0).unwrap();
