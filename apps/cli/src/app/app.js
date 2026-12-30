@@ -1424,7 +1424,7 @@ async function drawMarket() {
   if (place !== "market") return;
   const intro = el("div", { className: "intro" }, living("Langrad market", "wave"), el("h2", { textContent: t("Market") }),
     el("p", { textContent: t("Find workers that others trained, or hand in one of yours. A reviewer tests each one first. That is no promise that it is good or safe for your work.") }));
-  const at = el("input", { dir: "ltr", type: "url", required: true, placeholder: "https://", value: status.site });
+  const at = el("input", { dir: "ltr", type: "url", required: true, placeholder: "https://", value: status.site || "https://market.langrad.com" });
   const told = el("div", { role: "alert" });
   const choose = el("form", { className: "job", hidden: status.connected }, ...field("market-site", t("Address of the market"), at), el("button", { className: "quiet", textContent: t("Use this market") }), told);
   choose.onsubmit = async (e) => {

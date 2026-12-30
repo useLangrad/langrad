@@ -2,7 +2,7 @@
 
 Bring a model, teach it by correcting it, let a reviewer test it, and let others use it.
 
-**No market is open yet.** The program for one is finished as a test version and was tried on one computer, with test wallets and no money. Until somebody runs a market and gives you its address, steps 1 and 2 work and the rest has nothing to connect to.
+The market is at [market.langrad.com](https://market.langrad.com). It is a test version: workers can be handed in, reviewed and given away for free. Nothing can be bought or paid out yet.
 
 ## 1. Bring your own model
 
@@ -49,7 +49,7 @@ Read what `teach` says before you keep a version: it can also make other answers
 ## 3. Connect to a market
 
 ```
-langrad market use https://market.example.org
+langrad market use https://market.langrad.com
 langrad market connect
 ```
 
@@ -96,7 +96,7 @@ langrad ask "…" --worker rust-helper
 
 ## What is not there
 
-- A public market. Paid workers also need its credits, for which there is no token yet, and its contracts have not been checked by independent auditors.
+- Money. Paid workers need credits, for which there is no token yet, and the contracts have not been checked by independent auditors.
 - A promise. 100 general questions show whether a worker was damaged, not whether it is good at its task or free of bad advice.
 - Selling a whole model, or a worker on a model that only you have.
 
