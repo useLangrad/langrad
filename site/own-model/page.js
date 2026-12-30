@@ -231,7 +231,7 @@ const again = async (w) => {
     const r = await fetch("/api/own-model/mine", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: { wallet: account.toLowerCase(), until, signature } }) });
     const said = await r.json();
     if (!r.ok) return tell(said.why ?? "The server refused this.");
-    for (const o of [...said.orders].reverse()) if (o.key)
+    for (const o of [...said.orders].reverse()) if (o.key && o.kind !== "gpu") // rentals of a graphics card are on langrad.com/gpu
       remember({ id: o.id, key: o.key, wallet: o.wallet, name: o.name, size: o.size, price: o.pay === "grad" ? `${tokens(Number(BigInt(o.amount) / 10n ** 18n))} GRAD` : `${eth(Number(BigInt(o.amount) / 10n ** 12n))} ETH` });
     tell(said.orders.length ? `Found ${said.orders.length}.` : "This wallet has no orders.");
     $("#again-wallets").replaceChildren();

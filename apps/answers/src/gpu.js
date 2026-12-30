@@ -151,7 +151,9 @@ export const file = async (request, kept, files, ask_ = node) => {
 export const job = (order) => {
   const m = MODELS.find((x) => x.id === order.model);
   return {
-    kind: "gpu", name: order.name, model: m.id, bits: m.bits, minutes: order.minutes, lessons: order.examples ?? [], manifest: MANIFESTS[m.id],
+    kind: "gpu", name: order.name, model: m.id, minutes: order.minutes, lessons: order.examples ?? [],
+    // A model of Ollama is fetched there by this name; the others come with Langrad, by their list of files.
+    ollama: m.ollama ?? null, bits: m.bits ?? null, manifest: MANIFESTS[m.id] ?? null,
     about: (order.instructions || `You are ${order.name}, a helpful assistant. Say so when you do not know something.`).replaceAll('"""', "'''"),
   };
 };

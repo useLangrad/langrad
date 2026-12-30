@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { EXAMPLES, MODELS, QUESTIONS, SETUP, TIMES, amount, check, examples, parse } from "../../../site/gpu/rent.js";
+import { EXAMPLES, MODELS, QUESTIONS, SETUP, TIMES, amount, check, examples, parse, taught } from "../../../site/gpu/rent.js";
 import { answer } from "../src/answer.js";
 import { machine, tick } from "../src/build.js";
 import { AT_ONCE, GRACE, ask, file, heard, job, look, price, rent } from "../src/gpu.js";
@@ -59,7 +59,24 @@ test("a rental is checked: its name, the model, the minutes and the examples", (
     assert.equal(check({ ...FORM, ...more }).wrong, field, JSON.stringify(more).slice(0, 60));
   for (const t of TIMES) assert.equal(amount(t.minutes), `${t.grad}${"0".repeat(18)}`);
   assert.equal(amount(45), "");
-  assert.ok(MODELS.every((m) => job({ name: "a-b", model: m.id, minutes: 30 }).manifest.name === m.id));
+  // Each model either comes from Ollama by its name, or with Langrad by its list of files.
+  for (const m of MODELS) {
+    const j = job({ name: "a-b", model: m.id, minutes: 30 });
+    assert.equal(taught(m.id) ? j.manifest.name === m.id && j.bits > 0 && j.ollama === null : /^deepseek-r1:/.test(j.ollama) && j.manifest === null, true, m.id);
+  }
+  assert.ok(MODELS.some((m) => taught(m.id)) && !taught(MODELS[0].id));
+});
+
+test("a model of Ollama is used as it is: examples for it are refused", async () => {
+  const no = check({ ...FORM, model: "deepseek-r1-1.5b" });
+  assert.deepEqual([no.wrong, /cannot be taught/.test(no.why)], ["examples", true]);
+  assert.equal(check({ ...FORM, model: "deepseek-r1-1.5b", examples: [] }).order.model, "deepseek-r1-1.5b");
+  const w = world(), { id, key } = await w.start({ model: "deepseek-r1-1.5b", examples: [] });
+  const j = (await w.machine("GET", "job")).body;
+  assert.deepEqual([j.ollama, j.manifest, j.lessons, j.about], ["deepseek-r1:1.5b", null, [], "Answer briefly."]);
+  assert.equal((await w.machine("POST", "step", { step: "loading" })).body.left, 1800);
+  await w.machine("POST", "step", { step: "open", report: { trained: false, examples: 0 } });
+  assert.deepEqual([(await w.look(id, key)).work.step, (await w.look(id, key)).order.model], ["open", "deepseek-r1-1.5b"]);
 });
 
 test("examples are read from .jsonl, .json and .csv, without empty and repeated ones", () => {

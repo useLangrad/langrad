@@ -1,6 +1,6 @@
-"""Runs one rental of a graphics card (langrad.com/gpu): teaches an open model
-the customer's examples with Langrad, then answers their questions with it
-through Ollama until the paid minutes are over. The questions are fetched
+"""Runs one rental of a graphics card (langrad.com/gpu): fetches an open model
+from Ollama, or teaches one the customer's examples with Langrad, then answers
+their questions with it through Ollama until the paid minutes are over. The questions are fetched
 from the server and the answers sent there; nothing can connect to this
 machine. Only what Python brings itself is used."""
 import hashlib, json, os, re, shutil, subprocess, sys, threading, time, urllib.error, urllib.request, zipfile
@@ -136,69 +136,89 @@ def send(job, at, report):
 
 
 def answer(messages):
-    ask = {"model": "made", "stream": False, "options": {"num_predict": 500}, "messages": messages}
+    # A model that thinks first needs room for its thoughts and for the answer.
+    ask = {"model": "made", "stream": False, "options": {"num_predict": 1500}, "messages": messages}
     with urllib.request.urlopen(URL + "chat", json.dumps(ask).encode(), timeout=170) as r:
         text = json.load(r)["message"]["content"]
     # What the model thought before it answered is not part of the answer.
-    return re.sub(r"(?s)<think>.*?</think>", "", text).strip()[:8000]
+    text = re.sub(r"(?s)<think>.*?(</think>|$)", "", text).strip()[:8000]
+    return text or "(The model thought for too long and gave no answer. Ask in a simpler way.)"
 
 
-def serve(at):
-    """Answers questions until the server says that the time is over."""
+def ollama():
+    """Starts Ollama for this rental alone. Returns its process."""
     log = open(WORK / "ollama.log", "ab")
-    ollama = subprocess.Popen(["ollama", "serve"], env=OLLAMA, stdout=log, stderr=log)
-    try:
-        for n in range(120):
-            try:
-                urllib.request.urlopen(URL + "version", timeout=2)
-                break
-            except OSError:
-                if n == 119:
-                    raise RuntimeError("Ollama did not start")
-                time.sleep(0.5)
-        run("ollama", "create", "made", "-f", "Modelfile", env=OLLAMA, cwd=at)
-        answer([{"role": "user", "content": "Hello"}])  # loads the model, so that the first question is not slow
-        yield
-        while True:
-            said = server("POST", "next", {}, waits=(2, 5, 15, 30, None))
-            if said["left"] <= 0:
-                return
-            q = said["question"]
-            if not q:
-                time.sleep(1)
-                continue
-            try:
-                text = answer(q["messages"])
-            except Exception as e:
-                print("no answer:", e, file=sys.stderr, flush=True)
-                text = "(The model could not answer this. Ask again.)"
-            server("POST", "said", {"n": q["n"], "answer": text})
-    finally:
-        ollama.terminate()
-        ollama.wait()
+    process = subprocess.Popen(["ollama", "serve"], env=OLLAMA, stdout=log, stderr=log)
+    for n in range(120):
+        try:
+            urllib.request.urlopen(URL + "version", timeout=2)
+            return process
+        except OSError:
+            if n == 119:
+                process.terminate()
+                raise RuntimeError("Ollama did not start")
+            time.sleep(0.5)
 
 
-def main():
-    job = server("GET", "job")
-    WORK.mkdir(parents=True, exist_ok=True)
+def serve():
+    """Answers questions until the server says that the time is over."""
+    while True:
+        said = server("POST", "next", {}, waits=(2, 5, 15, 30, None))
+        if said["left"] <= 0:
+            return
+        q = said["question"]
+        if not q:
+            time.sleep(1)
+            continue
+        try:
+            text = answer(q["messages"])
+        except Exception as e:
+            print("no answer:", e, file=sys.stderr, flush=True)
+            text = "(The model could not answer this. Ask again.)"
+        server("POST", "said", {"n": q["n"], "answer": text})
+
+
+def fetched(job):
+    """A model of Ollama, as it is, with the customer's instructions. It is
+    fetched before the paid minutes begin."""
+    run("ollama", "pull", job["ollama"], env=OLLAMA)
+    at = WORK / "made"
+    at.mkdir(parents=True, exist_ok=True)
+    (at / "Modelfile").write_text(f'FROM {job["ollama"]}\nSYSTEM """{job["about"]}"""\n')
+    step("loading")
+    return at, {"trained": False, "examples": 0, "general": None, "why": ""}
+
+
+def made(job):
+    """A model that Langrad can teach, taught the examples if there are any."""
     (WORK / "manifest.json").write_text(json.dumps(job["manifest"]))
     copy = os.environ.get("LANGRAD_MODELS")  # a folder with the models, for a trial at home
     langrad("models", "import", "--manifest", WORK / "manifest.json", *(["--from", f'{copy}/{job["model"]}'] if copy else []))
     # From here the paid minutes run.
     left = step("training" if job["lessons"] else "loading")["left"]
     report = teach(job, time.time() + left)
-    at = export(job, report["trained"])
-    going = serve(at)
-    next(going)
-    step("open", report=report)
-    sending = threading.Thread(target=send, args=(job, at, report), daemon=True) if report["trained"] else None
-    if sending:
-        sending.start()
-    for _ in going:
-        pass
-    if sending:
-        sending.join(480)  # the file may still be on its way when the minutes are over
-    step("over")
+    return export(job, report["trained"]), report
+
+
+def main():
+    job = server("GET", "job")
+    WORK.mkdir(parents=True, exist_ok=True)
+    process = ollama()
+    try:
+        at, report = fetched(job) if job["ollama"] else made(job)
+        run("ollama", "create", "made", "-f", "Modelfile", env=OLLAMA, cwd=at)
+        answer([{"role": "user", "content": "Hello"}])  # loads the model, so that the first question is not slow
+        step("open", report=report)
+        sending = threading.Thread(target=send, args=(job, at, report), daemon=True) if report["trained"] else None
+        if sending:
+            sending.start()
+        serve()
+        if sending:
+            sending.join(480)  # the file may still be on its way when the minutes are over
+        step("over")
+    finally:
+        process.terminate()
+        process.wait()
     print(json.dumps(report), flush=True)
 
 

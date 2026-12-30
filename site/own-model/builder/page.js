@@ -30,10 +30,14 @@ const send = async (what, go) => {
 const card = (o) => {
   const at = make("div", "", { className: "card" }), { provider, account } = wallet, grad = o.pay === "grad";
   const head = make("p");
-  head.append(make("b", o.name), ` · ${o.type}, ${o.size}, paid in ${grad ? "GRAD" : "ETH"} by ${short(o.wallet)}`);
+  // A rental of a graphics card (langrad.com/gpu) is handed over when its minutes are over.
+  const lent = o.kind === "gpu";
+  head.append(make("b", o.name), ` · ${lent ? `graphics card, ${o.model}, ${o.minutes} minutes` : `${o.type}, ${o.size}`}, paid in ${grad ? "GRAD" : "ETH"} by ${short(o.wallet)}`);
   at.append(head, make("p", `Work: ${o.work.step}${o.work.why ? ` (${o.work.why})` : ""}. On the chain: ${o.state}.${o.state === "paid" ? ` Hand it over before ${new Date((o.paidAt + WAIT) * 1000).toLocaleString("en-GB")}.` : ""}`, { className: "note" }));
   const button = (text, go) => at.append(make("button", text, { type: "button", onclick: () => send(text, go) }), " ");
+  if (lent && o.work.short) at.append(make("p", "This rental ended before its time. Consider paying it back.", { className: "note" }));
   if (o.state === "paid" && o.work.step === "ready") button("Delivered", () => deliver(provider, account, ORDERS, o));
+  if (o.state === "paid" && lent && o.work.step === "over" && o.work.proof) button("Delivered", () => deliver(provider, account, ORDERS, { ...o, work: { file: { sha256: o.work.proof } } }));
   if (o.state === "paid") button("Pay back", () => refund(provider, account, ORDERS, o));
   if (o.state === "refunded") button("Send the money to the customer", () => withdraw(provider, account, ORDERS, o.wallet, grad));
   at.append(make("small", `Order ${o.id}`));

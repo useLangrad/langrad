@@ -9,12 +9,19 @@ import { barred } from "../try/limit.js";
 /// checks a rental and names its price, and keeps nothing.
 export const OPEN = false;
 
-/// The open models that can be taught and used there, with the bits of each
-/// weight in the file to download.
+/// The open models that run there. DeepSeek R1 comes from Ollama and is used
+/// as it is: Langrad writes a conversation the way Qwen does, which R1 does
+/// not understand, so it cannot be taught here. The Qwen3 models can be
+/// taught; `bits` are those of each weight in the file to download. R1 is
+/// under the MIT licence, Qwen3 under Apache 2.0.
 export const MODELS = [
-  { id: "qwen3-0.6b", name: "Qwen3 0.6B", bits: 8, about: "Small and fast to teach. It makes more mistakes. About 0.6 GB to download." },
-  { id: "qwen3-1.7b", name: "Qwen3 1.7B", bits: 4, about: "Better answers. Teaching takes longer. About 1.1 GB to download." },
+  { id: "deepseek-r1-1.5b", name: "DeepSeek R1 1.5B", ollama: "deepseek-r1:1.5b", about: "DeepSeek's small open model. It thinks before it answers. Used as it is." },
+  { id: "deepseek-r1-7b", name: "DeepSeek R1 7B", ollama: "deepseek-r1:7b", about: "The larger one: better answers, slower. Used as it is." },
+  { id: "qwen3-0.6b", name: "Qwen3 0.6B", bits: 8, about: "Can learn your examples. Small and fast to teach; it makes more mistakes. About 0.6 GB to download." },
+  { id: "qwen3-1.7b", name: "Qwen3 1.7B", bits: 4, about: "Can learn your examples. Better answers; teaching takes longer. About 1.1 GB to download." },
 ];
+/// Whether a model can learn examples here.
+export const taught = (id) => !MODELS.find((m) => m.id === id)?.ollama;
 
 /// The minutes that can be bought, each with its price in whole GRAD. Set on
 /// 30 December 2026, when a GRAD was worth about $0.0000117 and a card cost
@@ -112,6 +119,7 @@ export const check = (raw) => {
   if (barred(instructions)) return wrong("instructions", "Hindi and Bengali writing is not supported yet. Write this in English.");
   const given = examples(raw.examples);
   if (given.why) return wrong("examples", given.why);
+  if (given.examples.length && model.ollama) return wrong("examples", `${model.name} cannot be taught here. Choose a Qwen3 model for your examples, or leave them out.`);
   return {
     order: { kind: "gpu", name, model: model.id, minutes: time.minutes, instructions, examples: given.examples },
     price: { grad: time.grad, final: PRICES_FINAL },
@@ -124,5 +132,5 @@ export const STEPS = {
   waiting: "Waiting for a graphics card.",
   starting: "A graphics card is starting. It installs Langrad and fetches the model; this takes some minutes and is not counted.",
   training: "The model is learning your examples.",
-  loading: "The model is being loaded.",
+  loading: "The model is being loaded onto the card.",
 };
