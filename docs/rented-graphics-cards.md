@@ -2,7 +2,7 @@
 
 If your computer is slow, a worker can learn on a graphics card that you rent by the hour. The card belongs to [Runpod](https://www.runpod.io). You use your own key there and pay Runpod directly; Langrad takes nothing.
 
-**Tried once on a real rented machine**, on 30 December 2026: a worker on Qwen3 0.6B learned 22 examples on an RTX A5000 in five minutes, for about $0.02, and the machine was gone afterwards. A first try that day failed, because the way to a machine that has just started lost the work; since then the work is offered again. That fix is in the code after version 0.11.0. One run is not much: other cards, larger models and models of your own that have to be sent were not tried there.
+**Tried once on a real rented machine**, on 30 December 2026: a worker on Qwen3 0.6B learned 22 examples on an RTX A5000 in five minutes, for about $0.02, and the machine was gone afterwards. A first try that day failed, because the way to a machine that has just started lost the work; since then the work is offered again. That fix is in version 0.11.1. One run is not much: other cards, larger models and models of your own that have to be sent were not tried there.
 
 ## How to
 

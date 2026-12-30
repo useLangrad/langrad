@@ -34,6 +34,7 @@ The exact versions and the digest of every file are in the file of each model in
 | Fonts Geist and Geist Mono in `site/fonts` | The Geist Project Authors, SIL Open Font License 1.1, in `site/fonts/OFL.txt` |
 | Pictures in `site/img` | The figures were generated with Canva's image tool; the ribbed glass was drawn over them by us. They show no real person |
 | Apple and Linux logos on the download cards | Simple Icons, CC0 1.0; the Windows logo was drawn by us. The logos are trademarks of their owners and only name the system |
+| Marks under "Works with" at the foot of the page: Meta (for Llama), Qwen, Hugging Face, Ollama, LM Studio, Apple, NVIDIA, Intel, AMD | Simple Icons, CC0 1.0. The marks are trademarks of their owners and only name what Langrad works with; none of them made or endorses Langrad |
 
 ## Libraries
 

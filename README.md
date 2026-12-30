@@ -12,6 +12,13 @@
 <a href="SECURITY.md">Security</a> ·
 <a href="LICENSE">License</a>
 </p>
+<p align="center">
+<a href="https://langrad.com">langrad.com</a> ·
+<a href="https://langrad.com/docs/">Docs</a> ·
+<a href="https://market.langrad.com">Market</a> ·
+<a href="https://x.com/useLangrad">X</a> ·
+<a href="https://github.com/useLangrad">GitHub</a>
+</p>
 
 ![A chat in Langrad: the worker writes an email and then makes it more formal](docs/images/chat-email.png)
 
@@ -27,7 +34,7 @@ These are real pictures of the app with real answers from Qwen3 1.7B, on a Mac w
 
 ### Ask, and see that it runs on your computer
 
-Each answer shows how fast it was written, on your own machine.
+Below each answer you can copy it, have it read aloud, see exactly what the model saw, and correct it.
 
 ![The worker explains why a loop adds odd numbers and shows the corrected loop](docs/images/chat-code.png)
 
@@ -46,6 +53,27 @@ The worker found this bug in our small example project in 32 seconds. It works i
 ### Every version stays yours
 
 ![The Workers page with a trained version in use and a button to undo the choice](docs/images/workers.png)
+
+### Offer it on the market
+
+At [market.langrad.com](https://market.langrad.com) people offer workers they taught, and others get them. A worker is listed with two results: how many of 100 general questions it answered right before and after it was taught, measured once by its creator and once by a reviewer. Its creator can enter it in a public Registry on Robinhood Chain. Every worker is free for now; nothing can be bought or paid out yet.
+
+![The market: five workers, each with its results before and after teaching and its entry on the chain](docs/images/market.png)
+
+### The newer pages
+
+The window has a home page, a room where a worker repairs a project, a place for everything a worker learned, and one page for who has access and what was done.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/home.png" alt="The home page with a field for a question, three example questions and Repair a project"><br><b>Home</b>: ask, or start a job</td>
+<td width="50%"><img src="docs/images/worker-room.png" alt="The worker room: what the worker does by itself, what only after your yes, and what never"><br><b>Worker room</b>: what it may do, and what never</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/learning-center.png" alt="The learning center with the versions of a worker, its corrections and its nights"><br><b>Learning center</b>: versions, corrections, nights</td>
+<td width="50%"><img src="docs/images/devices.png" alt="Devices and privacy: pause or stop everything, and pair a browser"><br><b>Devices and privacy</b>: pause, stop, see who has access</td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -104,7 +132,7 @@ After the download it works without internet.
 | **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
 | **Sharing** | Let others talk to a worker through a link while it runs on your computer, or put it in a public list | [guide](docs/sharing.md) |
 | **Registry of workers** | Let others check who made a worker and which version they got, signed with your own wallet. Only fingerprints are public | [guide](docs/registry.md) |
-| **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers. The market is a test version without money | [guide](docs/market.md) |
+| **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers at [market.langrad.com](https://market.langrad.com). A worker's file can also be uploaded on the page of the market. The market is a test version without money | [guide](docs/market.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
 | **Teaching on a rented graphics card** | For a slow computer: rent a card at Runpod with your own key, teach your worker there, and get the result back. The machine ends by itself. Tried once on a real rented machine | [guide](docs/rented-graphics-cards.md) |
 | **Teaching in the browser** | Teach a small model inside a web page, ours or your own, by correcting it or with a file, and download the result. Nothing to install | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
@@ -125,6 +153,8 @@ $ langrad office research "How long was the bridge at Holm closed and what did t
 ```
 
 ## Choose a model
+
+![The Models page: qwen3-1.7b is installed and suggested for this computer, below it smaller models](docs/images/models.png)
 
 Smaller copies need less memory and answer a little less well.
 
@@ -197,20 +227,15 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 
 Chats and notes on your disk are encrypted with AES-256, and so is the backup. Their key is in `chats.key` beside them, so this protects a copy of the chats alone, not from someone who can read all your files. What a project holds is encrypted with the same key, except the names of projects and files. Corrections and the runs of a team are not encrypted yet.
 
-## Your system
-
-| | Mac | Linux | Windows | Browser |
-|---|---|---|---|---|
-| Chat, smaller copies, export | yes | yes | builds, not tried on a real PC yet | chat only |
-| Graphics card | yes | through Vulkan, not tried yet | not tried yet | no |
-| Repairing code | yes | no: needs a sandbox we do not have there | no | no |
-| Learning at night by itself | yes | no | no | no |
-
 ## What does not work yet
 
 - Small models state wrong things with confidence, also about programming. Check what matters.
 - They are best in English. Other languages are weaker, and the 16 translations of the window have not been checked by a native speaker.
-- Code repair is for Rust only, and works best for a mistake inside one function.
+- Code repair is for Rust only, on a Mac only, and works best for a mistake inside one function.
+- Learning at night by itself is on a Mac only.
+- The Windows version is tested automatically, but not yet by us on a real PC.
+- On Linux the graphics card was tried with NVIDIA cards only.
+- In the browser you can chat, teach a tiny model and use the market. Everything else needs the app.
 - Learning by itself was not yet tried over many real nights, or by people outside our team.
 - The installers are not signed with an Apple or Windows certificate, so both systems warn at the first start.
 - Workflows cannot send messages yet, and there is no web search.
