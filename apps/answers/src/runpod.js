@@ -4,7 +4,7 @@
 const API = "https://api.runpod.io/v2";
 const IMAGE = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404";
 const LANGRAD = "https://github.com/useLangrad/langrad-app/releases/download/v0.11.1/Langrad-linux.deb";
-export const MINUTES = 60;
+export const MINUTES = 90;
 /// Dollars an hour. A dearer machine is not rented; the order waits.
 export const DEAREST = 0.6;
 

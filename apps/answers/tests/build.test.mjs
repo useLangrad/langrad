@@ -172,7 +172,7 @@ test("a machine that hangs is ended when its time is over", async () => {
   const w = world(), { id } = await w.order();
   w.paid.state = 1;
   await w.tick(MIN); await w.tick(MIN);
-  await w.tick(30 * MIN);
+  await w.tick(60 * MIN);
   assert.equal(w.ended.length, 0);
   await w.tick(36 * MIN);
   assert.deepEqual([w.ended, w.kept.work(id).step], [["pod1"], "waiting"]);
@@ -258,7 +258,7 @@ test("the cheapest fitting card is taken, and the machine is told to end", async
   const r = runpod("secret-key", async (url, o) => { sent.push([o.method, url, o.body && JSON.parse(o.body), o.headers.authorization]); return Response.json(o.method === "POST" ? { id: "abc123" } : { pods: [{ id: "x1", name: "mine" }, { id: "x2", name: "other" }] }); });
   assert.equal(await r.rent("mine", { id: "b" }, "https://s", "job", NOW), "abc123");
   const body = sent[0][2];
-  assert.deepEqual([body.restarts, body.stopAt, body.cmd.slice(0, 2), body.gpu], [{ policy: "NEVER", terminateOnExit: true }, "2026-12-30T13:05:00Z", ["timeout", "60m"], { id: "b", count: 1 }]);
+  assert.deepEqual([body.restarts, body.stopAt, body.cmd.slice(0, 2), body.gpu], [{ policy: "NEVER", terminateOnExit: true }, "2026-12-30T13:35:00Z", ["timeout", "90m"], { id: "b", count: 1 }]);
   assert.ok(!JSON.stringify(body).includes("secret-key"));
   await r.end({ name: "mine" });
   assert.deepEqual(sent.filter(([m]) => m === "DELETE").map(([, u]) => u.split("/").pop()), ["x1"]);
