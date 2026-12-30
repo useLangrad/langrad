@@ -55,6 +55,8 @@ langrad market connect
 
 A page opens where you sign in with your wallet. Allow the computer there if both show the same code. Langrad never sees the wallet. The connection can hand in workers and fetch yours; it cannot spend credits, review for others or take out money. End it with `langrad market disconnect` or on the page of the market.
 
+On the page you press **Connect wallet**. The window that opens shows only wallets installed in your browser. Signing in is one signed text; it moves nothing.
+
 ## 4. Hand it in
 
 ```
@@ -93,6 +95,12 @@ langrad ask "…" --worker rust-helper
 ## 7. What it earns
 
 `langrad market mine` and the page *Market* show your work, its state and what it earned. Payouts are done by the operator of the market after a waiting time.
+
+## 8. Put it on the chain
+
+A version that is on the market shows **Put on chain** on its card, on the page of the market under *Yours*. Your wallet then enters it in the [public Registry](registry.md) on Robinhood Chain: which wallet made the worker, and the SHA-256 of its file. It costs a small fee in ETH and moves nothing else.
+
+The market asks the chain whether your wallet made that entry for exactly this file, and only then shows the transaction beside the worker, for everybody. A later version of the same worker is added to the same entry. What is on the chain is public and stays for ever. The Registry holds no money and has not been checked by independent auditors.
 
 ## What is not there
 
