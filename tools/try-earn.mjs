@@ -115,7 +115,9 @@ async function page(size = [390, 844]) {
   const key = async (name, code = name) => { for (const type of ["keyDown", "keyUp"]) await to("Input.dispatchKeyEvent", { type, key: name, code, windowsVirtualKeyCode: name === "Tab" ? 9 : name === "Enter" ? 13 : 32, ...(name === "Enter" && type === "keyDown" ? { text: "\r" } : {}) }); };
   /// What a screen reader is told: the things one can use that have no name.
   const nameless = async () => (await to("Accessibility.getFullAXTree")).nodes.filter((n) => !n.ignored && ["button", "link", "textbox", "checkbox"].includes(n.role?.value) && !(n.name?.value ?? "").trim()).map((n) => n.role.value);
-  return { run, until, go, picture, wrong, sent, fits, key, nameless, offline: (on) => to("Network.emulateNetworkConditions", { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
+  /// Loads the page again, and waits until it is really the new one.
+  const again = async () => { await run("window.before = true; location.reload()"); await until("window.before === undefined && document.readyState === 'complete'", "the page, loaded again"); };
+  return { run, until, go, picture, wrong, sent, fits, key, nameless, again, offline: (on) => to("Network.emulateNetworkConditions", { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
 }
 
 const text = (s) => `(document.querySelector(${JSON.stringify(s)})?.textContent ?? "")`;
@@ -226,7 +228,7 @@ await test("the ticket says that we are reading the work", async () => {
   await phone.picture("5-ticket-waiting");
   // A wrong code shows nothing of anybody.
   await phone.go(`${ticket.slice(0, -1)}${ticket.endsWith("A") ? "B" : "A"}`);
-  await phone.run("location.reload()");
+  await phone.again();
   await phone.until(`${text("#state")}.includes("There is no such ticket")`, "the wrong ticket");
 });
 
@@ -286,7 +288,7 @@ await test("approved: the ticket shows the invite code and the approval number; 
   await reader.until(`/Approved, with the number LG-\\d{4}/.test(${text("#done")})`, "the approval");
   const number = /LG-\d{4}/.exec(await reader.run(text("#done")))[0];
   await phone.go(ticket);
-  await phone.run("location.reload()");
+  await phone.again();
   await phone.until(`${text("#state")}.includes("Approved. Collect your reward.")`, "the approved ticket");
   const all = await phone.run("document.body.innerText");
   for (const words of ["INV-AAAA", number, "Open the task on vAPI", "Signing in is free", "You get 1 USDC", "Submit on vAPI before", "do not enter it on vAPI"]) is(all.includes(words), `the ticket misses: ${words}`);
@@ -343,7 +345,7 @@ await test("paid is only shown after the reviewer marked it, with the payment", 
   await reader.run(write("#payment", `https://basescan.org/tx/0x${"ab".repeat(32)}`));
   await reader.run(tap("#paid"));
   await reader.until(`${text("#done")}.includes("Marked as paid")`, "the payment");
-  await phone.run("location.reload()");
+  await phone.again();
   await phone.until(`${text("#state")}.includes("Paid.")`, "the paid ticket");
   is(await phone.run(`document.querySelector("#state a").href === "https://basescan.org/tx/0x${"ab".repeat(32)}"`), "the ticket does not link the payment");
   await phone.picture("9-ticket-paid");
@@ -374,7 +376,7 @@ await test("a work is sent back once, corrected on its ticket, and then approved
   await third.until(`${text("#result")}.includes("1 of your 20 rows needs a change")`, "the row that is still wrong");
   is(!w.log.some((r) => r.path === "/api/earn/correct"), "a wrong correction was sent");
   // What was changed is kept in this browser.
-  await third.run("location.reload()");
+  await third.again();
   await third.until(`document.querySelectorAll('#rows textarea')[3]?.value === "Miners."`, "the kept change");
   await third.run(write("#rows .pair:nth-child(2) div:nth-of-type(2) textarea", "The fee goes to the operators whose machines put your transfer into a block. When many people send, it rises."));
   await third.run(tap("#fix"));
@@ -387,7 +389,7 @@ await test("a work is sent back once, corrected on its ticket, and then approved
   is(await reader.run("document.querySelector('#fix').hidden") && (await reader.run(text("#pairs"))).includes("operators whose machines"), "the corrected work can be sent back again, or is not shown");
   await reader.run(tap("#approve"));
   await reader.until(`/Approved, with the number LG-\\d{4}/.test(${text("#done")})`, "the approval");
-  await third.run("location.reload()");
+  await third.again();
   await third.until(`${text("#state")}.includes("INV-BBBB")`, "the approved ticket");
 });
 
