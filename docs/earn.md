@@ -61,7 +61,9 @@ Do these in order. None needs Claude to see a secret.
    refuses everybody.
 3. **Deploy the server.** From `apps/earn`: `npm ci && cf deploy`.
    Check before that the branch holds what is live (see the notes on deploys).
-4. **The secret.** `cf workers secrets update TURNSTILE --worker langrad-earn --type secret_text --text "THE-SECRET-KEY"`.
+4. **The secret.** `tools/earn-keys.sh secret` asks for the secret key
+   without showing it and stores it at Cloudflare. (`tools/earn-keys.sh`
+   without a word asks for the three public values of steps 1 and 2.)
    Without it nobody can send. If sending says "the check that you are a
    person did not pass" after a later deploy, set it again.
 5. **Deploy the pages.** `cf deploy site` from the repository root, from a
