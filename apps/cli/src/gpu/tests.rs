@@ -21,6 +21,44 @@ struct Fake {
     /// The answer to the order is lost
     silent: bool,
     never_starts: bool,
+    /// How often the way to the machine loses the work that is offered to it
+    loses: u32,
+}
+
+/// Stands between this computer and the machine, as the proxy of Runpod does,
+/// and answers 404 itself for the first times the work is offered.
+fn way(to: String, mut loses: u32) -> String {
+    let (server, at) = listen();
+    std::thread::spawn(move || {
+        let agent = agent(60);
+        for mut r in server.incoming_requests() {
+            let start = *r.method() == Method::Post && r.url() == "/start";
+            if start && loses > 0 {
+                loses -= 1;
+                let _ = r.respond(Response::empty(404));
+                continue;
+            }
+            let mut body = Vec::new();
+            r.as_reader().read_to_end(&mut body).unwrap();
+            let key = r.headers().iter().find(|h| h.field.equiv("Authorization"));
+            let q = ureq::http::Request::builder()
+                .method(r.method().as_str())
+                .uri(format!("{to}{}", r.url()))
+                .header("Authorization", key.map_or("", |h| h.value.as_str()))
+                .body(&body[..])
+                .unwrap();
+            let mut reply = agent.run(q).unwrap();
+            let code = reply.status().as_u16();
+            let raw = reply
+                .body_mut()
+                .with_config()
+                .limit(1 << 30)
+                .read_to_vec()
+                .unwrap();
+            let _ = r.respond(Response::from_data(raw).with_status_code(code));
+        }
+    });
+    at
 }
 
 fn listen() -> (Server, String) {
@@ -32,6 +70,7 @@ fn listen() -> (Server, String) {
 fn runpod(fake: Arc<Fake>, home: PathBuf) -> (String, String) {
     let (server, api) = listen();
     let (there, machine) = listen();
+    let loses = fake.loses;
     // Without it, nobody answers at that address.
     let there = (!fake.never_starts).then(|| Arc::new(there));
     std::thread::spawn(move || {
@@ -78,6 +117,10 @@ fn runpod(fake: Arc<Fake>, home: PathBuf) -> (String, String) {
             let _ = r.respond(Response::from_string(v.to_string()).with_status_code(code));
         }
     });
+    let machine = match loses {
+        0 => machine,
+        n => way(machine, n),
+    };
     (api, machine)
 }
 
@@ -172,6 +215,31 @@ fn a_rented_machine_teaches_and_is_ended() {
     assert_eq!(order["restarts"]["terminateOnExit"], json!(true));
     assert!(order["stopAt"].as_str().unwrap().ends_with('Z'));
     assert!(!order.to_string().contains(KEY));
+    fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn work_that_got_lost_on_the_way_is_offered_again() {
+    // As on 30 December 2026 with a real machine: it said that it waits, and
+    // the proxy before it answered 404 to the work.
+    let lost = |loses| Fake { loses, ..cheap() };
+    let (home, store, fake) = begin("lost", lost(3), true);
+    rent(&home, &store, "desk", &offer(), 30).unwrap();
+    let r = follow(&home, &store, SOON, &|_| {}, &|| false).unwrap();
+    assert_eq!((&r["version"], &r["done"]), (&json!(1), &json!(true)));
+    assert!(fake.runs.lock().unwrap().is_none());
+    fs::remove_dir_all(&home).unwrap();
+
+    // A machine that never takes it is ended, and the reason is said.
+    let (home, store, fake) = begin("never-taken", lost(u32::MAX), true);
+    rent(&home, &store, "desk", &offer(), 30).unwrap();
+    let e = follow(&home, &store, SOON, &|_| {}, &|| false).unwrap_err();
+    let e = format!("{e:#}");
+    assert!(
+        e.contains("did not take the work") && e.contains("404"),
+        "{e}"
+    );
+    assert!(fake.runs.lock().unwrap().is_none());
     fs::remove_dir_all(&home).unwrap();
 }
 

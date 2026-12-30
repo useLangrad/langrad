@@ -42,6 +42,8 @@ const IMAGE: &str = "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404";
 const FILE: &str = "gpu.json";
 /// From renting to the first answer: the system, its libraries and Langrad
 const START: Duration = Duration::from_secs(20 * 60);
+/// How often the work is offered to a machine that answers but does not take it
+const START_TRIES: u32 = 30;
 
 #[derive(Subcommand)]
 pub enum Command {
@@ -699,12 +701,20 @@ fn on_it(
             pairs: lessons.pairs,
             unseen: lessons.unseen,
         };
-        // If the answer to this got lost, the machine is no longer waiting.
-        if let Err(e) = there.json("POST", "start", &serde_json::to_vec(&task)?) {
+        // The way to a machine that has just started is not steady yet: it
+        // may answer one question and not the next. So this is tried again.
+        // If only the answer got lost, the machine is no longer waiting.
+        let task = serde_json::to_vec(&task)?;
+        let mut tries = 0;
+        while let Err(e) = there.json("POST", "start", &task) {
+            tries += 1;
             wait()?;
             let v = there.again("GET", "state", &[], stop_now)?;
-            if v["phase"] == "waiting" {
-                return Err(e);
+            if v["phase"] != "waiting" {
+                break;
+            }
+            if tries == START_TRIES {
+                return Err(e.context("the machine did not take the work"));
             }
         }
     }
