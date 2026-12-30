@@ -9,6 +9,9 @@ LANGRAD = os.environ.get("LANGRAD", "/opt/langrad/usr/bin/langrad")
 WORK = Path(os.environ.get("LANGRAD_WORK", "/root/job"))
 PORT = os.environ.get("LANGRAD_OLLAMA_PORT", "11499")
 PART = 7_500_000
+# Rounds through the examples. On the same ten questions 4 rounds got 8 right,
+# the usual 8 rounds 5, and the untrained model 6.
+PASSES = 4
 OLLAMA = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{PORT}", "OLLAMA_MODELS": str(WORK / "ollama")}
 HOME = {**os.environ, "LANGRAD_HOME": str(WORK / "home")}
 
@@ -105,7 +108,7 @@ def build(job):
     tries = []
     for n, rate in enumerate(("0.0001", "0.00003"), 1):
         say("training")
-        out = langrad("teach", job["name"], "--learning-rate", rate, "--json")
+        out = langrad("teach", job["name"], "--learning-rate", rate, "--passes", PASSES, "--json")
         r = json.loads(out[out.index("{"):])
         langrad("keep", job["name"], r["version"])
         tries.append(measure(job, f"trained-{n}", True, r["general"]))
