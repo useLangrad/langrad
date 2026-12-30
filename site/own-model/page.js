@@ -154,6 +154,35 @@ const ready = (o, { report: r, file }) => {
   return [facts, get];
 };
 
+/// A small conversation with the model of a paid order, answered by a server.
+const talk = (o, used) => {
+  const most = SIZES.find((s) => s.id === o.size)?.online ?? 0, turns = [];
+  const box = make("details", "", { className: "talk", open: talks.has(o.id) });
+  const log = make("div", "", { className: "log" }), left = make("p", `${Math.max(0, most - used)} of ${most} online answers left.`, { className: "note" });
+  const ask = make("form"), field = make("textarea", "", { rows: 2, maxLength: 2000, required: true, ariaLabel: "Your question" }), send = make("button", "Ask");
+  ask.append(field, send);
+  ask.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const question = field.value.trim();
+    if (!question || send.disabled) return;
+    send.disabled = true;
+    talks.add(o.id);
+    const at = make("p", "…");
+    log.append(make("p", question, { className: "asked" }), at);
+    try {
+      const r = await fetch("/api/own-model/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, key: o.key, question, turns }) });
+      const said = await r.json();
+      at.textContent = r.ok ? said.answer : (said.why ?? "The server refused this.");
+      if (r.ok) { turns.push([question, said.answer]); field.value = ""; left.textContent = `${said.left} of ${most} online answers left.`; }
+    } catch { at.textContent = "The server could not be reached."; }
+    send.disabled = false;
+  });
+  box.append(make("summary", "Use it online now"), make("p", "These answers come from DeepSeek V3.2, an open model on a server, with the instructions of your order. The file you download is a different, smaller model that runs on your own computer.", { className: "note" }), log, ask, left);
+  return box;
+};
+/// Orders whose conversation is in use: the list is not drawn again under it.
+const talks = new Set();
+
 /// What the server and the chain say about one order, as a line for a person.
 const line = (said) => {
   if (said.state === "delivered" && said.work?.step !== "ready") return "Delivered. Questions go to support@langrad.com.";
@@ -181,13 +210,14 @@ const showMine = async () => {
       const r = await fetch("/api/own-model/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, wallet: o.wallet, key: o.key }) });
       const said = await r.json();
       at.textContent = r.ok ? line(said) : (said.why ?? "This order could not be read.");
+      if (r.ok && said.enough && ["paid", "delivered"].includes(said.state)) at.after(talk(o, said.used ?? 0));
       if (r.ok && said.work?.step === "ready" && said.state !== "refunded") at.after(...ready(o, said.work));
       else if (said.state === "paid" && said.work?.step !== "failed") wait = true;
     } catch { at.textContent = "The server could not be reached."; }
   }));
   // While something is being built, the list looks again by itself.
   clearTimeout(showMine.next);
-  if (wait) showMine.next = setTimeout(() => (document.hidden ? addEventListener("visibilitychange", showMine, { once: true }) : showMine()), 30_000);
+  if (wait && !talks.size) showMine.next = setTimeout(() => (document.hidden ? addEventListener("visibilitychange", showMine, { once: true }) : showMine()), 30_000);
 };
 
 /// Finds the orders of a wallet again: the wallet signs a short text.

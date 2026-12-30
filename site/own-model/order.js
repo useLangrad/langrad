@@ -160,9 +160,10 @@ export const STYLES = [
 /// price. `price` is in millionths of an ETH. `grad` is the price in whole
 /// GRAD, or null while it is not set: then nobody can pay with GRAD. The GRAD
 /// prices were set on 30 December 2026 to about what the ETH prices were worth.
+/// `online` is how many answers on this website belong to the price.
 export const SIZES = [
-  { id: "small", name: "Small", about: "About 1.1 GB to download. Runs on most computers.", price: 500, grad: 65_000 },
-  { id: "medium", name: "Medium", about: "About 1.8 GB to download. The same model, stored more exactly. Needs more memory.", price: 1000, grad: 130_000 },
+  { id: "small", name: "Small", about: "About 1.1 GB to download. Runs on most computers.", price: 500, grad: 65_000, online: 200 },
+  { id: "medium", name: "Medium", about: "About 1.8 GB to download. The same model, stored more exactly. Needs more memory.", price: 1000, grad: 130_000, online: 500 },
 ];
 export const PRICES_FINAL = true;
 

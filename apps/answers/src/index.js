@@ -45,6 +45,15 @@ export class Orders extends DurableObject {
   of(wallet) {
     return this.kept.of(wallet);
   }
+  use(id, most) {
+    return this.kept.use(id, most);
+  }
+  unuse(id) {
+    this.kept.unuse(id);
+  }
+  used(id) {
+    return this.kept.used(id);
+  }
   since(seconds) {
     return this.kept.since(seconds);
   }
@@ -104,7 +113,7 @@ const SERVER = "https://langrad-answers.accuard.workers.dev";
 export default {
   fetch: (request, env, ctx) => {
     const kept = ctx.exports.Orders.getByName("all"), budget = ctx.exports.Budget.getByName("all"), files = ctx.exports.Files;
-    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program }));
+    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program }), writer(env));
   },
   /// Every minute: goes on with the paid orders. Without the key of Runpod
   /// the examples are written, and the order waits.

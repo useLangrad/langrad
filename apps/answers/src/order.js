@@ -58,6 +58,10 @@ export const node = async (body) => {
   return last;
 };
 
+/// Whether the contract holds, or has passed on, the full price in the right money.
+export const paidInFull = (made, chain) =>
+  ["paid", "delivered"].includes(chain.state) && BigInt(chain.paid) >= BigInt(made.amount) && chain.inToken === (made.pay === "grad");
+
 /// Keeps a checked order with its price, and says how to pay it: the number
 /// of the order, the amount, and until when. Nothing is paid by this; the
 /// visitor's own wallet pays the contract.
@@ -105,7 +109,7 @@ export const state = async (request, kept, ask = node) => {
   // Whoever paid late is not forgotten: the work starts when they look.
   if (chain.state === "paid" && enough) await kept.start(id, Date.now());
   const { wallet: _, key: __, ...order } = made;
-  return json(200, { order, state: chain.state, paid: chain.paid, enough, paidAt: chain.at, work: shown(await kept.work(id)) });
+  return json(200, { order, state: chain.state, paid: chain.paid, enough, paidAt: chain.at, work: shown(await kept.work(id)), used: await kept.used(id) });
 };
 
 /// The orders of a wallet with their keys, for a person whose browser lost
@@ -185,6 +189,7 @@ export class Kept {
   constructor(sql) {
     this.sql = sql;
     sql("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, wallet TEXT, created INTEGER, content TEXT)");
+    sql("CREATE TABLE IF NOT EXISTS online (id TEXT PRIMARY KEY, n INTEGER)");
     sql("CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, content TEXT)");
     sql("CREATE TABLE IF NOT EXISTS started (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))");
   }
@@ -202,6 +207,16 @@ export class Kept {
     const [row] = this.sql("SELECT content FROM orders WHERE id = ?", id);
     return row ? JSON.parse(row.content) : null;
   }
+
+  /// Counts one online answer. Returns how many were used, or 0 when none is left.
+  use(id, most) {
+    const used = this.used(id);
+    if (used >= most) return 0;
+    this.sql("INSERT INTO online VALUES (?, 1) ON CONFLICT DO UPDATE SET n = n + 1", id);
+    return used + 1;
+  }
+  unuse(id) { this.sql("UPDATE online SET n = max(0, n - 1) WHERE id = ?", id); }
+  used(id) { return this.sql("SELECT coalesce(sum(n), 0) AS n FROM online WHERE id = ?", id)[0].n; }
 
   of(wallet) {
     return this.sql("SELECT content FROM orders WHERE wallet = ? ORDER BY created DESC LIMIT 100", wallet).map((r) => JSON.parse(r.content));

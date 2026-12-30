@@ -3,6 +3,7 @@ import { BARRED, barred } from "../../../site/try/limit.js";
 import { TIMES } from "../../../site/token/pass.js";
 import { MOST, VISITOR, WITH_GRAD, cost, worst } from "./limits.js";
 import { standing, wallet } from "./grad.js";
+import { online } from "./online.js";
 import { file, mine, node, order, orders, place, state } from "./order.js";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
@@ -120,7 +121,7 @@ const grad = async (request, budget, chain) => {
   return json(200, { wallet: at, held: is.held, holder: is.holder, limit: is.holder ? VISITOR * TIMES : VISITOR, used, extra: Math.max(0, is.bought - spent) });
 };
 
-export const answer = async (request, ai, budget, prices, kept, chain = node, files = undefined, machine = undefined) => {
+export const answer = async (request, ai, budget, prices, kept, chain = node, files = undefined, machine = undefined, writer = undefined) => {
   const { pathname, origin, hostname } = new URL(request.url);
   // The second address of this server is only for the machines that build.
   if (hostname.endsWith(".workers.dev")) return machine && pathname.startsWith("/api/builder/") ? machine(request) : say(404, "Not found");
@@ -132,6 +133,7 @@ export const answer = async (request, ai, budget, prices, kept, chain = node, fi
   if (pathname === "/api/own-model/check") return order(request);
   if (pathname === "/api/own-model/order") return place(request, kept, await visitor(request, new Date().toISOString().slice(0, 10)));
   if (pathname === "/api/own-model/state") return state(request, kept, chain);
+  if (pathname === "/api/own-model/ask") return online(request, kept, writer, chain);
   if (pathname === "/api/own-model/mine") return mine(request, kept);
   if (pathname === "/api/own-model/file") return file(request, kept, files, chain);
   if (pathname === "/api/grad") return grad(request, budget, chain);

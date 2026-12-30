@@ -8,6 +8,7 @@ import { BASE, BATCHES, about, ask, job, read } from "../../builder/recipe.mjs";
 import { answer } from "../src/answer.js";
 import { MACHINES_A_DAY, machine, tick } from "../src/build.js";
 import { Counter } from "../src/limits.js";
+import { online } from "../src/online.js";
 import { Kept, Pieces, file, mine, orders, place, state } from "../src/order.js";
 import { WRITER, gateway } from "../src/gateway.js";
 import { DEAREST, offers, runpod } from "../src/runpod.js";
@@ -286,4 +287,32 @@ test("the gateway writes and judges, and Cloudflare steps in when it fails", asy
   up = false;
   assert.deepEqual((await w.ask("POST", "judge", { answers })).body, { good: 10 });
   assert.equal(w.said, 10);
+});
+
+test("a paid order answers online within its number, and says what answers", async () => {
+  const w = world(), { id, key } = await w.order(), seen = [];
+  let up = true;
+  const writer = async (b) => { seen.push(b); if (!up) throw new Error("down"); return "An answer."; };
+  const go = async (more = {}, by = writer) => { const r = await online(web({ id, key, question: "What is a limit order?", ...more }), w.kept, by, w.chain); return [r.status, await r.json()]; };
+  assert.equal((await go())[0], 402);
+  w.paid.state = 1;
+  assert.deepEqual(await go({ turns: [["a", "b"], ["", "x"], 7] }), [200, { answer: "An answer.", left: 199 }]);
+  assert.match(seen[0].messages[0].content, /DeepSeek V3\.2/);
+  assert.equal(seen[0].messages.length, 4);
+  assert.equal((await go({ key: "0".repeat(64) }))[0], 404);
+  assert.equal((await go({ question: "x".repeat(2001) }))[0], 400);
+  assert.equal((await go({}, null))[0], 503);
+  up = false;
+  assert.equal((await go())[0], 502);
+  assert.equal(w.kept.used(id), 1); // a failed one is not counted
+  up = true;
+  for (let n = 1; n < 200; n++) w.kept.use(id, 200);
+  assert.equal((await go())[0], 429);
+  w.paid.state = 2;
+  w.kept.unuse(id);
+  assert.equal((await go())[0], 200);
+  w.paid.state = 3;
+  assert.equal((await go())[0], 410);
+  w.paid = { amount: 1n, state: 1, token: 0 };
+  assert.equal((await go())[0], 402);
 });
