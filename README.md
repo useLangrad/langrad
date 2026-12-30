@@ -27,7 +27,7 @@ These are real pictures of the app with real answers from Qwen3 1.7B, on a Mac w
 
 ### Ask, and see that it runs on your computer
 
-Each answer shows how fast it was written, on your own machine.
+Below each answer you can copy it, have it read aloud, see exactly what the model saw, and correct it.
 
 ![The worker explains why a loop adds odd numbers and shows the corrected loop](docs/images/chat-code.png)
 
@@ -46,6 +46,21 @@ The worker found this bug in our small example project in 32 seconds. It works i
 ### Every version stays yours
 
 ![The Workers page with a trained version in use and a button to undo the choice](docs/images/workers.png)
+
+### The newer pages
+
+The window has a home page, a room where a worker repairs a project, a place for everything a worker learned, and one page for who has access and what was done.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/home.png" alt="The home page with a field for a question, three example questions and Repair a project"><br><b>Home</b>: ask, or start a job</td>
+<td width="50%"><img src="docs/images/worker-room.png" alt="The worker room: what the worker does by itself, what only after your yes, and what never"><br><b>Worker room</b>: what it may do, and what never</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/learning-center.png" alt="The learning center with the versions of a worker, its corrections and its nights"><br><b>Learning center</b>: versions, corrections, nights</td>
+<td width="50%"><img src="docs/images/devices.png" alt="Devices and privacy: pause or stop everything, and pair a browser"><br><b>Devices and privacy</b>: pause, stop, see who has access</td>
+</tr>
+</table>
 
 <table>
 <tr>
@@ -125,6 +140,8 @@ $ langrad office research "How long was the bridge at Holm closed and what did t
 ```
 
 ## Choose a model
+
+![The Models page: qwen3-1.7b is installed and suggested for this computer, below it smaller models](docs/images/models.png)
 
 Smaller copies need less memory and answer a little less well.
 
