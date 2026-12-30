@@ -1066,7 +1066,7 @@ Ze kost misschien nog geld. Ga verder, stop haar hier of beëindig haar op conso
 Sleutel wissen
 Tokenvoordelen
 Niets wordt vastgezet, uitgegeven of goedgekeurd: bezitten is genoeg. Wat op deze computer draait, is voor iedereen gratis.
-Er is nog geen token, dus nog niemand heeft voordelen.
+Deze markt noemt geen token, dus er zijn hier geen niveaus.
 Geen niveau
 Je hebt {n} tokens. Je niveau vandaag: {level}.
 Vanaf de volgende middernacht (UTC): {level}, als je tot dan niets verplaatst.

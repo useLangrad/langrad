@@ -1066,7 +1066,7 @@ Huenda bado inagharimu pesa. Endelea, isimamishe hapa, au imalize kwenye console
 Futa ufunguo
 Faida za tokeni
 Hakuna kinachofungwa, kutumiwa wala kuidhinishwa: kumiliki kunatosha. Kinachoendeshwa kwenye kompyuta hii ni bure kwa wote.
-Bado hakuna tokeni, kwa hiyo hakuna mwenye faida bado.
+Soko hili halitaji tokeni yoyote, kwa hiyo hakuna viwango hapa.
 Hakuna kiwango
 Una tokeni {n}. Kiwango chako leo: {level}.
 Kuanzia usiku wa manane ujao (UTC): {level}, usipohamisha chochote hadi wakati huo.

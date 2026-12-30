@@ -1066,7 +1066,7 @@ It may still cost money. Continue, stop it here, or end it at console.runpod.io.
 Erase the key
 Token benefits
 Nothing is locked, spent or approved: holding is enough. What runs on this computer is free for everybody.
-There is no token yet, so nobody has benefits yet.
+This market names no token, so there are no levels here.
 No level
 You hold {n} tokens. Your level today: {level}.
 From the next midnight (UTC): {level}, if you move nothing until then.

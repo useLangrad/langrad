@@ -1109,7 +1109,7 @@ pub fn run(home: &Path, fetch: Fetch, command: Command, as_json: bool) -> Result
             let v = holder(home)?;
             show(&v, &|| {
                 if text(&v, "token").is_empty() {
-                    println!("there is no token yet, so there are no levels yet");
+                    println!("this market names no token, so there are no levels here");
                     return;
                 }
                 let s = &v["standing"];
@@ -1131,7 +1131,9 @@ pub fn run(home: &Path, fetch: Fetch, command: Command, as_json: bool) -> Result
                         l["daily_units"]
                     );
                 }
-                println!("claim the units of a day on the website of the market");
+                if s["today"]["daily_units"].as_i64() > Some(0) {
+                    println!("claim the units of a day on the website of the market");
+                }
             });
         }
         Command::Mine => {

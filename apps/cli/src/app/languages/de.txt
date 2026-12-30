@@ -1066,7 +1066,7 @@ Er kostet vielleicht noch Geld. Mach weiter, stoppe ihn hier oder beende ihn auf
 Schlüssel löschen
 Token-Vorteile
 Nichts wird gesperrt, ausgegeben oder freigegeben: Halten genügt. Was auf diesem Computer läuft, ist für alle kostenlos.
-Es gibt noch keinen Token, also hat noch niemand Vorteile.
+Dieser Markt nennt keinen Token, also gibt es hier keine Stufen.
 Keine Stufe
 Du hältst {n} Token. Deine Stufe heute: {level}.
 Ab der nächsten Mitternacht (UTC): {level}, wenn du bis dahin nichts bewegst.

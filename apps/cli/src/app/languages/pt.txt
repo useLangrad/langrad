@@ -1066,7 +1066,7 @@ Ela ainda pode custar dinheiro. Continue, pare-a aqui ou encerre-a em console.ru
 Apagar a chave
 Vantagens do token
 Nada é bloqueado, gasto ou aprovado: basta ter. O que roda neste computador é grátis para todos.
-Ainda não existe token, então ninguém tem vantagens ainda.
+Este mercado não indica nenhum token, então não há níveis aqui.
 Sem nível
 Você tem {n} tokens. Seu nível hoje: {level}.
 A partir da próxima meia-noite (UTC): {level}, se não mover nada até lá.
