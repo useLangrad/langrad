@@ -286,7 +286,7 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "automate"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "chain"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "learn",
@@ -840,7 +840,7 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "code"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "eval",
@@ -1382,7 +1382,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "libloading 0.8.9",
@@ -1670,7 +1670,7 @@ checksum = "66b7e2430c6dff6a955451e2cfc438f09cea1965a9d6f87f7e3b90decc014099"
 
 [[package]]
 name = "engine"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -1720,7 +1720,7 @@ dependencies = [
 
 [[package]]
 name = "eval"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "sandbox",
@@ -2006,7 +2006,7 @@ dependencies = [
 
 [[package]]
 name = "gateway"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "getrandom 0.3.4",
@@ -3112,7 +3112,7 @@ checksum = "a4933f3f57a8e9d9da04db23fb153356ecaf00cbd14aee46279c33dc80925c37"
 
 [[package]]
 name = "langrad"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "automate",
@@ -3153,7 +3153,7 @@ dependencies = [
 
 [[package]]
 name = "learn"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -3498,7 +3498,7 @@ checksum = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"
 
 [[package]]
 name = "media"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "engine",
@@ -3960,7 +3960,7 @@ dependencies = [
 
 [[package]]
 name = "office"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "csv",
@@ -4253,7 +4253,7 @@ dependencies = [
 
 [[package]]
 name = "policy"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "learn",
@@ -4692,7 +4692,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "registry"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "chain",
@@ -4703,7 +4703,7 @@ dependencies = [
 
 [[package]]
 name = "relay"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -4902,7 +4902,7 @@ dependencies = [
 
 [[package]]
 name = "sandbox"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
 ]
@@ -5276,7 +5276,7 @@ dependencies = [
 
 [[package]]
 name = "share"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "chacha20poly1305 0.10.1",
@@ -5521,7 +5521,7 @@ dependencies = [
 
 [[package]]
 name = "sync"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "getrandom 0.4.4",
@@ -5613,7 +5613,7 @@ dependencies = [
 
 [[package]]
 name = "talk"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -5909,7 +5909,7 @@ dependencies = [
 
 [[package]]
 name = "teach"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "engine",
@@ -5919,7 +5919,7 @@ dependencies = [
 
 [[package]]
 name = "teams"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "code",
@@ -6072,7 +6072,7 @@ checksum = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"
 
 [[package]]
 name = "tokens"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6270,7 +6270,7 @@ dependencies = [
 
 [[package]]
 name = "trial"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "engine",
@@ -6372,7 +6372,7 @@ dependencies = [
 
 [[package]]
 name = "ui"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "any_spawner",
  "anyhow",
@@ -6447,7 +6447,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "update"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6563,7 +6563,7 @@ dependencies = [
 
 [[package]]
 name = "vault"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -6826,7 +6826,7 @@ dependencies = [
 
 [[package]]
 name = "web"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "engine",
@@ -7528,7 +7528,7 @@ dependencies = [
 
 [[package]]
 name = "workspace"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -7620,7 +7620,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
