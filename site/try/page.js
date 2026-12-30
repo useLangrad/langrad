@@ -49,6 +49,17 @@ const sealed = new Map(); // chat -> the encrypted text that is stored for it
 let chat = null; // the open one: { id, title, turns: [[question, answer, place, with prices, card]] }
 let model = kept("langrad-place", "server"); // the chosen one, a name in MODELS
 if (!Object.hasOwn(MODELS, model)) model = "server";
+// A question typed on the home page waits in sessionStorage, never in the
+// address. It is read once and erased at once, so that a reload asks nothing.
+const handed = (() => {
+  try {
+    const text = sessionStorage.getItem("langrad-ask");
+    sessionStorage.removeItem("langrad-ask");
+    return typeof text === "string" ? text.trim().slice(0, 2000) : "";
+  } catch { return ""; }
+})();
+// The home page says that the server answers. The chosen model stays kept for the next visit.
+if (handed) model = "server";
 const placeOf = (id) => (id === "server" ? "server" : "device");
 const local = () => model !== "server";
 let running = null; // { stop } while an answer is written
@@ -671,3 +682,4 @@ if (local() && !gated()) order({ do: "look" });
 lookHere();
 readChats();
 if (matchMedia("(hover: hover)").matches) $("text").focus();
+if (handed) ask(handed);

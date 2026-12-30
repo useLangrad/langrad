@@ -66,6 +66,15 @@ try {
   <p class="label dot">AI workers you own</p>
   <div class="hero-text">
     <h1>Language models <br>that learn. <span>On your computer.</span></h1>
+    <form id="ask" class="ask" aria-label="Ask Langrad">
+      <div class="ask-box">
+        <textarea id="question" rows="1" dir="auto" maxlength="2000" placeholder="Ask anything, or paste a token contract" aria-label="Your question" aria-describedby="ask-where"></textarea>
+        <button id="ask-send" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4.5M5 9l5-5 5 5"/></svg></button>
+      </div>
+      <p id="ask-wrong" role="alert" hidden></p>
+      <p class="ask-ideas"><button type="button">Explain what an AI model is</button><button type="button">Write a polite reply to a late client</button><button type="button" data-fill="Who holds this token? 0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883">Who holds this token?</button></p>
+      <p id="ask-where">Answered by Langrad Pro on our server. No account.</p>
+    </form>
   </div>
   <div class="hero-side">
     <p>A worker is a small AI model on your own machine. It learns from your corrections, takes a test, and shows whether it got better.</p>
@@ -256,5 +265,6 @@ try {
 </footer>
 <script src="trailer.js"></script>
 <script src="site.js"></script>
+<script type="module" src="ask.js"></script>
 </body>
 </html>
