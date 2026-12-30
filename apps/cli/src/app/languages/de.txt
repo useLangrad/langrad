@@ -1076,9 +1076,9 @@ Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token
 Eine Beispieldatei herunterladen
 Dokument hinzufügen
-PDF hier ablegen, um Fragen dazu zu stellen
+PDF-, Text-, Markdown- oder Word-Datei bis 20 MB hier ablegen, um Fragen dazu zu stellen
 Diese Datei ist zu groß. Es werden höchstens 20 MB gelesen.
-Im Moment können nur PDF-Dateien gelesen werden.
+Es können nur PDF-, Text-, Markdown- und Word-Dateien (.docx) gelesen werden.
 {name} wird gelesen…
 Fragen und Antworten zu diesem Dokument werden nicht gespeichert.
 Frage zu diesem Dokument stellen
@@ -1100,3 +1100,7 @@ Auf diesem Computer beantwortet, nur aus dem Dokument.
 Die Zitate hat das Programm aus der Datei kopiert. Die Antwort darüber hat das Modell formuliert. Ihre Zahlen, Zitate und Links wurden mit den zitierten Stellen verglichen, ihre übrigen Wörter nicht. Lies die Zitate.
 Das Dokument wird gelesen…
 Seite {n} von {name}
+Zeile {n}
+Absatz {n}
+Dem Modell wurden nur {shown} von {parts} Teilen des Dokuments gezeigt.
+Dem Modell nicht gezeigt, weil es einer KI Befehle gibt: {n}

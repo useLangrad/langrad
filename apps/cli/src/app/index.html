@@ -40,11 +40,11 @@
   </header>
   <p id="trouble" class="wrong" role="alert"></p>
   <section id="talk" tabindex="0" aria-labelledby="title"><div class="glass" role="status"><span data-t>Loading…</span></div></section>
-  <p id="drop" data-t hidden>Drop a PDF here to ask questions about it</p>
+  <p id="drop" data-t hidden>Drop a PDF, text, Markdown or Word file of up to 20 MB here to ask questions about it</p>
   <form id="ask">
     <div class="box">
       <button id="attach" type="button" class="quiet" aria-label="Add a document"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m15.500 9.500-5.700 5.700a3.400 3.400 0 0 1-4.800-4.800l6-6a2.300 2.300 0 0 1 3.200 3.200l-5.900 5.900a1.100 1.100 0 0 1-1.600-1.600l5.300-5.300"/></svg></button>
-      <input id="file" type="file" accept=".pdf,application/pdf" hidden>
+      <input id="file" type="file" accept=".pdf,.txt,.md,.markdown,.docx" hidden>
       <textarea id="text" rows="1" dir="auto" placeholder="Ask anything" aria-label="Your message"></textarea>
       <button id="dictate" type="button" class="quiet" data-t>Dictate</button>
       <button id="send" type="submit" data-t>Send</button>

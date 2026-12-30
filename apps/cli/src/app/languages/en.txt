@@ -1076,9 +1076,9 @@ Claim today's units on the website.
 {level}: from {n} tokens
 Download an example file
 Add a document
-Drop a PDF here to ask questions about it
+Drop a PDF, text, Markdown or Word file of up to 20 MB here to ask questions about it
 This file is too large. At most 20 MB are read.
-Only PDF files can be read for now.
+Only PDF, text, Markdown and Word (.docx) files can be read.
 Reading {name}…
 Questions and answers about this document are not saved.
 Ask about this document
@@ -1100,3 +1100,7 @@ Answered on this computer, from the document only.
 The quotes are copied from the file by the program. The answer above them was worded by the model. Its numbers, quotes and links were compared with the quoted passages, its other words were not. Read the quotes.
 Reading the document…
 Page {n} of {name}
+Line {n}
+Paragraph {n}
+The model was shown {shown} of {parts} parts of the document only.
+Not shown to the model, because it gives orders to an AI: {n}

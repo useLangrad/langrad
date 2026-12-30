@@ -3,7 +3,7 @@
 //! document is written to the disk, into a saved chat or sent anywhere, and
 //! all of it is gone when Langrad closes.
 
-use super::{App, Lines, Loaded};
+use super::{App, CONTEXT, Lines, Loaded};
 use crate::{adult, mind::STEADY};
 use anyhow::{Context, Result, ensure};
 use engine::Chat;
@@ -21,6 +21,10 @@ use std::{
 const MOST: usize = 4;
 /// The longest answer of the model, in tokens. The passages need the room.
 const LONGEST: usize = 400;
+/// Tokens for the marks around a question, which the engine adds
+const MARGIN: usize = 64;
+/// Bytes of a page shown before and after a source
+const AROUND: usize = 4_000;
 
 #[derive(Default)]
 pub struct Shelf {
@@ -73,6 +77,12 @@ impl Writer for Words<'_> {
         })?;
         Ok(a.text)
     }
+
+    /// Counted in the model's own pieces, with room for its answer
+    fn fits(&self, prompt: &str) -> bool {
+        let pieces = self.chat.pieces(prompt).map_or(usize::MAX, |p| p.len());
+        pieces.saturating_add(LONGEST + MARGIN) <= CONTEXT
+    }
 }
 
 impl App {
@@ -87,8 +97,8 @@ impl App {
         let mut shelf = self.documents.lock().unwrap_or_else(|e| e.into_inner());
         shelf.made += 1;
         let id = format!("d{}", shelf.made);
-        let told = json!({"id": id, "name": document.name, "pages": document.pages.len(),
-                          "unread": unread});
+        let told = json!({"id": id, "name": document.name, "kind": document.kind,
+                          "pages": document.pages.len(), "unread": unread});
         shelf.all.push((id, Arc::new(document)));
         if shelf.all.len() > MOST {
             shelf.all.remove(0);
@@ -96,16 +106,17 @@ impl App {
         Ok(told)
     }
 
-    /// The text of one page, to show a source where it stands
+    /// The text around a source, to show it where it stands
     pub(super) fn document_page(&self, v: &Value) -> Result<Value> {
         let shelf = self.documents.lock().unwrap_or_else(|e| e.into_inner());
         let document = shelf.get(v["document"].as_str().unwrap_or(""))?;
-        let page = document
-            .pages
-            .iter()
-            .find(|p| json!(p.number) == v["page"])
-            .context("this document has no such page")?;
-        Ok(json!({"page": page.number, "text": page.text, "why": page.note}))
+        let number = |k: &str| v[k].as_u64().with_context(|| format!("{k} is missing"));
+        let (page, at) = (
+            number("page")? as usize,
+            number("start")? as usize..number("end")? as usize,
+        );
+        let (text, at) = document.around(page, at, AROUND)?;
+        Ok(json!({"page": page, "text": text, "start": at.start, "end": at.end}))
     }
 
     pub(super) fn document_forget(&self, v: &Value) -> Value {

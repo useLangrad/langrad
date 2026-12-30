@@ -6,6 +6,7 @@
 pub mod date;
 pub mod decimal;
 pub mod document;
+mod docx;
 pub mod finance;
 pub mod invoice;
 pub mod money;
@@ -22,6 +23,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// and may then return anything: the text is thrown away.
 pub trait Writer {
     fn write(&mut self, prompt: &str, stop: &AtomicBool) -> Result<String>;
+
+    /// Whether the model has room for this prompt and an answer
+    fn fits(&self, _prompt: &str) -> bool {
+        true
+    }
 }
 
 /// The longest text accepted from a model, in bytes

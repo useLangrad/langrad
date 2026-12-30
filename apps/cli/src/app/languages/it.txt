@@ -1076,9 +1076,9 @@ Richiedi le unità di oggi sul sito web.
 {level}: da {n} token
 Scarica un file di esempio
 Aggiungi un documento
-Rilascia qui un PDF per fare domande su di esso
+Rilascia qui un file PDF, di testo, Markdown o Word fino a 20 MB per fare domande su di esso
 Questo file è troppo grande. Si leggono al massimo 20 MB.
-Per ora si possono leggere solo file PDF.
+Si possono leggere solo file PDF, di testo, Markdown e Word (.docx).
 Lettura di {name}…
 Le domande e le risposte su questo documento non vengono salvate.
 Fai una domanda su questo documento
@@ -1100,3 +1100,7 @@ Risposta data su questo computer, solo dal documento.
 Le citazioni sono copiate dal file dal programma. La risposta sopra è stata formulata dal modello. I suoi numeri, citazioni e link sono stati confrontati con i passaggi citati, le altre parole no. Leggi le citazioni.
 Lettura del documento…
 Pagina {n} di {name}
+Riga {n}
+Paragrafo {n}
+Al modello sono state mostrate solo {shown} delle {parts} parti del documento.
+Non mostrato al modello, perché dà ordini a un’IA: {n}

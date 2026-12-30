@@ -1076,9 +1076,9 @@ Klaim unit hari ini di situs web.
 {level}: mulai {n} token
 Unduh berkas contoh
 Tambahkan dokumen
-Letakkan PDF di sini untuk bertanya tentang isinya
+Letakkan berkas PDF, teks, Markdown, atau Word hingga 20 MB di sini untuk bertanya tentang isinya
 Berkas ini terlalu besar. Paling banyak 20 MB yang dibaca.
-Untuk saat ini hanya berkas PDF yang dapat dibaca.
+Hanya berkas PDF, teks, Markdown, dan Word (.docx) yang dapat dibaca.
 Membaca {name}…
 Pertanyaan dan jawaban tentang dokumen ini tidak disimpan.
 Tanyakan tentang dokumen ini
@@ -1100,3 +1100,7 @@ Dijawab di komputer ini, hanya dari dokumen.
 Kutipan disalin dari berkas oleh program. Jawaban di atasnya dirumuskan oleh model. Angka, kutipan, dan tautannya dibandingkan dengan bagian yang dikutip, kata-kata lainnya tidak. Bacalah kutipannya.
 Membaca dokumen…
 Halaman {n} dari {name}
+Baris {n}
+Paragraf {n}
+Model hanya diperlihatkan {shown} dari {parts} bagian dokumen.
+Tidak diperlihatkan kepada model, karena memberi perintah kepada AI: {n}

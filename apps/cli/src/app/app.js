@@ -453,7 +453,7 @@ async function addPaper(file) {
   if (busy || !file) return;
   drawer(false);
   const refuse = file.size > LARGEST_FILE ? t("This file is too large. At most 20 MB are read.")
-    : !/\.pdf$/i.test(file.name) ? t("Only PDF files can be read for now.") : "";
+    : !/\.(pdf|txt|md|markdown|docx)$/i.test(file.name) ? t("Only PDF, text, Markdown and Word (.docx) files can be read.") : "";
   if (refuse) return void ($("trouble").textContent = refuse);
   leavePaper();
   [chat, temporary, turns] = [null, false, []];
@@ -486,7 +486,7 @@ function showPaper() {
   $("text").placeholder = t("Ask about this document");
   const card = el("section", { className: "paper", ariaLabel: paper.name },
     el("h2", { dir: "auto", textContent: paper.name }),
-    el("p", { className: "told", textContent: `${t("Pages: {n}", { n: number(paper.pages, 0) })} · ${t("Read on this computer. Not sent anywhere.")}` }));
+    el("p", { className: "told", textContent: (paper.kind === "pdf" ? `${t("Pages: {n}", { n: number(paper.pages, 0) })} · ` : "") + t("Read on this computer. Not sent anywhere.") }));
   if (paper.unread.length) card.append(el("p", { className: "told", textContent: t("Pages that could not be read, or not fully: {pages}", { pages: paper.unread.map((u) => u.page).join(", ") }) }));
   const ideas = el("div", { className: "ideas" });
   for (const idea of [t("Summarise this"), t("What are the important dates?"), t("What do I have to pay?")]) {
@@ -501,11 +501,14 @@ function showPaper() {
   talk.scrollTop = talk.scrollHeight;
 }
 
-// A part of the document, as the program cut it from the page.
+// A part of the document, as the program cut it from the page. Files
+// without pages name the line, and Word files the paragraph.
 function source(s) {
-  const b = el("button", { type: "button", className: "source", title: t("Show page {n} with this sentence marked", { n: s.page }) },
+  const where = s.line == null ? t("Page {n}", { n: s.page }) : paper.kind === "word" ? t("Paragraph {n}", { n: s.line }) : t("Line {n}", { n: s.line });
+  const b = el("button", { type: "button", className: "source" },
     el("span", { className: "quote", dir: "auto", textContent: s.quote }),
-    el("span", { className: "where", textContent: t("Page {n}", { n: s.page }) }));
+    el("span", { className: "where", textContent: where }));
+  if (s.line == null) b.title = t("Show page {n} with this sentence marked", { n: s.page });
   b.onclick = () => openLeaf(s);
   return b;
 }
@@ -528,7 +531,14 @@ function paperReply(body, r) {
     for (const x of r.removed) out.append(el("p", { className: "told", dir: "auto", textContent: `${x.text} (${x.why})` }));
     body.append(out);
   }
-  const read = t("The model was shown passages from these pages only: {pages}. The document has {n}.", { pages: r.read.join(", "), n: r.pages });
+  if (r.withheld.length) {
+    const out = el("details", { className: "left-out" }, el("summary", { textContent: t("Not shown to the model, because it gives orders to an AI: {n}", { n: r.withheld.length }) }),
+      el("div", { className: "sources" }, ...r.withheld.map(source)));
+    body.append(out);
+  }
+  const read = r.kind === "pdf"
+    ? t("The model was shown passages from these pages only: {pages}. The document has {n}.", { pages: r.read.join(", "), n: r.pages })
+    : t("The model was shown {shown} of {parts} parts of the document only.", { shown: r.shown, parts: r.parts });
   body.append(el("p", { className: "told", textContent: `${t("Answered on this computer, from the document only.")} ${read}` }));
   if (r.lines.length) body.append(el("p", { className: "told", textContent: t("The quotes are copied from the file by the program. The answer above them was worded by the model. Its numbers, quotes and links were compared with the quoted passages, its other words were not. Read the quotes.") }));
 }
@@ -579,12 +589,12 @@ async function askPaper(question) {
 // in bytes, as the program that cut it counts.
 async function openLeaf(s) {
   try {
-    const p = await get("document-page", { document: paper.id, page: s.page });
+    const p = await get("document-page", { document: paper.id, page: s.page, start: s.start, end: s.end });
     const bytes = new TextEncoder().encode(p.text);
     const part = (from, to) => new TextDecoder().decode(bytes.slice(from, to));
-    const marked = el("mark", { textContent: part(s.start, s.end) });
-    $("leaf-title").textContent = t("Page {n} of {name}", { n: p.page, name: paper.name });
-    $("leaf-text").replaceChildren(part(0, s.start), marked, part(s.end));
+    const marked = el("mark", { textContent: part(p.start, p.end) });
+    $("leaf-title").textContent = s.line == null ? t("Page {n} of {name}", { n: p.page, name: paper.name }) : paper.name;
+    $("leaf-text").replaceChildren(part(0, p.start), marked, part(p.end));
     $("leaf").showModal();
     marked.scrollIntoView({ block: "center" });
   } catch (err) {

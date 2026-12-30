@@ -1076,9 +1076,9 @@ Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów
 Pobierz przykładowy plik
 Dodaj dokument
-Upuść tutaj plik PDF, aby zadawać pytania na jego temat
+Upuść tutaj plik PDF, tekstowy, Markdown lub Word o rozmiarze do 20 MB, aby zadawać pytania na jego temat
 Ten plik jest za duży. Czytane jest najwyżej 20 MB.
-Na razie można czytać tylko pliki PDF.
+Można czytać tylko pliki PDF, tekstowe, Markdown i Word (.docx).
 Czytanie {name}…
 Pytania i odpowiedzi dotyczące tego dokumentu nie są zapisywane.
 Zapytaj o ten dokument
@@ -1100,3 +1100,7 @@ Odpowiedź powstała na tym komputerze, tylko na podstawie dokumentu.
 Cytaty skopiował z pliku program. Odpowiedź nad nimi sformułował model. Jej liczby, cytaty i linki porównano z cytowanymi fragmentami, pozostałych słów nie. Przeczytaj cytaty.
 Czytanie dokumentu…
 Strona {n} z {name}
+Wiersz {n}
+Akapit {n}
+Modelowi pokazano tylko {shown} z {parts} części dokumentu.
+Nie pokazano modelowi, ponieważ wydaje polecenia sztucznej inteligencji: {n}

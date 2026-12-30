@@ -1076,9 +1076,9 @@ Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}
 Pakua faili la mfano
 Ongeza hati
-Dondosha PDF hapa ili kuuliza maswali kuihusu
+Dondosha hapa faili la PDF, maandishi, Markdown au Word lisilozidi MB 20 ili kuuliza maswali kulihusu
 Faili hili ni kubwa mno. Husomwa MB 20 kwa upeo.
-Kwa sasa ni mafaili ya PDF pekee yanayoweza kusomwa.
+Ni mafaili ya PDF, maandishi, Markdown na Word (.docx) pekee yanayoweza kusomwa.
 Inasoma {name}…
 Maswali na majibu kuhusu hati hii hayahifadhiwi.
 Uliza kuhusu hati hii
@@ -1100,3 +1100,7 @@ Imejibiwa kwenye kompyuta hii, kutoka kwenye hati pekee.
 Nukuu zimenakiliwa kutoka kwenye faili na programu. Jibu lililo juu yake liliandikwa na modeli. Namba, nukuu na viungo vyake vililinganishwa na vifungu vilivyonukuliwa, maneno yake mengine hayakulinganishwa. Soma nukuu.
 Inasoma hati…
 Ukurasa {n} wa {name}
+Mstari {n}
+Aya {n}
+Modeli ilionyeshwa sehemu {shown} tu kati ya {parts} za hati.
+Haikuonyeshwa kwa modeli, kwa sababu inatoa amri kwa AI: {n}

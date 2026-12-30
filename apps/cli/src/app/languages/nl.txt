@@ -1076,9 +1076,9 @@ Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens
 Een voorbeeldbestand downloaden
 Document toevoegen
-Zet hier een pdf neer om er vragen over te stellen
+Zet hier een pdf-, tekst-, Markdown- of Word-bestand van hoogstens 20 MB neer om er vragen over te stellen
 Dit bestand is te groot. Er wordt hoogstens 20 MB gelezen.
-Voorlopig kunnen alleen pdf-bestanden worden gelezen.
+Alleen pdf-, tekst-, Markdown- en Word-bestanden (.docx) kunnen worden gelezen.
 {name} wordt gelezen…
 Vragen en antwoorden over dit document worden niet opgeslagen.
 Stel een vraag over dit document
@@ -1100,3 +1100,7 @@ Beantwoord op deze computer, alleen uit het document.
 De citaten zijn door het programma uit het bestand gekopieerd. Het antwoord erboven is door het model geformuleerd. De getallen, citaten en links ervan zijn met de geciteerde passages vergeleken, de overige woorden niet. Lees de citaten.
 Het document wordt gelezen…
 Pagina {n} van {name}
+Regel {n}
+Alinea {n}
+Het model kreeg maar {shown} van de {parts} delen van het document te zien.
+Niet aan het model getoond, omdat het een AI bevelen geeft: {n}

@@ -1076,9 +1076,9 @@ Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}
 Sauke fayil na misali
 Ƙara takarda
-Sauke PDF a nan don yin tambayoyi game da ita
+Sauke fayil na PDF, rubutu, Markdown ko Word wanda bai wuce MB 20 ba a nan don yin tambayoyi game da shi
 Wannan fayil ya yi girma sosai. Ana karanta MB 20 kawai a mafi yawa.
-A yanzu fayilolin PDF kaɗai ake iya karantawa.
+Fayilolin PDF, rubutu, Markdown da Word (.docx) kaɗai ake iya karantawa.
 Ana karanta {name}…
 Ba a adana tambayoyi da amsoshi game da wannan takarda.
 Yi tambaya game da wannan takarda
@@ -1100,3 +1100,7 @@ An amsa a wannan kwamfuta, daga takardar kaɗai.
 Shirin ne ya kwafi abubuwan da aka ambato daga fayil. Samfurin ne ya rubuta amsar da ke sama da su. An kwatanta lambobinta, ambatonta da hanyoyinta da sassan da aka ambata, sauran kalmominta kuwa ba a kwatanta ba. Karanta abubuwan da aka ambato.
 Ana karanta takardar…
 Shafi na {n} na {name}
+Layi na {n}
+Sakin layi na {n}
+An nuna wa samfurin sassa {shown} kaɗai daga cikin {parts} na takardar.
+Ba a nuna wa samfurin ba, saboda yana ba AI umarni: {n}

@@ -1497,7 +1497,7 @@ mod tests {
             (&told["name"], &told["pages"]),
             (&json!("lease é.pdf"), &json!(1))
         );
-        let page = r#"{"document":"d1","page":1}"#;
+        let page = r#"{"document":"d1","page":1,"start":0,"end":3}"#;
         assert!(ask(&app, host, key, "/api/document-page", page).contains("950 euros"));
         assert!(ask(&app, host, "", "/api/document-page", page).contains(" 403 "));
         let q = r#"{"document":"d1","who":"model:none","question":"How much is the rent?"}"#;

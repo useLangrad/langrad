@@ -1076,9 +1076,9 @@ Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens
 Descargar un archivo de ejemplo
 Añadir un documento
-Suelta aquí un PDF para hacer preguntas sobre él
+Suelta aquí un archivo PDF, de texto, Markdown o Word de hasta 20 MB para hacer preguntas sobre él
 Este archivo es demasiado grande. Se leen 20 MB como máximo.
-Por ahora solo se pueden leer archivos PDF.
+Solo se pueden leer archivos PDF, de texto, Markdown y Word (.docx).
 Leyendo {name}…
 Las preguntas y respuestas sobre este documento no se guardan.
 Pregunta sobre este documento
@@ -1100,3 +1100,7 @@ Respondido en este ordenador, solo a partir del documento.
 Las citas las copia el programa del archivo. La respuesta de arriba la redactó el modelo. Sus números, citas y enlaces se compararon con los pasajes citados; sus demás palabras, no. Lee las citas.
 Leyendo el documento…
 Página {n} de {name}
+Línea {n}
+Párrafo {n}
+Al modelo solo se le mostraron {shown} de las {parts} partes del documento.
+No se mostró al modelo, porque da órdenes a una IA: {n}
