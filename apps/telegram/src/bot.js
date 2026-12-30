@@ -1,7 +1,7 @@
 // What the bot does with one update from Telegram. Everything it needs comes
 // in from outside, so that tests can put pretended ones in its place:
 //   store(chat)  what is stored for one chat (Kept)
-//   shared       what all chats share (Seen and Pace)
+//   shared       what all chats share (Seen, Pace and Watches)
 //   send, admins Telegram
 //   node         the chain service
 // A message is data. Nothing in it, and nothing in the name of a token, can
@@ -66,7 +66,36 @@ export const handle = async (update, d) => {
     case "start": return say(T.START);
     case "help": return say(T.HELP);
     case "privacy": return say(T.PRIVACY);
-    case "watch": case "list": case "unwatch": return say(T.NOT_YET);
+    case "watch":
+      return admins(async () => {
+        const found = addressIn(c.rest);
+        if (!found) return say(T.WATCH_HOW);
+        if (found.foreign) return say(T.FOREIGN);
+        const name = T.clean(c.rest.replace(/0x[0-9a-f]{40}/i, " ")) || "wallet";
+        // A contract is also watched for new code and a new owner.
+        let contract;
+        try {
+          const code = await patient(d.node, { sleep: d.sleep, now: d.now, until: d.now() + S.CHECK_LONGEST }).ask("eth_getCode", [found.address, "latest"]);
+          contract = typeof code === "string" && code.length > 2 && !code.startsWith("0xef0100");
+        } catch {
+          return say(T.UNREAD);
+        }
+        const done = await d.shared.watch(m.chat.id, group, found.address, name, contract, group ? S.GROUP_WATCHED : S.PERSON_WATCHED, S.ALL_WATCHED);
+        return say({ known: T.WATCH_KNOWN, full: T.watchFull(group ? S.GROUP_WATCHED : S.PERSON_WATCHED), crowded: T.WATCH_CROWDED }[done] ?? T.watching({ name, address: found.address }));
+      });
+
+    case "list": {
+      const all = await d.shared.watched(m.chat.id);
+      return say(all.length ? T.watchList(all) : T.NO_WATCHES);
+    }
+
+    case "unwatch":
+      return admins(async () => {
+        const which = /^\d{1,3}$/.test(c.rest) ? c.rest : addressIn(c.rest)?.address;
+        if (!which) return say(T.UNWATCH_HOW);
+        const gone = await d.shared.unwatch(m.chat.id, which);
+        return say(gone ? T.unwatched(gone) : T.NO_SUCH_WATCH);
+      });
 
     case "check": {
       const there = m.reply_to_message?.text ?? m.reply_to_message?.caption ?? "";
@@ -135,6 +164,7 @@ export const handle = async (update, d) => {
       return admins(async () => {
         if (c.rest.toLowerCase() !== "yes") return say(T.DELETE_HOW);
         await store.erase();
+        await d.shared.forget(m.chat.id);
         return say(T.DELETED);
       });
 

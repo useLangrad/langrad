@@ -1,0 +1,48 @@
+For the owner to approve. This is the proposed new part of the privacy page
+(site/privacy/). Nothing on the site was changed. It says the same as the
+bot's own /privacy.
+
+----------------------------------------------------------------------
+
+The Telegram bot
+
+The bot @LangradBot runs on our server at Cloudflare. Telegram delivers your
+commands to it, and Telegram keeps your messages by its own rules.
+
+With privacy mode on, which is how we run it, the bot gets only the commands
+written to it in a group, and the answers to its own messages. In a private
+chat it gets every message you send it.
+
+What we store, for each chat:
+
+- The number Telegram gives the chat, to keep its things apart from other chats.
+- The answers saved with /teach: the question and the answer. Not who saved them.
+- The public addresses watched with /watch, and the names you gave them. For
+  2 days also what was found for them in the chain, and that the chat was told.
+- The times of the last /check and /ask, for one day, to keep the limits.
+- In a group, the account numbers of its admins, for 5 minutes, to know who
+  may save answers and watch addresses.
+
+What we do not store: your messages, your name or user name, or any history
+of a chat.
+
+For all chats together we store the number of each update from Telegram for
+one day, so that nothing is handled twice, and the result of a token check
+for 60 seconds. Neither names a chat.
+
+A private key or a recovery phrase sent to the bot is not saved, not written
+into a log and not repeated. It has still passed through Telegram, so treat
+that wallet as exposed.
+
+When you check a token or watch an address, our server asks the public
+service of Robinhood Chain. It sees the address of the token or wallet and
+our server's internet address, not yours and not your Telegram account.
+
+/delete yes erases everything stored for the chat at once: the saved
+answers, the watched addresses, what was found for them, and the counts. In
+a group only an admin can do that. If you block the bot or remove it from a
+group, what it watched for that chat is erased the next time it would have
+written to you.
+
+Saved answers are looked up by their words. Nothing you send the bot is used
+to train a model.

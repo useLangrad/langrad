@@ -75,7 +75,10 @@ test("strange contracts", async () => {
 });
 
 test("numbers are rounded as the Rust check rounds them", () => {
-  assert.deepEqual([0.25, 6.25, 0.75, 0.35, 9, 99.95, 0].map(fixed), ["0.2", "6.2", "0.8", "0.3", "9.0", "100.0", "0.0"]);
+  assert.deepEqual([0.25, 6.25, 0.75, 0.35, 9, 99.95, 0, -0].map(fixed), ["0.2", "6.2", "0.8", "0.3", "9.0", "100.0", "0.0", "-0.0"]);
+  // Found by the comparison with real tokens: with no holder outside the pool, Rust's sum of nothing is minus zero.
+  const empty = { top: [{ kind: "pool", share: 100 }], groups: [], early: 0, holders: 0, owner: null, code_can_change: false, made_later: false, creator: null, pool_locked: null };
+  assert.deepEqual(check(empty).slice(0, 2).map((c) => c.found), ["0.0%", "-0.0%"]);
   assert.deepEqual(RULES, { largest: 5, ten: 25, creator: 5, group: 10, early: 15, holders: 100, launches: 3 });
 });
 

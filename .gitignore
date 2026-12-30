@@ -10,3 +10,4 @@ node_modules
 /apps/answers/.cloudflare/
 /apps/models/.cloudflare/
 /apps/telegram/.cloudflare/
+/apps/telegram/tools/local/.cloudflare/

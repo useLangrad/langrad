@@ -60,7 +60,7 @@ const unpadded = (word) => {
   return d.length === 64 && isHex(d) ? "0x" + d.slice(24).toLowerCase() : null;
 };
 /// `1500000`, with 6 places after the point, is `1.5`
-const shown = (all, places) => {
+export const shown = (all, places) => {
   const text = all.padStart(places + 1, "0"), a = text.slice(0, text.length - places), b = text.slice(text.length - places).replace(/0+$/, "");
   return b ? `${a}.${b}` : a;
 };
@@ -157,7 +157,7 @@ const transfers = async (node, token, to) => {
     const t = l.topics;
     if (!Array.isArray(t)) throw new Error("an event without topics");
     tell(t.length === 3, "this is a contract for unique items, not a token");
-    tell(all.length < MOST_TRANSFERS, `this token has more than ${MOST_TRANSFERS.toLocaleString("en-US")} transfers, which is too much to add up here`);
+    tell(all.length < MOST_TRANSFERS, `this token has more than ${MOST_TRANSFERS} transfers, which is too much to add up here`);
     const amount = number(l.data);
     tell(amount !== null, "this token has amounts too large to add up here");
     all.push({ block: whole(l.blockNumber), index: whole(l.logIndex), from: some(unpadded(t[1])), to: some(unpadded(t[2])), amount });
@@ -325,9 +325,9 @@ export const nameOf = async (node, token) => named((await read(node, token, NAME
 /// lose all its value.
 export const RULES = { largest: 5, ten: 25, creator: 5, group: 10, early: 15, holders: 100, launches: 3 };
 
-/// One place after the point, rounded as Rust does it: a number that lies
-/// exactly between two goes to the even one.
-export const fixed = (x) => (Number.isInteger(x * 4) && (x * 4) % 4 === 1 ? `${Math.floor(x)}.2` : x.toFixed(1));
+/// One place after the point, written as Rust writes it: a number that lies
+/// exactly between two goes to the even one, and a zero keeps its sign.
+export const fixed = (x) => (Object.is(x, -0) ? "-0.0" : Number.isInteger(x * 4) && (x * 4) % 4 === 1 ? `${Math.floor(x)}.2` : x.toFixed(1));
 
 /// What the report holds next to each limit, in the order of rules.rs
 export const check = (r, rules = RULES) => {
@@ -336,7 +336,10 @@ export const check = (r, rules = RULES) => {
   const is = (what, broken, yes, no) => ({ what, found: broken ? yes : no, limit: no, broken });
   const out = [
     most("largest holder", free[0] ?? 0, rules.largest),
-    most("ten largest holders", free.slice(0, 10).reduce((a, b) => a + b, 0), rules.ten),
+    // Rust adds up from minus zero, so a token without such holders says "-0.0%"
+    // there. It is kept, so that the two checks say the same; the message of
+    // the bot shows it as 0.0% (text.js).
+    most("ten largest holders", free.slice(0, 10).reduce((a, b) => a + b, -0), rules.ten),
     most("largest group of linked wallets", r.groups[0]?.[1] ?? 0, rules.group),
     most("still held by the first buyers", r.early, rules.early),
     { what: "holders", found: String(r.holders), limit: `${rules.holders} at least`, broken: r.holders < rules.holders },

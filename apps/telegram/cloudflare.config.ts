@@ -6,13 +6,12 @@
 // into this folder:
 //   TELEGRAM_TOKEN           the token that @BotFather gives for the bot
 //   TELEGRAM_WEBHOOK_SECRET  a long random text; Telegram sends it with every update
-// TELEGRAM_BOT_NAME, the name of the bot without the @, can be set as a third
-// one. With it, commands written for other bots of a group are left alone.
+// The name of the bot is no secret: it stands in src/settings.js.
 //
 // Telegram cannot pass the bot check of langrad.com, so it writes to the
 // address at workers.dev, at the path /hook.
 // Send it from this folder with: npm ci && cf deploy
-import { bindings, defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 import * as entrypoint from "./src/index.js" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -23,6 +22,8 @@ export default defineConfig({
     workersDev: true,
     previewUrls: false,
     observability: { enabled: true },
+    // Once a minute the watched addresses are looked at.
+    triggers: [triggers.scheduled({ schedule: "* * * * *" })],
     env: { TELEGRAM_TOKEN: bindings.secret(), TELEGRAM_WEBHOOK_SECRET: bindings.secret() },
     exports: { Chat: exports.durableObject({ storage: "sqlite" }), Shared: exports.durableObject({ storage: "sqlite" }) },
   },

@@ -1,0 +1,11 @@
+{
+  "name": "langrad-telegram-local",
+  "private": true,
+  "type": "module",
+  "description": "Uses the tools installed in apps/telegram: run npm ci there, not here.",
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.4.0",
+    "vite": "^8.0.0"
+  }
+}

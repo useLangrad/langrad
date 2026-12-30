@@ -6,6 +6,8 @@ import { Kept, Pace, Seen } from "../src/kept.js";
 import { ALL_A_SECOND, CHAT_PAUSE, GROUP_A_MINUTE, UPDATE_KEPT } from "../src/settings.js";
 import { telegram } from "../src/telegram.js";
 import { PARTS, Refused } from "../src/token.js";
+import { EVENTS, tick } from "../src/watch.js";
+import { Watches } from "../src/watched.js";
 
 export const { FACTORY, SALES, SOLD_BY, LOCKER, POOL, POSITIONS, ZERO } = PARTS;
 export const COIN = "0x" + "3".repeat(40), LATER = "0x" + "5".repeat(40), MAKER = "0x" + "4".repeat(40);
@@ -66,12 +68,22 @@ export const world = ({ admins = { [GROUP]: [ADMIN], [OTHER]: [MEMBER] }, node =
   const sql = (db) => (text, ...values) => db.prepare(text).all(...values);
   const db = (chat) => w.dbs.get(chat) ?? w.dbs.set(chat, new DatabaseSync(":memory:")).get(chat);
   w.dbs.set("shared", new DatabaseSync(":memory:"));
-  const seen = new Seen(sql(w.dbs.get("shared"))), pace = new Pace({ pause: CHAT_PAUSE, group: GROUP_A_MINUTE, all: ALL_A_SECOND });
+  const shared = w.dbs.get("shared");
+  const atomic = (work) => { shared.exec("BEGIN"); try { const out = work(); shared.exec("COMMIT"); return out; } catch (e) { shared.exec("ROLLBACK"); throw e; } };
+  let seen, pace, watches;
+  /// As after a restart of the Worker: everything in memory is new, what is stored stays.
+  w.restart = () => { seen = new Seen(sql(shared)); pace = new Pace({ pause: CHAT_PAUSE, group: GROUP_A_MINUTE, all: ALL_A_SECOND }); watches = new Watches(sql(shared), atomic); };
+  w.restart();
   const sleep = async (ms) => { w.slept.push(ms); w.clock += ms; };
   const web = async (url, o) => {
     const method = url.split("/").pop(), body = JSON.parse(o.body);
     w.calls.push({ method, ...body });
-    if (w.refusals.length) return Response.json(w.refusals.shift(), { status: 429 });
+    // What Telegram says instead of yes: a refusal with its status, or no answer at all.
+    if (w.refusals.length) {
+      const no = w.refusals.shift();
+      if (no === "broken") throw new Error("the connection broke");
+      return Response.json(no.body ?? no, { status: no.status ?? 429 });
+    }
     if (method === "getChatAdministrators") return Response.json({ ok: true, result: (admins[body.chat_id] ?? []).map((id) => ({ status: "administrator", user: { id } })) });
     return Response.json({ ok: true, result: { message_id: w.calls.length } });
   };
@@ -79,7 +91,11 @@ export const world = ({ admins = { [GROUP]: [ADMIN], [OTHER]: [MEMBER] }, node =
   const waiting = [];
   w.d = {
     secret: SECRET, name, node, sleep, now: () => w.clock, send: bot.send, admins: bot.admins,
-    shared: { cached: (...a) => seen.cached(...a), keep: (...a) => seen.keep(...a), begin: (...a) => pace.begin(...a), end: (...a) => pace.end(...a) },
+    shared: {
+      cached: (...a) => seen.cached(...a), keep: (...a) => seen.keep(...a), begin: (...a) => pace.begin(...a), end: (...a) => pace.end(...a),
+      watch: (...a) => watches.add(...a), watched: (...a) => watches.list(...a), unwatch: (...a) => watches.remove(...a), forget: (...a) => watches.forget(...a), any: () => watches.any(), start: (...a) => watches.start(...a),
+      tokens: (...a) => watches.tokens(...a), learn: (...a) => watches.learn(...a), save: (...a) => watches.save(...a), settle: (...a) => watches.settle(...a), claim: (...a) => watches.claim(...a), done: (...a) => watches.done(...a),
+    },
     store: (chat) => new Kept(sql(db(chat))),
     first: (id) => seen.first(id, w.clock, UPDATE_KEPT),
     later: (work) => waiting.push(work),
@@ -94,12 +110,52 @@ export const world = ({ admins = { [GROUP]: [ADMIN], [OTHER]: [MEMBER] }, node =
   let id = 1000;
   /// A message as Telegram sends it
   w.say = (chat, from, text, more = {}) => w.post({ update_id: id++, message: { message_id: id, date: TIME, chat: { id: chat, type: chat < 0 ? "supergroup" : "private" }, from: { id: from, is_bot: false }, text, ...more } });
+  /// One run of the clock
+  w.tick = () => tick(w.d);
   w.sent = () => w.calls.filter((c) => c.method === "sendMessage");
   w.last = () => w.sent().at(-1)?.text;
+  /// Tables and how many rows they hold, for one chat and for what all chats share
+  w.counts = (chat) => ({ chat: Object.fromEntries(w.stored(chat).map(([name, rows]) => [name, rows.length])), shared: Object.fromEntries(w.stored("shared").map(([name, rows]) => [name, name === "watches" || name === "alerts" ? `${rows.length} (of this chat: ${rows.filter((r) => r.chat === chat).length})` : rows.length])) });
   /// Everything that is stored, of every chat, as one text
   w.stored = (chat) => {
     const one = (d) => d.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all().map(({ name }) => [name, d.prepare(`SELECT * FROM "${name}"`).all()]);
     return chat === undefined ? JSON.stringify([...w.dbs].map(([c, d]) => [c, one(d)])) : one(db(chat));
   };
   return w;
+};
+
+export const WALLET = "0x" + "a".repeat(40), FRIEND = "0x" + "b".repeat(40), CAT = "0x" + "c".repeat(40), SAFE = "0x" + "d".repeat(40);
+const tx = (n) => "0x" + n.toString(16).padStart(64, "0");
+const hex = (n) => "0x" + n.toString(16);
+
+/// A pretended chain for watching: blocks that grow, a final block behind
+/// them, and logs that can be put in, moved and taken out.
+export const chain = () => {
+  const c = {
+    latest: 1000, final: 900, logs: [], asked: [], read: [], contracts: [SAFE], tokens: { [CAT]: ["CAT", 2] }, down: false, widest: Infinity, n: 0,
+    /// Tokens move, in a new transaction
+    move: (block, from, to, amount, token = CAT) => c.put(block, token, [EVENTS.TRANSFER, padded(from), padded(to)], "0x" + word(amount)),
+    allow: (block, owner, spender, amount, token = CAT) => c.put(block, token, [EVENTS.APPROVAL, padded(owner), padded(spender)], "0x" + (typeof amount === "string" ? amount : word(amount))),
+    put: (block, address, topics, data) => { const l = { address, topics, data, blockNumber: hex(block), logIndex: hex(c.n), transactionHash: tx(++c.n) }; c.logs.push(l); return l; },
+    ask: async (method, [p]) => {
+      c.asked.push(method);
+      if (c.down) throw new Error("the chain service did not answer");
+      if (method === "eth_getBlockByNumber") return { number: hex(p === "finalized" ? c.final : c.latest), timestamp: hex(TIME) };
+      if (method === "eth_getCode") return c.contracts.includes(p) ? "0x60" : "0x";
+      if (method === "eth_call") {
+        const known = c.tokens[p.to];
+        if (!known) throw new Refused("reverted");
+        return p.data === PARTS.SYMBOL ? (known[0].startsWith("0x") ? known[0] : words(known[0])) : "0x" + word(known[1]);
+      }
+      if (method === "eth_getLogs") {
+        const from = Number(p.fromBlock), to = Number(p.toBlock);
+        c.read.push([from, to]);
+        if (p.address !== undefined && typeof p.address !== "string") throw new Error("the node refuses lists of contracts");
+        if (to - from >= c.widest) throw new Refused("too many blocks");
+        return c.logs.filter((l) => Number(l.blockNumber) >= from && Number(l.blockNumber) <= to && (!p.address || l.address === p.address) && p.topics.every((x, i) => x === null || x.includes(l.topics[i]))).map((l) => ({ ...l }));
+      }
+      throw new Error(`not asked in these tests: ${method}`);
+    },
+  };
+  return c;
 };

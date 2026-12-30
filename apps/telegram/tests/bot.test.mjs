@@ -23,7 +23,7 @@ test("without the right secret nothing is read", async () => {
   // A bot whose secret was never set refuses everybody.
   w.d.secret = undefined;
   assert.equal((await w.post(hello, { secret: "undefined" })).status, 403);
-  assert.deepEqual([w.calls.length, w.stored()], [0, '[["shared",[["seen",[]],["checks",[]]]]]']);
+  assert.deepEqual([w.calls.length, w.stored()], [0, '[["shared",[["seen",[]],["checks",[]],["watches",[]],["scan",[]],["events",[]],["alerts",[]],["tokens",[]]]]]']);
 });
 
 test("an update is handled once, and nonsense is answered without harm", async () => {
@@ -41,11 +41,9 @@ test("start, help and privacy say what is true", async () => {
   assert.deepEqual([w.sent()[0].chat_id, w.sent()[0].parse_mode, w.sent()[0].link_preview_options.is_disabled], [PERSON, "HTML", true]);
   await w.say(PERSON, PERSON, "/help");
   assert.match(w.last(), /Nothing here trains or changes a model/);
-  assert.match(w.last(), /Following wallets is not built yet/);
+  assert.match(w.last(), /\/watch 0x… name: I tell this chat/);
   await w.say(GROUP, MEMBER, "/privacy@LangradBot");
   assert.match(w.last(), /Not stored: your messages/);
-  await w.say(PERSON, PERSON, "/watch 0x" + "1".repeat(40));
-  assert.equal(w.last(), T.NOT_YET);
   await w.say(PERSON, PERSON, "how are you?");
   assert.equal(w.last(), T.HINT);
   // No verdicts, no advice, no promise of learning, anywhere in what the bot can say.
