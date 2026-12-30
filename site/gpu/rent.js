@@ -5,9 +5,9 @@
 import { NAME } from "../own-model/order.js";
 import { barred } from "../try/limit.js";
 
-/// False until the owner has agreed to the prices. Until then the server
-/// checks a rental and names its price, and keeps nothing.
-export const OPEN = false;
+/// While this is false, the server checks a rental and names its price, and
+/// keeps nothing. Opened on 30 December 2026.
+export const OPEN = true;
 
 /// The open models that run there. DeepSeek R1 comes from Ollama and is used
 /// as it is: Langrad writes a conversation the way Qwen does, which R1 does
@@ -25,13 +25,14 @@ export const taught = (id) => !MODELS.find((m) => m.id === id)?.ollama;
 
 /// The minutes that can be bought, each with its price in whole GRAD. Set on
 /// 30 December 2026, when a GRAD was worth about $0.0000117 and a card cost
-/// at most $0.60 an hour: about $1, $1.90 and $3.40. Not agreed with the owner yet.
+/// at most $0.60 an hour: about $1, $1.90 and $3.40. A price in GRAD stays the
+/// same when GRAD is worth more or less, so look at these again when it moves far.
 export const TIMES = [
   { minutes: 30, grad: 90_000 },
   { minutes: 60, grad: 160_000 },
   { minutes: 120, grad: 290_000 },
 ];
-export const PRICES_FINAL = false;
+export const PRICES_FINAL = true;
 /// Minutes a machine may need before the paid minutes begin: it installs
 /// Langrad and fetches the model. They are not counted.
 export const SETUP = 20;

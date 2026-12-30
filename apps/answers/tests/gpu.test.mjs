@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { EXAMPLES, MODELS, QUESTIONS, SETUP, TIMES, amount, check, examples, parse, taught } from "../../../site/gpu/rent.js";
+import { EXAMPLES, MODELS, OPEN, PRICES_FINAL, QUESTIONS, SETUP, TIMES, amount, check, examples, parse, taught } from "../../../site/gpu/rent.js";
 import { answer } from "../src/answer.js";
 import { machine, tick } from "../src/build.js";
 import { AT_ONCE, GRACE, ask, file, heard, job, look, price, rent } from "../src/gpu.js";
@@ -91,10 +91,15 @@ test("examples are read from .jsonl, .json and .csv, without empty and repeated 
 
 test("while renting is closed, the price is named and nothing is kept", async () => {
   const w = world();
-  const said = await (await price(web(FORM))).json();
-  assert.deepEqual([said.price.grad, said.examples, said.open], [TIMES[0].grad, 12, false]);
-  assert.equal((await rent(web(FORM), w.kept, "me", w.now)).status, 503);
+  const said = await (await price(web(FORM), false)).json();
+  assert.deepEqual([said.price.grad, said.price.final, said.examples, said.open], [TIMES[0].grad, PRICES_FINAL, 12, false]);
   assert.equal((await rent(web(FORM), w.kept, "me", w.now, false)).status, 503);
+  assert.equal(w.kept.of(WALLET).length, 0);
+  // Open, as it is now: the same request is kept, and only for this website.
+  assert.equal((await (await price(web(FORM))).json()).open, OPEN);
+  assert.equal((await rent(web(FORM), w.kept, "me", w.now)).status, OPEN ? 200 : 503);
+  assert.equal((await rent(new Request("https://langrad.com/api/gpu/order", { method: "POST", headers: { origin: "https://evil.example" }, body: JSON.stringify(FORM) }), w.kept, "me", w.now)).status, 403);
+  assert.equal((await rent(web({ ...FORM, wallet: "mine" }), w.kept, "me", w.now, true)).status, 400);
   assert.equal((await price(new Request("https://langrad.com/api/gpu/check", { method: "POST", headers: { origin: "https://evil.example" }, body: "{}" }))).status, 403);
   assert.equal((await price(web({ ...FORM, minutes: 7 }))).status, 400);
   assert.equal((await answer(web(FORM, "check"), null, w.budget, null, w.kept)).status, 200); // the address is known to the server
