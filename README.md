@@ -12,6 +12,13 @@
 <a href="SECURITY.md">Security</a> ·
 <a href="LICENSE">License</a>
 </p>
+<p align="center">
+<a href="https://langrad.com">langrad.com</a> ·
+<a href="https://langrad.com/docs/">Docs</a> ·
+<a href="https://market.langrad.com">Market</a> ·
+<a href="https://x.com/useLangrad">X</a> ·
+<a href="https://github.com/useLangrad">GitHub</a>
+</p>
 
 ![A chat in Langrad: the worker writes an email and then makes it more formal](docs/images/chat-email.png)
 
@@ -46,6 +53,12 @@ The worker found this bug in our small example project in 32 seconds. It works i
 ### Every version stays yours
 
 ![The Workers page with a trained version in use and a button to undo the choice](docs/images/workers.png)
+
+### Offer it on the market
+
+At [market.langrad.com](https://market.langrad.com) people offer workers they taught, and others get them. A worker is listed with two results: how many of 100 general questions it answered right before and after it was taught, measured once by its creator and once by a reviewer. Its creator can enter it in a public Registry on Robinhood Chain. Every worker is free for now; nothing can be bought or paid out yet.
+
+![The market: five workers, each with its results before and after teaching and its entry on the chain](docs/images/market.png)
 
 ### The newer pages
 
@@ -119,7 +132,7 @@ After the download it works without internet.
 | **Crypto watch** | Tells you about transfers, permissions and changed contracts on Robinhood Chain. It only looks and never needs a key | [guide](docs/crypto-watch.md) |
 | **Sharing** | Let others talk to a worker through a link while it runs on your computer, or put it in a public list | [guide](docs/sharing.md) |
 | **Registry of workers** | Let others check who made a worker and which version they got, signed with your own wallet. Only fingerprints are public | [guide](docs/registry.md) |
-| **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers. The market is a test version without money | [guide](docs/market.md) |
+| **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers at [market.langrad.com](https://market.langrad.com). A worker's file can also be uploaded on the page of the market. The market is a test version without money | [guide](docs/market.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
 | **Teaching on a rented graphics card** | For a slow computer: rent a card at Runpod with your own key, teach your worker there, and get the result back. The machine ends by itself. Tried once on a real rented machine | [guide](docs/rented-graphics-cards.md) |
 | **Teaching in the browser** | Teach a small model inside a web page, ours or your own, by correcting it or with a file, and download the result. Nothing to install | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
