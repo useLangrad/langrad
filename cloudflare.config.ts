@@ -1,4 +1,6 @@
-// The website in `site`, live on langrad.com. Send it with: cf deploy site
+// The website in `site`, live on langrad.com. It is sent from the branch main and
+// from no other, or a deploy takes away what somebody else put live:
+//   git fetch && git switch --detach origin/main && cf deploy site
 // The answers of its page `try` come from apps/answers, which is sent on its own.
 export default {
   worker: {
