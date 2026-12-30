@@ -1075,3 +1075,46 @@ Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
 {level}: láti tókìn {n}
 Gba fáìlì àpẹẹrẹ sílẹ̀
+Àwọn ọgbọ́n iṣẹ́
+Àwọn ọgbọ́n iṣẹ́ tí a tàn nínú ìjíròrò yìí: {names}
+Kò sí ọgbọ́n iṣẹ́ tí a tàn nínú ìjíròrò yìí.
+Yan àwọn ọgbọ́n iṣẹ́
+A kò ka ìwọ̀n rẹ̀: kò sí àwòṣe tí a fi sórí ẹ̀rọ
+ńlá
+Ọgbọ́n iṣẹ́ {n} ni ó pọ̀ jù tí a lè tàn lẹ́ẹ̀kan náà. Kọ́kọ́ pa ọ̀kan.
+Lápapọ̀, àwọn ọgbọ́n iṣẹ́ yìí gba token {n}, àwòṣe yìí sì ní àyè fún {most}. A kò gé nǹkan kan: pa ọ̀kan, tàbí kí o dín ọ̀kan kù.
+O kò tíì ní ọgbọ́n iṣẹ́. Ṣe ọ̀kan ní ojú-ìwé Àwọn ọgbọ́n iṣẹ́.
+Àwọn ọgbọ́n iṣẹ́ tí a tàn gba token {n} nínú {most}.
+Ọgbọ́n iṣẹ́ jẹ́ ìtọ́ni kúkúrú fún iṣẹ́ kan. Tàn án nínú ìjíròrò, àwòṣe yóò sì kà á ṣáájú ìdáhùn kọ̀ọ̀kan. Èyí kì í ṣe ìkọ́ni: àwòṣe fúnra rẹ̀ wà bí ó ṣe wà. A ń tọ́jú àwọn ọgbọ́n iṣẹ́, a sì ń lò wọ́n lórí kọ̀ǹpútà yìí.
+Àwọn ọgbọ́n iṣẹ́ rẹ
+O kò tíì ní ọgbọ́n iṣẹ́. Ṣe àkọ́kọ́ rẹ ní ìsàlẹ̀.
+Fi àwòṣe kan sórí ẹ̀rọ láti rí iye token tí ọgbọ́n iṣẹ́ kan gbà.
+Ṣe tìrẹ
+Fún àpẹẹrẹ: Àwọn ímeèlì tó ṣe kedere
+Fún àpẹẹrẹ: Nígbà tí mo bá béèrè ímeèlì tàbí ìdáhùn sí ímeèlì kan
+Fún àpẹẹrẹ: Kọ gbólóhùn kúkúrú márùn-ún ó pọ̀ jù. Bẹ̀rẹ̀ pẹ̀lú ohun tí mo fẹ́ lọ́wọ́ òǹkàwé. Parí pẹ̀lú ìgbésẹ̀ kan tó ṣe kedere tó kàn.
+Tọ́jú ọgbọ́n iṣẹ́ náà
+Ìgbà wo ni kí a lò ó?
+Kí ni kí àwòṣe ṣe?
+Kọ ọ́ bí o ṣe máa ṣàlàyé iṣẹ́ náà fún alábàáṣiṣẹ́ tuntun. Ọ̀rọ̀ yìí nìkan ni a fún àwòṣe, kò sí nǹkan mìíràn, a kì í sì í ṣiṣẹ́ nǹkan kan nínú rẹ̀ láé.
+A ti tọ́jú ọgbọ́n iṣẹ́ náà. Dán an wò lábẹ́ orúkọ rẹ̀, tàbí tàn án nínú ìjíròrò.
+Tọ́jú àwọn àyípadà
+Langrad kò lè ka ọgbọ́n iṣẹ́ yìí: {why}
+A ti pa ọgbọ́n iṣẹ́ náà rẹ́.
+Ìwọ lo ṣe é
+Àwọn ẹlòmíràn ló ṣe é. Langrad kò yẹ̀ ẹ́ wò.
+Lò ó nígbà tí: {when}
+Ó tóbi jù fún àwòṣe yìí, tí ó ní àyè fún token {most} ti ọgbọ́n iṣẹ́. A kò lè tàn án, Langrad kò sì gé e.
+Ńlá: láti token {n}, àwòṣe kékeré ní àyè díẹ̀ sí i fún ìjíròrò rẹ.
+Ọgbọ́n iṣẹ́ yìí ní àwọn ètò nínú. Langrad kì í ṣiṣẹ́ wọn, nítorí náà àwọn apá kan rẹ̀ lè má ṣiṣẹ́.
+A yí fáìlì yìí padà níta Langrad lẹ́yìn tí a tọ́jú rẹ̀.
+Fi àwọn ìtọ́ni hàn
+Lò ó nínú ìjíròrò tuntun
+A ti gbé e jáde gẹ́gẹ́ bí fáìlì SKILL.md. Àwọn ètò tó ń ka ọ̀nà-kíkọ yìí ń retí rẹ̀ nínú àpò fáìlì tí orúkọ rẹ̀ jẹ́ {name}.
+Ìbéèrè tí ọgbọ́n iṣẹ́ yìí yẹ kó ṣèrànwọ́ fún
+Pẹ̀lú ọgbọ́n iṣẹ́ náà
+Láìsí ọgbọ́n iṣẹ́ náà
+Dán an wò: béèrè ìbéèrè kan náà láìsí ọgbọ́n iṣẹ́ yìí àti pẹ̀lú rẹ̀
+A ń kọ ìdáhùn pẹ̀lú ọgbọ́n iṣẹ́ náà…
+A ń kọ ìdáhùn láìsí ọgbọ́n iṣẹ́ náà…
+{model} ló ṣe ìdáhùn méjèèjì lórí kọ̀ǹpútà yìí, ọ̀kan lẹ́yìn èkejì. Ọgbọ́n iṣẹ́ náà gba token {n} nínú ìrántí rẹ̀. Àwọn ìdáhùn tún máa ń yàtọ̀ nípa èèṣì, nítorí náà béèrè ju ẹ̀ẹ̀kan lọ.

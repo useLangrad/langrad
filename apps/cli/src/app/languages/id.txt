@@ -1075,3 +1075,46 @@ Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
 {level}: mulai {n} token
 Unduh berkas contoh
+Keahlian
+Keahlian yang aktif di obrolan ini: {names}
+Tidak ada keahlian yang aktif di obrolan ini.
+Pilih keahlian
+Ukuran belum dihitung: belum ada model yang terpasang
+besar
+Paling banyak {n} keahlian dapat aktif sekaligus. Matikan satu dulu.
+Bersama-sama keahlian ini memakai {n} token, dan model ini punya ruang untuk {most}. Tidak ada yang dipotong: matikan satu, atau persingkat salah satunya.
+Anda belum punya keahlian. Buat satu di halaman Keahlian.
+Keahlian yang aktif memakai {n} dari {most} token.
+Keahlian adalah kumpulan petunjuk singkat untuk satu pekerjaan. Aktifkan di sebuah obrolan, dan model membacanya sebelum setiap jawaban. Ini bukan pelatihan: modelnya sendiri tetap seperti semula. Keahlian disimpan dan digunakan di komputer ini.
+Keahlian Anda
+Anda belum punya keahlian. Buat yang pertama di bawah ini.
+Pasang sebuah model untuk melihat berapa token yang dipakai sebuah keahlian.
+Buat sendiri
+Contohnya: Email yang jelas
+Contohnya: Saat saya meminta email atau balasan untuk sebuah email
+Contohnya: Tulis paling banyak lima kalimat pendek. Mulai dengan apa yang saya inginkan dari pembaca. Akhiri dengan satu langkah berikutnya yang jelas.
+Simpan keahlian
+Kapan keahlian ini dipakai?
+Apa yang harus dilakukan model?
+Tulislah seperti Anda menjelaskan pekerjaan itu kepada rekan kerja baru. Model hanya diberi teks ini dan tidak ada yang lain, dan tidak ada isinya yang pernah dijalankan.
+Keahlian sudah disimpan. Coba di bawah namanya, atau aktifkan di sebuah obrolan.
+Simpan perubahan
+Langrad tidak dapat membaca keahlian ini: {why}
+Keahlian sudah dihapus.
+Dibuat oleh Anda
+Dibuat oleh orang lain. Tidak diperiksa oleh Langrad.
+Gunakan saat: {when}
+Terlalu besar untuk model ini, yang punya ruang untuk {most} token keahlian. Keahlian ini tidak dapat diaktifkan, dan Langrad tidak memotongnya.
+Besar: mulai {n} token, model kecil punya lebih sedikit ruang untuk obrolan Anda.
+Keahlian ini berisi program. Langrad tidak menjalankannya, jadi sebagian mungkin tidak berfungsi.
+Berkas ini diubah di luar Langrad setelah disimpan.
+Tampilkan petunjuknya
+Gunakan di obrolan baru
+Diekspor sebagai berkas SKILL.md. Program yang membaca format ini mengharapkannya ada di folder bernama {name}.
+Pertanyaan yang seharusnya terbantu oleh keahlian ini
+Dengan keahlian
+Tanpa keahlian
+Coba: ajukan pertanyaan yang sama tanpa dan dengan keahlian ini
+Menulis jawaban dengan keahlian…
+Menulis jawaban tanpa keahlian…
+Kedua jawaban dibuat di komputer ini oleh {model}, satu demi satu. Keahlian ini memakai {n} token dari memorinya. Jawaban juga berbeda karena kebetulan, jadi bertanyalah lebih dari sekali.

@@ -1075,3 +1075,46 @@ Resgate as unidades de hoje no site.
 {level}: a partir de {n} tokens, {units} unidades de serviço por dia
 {level}: a partir de {n} tokens
 Baixar um arquivo de exemplo
+Habilidades
+Habilidades ativas nesta conversa: {names}
+Nenhuma habilidade está ativa nesta conversa.
+Escolher habilidades
+Tamanho não contado: nenhum modelo está instalado
+grande
+No máximo {n} habilidades podem estar ativas ao mesmo tempo. Desative uma primeiro.
+Juntas, estas habilidades ocupam {n} tokens, e este modelo tem espaço para {most}. Nada é cortado: desative uma ou encurte uma.
+Você ainda não tem habilidades. Crie uma na página Habilidades.
+As habilidades ativas ocupam {n} de {most} tokens.
+Uma habilidade é um conjunto curto de instruções para uma tarefa. Ative-a em uma conversa, e o modelo a lê antes de cada resposta. Isto não é treinamento: o modelo em si continua como está. As habilidades são guardadas e usadas neste computador.
+Suas habilidades
+Você ainda não tem habilidades. Crie a primeira abaixo.
+Instale um modelo para ver quantos tokens uma habilidade ocupa.
+Crie a sua
+Por exemplo: E-mails claros
+Por exemplo: Quando eu pedir um e-mail ou uma resposta a um e-mail
+Por exemplo: Escreva no máximo cinco frases curtas. Comece com o que eu quero do leitor. Termine com um próximo passo claro.
+Salvar a habilidade
+Quando ela deve ser usada?
+O que o modelo deve fazer?
+Escreva como você explicaria a tarefa a um novo colega. O modelo recebe este texto e nada mais, e nada do que há nele é executado, nunca.
+A habilidade foi salva. Experimente-a abaixo do nome dela ou ative-a em uma conversa.
+Salvar as alterações
+O Langrad não consegue ler esta habilidade: {why}
+A habilidade foi apagada.
+Feita por você
+Feita por outros. Não verificada pelo Langrad.
+Use quando: {when}
+Grande demais para este modelo, que tem espaço para {most} tokens de habilidades. Ela não pode ser ativada, e o Langrad não a corta.
+Grande: a partir de {n} tokens, um modelo pequeno fica com menos espaço para a sua conversa.
+Esta habilidade contém programas. O Langrad não os executa, então partes dela podem não funcionar.
+Este arquivo foi alterado fora do Langrad depois de ser salvo.
+Mostrar as instruções
+Usar em uma nova conversa
+Exportada como o arquivo SKILL.md. Programas que leem este formato esperam encontrá-lo em uma pasta chamada {name}.
+Uma pergunta em que esta habilidade deveria ajudar
+Com a habilidade
+Sem a habilidade
+Experimente: faça a mesma pergunta sem esta habilidade e com ela
+Escrevendo a resposta com a habilidade…
+Escrevendo a resposta sem a habilidade…
+As duas respostas foram feitas neste computador por {model}, uma depois da outra. A habilidade ocupou {n} tokens da memória dele. As respostas também mudam por acaso, então pergunte mais de uma vez.

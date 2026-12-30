@@ -31,6 +31,7 @@ tokens = { path = "../../crates/tokens" }
 teams = { path = "../../crates/teams" }
 workspace = { path = "../../crates/workspace" }
 sync = { path = "../../crates/sync" }
+skills = { path = "../../crates/skills" }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 tungstenite = "0.29"
 webpki-roots = "1"

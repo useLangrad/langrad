@@ -1075,3 +1075,46 @@ Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
 {level}: vanaf {n} tokens
 Een voorbeeldbestand downloaden
+Skills
+Skills die in deze chat aan staan: {names}
+In deze chat staat geen skill aan.
+Skills kiezen
+Grootte niet geteld: er is geen model geïnstalleerd
+groot
+Er kunnen hoogstens {n} skills tegelijk aan staan. Zet er eerst een uit.
+Samen nemen deze skills {n} tokens in, en dit model heeft ruimte voor {most}. Er wordt niets afgekapt: zet er een uit of maak er een korter.
+Je hebt nog geen skills. Maak er een op de pagina Skills.
+De skills die aan staan nemen {n} van {most} tokens in.
+Een skill is een korte reeks instructies voor één taak. Zet hem aan in een chat, en het model leest hem voor elk antwoord. Dit is geen training: het model zelf blijft zoals het is. Skills worden op deze computer bewaard en gebruikt.
+Jouw skills
+Je hebt nog geen skills. Maak hieronder je eerste.
+Installeer een model om te zien hoeveel tokens een skill inneemt.
+Maak je eigen skill
+Bijvoorbeeld: Duidelijke e-mails
+Bijvoorbeeld: Wanneer ik om een e-mail of een antwoord op een e-mail vraag
+Bijvoorbeeld: Schrijf hoogstens vijf korte zinnen. Begin met wat ik van de lezer wil. Eindig met één duidelijke volgende stap.
+Skill opslaan
+Wanneer moet hij worden gebruikt?
+Wat moet het model doen?
+Schrijf het zoals je de taak aan een nieuwe collega zou uitleggen. Het model krijgt deze tekst en niets anders, en niets erin wordt ooit uitgevoerd.
+De skill is opgeslagen. Probeer hem onder zijn naam, of zet hem aan in een chat.
+Wijzigingen opslaan
+Langrad kan deze skill niet lezen: {why}
+De skill is gewist.
+Door jou gemaakt
+Door anderen gemaakt. Niet door Langrad gecontroleerd.
+Gebruik hem wanneer: {when}
+Te groot voor dit model, dat ruimte heeft voor {most} tokens aan skills. Hij kan niet worden aangezet, en Langrad kapt hem niet af.
+Groot: vanaf {n} tokens houdt een klein model minder ruimte over voor je chat.
+Deze skill bevat programma’s. Langrad voert ze niet uit, dus delen ervan werken misschien niet.
+Dit bestand is na het opslaan buiten Langrad gewijzigd.
+Instructies tonen
+In een nieuwe chat gebruiken
+Geëxporteerd als het bestand SKILL.md. Programma’s die dit formaat lezen, verwachten het in een map met de naam {name}.
+Een vraag waarbij deze skill zou moeten helpen
+Met de skill
+Zonder de skill
+Probeer het: stel dezelfde vraag zonder en met deze skill
+Het antwoord met de skill wordt geschreven…
+Het antwoord zonder de skill wordt geschreven…
+Beide antwoorden zijn op deze computer gemaakt door {model}, na elkaar. De skill nam {n} tokens van zijn geheugen in. Antwoorden verschillen ook door toeval, dus vraag het meer dan één keer.

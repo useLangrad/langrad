@@ -1075,3 +1075,46 @@ Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
 {level} : à partir de {n} jetons
 Télécharger un fichier d’exemple
+Compétences
+Compétences activées dans cette discussion : {names}
+Aucune compétence n’est activée dans cette discussion.
+Choisir des compétences
+Taille non comptée : aucun modèle n’est installé
+grande
+Au plus {n} compétences peuvent être activées en même temps. Désactivez-en une d’abord.
+Ensemble, ces compétences prennent {n} tokens, et ce modèle a de la place pour {most}. Rien n’est coupé : désactivez-en une ou raccourcissez-en une.
+Vous n’avez pas encore de compétences. Créez-en une sur la page Compétences.
+Les compétences activées prennent {n} tokens sur {most}.
+Une compétence est une courte série d’instructions pour une tâche. Activez-la dans une discussion, et le modèle la lit avant chaque réponse. Ce n’est pas un entraînement : le modèle lui-même reste tel qu’il est. Les compétences sont conservées et utilisées sur cet ordinateur.
+Vos compétences
+Vous n’avez pas encore de compétences. Créez la première ci-dessous.
+Installez un modèle pour voir combien de tokens prend une compétence.
+Créer la vôtre
+Par exemple : E-mails clairs
+Par exemple : Quand je demande un e-mail ou une réponse à un e-mail
+Par exemple : Écris au plus cinq phrases courtes. Commence par ce que j’attends du lecteur. Termine par une prochaine étape claire.
+Enregistrer la compétence
+Quand faut-il l’utiliser ?
+Que doit faire le modèle ?
+Écrivez-le comme vous expliqueriez la tâche à un nouveau collègue. Le modèle reçoit ce texte et rien d’autre, et rien de ce qu’il contient n’est jamais exécuté.
+La compétence est enregistrée. Essayez-la sous son nom, ou activez-la dans une discussion.
+Enregistrer les modifications
+Langrad ne peut pas lire cette compétence : {why}
+La compétence est effacée.
+Créée par vous
+Créée par d’autres. Non vérifiée par Langrad.
+À utiliser quand : {when}
+Trop grande pour ce modèle, qui a de la place pour {most} tokens de compétences. Elle ne peut pas être activée, et Langrad ne la coupe pas.
+Grande : à partir de {n} tokens, un petit modèle a moins de place pour votre discussion.
+Cette compétence contient des programmes. Langrad ne les exécute pas, donc certaines parties peuvent ne pas fonctionner.
+Ce fichier a été modifié en dehors de Langrad après son enregistrement.
+Afficher les instructions
+Utiliser dans une nouvelle discussion
+Exportée dans le fichier SKILL.md. Les programmes qui lisent ce format l’attendent dans un dossier nommé {name}.
+Une question pour laquelle cette compétence devrait aider
+Avec la compétence
+Sans la compétence
+Essayez : posez la même question sans cette compétence, puis avec
+Rédaction de la réponse avec la compétence…
+Rédaction de la réponse sans la compétence…
+Les deux réponses ont été faites sur cet ordinateur par {model}, l’une après l’autre. La compétence a pris {n} tokens de sa mémoire. Les réponses varient aussi au hasard, alors posez la question plusieurs fois.

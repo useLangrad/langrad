@@ -1075,3 +1075,46 @@ Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
 {level}: od {n} tokenów
 Pobierz przykładowy plik
+Umiejętności
+Umiejętności włączone w tym czacie: {names}
+W tym czacie nie jest włączona żadna umiejętność.
+Wybierz umiejętności
+Rozmiar niepoliczony: nie zainstalowano żadnego modelu
+duża
+Naraz można włączyć najwyżej tyle umiejętności: {n}. Najpierw wyłącz jedną.
+Razem te umiejętności zajmują {n} tokenów, a ten model ma miejsce na {most}. Nic nie jest ucinane: wyłącz jedną albo którąś skróć.
+Nie masz jeszcze umiejętności. Utwórz jedną na stronie Umiejętności.
+Włączone umiejętności zajmują {n} z {most} tokenów.
+Umiejętność to krótki zestaw instrukcji do jednego zadania. Włącz ją w czacie, a model przeczyta ją przed każdą odpowiedzią. To nie jest trenowanie: sam model pozostaje taki, jaki jest. Umiejętności są przechowywane i używane na tym komputerze.
+Twoje umiejętności
+Nie masz jeszcze umiejętności. Utwórz pierwszą poniżej.
+Zainstaluj model, aby zobaczyć, ile tokenów zajmuje umiejętność.
+Utwórz własną
+Na przykład: Jasne e-maile
+Na przykład: Gdy proszę o e-mail albo odpowiedź na e-mail
+Na przykład: Napisz najwyżej pięć krótkich zdań. Zacznij od tego, czego chcę od czytelnika. Zakończ jednym jasnym następnym krokiem.
+Zapisz umiejętność
+Kiedy należy jej używać?
+Co model ma robić?
+Napisz to tak, jak tłumaczy się zadanie nowej osobie w zespole. Model dostaje ten tekst i nic więcej, a nic z niego nie jest nigdy uruchamiane.
+Umiejętność została zapisana. Wypróbuj ją pod jej nazwą albo włącz ją w czacie.
+Zapisz zmiany
+Langrad nie może odczytać tej umiejętności: {why}
+Umiejętność została usunięta.
+Utworzona przez ciebie
+Utworzona przez innych. Niesprawdzona przez Langrad.
+Używaj jej, gdy: {when}
+Za duża dla tego modelu, który ma miejsce na {most} tokenów umiejętności. Nie można jej włączyć, a Langrad jej nie ucina.
+Duża: od {n} tokenów małemu modelowi zostaje mniej miejsca na twój czat.
+Ta umiejętność zawiera programy. Langrad ich nie uruchamia, więc niektóre jej części mogą nie działać.
+Ten plik został zmieniony poza Langradem po zapisaniu.
+Pokaż instrukcje
+Użyj w nowym czacie
+Wyeksportowano jako plik SKILL.md. Programy czytające ten format oczekują go w folderze o nazwie {name}.
+Pytanie, przy którym ta umiejętność powinna pomóc
+Z umiejętnością
+Bez umiejętności
+Wypróbuj: zadaj to samo pytanie bez tej umiejętności i z nią
+Pisanie odpowiedzi z umiejętnością…
+Pisanie odpowiedzi bez umiejętności…
+Obie odpowiedzi powstały na tym komputerze, jedna po drugiej, a napisał je {model}. Umiejętność zajęła {n} tokenów jego pamięci. Odpowiedzi różnią się też przypadkowo, więc zapytaj więcej niż raz.

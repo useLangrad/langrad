@@ -72,15 +72,16 @@ mod tests {
             }
         }
         // Every text the window shows is in the list.
-        let script = include_str!("app.js");
         let mut used = 0;
-        for (at, _) in script.match_indices("t(\"") {
-            if script[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') {
-                continue;
+        for script in [include_str!("app.js"), include_str!("skills.js")] {
+            for (at, _) in script.match_indices("t(\"") {
+                if script[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') {
+                    continue;
+                }
+                let text = script[at + 3..].split('"').next().unwrap();
+                assert!(english.contains(&text), "not in en.txt: {text}");
+                used += 1;
             }
-            let text = script[at + 3..].split('"').next().unwrap();
-            assert!(english.contains(&text), "not in en.txt: {text}");
-            used += 1;
         }
         assert!(used > 100, "{used}");
         let page = include_str!("index.html");

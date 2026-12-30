@@ -1075,3 +1075,46 @@ Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
 {level}: daga token {n}
 Sauke fayil na misali
+Ƙwarewa
+Ƙwarewar da aka kunna a wannan hirar: {names}
+Babu ƙwarewar da aka kunna a wannan hirar.
+Zaɓi ƙwarewa
+Ba a ƙidaya girman ba: babu samfurin da aka shigar
+babba
+Ana iya kunna ƙwarewa {n} a mafi yawa a lokaci guda. Kashe ɗaya tukuna.
+Gaba ɗaya waɗannan ƙwarewar suna ɗaukar token {n}, kuma wannan samfurin yana da wurin {most}. Ba a yanke komai: kashe ɗaya, ko ka gajarta ɗaya.
+Ba ka da ƙwarewa tukuna. Ƙirƙiri ɗaya a shafin Ƙwarewa.
+Ƙwarewar da aka kunna suna ɗaukar token {n} daga cikin {most}.
+Ƙwarewa gajerun umarni ne na aiki ɗaya. Kunna ta a cikin hira, sai samfurin ya karanta ta kafin kowace amsa. Wannan ba horarwa ba ce: samfurin kansa yana nan yadda yake. Ana adana ƙwarewa kuma ana amfani da su a wannan kwamfutar.
+Ƙwarewarka
+Ba ka da ƙwarewa tukuna. Ƙirƙiri ta farko a ƙasa.
+Shigar da samfuri don ganin token nawa ƙwarewa take ɗauka.
+Ƙirƙiri taka
+Misali: Imel masu bayyana
+Misali: Lokacin da na nemi imel ko amsar imel
+Misali: Rubuta gajerun jimloli biyar a mafi yawa. Fara da abin da nake so daga mai karatu. Ƙare da mataki ɗaya na gaba mai bayyana.
+Adana ƙwarewar
+Yaushe ya kamata a yi amfani da ita?
+Me ya kamata samfurin ya yi?
+Rubuta ta kamar yadda za ka bayyana aikin ga sabon abokin aiki. Ana ba samfurin wannan rubutun ne kawai ba wani abu ba, kuma ba a taɓa gudanar da komai a cikinsa.
+An adana ƙwarewar. Gwada ta a ƙarƙashin sunanta, ko kunna ta a cikin hira.
+Adana canje-canjen
+Langrad ba zai iya karanta wannan ƙwarewar ba: {why}
+An goge ƙwarewar.
+Kai ne ka ƙirƙira
+Wasu ne suka ƙirƙira. Langrad bai duba ta ba.
+Yi amfani da ita lokacin: {when}
+Ta yi wa wannan samfurin girma, wanda yake da wurin token {most} na ƙwarewa. Ba za a iya kunna ta ba, kuma Langrad ba ya yanke ta.
+Babba: daga token {n}, ƙaramin samfuri yana da ƙarancin wuri ga hirarka.
+Wannan ƙwarewar tana ɗauke da shirye-shirye. Langrad ba ya gudanar da su, don haka wasu sassanta ba za su yi aiki ba.
+An canza wannan fayil ɗin a wajen Langrad bayan an adana shi.
+Nuna umarnin
+Yi amfani a sabuwar hira
+An fitar da ita a matsayin fayil SKILL.md. Shirye-shiryen da suke karanta wannan tsarin suna tsammanin ta a cikin babban fayil mai suna {name}.
+Tambayar da ya kamata wannan ƙwarewar ta taimaka
+Tare da ƙwarewar
+Ba tare da ƙwarewar ba
+Gwada ta: yi tambaya ɗaya ba tare da wannan ƙwarewar ba da kuma tare da ita
+Ana rubuta amsa tare da ƙwarewar…
+Ana rubuta amsa ba tare da ƙwarewar ba…
+{model} ne ya yi amsoshin biyu a wannan kwamfutar, ɗaya bayan ɗaya. Ƙwarewar ta ɗauki token {n} na ƙwaƙwalwarsa. Amsoshi kuma suna bambanta bisa sa'a, don haka ka tambaya fiye da sau ɗaya.

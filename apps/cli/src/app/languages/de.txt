@@ -1075,3 +1075,46 @@ Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token, {units} Diensteinheiten am Tag
 {level}: ab {n} Token
 Eine Beispieldatei herunterladen
+Skills
+In diesem Chat eingeschaltete Skills: {names}
+In diesem Chat ist kein Skill eingeschaltet.
+Skills wählen
+Größe nicht gezählt: Es ist kein Modell installiert
+groß
+Höchstens {n} Skills können gleichzeitig eingeschaltet sein. Schalte zuerst einen aus.
+Zusammen brauchen diese Skills {n} Tokens, und dieses Modell hat Platz für {most}. Nichts wird gekürzt: Schalte einen aus oder mache einen kürzer.
+Du hast noch keine Skills. Erstelle einen auf der Seite Skills.
+Die eingeschalteten Skills brauchen {n} von {most} Tokens.
+Ein Skill ist eine kurze Anleitung für eine Aufgabe. Schalte ihn in einem Chat ein, und das Modell liest ihn vor jeder Antwort. Das ist kein Training: Das Modell selbst bleibt, wie es ist. Skills werden auf diesem Computer gespeichert und verwendet.
+Deine Skills
+Du hast noch keine Skills. Erstelle unten deinen ersten.
+Installiere ein Modell, um zu sehen, wie viele Tokens ein Skill braucht.
+Eigenen erstellen
+Zum Beispiel: Klare E-Mails
+Zum Beispiel: Wenn ich um eine E-Mail oder eine Antwort auf eine bitte
+Zum Beispiel: Schreibe höchstens fünf kurze Sätze. Beginne mit dem, was ich vom Leser möchte. Ende mit einem klaren nächsten Schritt.
+Skill speichern
+Wann soll er verwendet werden?
+Was soll das Modell tun?
+Schreibe es so, wie du die Aufgabe einem neuen Kollegen erklären würdest. Das Modell bekommt diesen Text und sonst nichts, und nichts darin wird jemals ausgeführt.
+Der Skill ist gespeichert. Probiere ihn unter seinem Namen aus oder schalte ihn in einem Chat ein.
+Änderungen speichern
+Langrad kann diesen Skill nicht lesen: {why}
+Der Skill ist gelöscht.
+Von dir erstellt
+Von anderen erstellt. Nicht von Langrad geprüft.
+Verwende ihn, wenn: {when}
+Zu groß für dieses Modell, das Platz für {most} Tokens an Skills hat. Er kann nicht eingeschaltet werden, und Langrad kürzt ihn nicht.
+Groß: Ab {n} Tokens bleibt einem kleinen Modell weniger Platz für deinen Chat.
+Dieser Skill enthält Programme. Langrad führt sie nicht aus, deshalb funktionieren Teile davon vielleicht nicht.
+Diese Datei wurde nach dem Speichern außerhalb von Langrad geändert.
+Anleitung anzeigen
+In einem neuen Chat verwenden
+Als Datei SKILL.md exportiert. Programme, die dieses Format lesen, erwarten sie in einem Ordner namens {name}.
+Eine Frage, bei der dieser Skill helfen soll
+Mit dem Skill
+Ohne den Skill
+Ausprobieren: dieselbe Frage ohne und mit diesem Skill stellen
+Die Antwort mit dem Skill wird geschrieben…
+Die Antwort ohne den Skill wird geschrieben…
+Beide Antworten wurden auf diesem Computer von {model} erstellt, eine nach der anderen. Der Skill brauchte {n} Tokens seines Speichers. Antworten unterscheiden sich auch durch Zufall, frage also mehr als einmal.

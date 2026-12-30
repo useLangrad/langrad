@@ -1075,3 +1075,46 @@ Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
 {level}: da {n} token
 Scarica un file di esempio
+Abilità
+Abilità attive in questa chat: {names}
+Nessuna abilità è attiva in questa chat.
+Scegli le abilità
+Dimensione non contata: nessun modello è installato
+grande
+Possono essere attive al massimo {n} abilità alla volta. Prima disattivane una.
+Insieme queste abilità occupano {n} token, e questo modello ha spazio per {most}. Nulla viene tagliato: disattivane una o accorciane una.
+Non hai ancora abilità. Creane una nella pagina Abilità.
+Le abilità attive occupano {n} token su {most}.
+Un’abilità è un breve insieme di istruzioni per un compito. Attivala in una chat e il modello la legge prima di ogni risposta. Non è addestramento: il modello resta com’è. Le abilità sono conservate e usate su questo computer.
+Le tue abilità
+Non hai ancora abilità. Crea la prima qui sotto.
+Installa un modello per vedere quanti token occupa un’abilità.
+Crea la tua
+Per esempio: Email chiare
+Per esempio: Quando chiedo un’email o una risposta a un’email
+Per esempio: Scrivi al massimo cinque frasi brevi. Inizia con ciò che voglio dal lettore. Finisci con un passo successivo chiaro.
+Salva l’abilità
+Quando va usata?
+Che cosa deve fare il modello?
+Scrivilo come spiegheresti il compito a un nuovo collega. Il modello riceve questo testo e nient’altro, e nulla di ciò che contiene viene mai eseguito.
+L’abilità è salvata. Provala sotto il suo nome o attivala in una chat.
+Salva le modifiche
+Langrad non riesce a leggere questa abilità: {why}
+L’abilità è stata cancellata.
+Creata da te
+Creata da altri. Non controllata da Langrad.
+Usala quando: {when}
+Troppo grande per questo modello, che ha spazio per {most} token di abilità. Non può essere attivata, e Langrad non la taglia.
+Grande: da {n} token in su, a un modello piccolo resta meno spazio per la tua chat.
+Questa abilità contiene programmi. Langrad non li esegue, quindi alcune parti potrebbero non funzionare.
+Questo file è stato modificato fuori da Langrad dopo il salvataggio.
+Mostra le istruzioni
+Usa in una nuova chat
+Esportata come file SKILL.md. I programmi che leggono questo formato lo aspettano in una cartella chiamata {name}.
+Una domanda in cui questa abilità dovrebbe aiutare
+Con l’abilità
+Senza l’abilità
+Provala: fai la stessa domanda senza e con questa abilità
+Scrittura della risposta con l’abilità…
+Scrittura della risposta senza l’abilità…
+Entrambe le risposte sono state fatte su questo computer da {model}, una dopo l’altra. L’abilità ha occupato {n} token della sua memoria. Le risposte cambiano anche per caso, quindi chiedi più di una volta.

@@ -1075,3 +1075,46 @@ Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
 {level}: from {n} tokens
 Download an example file
+Skills
+Skills on in this chat: {names}
+No skill is on in this chat.
+Choose skills
+Size not counted: no model is installed
+large
+At most {n} skills can be on at once. Turn one off first.
+Together these skills take {n} tokens, and this model has room for {most}. Nothing is cut: turn one off, or make one shorter.
+You have no skills yet. Make one on the page Skills.
+The skills that are on take {n} of {most} tokens.
+A skill is a short set of instructions for one job. Turn it on in a chat, and the model reads it before every answer. This is not training: the model itself stays as it is. Skills are kept and used on this computer.
+Your skills
+You have no skills yet. Make your first one below.
+Install a model to see how many tokens a skill takes.
+Make your own
+For example: Clear emails
+For example: When I ask for an email or a reply to one
+For example: Write at most five short sentences. Begin with what I want from the reader. End with one clear next step.
+Save the skill
+When should it be used?
+What should the model do?
+Write it as you would explain the job to a new colleague. The model is given this text and nothing else, and nothing in it is ever run.
+The skill is saved. Try it below its name, or turn it on in a chat.
+Save the changes
+Langrad cannot read this skill: {why}
+The skill is erased.
+Made by you
+Made by others. Not checked by Langrad.
+Use it when: {when}
+Too large for this model, which has room for {most} tokens of skills. It cannot be turned on, and Langrad does not cut it.
+Large: from {n} tokens, a small model has less room left for your chat.
+This skill contains programs. Langrad does not run them, so parts of it may not work.
+This file was changed outside Langrad after it was saved.
+Show the instructions
+Use in a new chat
+Exported as the file SKILL.md. Programs that read this format expect it in a folder named {name}.
+A question this skill should help with
+With the skill
+Without the skill
+Try it: ask the same question without and with this skill
+Writing the answer with the skill…
+Writing the answer without the skill…
+Both answers were made on this computer by {model}, one after the other. The skill took {n} tokens of its memory. Answers also differ by chance, so ask more than once.

@@ -226,8 +226,9 @@ function render(into, text) {
 
 function mark(name) {
   place = name;
-  for (const id of ["projects", "pictures", "workers", "models", "share", "market", "crypto", "tokens"]) $(id).ariaCurrent = id === name ? "page" : null;
+  for (const id of ["projects", "pictures", "workers", "skills", "models", "share", "market", "crypto", "tokens"]) $(id).ariaCurrent = id === name ? "page" : null;
   $("ask").hidden = !!name;
+  skillsShow();
 }
 
 // The line below the message field, when there is nothing else to say.
@@ -375,7 +376,7 @@ async function send(question, again = false) {
   talk.scrollTop = talk.scrollHeight;
   let text = "", info = "", note = "", failed = null, over = t("The answer is ready.");
   try {
-    await stream("send", { chat, temporary, who: $("who").value, question, again, turns: temporary ? turns : [] }, (messages) => {
+    await stream("send", { chat, temporary, who: $("who").value, question, again, turns: temporary ? turns : [], skills: skillNames() }, (messages) => {
       const near = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 80;
       for (const m of messages) {
         if (m.loading) say(note = t("Starting the model. This takes a few seconds the first time."));

@@ -3137,6 +3137,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "share",
+ "skills",
  "sync",
  "teams",
  "tiny_http",
@@ -5337,6 +5338,16 @@ name = "siphasher"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cec46f711611ccc34f2e73b2c8a1ae785dc993c84467a374c7f9f70cc30acfb5"
+
+[[package]]
+name = "skills"
+version = "0.11.1"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
 
 [[package]]
 name = "slab"

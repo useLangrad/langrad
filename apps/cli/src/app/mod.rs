@@ -11,6 +11,7 @@ mod pictures;
 pub mod projects;
 mod records;
 mod sharing;
+mod skills;
 pub mod system;
 
 use crate::{
@@ -129,6 +130,9 @@ struct Send {
     again: bool,
     /// Earlier exchanges of a temporary chat, which only the page knows
     turns: Vec<Said>,
+    /// Names of the skills that are on in this chat
+    #[serde(default)]
+    skills: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -432,6 +436,8 @@ impl App {
             (Method::Get, "/recorder.js") => {
                 Ok(page("text/javascript", include_str!("recorder.js")))
             }
+            (Method::Get, "/skills.js") => Ok(page("text/javascript", include_str!("skills.js"))),
+            (Method::Get, "/skills.css") => Ok(page("text/css", include_str!("skills.css"))),
             (Method::Get, "/icon.svg") => Ok(page("image/svg+xml", include_str!("icon.svg"))),
             // The fonts and pictures of the website, so that both look the same.
             (Method::Get, "/text.woff2") => Ok(page(
@@ -531,6 +537,11 @@ impl App {
                             }
                             Err(e) => Err((400, e.into())),
                         },
+                        (_, "skill-try") => {
+                            return self.stream(request, |loaded, lines| {
+                                self.try_skill(loaded, &body, lines)
+                            });
+                        }
                         (_, name) => self
                             .command(name, &body)
                             .map(|v| page("application/json", v.to_string()))
@@ -633,6 +644,7 @@ impl App {
             }
             "forget" => {
                 chats()?.forget(number("chat")?)?;
+                ::skills::Skills::open(&self.home).forget_chat(number("chat")?)?;
                 json!({})
             }
             "notes" => json!(chats()?.notes()?),
@@ -830,6 +842,9 @@ impl App {
             "stop" => {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
+            }
+            n if n == "skills" || n.starts_with("skill-") || n.starts_with("skills-") => {
+                skills::command(self, n, &v)?
             }
             "remote" | "remote-on" | "remote-off" => crate::remote::command(&self.home, name, &v)?,
             n if n == "devices" || n.starts_with("devices-") => {
@@ -1109,6 +1124,8 @@ impl App {
     fn answer(&self, loaded: &mut Loaded, send: &Send, lines: &mut Lines) -> Result<Value> {
         ensure!(!send.question.trim().is_empty(), "write a message first");
         let (mut worker, model, adapter) = self.who(&send.who)?;
+        // Refused before any work if they may not be on together.
+        let with_skills = skills::chosen(&self.home, &model, &send.skills)?;
         let mut turns: Vec<Turn> = Vec::new();
         if let (Some(id), false) = (send.chat, send.temporary) {
             let (with, all) = Chats::open(&self.home)?.get(id)?;
@@ -1147,6 +1164,7 @@ impl App {
         } else {
             chatting::about_user(&self.home, &worker, project.as_deref())?
         };
+        let about = skills::after(about, &with_skills);
         let notes = adult::notes(&model, &about);
         let asked = turns.iter().map(|t| t.question.as_str());
         adult::check(
@@ -1156,6 +1174,8 @@ impl App {
             asked.chain([send.question.as_str()]),
         )?;
         let chat = self.load(loaded, model.clone(), adapter, lines)?;
+        // A skill is never cut: if they take too much room, there is no answer.
+        skills::fits(chat, &with_skills)?;
         let sampling = SamplerConfig {
             temperature: 0.7,
             top_p: 0.8,
@@ -1210,6 +1230,9 @@ impl App {
                     }
                 }
             }
+            if let Some(id) = id {
+                ::skills::Skills::open(&self.home).turn_on(id, &send.skills)?;
+            }
         }
         Ok(
             json!({"done": true, "chat": id, "finish": a.finish, "left_out": left_out,
@@ -1223,7 +1246,7 @@ mod tests {
     use super::*;
     use std::{net::TcpStream, time::Duration};
 
-    fn ask(app: &App, host: &str, key: &str, path: &str, body: &str) -> String {
+    pub(super) fn ask(app: &App, host: &str, key: &str, path: &str, body: &str) -> String {
         let mut s = TcpStream::connect(&app.address).unwrap();
         s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
         write!(s, "POST {path} HTTP/1.1\r\nHost: {host}\r\nX-Langrad-Key: {key}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();

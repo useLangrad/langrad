@@ -1075,3 +1075,46 @@ Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
 {level}: kuanzia tokeni {n}
 Pakua faili la mfano
+Ujuzi
+Ujuzi uliowashwa katika mazungumzo haya: {names}
+Hakuna ujuzi uliowashwa katika mazungumzo haya.
+Chagua ujuzi
+Ukubwa haujahesabiwa: hakuna modeli iliyosakinishwa
+kubwa
+Ujuzi usiozidi {n} unaweza kuwashwa kwa wakati mmoja. Zima mmoja kwanza.
+Kwa pamoja ujuzi huu unachukua tokeni {n}, na modeli hii ina nafasi ya {most}. Hakuna kinachokatwa: zima mmoja, au fupisha mmoja.
+Bado huna ujuzi. Tengeneza mmoja kwenye ukurasa wa Ujuzi.
+Ujuzi uliowashwa unachukua tokeni {n} kati ya {most}.
+Ujuzi ni maelekezo mafupi ya kazi moja. Uwashe katika mazungumzo, na modeli huusoma kabla ya kila jibu. Haya si mafunzo: modeli yenyewe inabaki ilivyo. Ujuzi huhifadhiwa na kutumiwa kwenye kompyuta hii.
+Ujuzi wako
+Bado huna ujuzi. Tengeneza wa kwanza hapa chini.
+Sakinisha modeli ili uone ujuzi unachukua tokeni ngapi.
+Tengeneza wako
+Kwa mfano: Barua pepe zilizo wazi
+Kwa mfano: Ninapoomba barua pepe au jibu la barua pepe
+Kwa mfano: Andika sentensi fupi zisizozidi tano. Anza na ninachotaka kutoka kwa msomaji. Maliza kwa hatua moja inayofuata iliyo wazi.
+Hifadhi ujuzi
+Utumike lini?
+Modeli ifanye nini?
+Uandike kama ambavyo ungemweleza mfanyakazi mwenzako mpya kazi hiyo. Modeli hupewa maandishi haya tu na si kitu kingine, na hakuna chochote ndani yake kinachoendeshwa kamwe.
+Ujuzi umehifadhiwa. Ujaribu chini ya jina lake, au uwashe katika mazungumzo.
+Hifadhi mabadiliko
+Langrad haiwezi kusoma ujuzi huu: {why}
+Ujuzi umefutwa.
+Umetengenezwa na wewe
+Umetengenezwa na wengine. Haujakaguliwa na Langrad.
+Utumie wakati: {when}
+Ni mkubwa mno kwa modeli hii, ambayo ina nafasi ya tokeni {most} za ujuzi. Hauwezi kuwashwa, na Langrad haiukati.
+Mkubwa: kuanzia tokeni {n}, modeli ndogo hubaki na nafasi ndogo zaidi kwa mazungumzo yako.
+Ujuzi huu una programu. Langrad haiziendeshi, kwa hiyo huenda sehemu zake zisifanye kazi.
+Faili hii ilibadilishwa nje ya Langrad baada ya kuhifadhiwa.
+Onyesha maelekezo
+Tumia katika mazungumzo mapya
+Imehamishwa kama faili SKILL.md. Programu zinazosoma muundo huu hutarajia iwe ndani ya folda yenye jina {name}.
+Swali ambalo ujuzi huu unapaswa kusaidia
+Pamoja na ujuzi
+Bila ujuzi
+Ujaribu: uliza swali lilelile bila ujuzi huu na pamoja nao
+Jibu lenye ujuzi linaandikwa…
+Jibu lisilo na ujuzi linaandikwa…
+Majibu yote mawili yametengenezwa kwenye kompyuta hii na {model}, moja baada ya jingine. Ujuzi ulichukua tokeni {n} za kumbukumbu yake. Majibu pia hutofautiana kwa bahati, kwa hiyo uliza zaidi ya mara moja.
