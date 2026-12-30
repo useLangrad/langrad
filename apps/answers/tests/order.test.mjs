@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { GROUPS, LANGUAGES, NAME, OPEN, ORDERS, PRICES_FINAL, QUOTE, SIZES, STYLES, amount, check, eth, type } from "../../../site/own-model/order.js";
+import { GROUPS, LANGUAGES, NAME, OPEN, ORDERS, PRICES_FINAL, QUOTE, SIZES, STYLES, TOKEN, amount, check, eth, type } from "../../../site/own-model/order.js";
 import { A_DAY, Kept, place, state } from "../src/order.js";
 import { answer } from "../src/answer.js";
 
@@ -39,7 +39,7 @@ test("a valid order is cleaned and priced by its size", () => {
   const { order, price, wrong } = check({ ...good, purpose: "  Explain order   types to new traders\nin short answers. " });
   assert.equal(wrong, undefined);
   assert.deepEqual(order, { ...good, name: "desk-helper" });
-  assert.deepEqual(price, { eth: "0.001", grad: null, final: PRICES_FINAL });
+  assert.deepEqual(price, { eth: "0.001", grad: 130000, final: PRICES_FINAL });
   assert.deepEqual(SIZES.map((s) => check({ ...good, size: s.id }).price.eth), ["0.0005", "0.001", "0.0025"]);
   assert.equal(eth(1_000_000), "1");
   for (const [style] of STYLES) for (const [language] of LANGUAGES) assert.ok(check({ ...good, style, language }).order);
@@ -66,7 +66,7 @@ test("the server checks an order, names the price and says that orders are open"
   const r = await answer(send(good));
   assert.equal(r.status, 200);
   assert.equal(r.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await r.json(), { order: { ...good, name: "desk-helper" }, price: { eth: "0.001", grad: null, final: PRICES_FINAL }, open: OPEN });
+  assert.deepEqual(await r.json(), { order: { ...good, name: "desk-helper" }, price: { eth: "0.001", grad: 130000, final: PRICES_FINAL }, open: OPEN });
   assert.equal(OPEN, true);
 
   const bad = await answer(send({ ...good, name: "x" }));
@@ -111,6 +111,10 @@ test("an order is kept with the price the server named, and only for a wallet", 
   assert.equal((await place(start({ ...good, wallet: WALLET, pay: "eth", name: "x" }), kept, "visitor", NOW)).status, 400);
   assert.equal((await place(start({ ...good, wallet: WALLET, pay: "eth" }, { origin: "https://example.com" }), kept, "visitor", NOW)).status, 403);
   assert.equal((await place(start({ ...good, wallet: WALLET, pay: "eth" }), undefined, "visitor", NOW)).status, 503);
+  if (SIZES.every((s) => s.grad)) {
+    const g = await (await place(start({ ...good, wallet: WALLET, pay: "grad" }), kept, "visitor", NOW)).json();
+    assert.deepEqual([g.pay, g.amount, g.token], ["grad", (130000n * 10n ** 18n).toString(), TOKEN]);
+  }
   if (!SIZES.some((s) => s.grad)) {
     const no = await place(start({ ...good, wallet: WALLET, pay: "grad" }), kept, "visitor", NOW);
     assert.equal(no.status, 400);

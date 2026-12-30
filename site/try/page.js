@@ -455,7 +455,8 @@ function choose(where) {
 async function fromServer(question, turns, signal, more, priced, seen) {
   const reply = await fetch("../api/ask", {
     method: "POST", headers: { "content-type": "application/json" }, signal,
-    body: JSON.stringify({ question, seen, turns: turns.slice(-6).map(([q, a]) => [q, a]) }),
+    // A holder of GRAD signed a pass on langrad.com/token; it gives more answers in a day.
+    body: JSON.stringify({ question, seen, turns: turns.slice(-6).map(([q, a]) => [q, a]), pass: kept("langrad-pass", undefined) }),
   }).catch((e) => { throw e.name === "AbortError" ? e : new Error("No connection to the server. Try again."); });
   if (!reply.ok) throw new Error((await reply.text()).slice(0, 300));
   if (reply.headers.get("x-market")) priced();

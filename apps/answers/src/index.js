@@ -12,11 +12,17 @@ export class Budget extends DurableObject {
     super(ctx, env);
     this.counter = new Counter((text, ...values) => ctx.storage.sql.exec(text, ...values).toArray());
   }
-  take(day, who, neurons) {
-    return this.counter.take(day, who, neurons);
+  take(day, who, neurons, grad) {
+    return this.counter.take(day, who, neurons, grad);
   }
-  giveBack(day, who, neurons) {
-    this.counter.giveBack(day, who, neurons);
+  giveBack(day, who, neurons, wallet) {
+    this.counter.giveBack(day, who, neurons, wallet);
+  }
+  spent(wallet) {
+    return this.counter.spent(wallet);
+  }
+  today(day, who) {
+    return this.counter.today(day, who);
   }
 }
 
