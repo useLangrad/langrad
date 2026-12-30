@@ -47,12 +47,15 @@ export const source = (get, keep = 60_000) => {
     if (had && !fresh && now - had.at < keep) return had.is;
     let is;
     try {
-      const r = await get(address(id), { headers: { accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(6000) });
+      // Cloudflare knows no `redirect: "error"`. With "manual" a redirect comes
+      // back as itself, is not followed, and is refused below as not ok.
+      const r = await get(address(id), { headers: { accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(6000) });
       if (r.ok) {
         const text = await r.text();
         if (text.length <= 200_000) is = read(JSON.parse(text));
-      }
-    } catch {}
+        if (!is) console.error("vAPI: an answer we cannot read", text.length);
+      } else console.error("vAPI: status", r.status, r.headers.get("server"), (await r.text()).slice(0, 200));
+    } catch (e) { console.error("vAPI:", String(e)); }
     // A failure is kept for a short time only, so that vAPI is not asked by
     // every visitor while it is away.
     kept.set(id, { at: is ? now : now - keep + 10_000, is });
