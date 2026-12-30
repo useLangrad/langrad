@@ -176,6 +176,17 @@ export const TOKEN = "0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883";
 /// the money of an undelivered order back. The second is fixed in the contract.
 export const QUOTE = 1800;
 export const WAIT = 604800;
+/// The wallet that may say in the contract that an order was delivered or is
+/// paid back.
+export const BUILDER = "0xaD648b0e1549B202d640757Fd9ff6B2fca87DfaB";
+/// Days a finished model can be downloaded.
+export const KEEP = 30;
+/// The text that wallet signs to see the orders.
+export const builderText = (wallet, until) =>
+  `Langrad: show me the orders to hand over.\nThis moves no money.\nWallet: ${wallet.toLowerCase()}\nValid until: ${until}`;
+/// The text a customer's wallet signs to find its orders again.
+export const findText = (wallet, until) =>
+  `Langrad: show me my orders.\nThis moves no money.\nWallet: ${wallet.toLowerCase()}\nValid until: ${until}`;
 
 /// What a size costs in the smallest unit of ETH or of GRAD, as a whole
 /// number in text, or "" when it cannot be paid that way. Both have 18 places.

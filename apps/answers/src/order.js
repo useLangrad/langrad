@@ -1,4 +1,5 @@
-import { CHAIN, OPEN, ORDERS, QUOTE, TOKEN, WAIT, amount, check } from "../../../site/own-model/order.js";
+import { BUILDER, CHAIN, KEEP, OPEN, ORDERS, QUOTE, TOKEN, WAIT, amount, builderText, check, findText } from "../../../site/own-model/order.js";
+import { wallet as signedBy } from "./grad.js";
 
 const json = (status, body) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -74,14 +75,18 @@ export const place = async (request, kept, who, now = Date.now()) => {
   const owed = amount(result.order.size, pay);
   if (!pay) return json(400, { why: "Choose ETH or GRAD." });
   if (!owed) return json(400, { why: "The price in GRAD is not set yet. Pay with ETH." });
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  const id = "0x" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  // The number of an order is public on the chain; the key is not. Only who has the key reads the order.
+  const id = "0x" + random(), key = random();
   const seconds = Math.floor(now / 1000);
-  const made = { id, wallet: wallet.toLowerCase(), pay, amount: owed, expiry: seconds + QUOTE, created: seconds, ...result.order };
+  const made = { id, key, wallet: wallet.toLowerCase(), pay, amount: owed, expiry: seconds + QUOTE, created: seconds, ...result.order };
   const day = new Date(now).toISOString().slice(0, 10);
   if ((await kept.save(made, who, day, A_DAY)) !== "ok") return json(429, { why: "That is enough orders for today. Pay or leave the ones you started, and come back tomorrow." });
-  return json(200, { id, pay, amount: owed, expiry: made.expiry, chain: CHAIN, orders: ORDERS, token: pay === "grad" ? TOKEN : "", wait: WAIT });
+  return json(200, { id, key, pay, amount: owed, expiry: made.expiry, chain: CHAIN, orders: ORDERS, token: pay === "grad" ? TOKEN : "", wait: WAIT });
 };
+
+/// What of the work on an order its customer sees.
+export const shown = (work) => work && { step: work.step === "broken" ? "starting" : work.step, at: work.at, report: work.report ?? null, file: work.file ?? null };
 
 /// One kept order and what the contract says about it. Only for the wallet
 /// that placed it, so that nobody reads what another person ordered.
@@ -92,14 +97,87 @@ export const state = async (request, kept, ask = node) => {
   const id = typeof body?.id === "string" ? body.id : "", wallet = typeof body?.wallet === "string" ? body.wallet.toLowerCase() : "";
   if (!ID.test(id) || !WALLET.test(wallet) || !kept) return json(400, { why: "This is not the number of an order." });
   const made = await kept.find(id);
-  if (!made || made.wallet !== wallet) return json(404, { why: "There is no such order of this wallet." });
+  if (!made || made.wallet !== wallet || !made.key || body.key !== made.key) return json(404, { why: "This browser has no key for this order. Use “Find my orders” with your wallet." });
   let chain;
   try { chain = await onChain(ask, wallet, id); } catch { return json(502, { why: "The chain could not be asked. Try again in a minute." }); }
   // Somebody can call the contract by hand with less: that is not a paid order.
   const enough = chain.state !== "none" && BigInt(chain.paid) >= BigInt(made.amount) && chain.inToken === (made.pay === "grad");
-  const { wallet: _, ...order } = made;
-  return json(200, { order, state: chain.state, paid: chain.paid, enough, paidAt: chain.at });
+  // Whoever paid late is not forgotten: the work starts when they look.
+  if (chain.state === "paid" && enough) await kept.start(id, Date.now());
+  const { wallet: _, key: __, ...order } = made;
+  return json(200, { order, state: chain.state, paid: chain.paid, enough, paidAt: chain.at, work: shown(await kept.work(id)) });
 };
+
+/// The orders of a wallet with their keys, for a person whose browser lost
+/// them. The wallet signs a short text for it.
+export const mine = async (request, kept) => {
+  if (request.method !== "POST") return json(405, { why: "Only POST" });
+  if (!own(request)) return json(403, { why: "Only for this website" });
+  const { body } = await read(request);
+  const at = signedBy(body?.pass, Date.now(), findText);
+  if (!at || !kept) return json(400, { why: "This signature is not valid. Sign again." });
+  return json(200, { orders: (await kept.of(at)).map(({ id, key, wallet, name, size, pay, amount: owed }) => ({ id, key, wallet, name, size, pay, amount: owed })) });
+};
+
+/// The finished model as a download, for whoever has the key of the order. A
+/// form on the page asks for it, so that the key is in no address.
+export const file = async (request, kept, files, ask = node) => {
+  if (request.method !== "POST") return json(405, { why: "Only POST" });
+  const form = await request.formData().catch(() => undefined);
+  const id = String(form?.get("id") ?? ""), key = String(form?.get("key") ?? "");
+  const made = ID.test(id) && kept ? await kept.find(id) : null;
+  if (!made?.key || made.key !== key) return json(404, { why: "There is no such order." });
+  const work = await kept.work(id);
+  if (work?.step !== "ready") return json(404, { why: "This model is not ready." });
+  const chain = await onChain(ask, made.wallet, id).catch(() => undefined);
+  if (!chain) return json(502, { why: "The chain could not be asked. Try again in a minute." });
+  if (chain.state === "refunded") return json(410, { why: "This order was paid back." });
+  const body = await files.getByName(id).stream();
+  if (!body) return json(410, { why: "The file is no longer kept." });
+  return new Response(body, { headers: {
+    "content-type": "application/zip", "content-length": String(work.file.size), "cache-control": "no-store",
+    "content-disposition": `attachment; filename="${made.name}.zip"`, "x-content-type-options": "nosniff",
+  } });
+};
+
+/// The orders of the last days and how far each is, for the owner of the
+/// builder's wallet, who signs a short text for it.
+export const orders = async (request, kept, ask = node, now = Date.now()) => {
+  if (request.method !== "POST") return json(405, { why: "Only POST" });
+  if (!own(request)) return json(403, { why: "Only for this website" });
+  const { body } = await read(request);
+  if (signedBy(body?.pass, now, builderText) !== BUILDER.toLowerCase()) return json(403, { why: "This needs the signature of the builder's wallet." });
+  const all = await kept.since(Math.floor(now / 1000) - KEEP * 86400);
+  const chains = await Promise.all(all.slice(0, 20).map((o) => onChain(ask, o.wallet, o.id).catch(() => null)));
+  return json(200, { orders: all.slice(0, 20).map((o, n) => ({ ...o, state: chains[n]?.state ?? "unknown", paidAt: chains[n]?.at ?? 0 })), more: Math.max(0, all.length - 20) });
+};
+
+/// One finished file, in pieces in the rows of a database.
+export class Pieces {
+  constructor(sql) {
+    this.sql = sql;
+    sql("CREATE TABLE IF NOT EXISTS pieces (n INTEGER PRIMARY KEY, bytes BLOB)");
+  }
+  put(n, bytes) { this.sql("INSERT INTO pieces VALUES (?, ?) ON CONFLICT DO UPDATE SET bytes = excluded.bytes", n, bytes); }
+  /// Drops pieces of an earlier try and says how large the file is, or -1 when one is missing.
+  finish(parts) {
+    this.sql("DELETE FROM pieces WHERE n >= ?", parts);
+    const [{ n, size }] = this.sql("SELECT count(*) AS n, coalesce(sum(length(bytes)), 0) AS size FROM pieces");
+    return n === parts && n > 0 ? size : -1;
+  }
+  read(n) { return this.sql("SELECT bytes FROM pieces WHERE n = ?", n)[0]?.bytes; }
+  stream() {
+    if (!this.read(0)) return null;
+    let n = 0;
+    return new ReadableStream({
+      type: "bytes",
+      pull: (out) => {
+        const bytes = this.read(n++);
+        if (bytes) out.enqueue(new Uint8Array(bytes)); else { out.close(); out.byobRequest?.respond(0); }
+      },
+    });
+  }
+}
 
 /// The list of orders, in the rows of a database. `sql(text, ...values)`
 /// returns the rows.
@@ -107,6 +185,7 @@ export class Kept {
   constructor(sql) {
     this.sql = sql;
     sql("CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, wallet TEXT, created INTEGER, content TEXT)");
+    sql("CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, content TEXT)");
     sql("CREATE TABLE IF NOT EXISTS started (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))");
   }
 
@@ -122,5 +201,58 @@ export class Kept {
   find(id) {
     const [row] = this.sql("SELECT content FROM orders WHERE id = ?", id);
     return row ? JSON.parse(row.content) : null;
+  }
+
+  of(wallet) {
+    return this.sql("SELECT content FROM orders WHERE wallet = ? ORDER BY created DESC LIMIT 100", wallet).map((r) => JSON.parse(r.content));
+  }
+
+  /// Orders with work, for their maker: without keys, secrets and examples.
+  since(seconds) {
+    return this.sql("SELECT o.content, w.content AS work FROM orders o JOIN work w ON w.id = o.id WHERE o.created >= ? ORDER BY o.created DESC LIMIT 500", seconds)
+      .map((r) => ({ ...JSON.parse(r.content), key: undefined, work: { ...shown(JSON.parse(r.work)), why: JSON.parse(r.work).why ?? null } }));
+  }
+
+  /// Orders that may have been paid and are not worked on: a few each minute.
+  unseen(seconds, turn, few = 8) {
+    const [{ n }] = this.sql("SELECT count(*) AS n FROM orders o WHERE o.created >= ? AND NOT EXISTS (SELECT 1 FROM work w WHERE w.id = o.id)", seconds - 7200);
+    if (!n) return [];
+    return this.sql("SELECT content FROM orders o WHERE o.created >= ? AND NOT EXISTS (SELECT 1 FROM work w WHERE w.id = o.id) ORDER BY created DESC LIMIT ? OFFSET ?",
+      seconds - 7200, few, (turn % Math.ceil(n / few)) * few).map((r) => JSON.parse(r.content));
+  }
+
+  start(id, now) { this.sql("INSERT INTO work VALUES (?, ?) ON CONFLICT DO NOTHING", id, JSON.stringify({ step: "queued", at: now, paid: now })); }
+
+  /// Orders that need something: the oldest first, and those with a machine always.
+  open() {
+    return this.sql("SELECT o.content, w.content AS work FROM work w JOIN orders o ON o.id = w.id WHERE json_extract(w.content, '$.step') NOT IN ('ready', 'failed') OR json_extract(w.content, '$.machine') IS NOT NULL ORDER BY o.created LIMIT 5")
+      .map((r) => ({ order: JSON.parse(r.content), work: JSON.parse(r.work) }));
+  }
+
+  work(id) {
+    const [row] = this.sql("SELECT content FROM work WHERE id = ?", id);
+    return row ? JSON.parse(row.content) : null;
+  }
+
+  change(id, some) {
+    const work = this.work(id);
+    if (work) this.sql("UPDATE work SET content = ? WHERE id = ?", JSON.stringify({ ...work, ...some }), id);
+  }
+
+  /// Takes an order for one round, so that two rounds never do the same.
+  claim(id, now, until) {
+    if ((this.work(id)?.lease ?? 0) > now) return false;
+    this.change(id, { lease: until });
+    return true;
+  }
+
+  rented(id, day, some) {
+    this.sql("INSERT INTO started VALUES (?, 'machines', 1) ON CONFLICT DO UPDATE SET n = n + 1", day);
+    this.change(id, some);
+  }
+  rentedToday(day) { return this.sql("SELECT coalesce(sum(n), 0) AS n FROM started WHERE day = ? AND who = 'machines'", day)[0].n; }
+  machineId(id, name, number) {
+    const m = this.work(id)?.machine;
+    if (m?.name === name) this.change(id, { machine: { ...m, id: number } });
   }
 }

@@ -1,0 +1,153 @@
+// Takes each paid order from its payment to the finished file, one step at a
+// time. A timer calls `tick` every minute. It writes the examples, rents a
+// machine that does the rest by itself (apps/builder/job.py), and ends it.
+import small from "../../builder/models/qwen3-0.6b.json" with { type: "json" };
+import large from "../../builder/models/qwen3-1.7b.json" with { type: "json" };
+import { BATCHES, ask, job, judge, read, testsOf } from "../../builder/recipe.mjs";
+import { KEEP } from "../../../site/own-model/order.js";
+import { cost } from "./limits.js";
+import { onChain } from "./order.js";
+import { MINUTES } from "./runpod.js";
+
+export const MODEL = "@cf/qwen/qwen3.8-27b";
+export const MACHINES_A_DAY = 12;
+const FEWEST = 30, TRIES = 2, JUDGED = 6, PART = 7_500_000;
+/// Neurons set aside for one batch of examples, and for one judged answer
+const BATCH = 850, VERDICT = 160;
+const MANIFESTS = { [small.name]: small, [large.name]: large };
+const minute = 60_000;
+
+const json = (status, body) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
+const today = (now) => new Date(now).toISOString().slice(0, 10);
+
+/// Asks the larger model within what is free on the account in a day.
+const larger = async (ai, budget, day, aside, messages, most) => {
+  if ((await budget.take(day, "orders", aside, { limit: 1e9, top: 9500 })) !== "ok") throw new Error("today's answers of the larger model are used up");
+  let used = 0;
+  try {
+    const said = await ai.run(MODEL, { messages, max_tokens: most, chat_template_kwargs: { enable_thinking: false } });
+    used = said?.usage ? cost(said.usage) : aside;
+    const text = said?.choices?.[0]?.message?.content;
+    if (typeof text !== "string") throw new Error("the larger model gave no text");
+    return text;
+  } finally { await budget.giveBack(day, "orders", aside - used); }
+};
+
+export const enough = (made, chain) =>
+  chain.state === "paid" && BigInt(chain.paid) >= BigInt(made.amount) && chain.inToken === (made.pay === "grad");
+
+const write = async (order, work, { kept, ai, budget, now }) => {
+  const batches = work.batches ?? {};
+  const missing = [...Array(BATCHES).keys()].filter((n) => batches[n] === undefined);
+  const wrote = await Promise.allSettled(missing.map((n) => larger(ai, budget, today(now), BATCH, ask(order, n), 2600)));
+  wrote.forEach((w, i) => { if (w.status === "fulfilled") batches[missing[i]] = read(w.value); });
+  const failed = wrote.find((w) => w.status === "rejected");
+  if (failed) return kept.change(order.id, { batches, why: String(failed.reason?.message).slice(0, 200), lease: now + 10 * minute });
+  const seen = new Set(), examples = Object.values(batches).flat().filter((x) => !seen.has(x.question) && seen.add(x.question));
+  if (examples.length < FEWEST) {
+    const written = (work.written ?? 0) + 1;
+    return kept.change(order.id, written < 3 ? { batches: {}, written, lease: 0 } : { step: "failed", why: "too few usable examples", at: now, lease: 0 });
+  }
+  return kept.change(order.id, { step: "waiting", examples, batches: null, why: null, at: now, lease: 0 });
+};
+
+const rent = async (order, { kept, runpod, server, now }) => {
+  if ((await kept.rentedToday(today(now))) >= MACHINES_A_DAY) return kept.change(order.id, { why: "enough machines for today", lease: now + 30 * minute });
+  const [offer] = await runpod.offers();
+  if (!offer) return kept.change(order.id, { why: "no graphics card is free", lease: now + 5 * minute });
+  const secret = random(), machine = { name: `langrad-order-${secret.slice(0, 12)}`, secret: secret.slice(12), since: now, until: now + (MINUTES + 5) * minute, gpu: offer.name, price: offer.price };
+  // Kept before renting, so that the machine is found even if the answer is lost.
+  await kept.rented(order.id, today(now), { step: "starting", machine, judged: 0, why: null, at: now, lease: 0 });
+  try {
+    await kept.machineId(order.id, machine.name, await runpod.rent(machine.name, offer, server, `${order.id}.${machine.secret}`, now));
+  } catch (e) {
+    // Refused with a clear no: nothing was rented. Otherwise nobody knows, and `watch` looks for the name.
+    const no = e.status >= 400 && e.status < 500;
+    await kept.change(order.id, no ? { step: "waiting", machine: null, why: String(e.message).slice(0, 200), lease: now + 10 * minute } : { why: String(e.message).slice(0, 200) });
+  }
+};
+
+const watch = async (order, work, { kept, runpod, now }) => {
+  const m = work.machine, over = ["ready", "failed", "broken"].includes(work.step);
+  // A machine whose number was never heard is found by its name.
+  const gone = m.id ? !(await runpod.there(m.id)) : now - m.since > 3 * minute;
+  if (!over && !gone && now < m.until) return;
+  await runpod.end(m);
+  if (["ready", "failed"].includes(work.step)) return kept.change(order.id, { machine: null });
+  const tries = (work.tries ?? 0) + 1;
+  await kept.change(order.id, { machine: null, tries, step: tries < TRIES ? "waiting" : "failed", why: work.why ?? "the machine ended before the work was done", at: now });
+};
+
+/// One round. Whatever goes wrong with one order leaves the others alone.
+export const tick = async (all) => {
+  const { kept, chain, now, runpod } = all;
+  for (const order of await kept.unseen(Math.floor(now / 1000), Math.floor(now / minute))) {
+    const paid = await onChain(chain, order.wallet, order.id).catch(() => null);
+    if (paid && enough(order, paid)) await kept.start(order.id, now);
+  }
+  const open = await kept.open();
+  let busy = open.some(({ work }) => work.machine);
+  for (const { order, work } of open) {
+    try {
+      if (work.machine) { if (runpod) await watch(order, work, all); continue; }
+      if (work.step !== "queued" && work.step !== "waiting") continue;
+      if (!(await kept.claim(order.id, now, now + 6 * minute))) continue;
+      if (work.step === "queued") { await write(order, work, all); continue; }
+      if (busy || !runpod) { await kept.change(order.id, { lease: 0 }); continue; }
+      // Paid back meanwhile: no machine for it.
+      const paid = await onChain(chain, order.wallet, order.id);
+      if (!enough(order, paid)) { await kept.change(order.id, paid.state === "refunded" ? { step: "failed", why: "paid back", lease: 0 } : { lease: 0 }); continue; }
+      busy = true;
+      await rent(order, all);
+    } catch (e) { console.error("order", order.id, String(e).slice(0, 300)); }
+  }
+};
+
+/// What the machine of an order may ask for, with the secret made for it.
+export const machine = async (request, { kept, files, ai, budget, program, now = Date.now() }) => {
+  const path = new URL(request.url).pathname.slice("/api/builder/".length);
+  const [id, secret] = (request.headers.get("x-langrad-job") ?? "").split(".");
+  const work = /^0x[0-9a-f]{64}$/.test(id ?? "") ? await kept.work(id) : null;
+  const m = work?.machine;
+  if (!m || !secret || secret !== m.secret || now > m.until || ["ready", "failed"].includes(work.step)) return json(403, { why: "This is not the machine of an open order." });
+  const order = await kept.find(id);
+  if (path === "program" && request.method === "GET") return new Response(program, { headers: { "content-type": "text/x-python", "cache-control": "no-store" } });
+  if (path === "job" && request.method === "GET") {
+    const j = job(order, work.examples);
+    return json(200, { ...j, manifest: MANIFESTS[j.model] });
+  }
+  if (path === "part" && request.method === "PUT") {
+    const n = Number(request.headers.get("x-part") ?? NaN), bytes = new Uint8Array(await request.arrayBuffer());
+    if (!Number.isInteger(n) || n < 0 || n > 300 || !bytes.length || bytes.length > PART) return json(400, { why: "This is not a part of a file." });
+    await files.getByName(id).put(n, bytes);
+    return json(200, { n });
+  }
+  const raw = await request.text();
+  let body;
+  try { body = raw.length < 200_000 ? JSON.parse(raw) : null; } catch {}
+  if (request.method !== "POST" || !body) return json(400, { why: "This cannot be read." });
+  if (path === "judge") {
+    const tests = testsOf(work.examples), given = body.answers;
+    if (!Array.isArray(given) || given.length !== tests.length || (work.judged ?? 0) >= JUDGED) return json(400, { why: "These are not the answers." });
+    let verdicts;
+    try { verdicts = await Promise.all(tests.map((t, n) => larger(ai, budget, today(now), VERDICT, judge(order, t, String(given[n])), 5))); }
+    catch (e) { return json(503, { why: String(e.message).slice(0, 200) }); }
+    await kept.change(id, { judged: (work.judged ?? 0) + 1 });
+    return json(200, { good: verdicts.filter((v) => /^\W*yes/i.test(v)).length });
+  }
+  if (path === "step") {
+    const seconds = Math.floor(now / 1000);
+    if (["training", "testing", "sending"].includes(body.step)) await kept.change(id, { step: body.step, at: now });
+    else if (body.step === "broken") await kept.change(id, { step: "broken", why: String(body.why ?? "").slice(0, 400), at: now });
+    else if (body.step === "failed") await kept.change(id, { step: "failed", report: body.report ?? null, why: "it did not pass its test", at: now });
+    else if (body.step === "ready") {
+      if (body.report?.passed !== true || !/^[0-9a-f]{64}$/.test(body.sha256 ?? "")) return json(400, { why: "This report is not complete." });
+      const size = await files.getByName(id).finish(body.parts, now + KEEP * 86_400_000);
+      if (size !== body.size) return json(409, { why: `The file has ${size} bytes and not ${body.size}.` });
+      await kept.change(id, { step: "ready", report: body.report, file: { size, sha256: body.sha256, until: seconds + KEEP * 86400 }, examples: null, at: now });
+    } else return json(400, { why: "This is not a step." });
+    return json(200, { ok: true });
+  }
+  return json(404, { why: "Not found" });
+};

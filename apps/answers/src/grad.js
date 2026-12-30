@@ -23,14 +23,14 @@ export const signer = (text, signature) => {
 };
 
 /// The wallet of a pass, when its signature is right and its day has not passed.
-export const wallet = (pass, now = Date.now()) => {
+export const wallet = (pass, now = Date.now(), text = passText) => {
   const at = typeof pass?.wallet === "string" ? pass.wallet.toLowerCase() : "";
   const until = typeof pass?.until === "string" ? pass.until : "";
   if (!WALLET.test(at) || !/^\d{4}-\d\d-\d\d$/.test(until)) return;
   const today = new Date(now).toISOString().slice(0, 10);
   const last = new Date(now + (DAYS + 1) * 86_400_000).toISOString().slice(0, 10);
   if (until < today || until > last) return;
-  return signer(passText(at, until), pass.signature) === at ? at : undefined;
+  return signer(text(at, until), pass.signature) === at ? at : undefined;
 };
 
 const word = (address) => address.slice(2).toLowerCase().padStart(64, "0");

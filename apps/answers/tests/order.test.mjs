@@ -99,7 +99,8 @@ test("an order is kept with the price the server named, and only for a wallet", 
   assert.equal(r.status, 200);
   const said = await r.json();
   assert.match(said.id, /^0x[0-9a-f]{64}$/);
-  assert.deepEqual({ ...said, id: "" }, { id: "", pay: "eth", amount: "1000000000000000", expiry: NOW / 1000 + QUOTE, chain: 4663, orders: ORDERS, token: "", wait: 604800 });
+  assert.match(said.key, /^[0-9a-f]{64}$/);
+  assert.deepEqual({ ...said, id: "", key: "" }, { id: "", key: "", pay: "eth", amount: "1000000000000000", expiry: NOW / 1000 + QUOTE, chain: 4663, orders: ORDERS, token: "", wait: 604800 });
   const made = kept.find(said.id);
   assert.equal(made.wallet, WALLET.toLowerCase());
   assert.equal(made.name, "desk-helper");
@@ -132,12 +133,12 @@ test("one visitor cannot fill the list", async () => {
 
 test("the state of an order comes from the chain, and only its own wallet reads it", async () => {
   const kept = fresh();
-  const { id } = await (await place(start({ ...good, wallet: WALLET, pay: "eth" }), kept, "visitor", NOW)).json();
+  const { id, key } = await (await place(start({ ...good, wallet: WALLET, pay: "eth" }), kept, "visitor", NOW)).json();
   const word = (n) => BigInt(n).toString(16).padStart(64, "0");
   let asked;
   const chain = (paid, state, inToken = 0) => async (body) => { asked = body; return { result: "0x" + word(paid) + word(1798632000) + word(inToken) + word(state) }; };
   const look = (wallet, ask, which = id, origin = "https://langrad.com") =>
-    state(new Request("https://langrad.com/api/own-model/state", { method: "POST", headers: { origin }, body: JSON.stringify({ id: which, wallet }) }), kept, ask);
+    state(new Request("https://langrad.com/api/own-model/state", { method: "POST", headers: { origin }, body: JSON.stringify({ id: which, wallet, key }) }), kept, ask);
 
   let said = await (await look(WALLET, chain(0, 0))).json();
   assert.deepEqual([said.state, said.enough, said.order.name, said.order.wallet], ["none", false, "desk-helper", undefined]);

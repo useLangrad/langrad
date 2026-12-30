@@ -97,5 +97,16 @@ export const payGrad = async (provider, from, order, said) => {
   });
 };
 
+/// Lets the wallet sign a text. It moves nothing.
+export const signText = (provider, account, text) =>
+  provider.request({ method: "personal_sign", params: ["0x" + [...new TextEncoder().encode(text)].map((b) => b.toString(16).padStart(2, "0")).join(""), account] });
+
+/// What only the builder's wallet may do with an order, and taking out what
+/// the contract owes somebody. Returns the hash.
+const call = (provider, from, to, data) => provider.request({ method: "eth_sendTransaction", params: [{ from, to, data }] });
+export const deliver = (provider, from, orders, o) => call(provider, from, orders, "0x362f80fe" + place(o.wallet) + o.id.slice(2) + o.work.file.sha256);
+export const refund = (provider, from, orders, o) => call(provider, from, orders, "0x37b6ee7e" + place(o.wallet) + o.id.slice(2));
+export const withdraw = (provider, from, orders, to, grad) => call(provider, from, orders, (grad ? "0x49df728c" : "0x51cff8d9") + place(to));
+
 export const link = (hash) => `${SCAN}/tx/${hash}`;
 export const short = (address) => `${address.slice(0, 6)}…${address.slice(-4)}`;

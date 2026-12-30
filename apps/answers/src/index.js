@@ -1,8 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
 import { answer } from "./answer.js";
+import program from "../../builder/job.py?raw";
+import { machine, tick } from "./build.js";
 import { Counter } from "./limits.js";
 import { source } from "./market.js";
-import { Kept } from "./order.js";
+import { Kept, Pieces, node } from "./order.js";
+import { runpod } from "./runpod.js";
 
 const prices = source((...all) => fetch(...all));
 
@@ -38,9 +41,74 @@ export class Orders extends DurableObject {
   find(id) {
     return this.kept.find(id);
   }
+  of(wallet) {
+    return this.kept.of(wallet);
+  }
+  since(seconds) {
+    return this.kept.since(seconds);
+  }
+  unseen(seconds, turn) {
+    return this.kept.unseen(seconds, turn);
+  }
+  start(id, now) {
+    this.kept.start(id, now);
+  }
+  open() {
+    return this.kept.open();
+  }
+  work(id) {
+    return this.kept.work(id);
+  }
+  change(id, some) {
+    this.kept.change(id, some);
+  }
+  claim(id, now, until) {
+    return this.kept.claim(id, now, until);
+  }
+  rented(id, day, some) {
+    this.kept.rented(id, day, some);
+  }
+  rentedToday(day) {
+    return this.kept.rentedToday(day);
+  }
+  machineId(id, name, number) {
+    this.kept.machineId(id, name, number);
+  }
 }
 
+/// The finished file of one order. It erases itself when its time is over.
+export class Files extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.pieces = new Pieces((text, ...values) => ctx.storage.sql.exec(text, ...values).toArray());
+  }
+  put(n, bytes) {
+    this.pieces.put(n, bytes);
+  }
+  async finish(parts, until) {
+    await this.ctx.storage.setAlarm(until);
+    return this.pieces.finish(parts);
+  }
+  stream() {
+    return this.pieces.stream();
+  }
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+}
+
+const SERVER = "https://langrad-answers.accuard.workers.dev";
+
 export default {
-  fetch: (request, env, ctx) =>
-    answer(request, env.AI, ctx.exports.Budget.getByName("all"), prices, ctx.exports.Orders.getByName("all")),
+  fetch: (request, env, ctx) => {
+    const kept = ctx.exports.Orders.getByName("all"), budget = ctx.exports.Budget.getByName("all"), files = ctx.exports.Files;
+    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, program }));
+  },
+  /// Every minute: goes on with the paid orders. Without the key of Runpod
+  /// the examples are written, and the order waits.
+  scheduled: (_, env, ctx) =>
+    tick({
+      kept: ctx.exports.Orders.getByName("all"), budget: ctx.exports.Budget.getByName("all"), ai: env.AI, chain: node,
+      runpod: env.RUNPOD ? runpod(env.RUNPOD) : null, server: SERVER, now: Date.now(),
+    }),
 };

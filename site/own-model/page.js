@@ -1,7 +1,7 @@
 // The form on langrad.com/own-model. It shows what order.js offers, asks the
 // server to check the order and to name the price, and lets a wallet pay it.
-import { GROUPS, LANGUAGES, OPEN, PRICES_FINAL, SIZES, STYLES, WAIT, check, eth, type } from "./order.js";
-import { connect, done, link, look, payEth, payGrad, short, toChain, wallets } from "./wallet.js";
+import { GROUPS, LANGUAGES, OPEN, PRICES_FINAL, SIZES, STYLES, WAIT, check, eth, findText, type } from "./order.js";
+import { connect, done, link, look, payEth, payGrad, short, signText, toChain, wallets } from "./wallet.js";
 
 const $ = (s) => document.querySelector(s);
 const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, more);
@@ -127,21 +127,46 @@ const offer = () => {
 // ---- The orders started in this browser
 
 const mine = () => { try { return JSON.parse(localStorage.orders ?? "[]").filter((o) => o?.id && o?.wallet); } catch { return []; } };
-const remember = (o) => { try { localStorage.orders = JSON.stringify([o, ...mine().filter((x) => x.id !== o.id)].slice(0, 30)); } catch {} };
+const remember = (o) => { try { localStorage.orders = JSON.stringify([o, ...mine().filter((x) => x.id !== o.id)].slice(0, 100)); } catch {} };
 const day = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+const STEPS = {
+  queued: "Step 1 of 4: a larger model writes the examples.",
+  waiting: "Step 2 of 4: the examples are written. Waiting for a graphics card.",
+  starting: "Step 2 of 4: a graphics card is starting.",
+  training: "Step 3 of 4: your model is learning.",
+  testing: "Step 3 of 4: your model is being tested.",
+  sending: "Step 4 of 4: your model is being saved for you.",
+};
+
+/// The results of the test and the button that downloads the model.
+const ready = (o, { report: r, file }) => {
+  const facts = make("ul");
+  facts.append(
+    make("li", `Its own task: ${r.good} of ${r.tested} test questions answered well. The same model untrained: ${r.untrained} of ${r.tested}.`),
+    make("li", r.trained ? `Trained on ${r.examples} written examples.` : "Training did not make it better, so this is the open model with instructions for your task."));
+  if (r.general) facts.append(make("li", `General questions: ${r.general.before} of ${r.general.total} right before training, ${r.general.after} after.`));
+  facts.append(make("li", "How to start it is in README.txt inside the download."));
+  // A form, so that the key of the order is in no address.
+  const get = make("form", "", { method: "post", action: "/api/own-model/file" });
+  get.append(make("input", "", { type: "hidden", name: "id", value: o.id }), make("input", "", { type: "hidden", name: "key", value: o.key }),
+    make("button", `Download (${file.size >= 1e9 ? `${(file.size / 1e9).toFixed(1)} GB` : `${Math.round(file.size / 1e6)} MB`})`));
+  return [facts, get];
+};
 
 /// What the server and the chain say about one order, as a line for a person.
 const line = (said) => {
-  if (said.state === "delivered") return "Delivered. Questions go to support@langrad.com.";
+  if (said.state === "delivered" && said.work?.step !== "ready") return "Delivered. Questions go to support@langrad.com.";
   if (said.state === "refunded") return "Paid back. The money can be taken out of the contract to your wallet.";
   if (said.state === "paid" && !said.enough) return "A payment arrived, but not the full price. Write to support@langrad.com.";
-  if (said.state === "paid") return `Paid. We are building it. If it is not delivered by ${day(said.paidAt + WAIT)}, anybody can send the money back to you.`;
+  if (said.work?.step === "ready") return `Ready. You can download it until ${day(said.work.file.until)}.`;
+  if (said.state === "paid" && said.work?.step === "failed") return "We could not build a model that passes its test. You get your money back.";
+  if (said.state === "paid") return `Paid. ${STEPS[said.work?.step] ?? "Building starts within a few minutes."} If it is not delivered by ${day(said.paidAt + WAIT)}, anybody can send the money back to you.`;
   return said.order.expiry * 1000 < Date.now() ? "Not paid. The time for this price is over; start a new order." : "Not paid yet.";
 };
 
 const showMine = async () => {
   const all = mine();
-  $("#mine").hidden = !all.length;
   const cards = all.map((o) => {
     const card = make("div", "", { className: "card" });
     card.append(make("p", "", {}), make("p", "Asking …", { className: "note" }), make("small", `Order ${o.id}`));
@@ -149,15 +174,44 @@ const showMine = async () => {
     return card;
   });
   $("#orders").replaceChildren(...cards);
+  let wait = false;
   await Promise.all(all.map(async (o, n) => {
     const at = cards[n].children[1];
     try {
-      const r = await fetch("/api/own-model/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, wallet: o.wallet }) });
+      const r = await fetch("/api/own-model/state", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: o.id, wallet: o.wallet, key: o.key }) });
       const said = await r.json();
       at.textContent = r.ok ? line(said) : (said.why ?? "This order could not be read.");
+      if (r.ok && said.work?.step === "ready" && said.state !== "refunded") at.after(...ready(o, said.work));
+      else if (said.state === "paid" && said.work?.step !== "failed") wait = true;
     } catch { at.textContent = "The server could not be reached."; }
   }));
+  // While something is being built, the list looks again by itself.
+  clearTimeout(showMine.next);
+  if (wait) showMine.next = setTimeout(() => (document.hidden ? addEventListener("visibilitychange", showMine, { once: true }) : showMine()), 30_000);
 };
+
+/// Finds the orders of a wallet again: the wallet signs a short text.
+const again = async (w) => {
+  const tell = (text) => { $("#again-say").textContent = text; };
+  tell(`Open ${w.name} and allow this page, then sign the short text. It moves nothing.`);
+  try {
+    const account = await connect(w.provider);
+    const until = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const signature = await signText(w.provider, account, findText(account, until));
+    const r = await fetch("/api/own-model/mine", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pass: { wallet: account.toLowerCase(), until, signature } }) });
+    const said = await r.json();
+    if (!r.ok) return tell(said.why ?? "The server refused this.");
+    for (const o of [...said.orders].reverse()) if (o.key)
+      remember({ id: o.id, key: o.key, wallet: o.wallet, name: o.name, size: o.size, price: o.pay === "grad" ? `${tokens(Number(BigInt(o.amount) / 10n ** 18n))} GRAD` : `${eth(Number(BigInt(o.amount) / 10n ** 12n))} ETH` });
+    tell(said.orders.length ? `Found ${said.orders.length}.` : "This wallet has no orders.");
+    $("#again-wallets").replaceChildren();
+    showMine();
+  } catch (e) { tell(reason(e).replace("Nothing was paid.", "")); }
+};
+$("#again").addEventListener("click", () => {
+  $("#again-say").textContent = wallets.size ? "Choose the wallet that paid." : "No wallet was found in this browser.";
+  $("#again-wallets").replaceChildren(...[...wallets.values()].map((w) => make("button", w.name, { type: "button", onclick: () => again(w) })));
+});
 
 // ---- Checking and paying
 
@@ -176,7 +230,7 @@ const pay = async (order) => {
   tell("Saving your order …");
   const made = await checked("/api/own-model/order", { ...order, wallet: wallet.account, pay: how });
   if (!made) return;
-  remember({ id: made.id, wallet: wallet.account, name: order.name, size: order.size, price: cost() });
+  remember({ id: made.id, key: made.key, wallet: wallet.account, name: order.name, size: order.size, price: cost() });
   showMine();
   tell("Changing your wallet to Robinhood Chain …");
   await toChain(wallet.provider, made.chain);

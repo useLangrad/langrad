@@ -3,7 +3,7 @@ import { BARRED, barred } from "../../../site/try/limit.js";
 import { TIMES } from "../../../site/token/pass.js";
 import { MOST, VISITOR, WITH_GRAD, cost, worst } from "./limits.js";
 import { standing, wallet } from "./grad.js";
-import { node, order, place, state } from "./order.js";
+import { file, mine, node, order, orders, place, state } from "./order.js";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const LONGEST = 2000; // characters in one question
@@ -120,8 +120,11 @@ const grad = async (request, budget, chain) => {
   return json(200, { wallet: at, held: is.held, holder: is.holder, limit: is.holder ? VISITOR * TIMES : VISITOR, used, extra: Math.max(0, is.bought - spent) });
 };
 
-export const answer = async (request, ai, budget, prices, kept, chain = node) => {
-  const { pathname, origin } = new URL(request.url);
+export const answer = async (request, ai, budget, prices, kept, chain = node, files = undefined, machine = undefined) => {
+  const { pathname, origin, hostname } = new URL(request.url);
+  // The second address of this server is only for the machines that build.
+  if (hostname.endsWith(".workers.dev")) return machine && pathname.startsWith("/api/builder/") ? machine(request) : say(404, "Not found");
+  if (pathname === "/api/own-model/orders") return orders(request, kept, chain);
   if (pathname === "/api/market" && request.method === "GET") {
     const now = await prices?.now();
     return now ? Response.json(now, { headers: { "cache-control": "public, max-age=60" } }) : say(503, "No prices right now.");
@@ -129,6 +132,8 @@ export const answer = async (request, ai, budget, prices, kept, chain = node) =>
   if (pathname === "/api/own-model/check") return order(request);
   if (pathname === "/api/own-model/order") return place(request, kept, await visitor(request, new Date().toISOString().slice(0, 10)));
   if (pathname === "/api/own-model/state") return state(request, kept, chain);
+  if (pathname === "/api/own-model/mine") return mine(request, kept);
+  if (pathname === "/api/own-model/file") return file(request, kept, files, chain);
   if (pathname === "/api/grad") return grad(request, budget, chain);
   if (pathname !== "/api/ask") return say(404, "Not found");
   if (request.method !== "POST") return say(405, "Only POST");

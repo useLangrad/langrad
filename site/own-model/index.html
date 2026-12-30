@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'">
 <title>Get your own model · Langrad</title>
-<meta name="description" content="Say what kind of AI model you need. Langrad finds the data, builds and tests it, and you get a model that runs on your own computer.">
+<meta name="description" content="Say what kind of AI model you need. Langrad writes examples for it, trains and tests it, and you get a model that runs on your own computer.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://langrad.com/own-model/">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -16,7 +16,7 @@
 <nav class="site" aria-label="Main"><a class="logo" href="../" aria-label="Langrad, home"><img src="../icon.svg" alt="">Langrad</a><a href="../">Home</a><a href="../try/">Try it</a><a href="../teach/">Teach an AI</a><a href="../own-model/" aria-current="page">Get your own model</a><a href="https://market.langrad.com/">Marketplace</a><a class="load" href="../#download">Download</a></nav>
 <main>
 <h1>Get your own model. <span>Made for you.</span></h1>
-<p class="lead">Say what you need it for. We find data that may be used for it, build the model on an open one, and test it. You get a model that runs on your own computer.</p>
+<p class="lead">Say what you need it for. We write examples for your task, train an open model on them, and test it. You get a model that runs on your own computer.</p>
 <p class="closed" id="closed" hidden><b>Orders are not open yet.</b> You can already choose and see the price. Nothing is ordered, saved or paid. Below you read how it will work.</p>
 
 <form id="order" novalidate>
@@ -73,19 +73,22 @@
 </section>
 </form>
 
-<section id="mine" aria-labelledby="h-mine" hidden>
+<section id="mine" aria-labelledby="h-mine">
 <h2 id="h-mine">Your orders</h2>
-<p class="note">Orders started in this browser. The list is kept in this browser only.</p>
+<p class="note" id="mine-note">Orders started in this browser. Building starts by itself once the payment is on the chain and usually takes less than an hour. You can close this page and come back.</p>
 <div id="orders"></div>
+<p class="note">Another browser, or no list here? <button type="button" class="quiet" id="again">Find my orders with my wallet</button></p>
+<div id="again-wallets"></div>
+<p class="note" id="again-say" role="status"></p>
 </section>
 
 <section class="how">
 <h2>How it is made</h2>
 <ol>
-<li><b>Data.</b> We search public data for your subject and take only what its licence allows us to use. Where there is too little, a larger model writes more examples, and bad ones are sorted out.</li>
-<li><b>Building.</b> Your model is built on an open model of the size you chose. Where it needs training, that happens on graphics cards that we rent.</li>
-<li><b>Test.</b> It answers 100 general questions and a test for its own task. If it fails, we build again or pay you back.</li>
-<li><b>Yours.</b> It arrives in the Langrad app as a worker, and as a file for Ollama. It then runs on your computer, also without internet.</li>
+<li><b>Examples.</b> A larger open model writes about 50 questions with good answers for your task. Broken and repeated ones are sorted out. No person checks them.</li>
+<li><b>Training.</b> An open model of the size you chose learns them on a graphics card that we rent for your order.</li>
+<li><b>Test.</b> It answers 10 questions it never saw in training, and a larger model judges the answers. General questions show whether training damaged it. If it fails, we train again, more gently. If the untrained model with instructions does better, you get that one, and we tell you. If nothing passes, you get your money back.</li>
+<li><b>Yours.</b> You download it here, with the results of the test, for 30 days. It is a file for Ollama that also opens in the Langrad app. It runs on your computer, also without internet.</li>
 </ol>
 <h2>What to know before</h2>
 <ul>
