@@ -35,7 +35,7 @@ const world = () => {
   w.ai = { run: async (_, { messages, max_tokens }) => {
     if (w.silent) throw new Error("down");
     w.said++;
-    const n = w.said, text = max_tokens === 5 ? "Yes." : JSON.stringify([...Array(8).keys()].map((i) => ({ q: `Question ${n} ${i}?`, a: `Answer ${n} ${i}.` })));
+    const n = w.said, text = max_tokens === 160 ? "Fine.\nVerdict: pass" : JSON.stringify([...Array(8).keys()].map((i) => ({ q: `Question ${n} ${i}?`, a: `Answer ${n} ${i}.` })));
     assert.ok(messages.length);
     return { choices: [{ message: { content: text } }], usage: { neurons: 100 } };
   } };
@@ -78,8 +78,10 @@ test("a paid order goes from the payment to the download, and the machine ends",
   await w.tick();
   assert.equal(w.kept.work(id), null); // not paid: nothing happens
   w.paid.state = 1;
-  await w.tick(MIN); // seen as paid, and the examples are written
-  assert.deepEqual([w.kept.work(id).step, w.kept.work(id).examples.length], ["waiting", 56]);
+  await w.tick(MIN); // seen as paid, and half of the examples are written
+  assert.equal(w.kept.work(id).step, "queued");
+  await w.tick(MIN);
+  assert.deepEqual([w.kept.work(id).step, w.kept.work(id).examples.length], ["waiting", 112]);
   await w.tick(MIN);
   assert.deepEqual([w.kept.work(id).step, w.rents], ["starting", 1]);
   assert.equal(w.kept.work(id).machine.id, "pod1");
@@ -152,7 +154,7 @@ test("many unpaid orders do not hide a paid one", async () => {
 test("a machine that breaks is replaced once, then the order fails", async () => {
   const w = world(), { id } = await w.order();
   w.paid.state = 1;
-  await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   w.pods.clear(); // gone by itself
   await w.tick(MIN);
   assert.deepEqual([w.kept.work(id).step, w.kept.work(id).tries], ["waiting", 1]);
@@ -171,7 +173,7 @@ test("a machine that breaks is replaced once, then the order fails", async () =>
 test("a machine that hangs is ended when its time is over", async () => {
   const w = world(), { id } = await w.order();
   w.paid.state = 1;
-  await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   await w.tick(60 * MIN);
   assert.equal(w.ended.length, 0);
   await w.tick(36 * MIN);
@@ -183,7 +185,7 @@ test("when nobody knows whether a machine was rented, it is ended by its name", 
   const w = world(), { id } = await w.order();
   w.paid.state = 1;
   w.refuse = new Error("timeout");
-  await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   const { name } = w.kept.work(id).machine;
   await w.tick(4 * MIN);
   assert.deepEqual(w.ended, [name]);
@@ -191,19 +193,19 @@ test("when nobody knows whether a machine was rented, it is ended by its name", 
   const v = world(), other = await v.order();
   v.paid.state = 1;
   v.refuse = Object.assign(new Error("no money"), { status: 402 });
-  await v.tick(MIN); await v.tick(MIN);
+  await v.tick(MIN); await v.tick(MIN); await v.tick(MIN);
   assert.deepEqual([v.kept.work(other.id).step, v.kept.work(other.id).machine, v.kept.work(other.id).tries], ["waiting", null, undefined]);
 });
 
 test("one machine at a time, and not more than the most in a day", async () => {
   const w = world(), a = await w.order(), b = await w.order({ name: "other-one" });
   w.paid.state = 1;
-  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   assert.equal(w.rents, 1);
   assert.deepEqual([a, b].map(({ id }) => w.kept.work(id).step).sort(), ["starting", "waiting"]);
   for (let n = 1; n < MACHINES_A_DAY; n++) w.kept.rented(a.id, "2026-12-30", {});
   w.pods.clear();
-  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   assert.equal(w.rents, 1);
 });
 
@@ -212,7 +214,7 @@ test("no machine is rented for an order that was paid back, or without a key", a
   w.paid.state = 1;
   const { runpod: r } = w;
   w.runpod = null;
-  await w.tick(MIN); await w.tick(MIN);
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
   assert.equal(w.kept.work(id).step, "waiting");
   w.runpod = r;
   w.paid.state = 3;
@@ -228,7 +230,7 @@ test("when the larger model is silent, the order waits and loses nothing", async
   w.silent = false;
   await w.tick(MIN);
   assert.equal(w.kept.work(id).step, "queued"); // not every minute
-  await w.tick(10 * MIN);
+  await w.tick(10 * MIN); await w.tick(MIN);
   assert.equal(w.kept.work(id).step, "waiting");
 });
 

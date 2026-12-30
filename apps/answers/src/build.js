@@ -3,7 +3,7 @@
 // machine that does the rest by itself (apps/builder/job.py), and ends it.
 import small from "../../builder/models/qwen3-0.6b.json" with { type: "json" };
 import large from "../../builder/models/qwen3-1.7b.json" with { type: "json" };
-import { BATCHES, ask, job, judge, read, testsOf } from "../../builder/recipe.mjs";
+import { BATCHES, VERDICT, ask, job, judge, passes, read, testsOf } from "../../builder/recipe.mjs";
 import { KEEP } from "../../../site/own-model/order.js";
 import { cost } from "./limits.js";
 import { onChain } from "./order.js";
@@ -11,9 +11,11 @@ import { MINUTES } from "./runpod.js";
 
 export const MODEL = "@cf/qwen/qwen3.8-27b";
 export const MACHINES_A_DAY = 12;
-const FEWEST = 30, TRIES = 2, JUDGED = 6, PART = 7_500_000;
+const FEWEST = 60, TRIES = 2, JUDGED = 6, PART = 7_500_000;
 /// Neurons set aside for one batch of examples, and for one judged answer
-const BATCH = 850, VERDICT = 160;
+/// Batches in one minute. All at once would set aside more than a day has.
+const ROUND = 7;
+const BATCH = 850, JUDGE = 100;
 const MANIFESTS = { [small.name]: small, [large.name]: large };
 const minute = 60_000;
 
@@ -22,11 +24,11 @@ const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => 
 const today = (now) => new Date(now).toISOString().slice(0, 10);
 
 /// Asks the larger model within what is free on the account in a day.
-const larger = async (ai, budget, day, aside, messages, most) => {
+const larger = async (ai, budget, day, aside, messages, most, more = {}) => {
   if ((await budget.take(day, "orders", aside, { limit: 1e9, top: 9500 })) !== "ok") throw new Error("today's answers of the larger model are used up");
   let used = 0;
   try {
-    const said = await ai.run(MODEL, { messages, max_tokens: most, chat_template_kwargs: { enable_thinking: false } });
+    const said = await ai.run(MODEL, { messages, max_tokens: most, ...more, chat_template_kwargs: { enable_thinking: false } });
     used = said?.usage ? cost(said.usage) : aside;
     const text = said?.choices?.[0]?.message?.content;
     if (typeof text !== "string") throw new Error("the larger model gave no text");
@@ -39,11 +41,12 @@ export const enough = (made, chain) =>
 
 const write = async (order, work, { kept, ai, budget, now }) => {
   const batches = work.batches ?? {};
-  const missing = [...Array(BATCHES).keys()].filter((n) => batches[n] === undefined);
+  const missing = [...Array(BATCHES).keys()].filter((n) => batches[n] === undefined).slice(0, ROUND);
   const wrote = await Promise.allSettled(missing.map((n) => larger(ai, budget, today(now), BATCH, ask(order, n), 2600)));
   wrote.forEach((w, i) => { if (w.status === "fulfilled") batches[missing[i]] = read(w.value); });
   const failed = wrote.find((w) => w.status === "rejected");
   if (failed) return kept.change(order.id, { batches, why: String(failed.reason?.message).slice(0, 200), lease: now + 10 * minute });
+  if (Object.keys(batches).length < BATCHES) return kept.change(order.id, { batches, why: null, lease: 0 });
   const seen = new Set(), examples = Object.values(batches).flat().filter((x) => !seen.has(x.question) && seen.add(x.question));
   if (examples.length < FEWEST) {
     const written = (work.written ?? 0) + 1;
@@ -131,10 +134,10 @@ export const machine = async (request, { kept, files, ai, budget, program, now =
     const tests = testsOf(work.examples), given = body.answers;
     if (!Array.isArray(given) || given.length !== tests.length || (work.judged ?? 0) >= JUDGED) return json(400, { why: "These are not the answers." });
     let verdicts;
-    try { verdicts = await Promise.all(tests.map((t, n) => larger(ai, budget, today(now), VERDICT, judge(order, t, String(given[n])), 5))); }
+    try { verdicts = await Promise.all(tests.map((t, n) => larger(ai, budget, today(now), JUDGE, judge(order, t, String(given[n])), VERDICT.most, { temperature: VERDICT.temperature }))); }
     catch (e) { return json(503, { why: String(e.message).slice(0, 200) }); }
     await kept.change(id, { judged: (work.judged ?? 0) + 1 });
-    return json(200, { good: verdicts.filter((v) => /^\W*yes/i.test(v)).length });
+    return json(200, { good: verdicts.filter(passes).length });
   }
   if (path === "step") {
     const seconds = Math.floor(now / 1000);

@@ -90,7 +90,9 @@ def answers(job, at):
 def measure(job, name, trained, general):
     at = export(job, name, trained)
     say("testing")
-    good = server("POST", "judge", {"answers": answers(job, at)})["good"]
+    given = answers(job, at)
+    good = server("POST", "judge", {"answers": given})["good"]
+    (WORK / f"{name}.answers.json").write_text(json.dumps([{"question": q, "given": a} for q, a in zip(job["tests"], given)], ensure_ascii=False, indent=1))
     print(name, good, "of", len(job["tests"]), general, flush=True)
     return {"at": at, "trained": trained, "good": good, "general": general}
 
