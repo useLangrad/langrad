@@ -46,7 +46,7 @@ export const TURNSTILE_SITE = "0x4AAAAAAHJ588AIxu2P4p4l";
 /// "name.cloudflareaccess.com", and the Application Audience (AUD) tag of the
 /// application for langrad.com/earn-review. While one is empty, the review
 /// page refuses everybody.
-export const ACCESS = { team: "", audience: "" };
+export const ACCESS = { team: "langrad.cloudflareaccess.com", audience: "52f9cf1de25de612697c14dd5a8c29f9c8070a54bf249df4c215600f57700ad1" };
 
 /// Days in which we answer a sent work.
 export const ANSWER_DAYS = 3;
