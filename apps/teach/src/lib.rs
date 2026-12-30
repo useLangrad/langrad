@@ -19,6 +19,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::{cell::RefCell, sync::Arc};
 
+#[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+mod card;
+
 const ORDINARY: &str = include_str!("../../../fixtures/ordinary.jsonl");
 /// Ordinary conversations to hold in place, and how much of each answer
 const HELD: usize = 8;
@@ -47,6 +50,9 @@ struct State {
     updates: usize,
     /// The last piece of an answer, what a lesson says, or what went wrong
     text: String,
+    /// The graphics card, when the lessons are learned there
+    #[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+    card: Option<engine::gpu::train::GpuGradients>,
 }
 
 thread_local! {
@@ -253,6 +259,11 @@ impl State {
 
     /// One short piece of work for the lessons. The text says how far it is.
     fn study(&mut self) -> Result<bool> {
+        #[cfg(all(target_arch = "wasm32", feature = "webgpu"))]
+        ensure!(
+            self.card.is_none(),
+            "the lessons of this model are on the graphics card"
+        );
         let chat = self.chat.as_ref().context("no model is open")?;
         let (model, t) = chat.for_lessons()?;
         let tail = self.tail.as_mut().context("no model is open")?;

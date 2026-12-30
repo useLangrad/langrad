@@ -135,7 +135,7 @@ test("a paid rental: a card is rented, the model learns, answers questions, and 
   const seen = await w.look(id, key);
   assert.deepEqual([seen.work.step, seen.work.ends, seen.work.report.trained, seen.order.examples, seen.enough], ["open", opened + 30 * MIN, true, 12, true]);
   // Neither the machine, its secret nor the examples reach the page.
-  assert.deepEqual(Object.keys(seen.work).sort(), ["answers", "at", "ends", "file", "opened", "report", "short", "step"]);
+  assert.deepEqual(Object.keys(seen.work).sort(), ["answers", "at", "card", "ends", "file", "opened", "report", "short", "step"]);
   assert.equal(JSON.stringify(seen).includes("It is 3."), false);
   assert.equal((await w.look(id, "0".repeat(64))).why.includes("no key"), true);
 
@@ -195,7 +195,7 @@ test("a rental without examples only uses the open model", async () => {
   assert.deepEqual([j.lessons, j.about.includes("desk-helper")], [[], true]);
   assert.equal((await w.machine("POST", "step", { step: "loading" })).body.left, 1800);
   await w.machine("POST", "step", { step: "open", report: { trained: false, examples: 0 } });
-  assert.deepEqual((await w.look(id, key)).work.report, { trained: false, examples: 0, why: "", general: null });
+  assert.deepEqual((await w.look(id, key)).work.report, { trained: false, examples: 0, why: "", device: "", general: null });
 });
 
 test("too little GRAD, ETH in its place and an old rental start nothing", async () => {

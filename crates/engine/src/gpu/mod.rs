@@ -1,7 +1,6 @@
 //! The same decoder on the graphics card, through wgpu. Checked against
 //! the CPU engine in `tests/reference.rs`.
 
-#[cfg(not(target_arch = "wasm32"))]
 pub mod train;
 
 use crate::{
