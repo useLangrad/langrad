@@ -106,7 +106,7 @@ After the download it works without internet.
 | **Registry of workers** | Let others check who made a worker and which version they got, signed with your own wallet. Only fingerprints are public | [guide](docs/registry.md) |
 | **Your own model and the market** | Bring a model from Ollama, a GGUF file, a folder or Hugging Face, teach it with corrections or a file of your own examples, and hand in or fetch trained workers. The market is a test version without money | [guide](docs/market.md) |
 | **Tokens** | See who holds a token on Robinhood Chain and what breaks your own rules, or launch a coin through Pons. No advice | [guide](docs/tokens.md) |
-| **Teaching on a rented graphics card** | For a slow computer: rent a card at Runpod with your own key, teach your worker there, and get the result back. The machine ends by itself. Not yet tried on a real rented machine | [guide](docs/rented-graphics-cards.md) |
+| **Teaching on a rented graphics card** | For a slow computer: rent a card at Runpod with your own key, teach your worker there, and get the result back. The machine ends by itself. Tried once on a real rented machine | [guide](docs/rented-graphics-cards.md) |
 | **Teaching in the browser** | Teach a small model inside a web page, ours or your own, by correcting it or with a file, and download the result. Nothing to install | [open](https://langrad.com/teach/), [how](docs/teaching-in-the-browser.md) |
 | **Export** | Take a model, or a worker with what it learned, to Ollama or llama.cpp | `langrad export` |
 
