@@ -94,12 +94,28 @@ const places = () => {
   $("#places").textContent = task.state === "open" ? `${task.free} of ${task.places} places are free now. This is looked at again when you press the button.` : STAND[task.state] ?? STAND.unknown;
 };
 
+/// Some questions of a task, picked by chance, and none of `not`.
+const drawn = (bank, not = []) => {
+  const left = bank.filter((q) => !not.includes(q)), out = [];
+  while (out.length < RULES.pairs && left.length) out.push(left.splice(crypto.getRandomValues(new Uint32Array(1))[0] % left.length, 1)[0]);
+  return out;
+};
+
 /// Opens the workshop for one task, with what this browser kept for it.
 const start = async (id) => {
   task = tasks.find((t) => t.id === id);
   if (!task) return;
-  const had = draft(id);
-  fill(had?.pairs ?? [], had?.note ?? "");
+  const had = draft(id), bank = task.questions ?? [], given = bank.length >= RULES.pairs;
+  // Where the task gives the questions, this person gets some of them by
+  // chance and keeps them; what was written to other questions is not used.
+  const kept = had?.pairs?.length === RULES.pairs && had.pairs.every((p) => bank.includes(p[0])) && new Set(had.pairs.map((p) => p[0])).size === RULES.pairs;
+  fill(given && !kept ? drawn(bank).map((q) => [q, ""]) : had?.pairs ?? [], had?.note ?? "");
+  rows.lock(given);
+  for (const part of [document.querySelector('label[for="file"]'), $("#file"), $("#file-note")]) part.hidden = given;
+  $("#file-ask").hidden = true;
+  $("#swap-line").hidden = !given || bank.length < RULES.pairs * 2;
+  $("#work-ideas").hidden = given;
+  if (given && !kept) save();
   $("#agreed").checked = false;
   $("#work-name").textContent = task.name;
   $("#work-about").textContent = task.about;
@@ -236,3 +252,11 @@ $("#send").addEventListener("click", async () => {
 
 listed($("#mine"), $("#tickets"));
 load();
+
+// Other questions for somebody who cannot answer the ones that were drawn.
+$("#swap").addEventListener("click", () => {
+  const bank = task?.questions ?? [];
+  if (bank.length < RULES.pairs * 2) return;
+  fill(drawn(bank, rows.written().map((p) => p.question)).map((q) => [q, ""]));
+  save(); say(""); tell("");
+});

@@ -58,13 +58,17 @@ const WHY = {
   full: "All places of this task are taken. Nothing was sent, and your examples stay in this browser. A place becomes free when a work is not approved.",
 };
 
+/// Whether the questions are those of the task, where a task has its own.
+const ours = (task, pairs) => !task?.questions?.length || pairs.every((p) => task.questions.includes(p.question));
+const NOT_OURS = "These are not the questions of this task. Load the page again; your answers stay in this browser.";
+
 /// One task as the page shows it. Numbers of vAPI are only given when they
 /// were read just now.
 const shown = async (task, d) => {
   const live = task.open && task.pool ? await d.live(task.pool, d.now) : undefined, count = await d.kept.count(task.id);
   const state = stand(task, live, count, d.now, d.margin);
   return {
-    id: task.id, name: task.name, about: task.about, ideas: task.ideas, state,
+    id: task.id, name: task.name, about: task.about, ideas: task.ideas, questions: task.questions ?? [], state,
     places: task.places,
     free: state === "open" || state === "full" ? free(task, live, count) : null,
     reward: live ? live.net : null,
@@ -89,6 +93,7 @@ const send = async (request, d) => {
   if (said.why) return json(400, { wrong: "note", why: said.why });
   const found = await check(body.pairs, d.known);
   if (found.why || found.rows.length) return json(400, { wrong: "pairs", why: found.why || `${found.rows.length} of your rows need a change.`, rows: found.rows });
+  if (!ours(task, found.pairs)) return json(400, { wrong: "pairs", why: NOT_OURS });
   const now = d.now, live = task.open && task.pool ? await d.live(task.pool, now) : undefined;
   const state = stand(task, live, await d.kept.count(task.id), now, d.margin);
   if (state !== "open") return json(409, { state, why: WHY[state] });
@@ -109,7 +114,7 @@ const ticket = async (request, d) => {
   if (status || typeof body.code !== "string" || !TICKET.test(body.code)) return json(404, { why: "There is no such ticket. Check that the link is complete." });
   const work = await d.kept.ticket(await digest(body.code));
   if (!work) return json(404, { why: "There is no such ticket. Check that the link is complete." });
-  const task = d.tasks.find((t) => t.id === work.task), out = { state: work.state, task: task?.name ?? work.task, sent: work.sent };
+  const task = d.tasks.find((t) => t.id === work.task), out = { state: work.state, task: task?.name ?? work.task, sent: work.sent, fixed: Boolean(task?.questions?.length) };
   if (work.state === "waiting") Object.assign(out, { answer: (work.again ?? work.sent) + d.days * DAY, pairs: work.pairs, again: work.again != null });
   if (work.state === "correct") Object.assign(out, { asked: work.asked, due: work.due, pairs: work.pairs });
   if (work.state === "approved" || work.state === "paid") {
@@ -135,6 +140,9 @@ const correct = async (request, d) => {
   if (typeof body.code !== "string" || !TICKET.test(body.code)) return json(404, { why: "There is no such ticket. Check that the link is complete." });
   const found = await check(body.pairs, d.known);
   if (found.why || found.rows.length) return json(400, { wrong: "pairs", why: found.why || `${found.rows.length} of your rows need a change.`, rows: found.rows });
+  // Where the task gives the questions, a correction changes only the answers.
+  const was = await d.kept.ticket(await digest(body.code)), task = d.tasks.find((t) => t.id === was?.task);
+  if (task?.questions?.length && was.pairs?.length && found.pairs.some((p, n) => p.question !== was.pairs[n]?.question)) return json(400, { wrong: "pairs", why: "The questions of this task stay as they are. Change only the answers." });
   const kept = await d.kept.corrected(await digest(body.code), found.pairs, d.now);
   if (kept.gone) return json(404, { why: "There is no such ticket. Check that the link is complete." });
   if (kept.why) return json(409, { why: kept.why });

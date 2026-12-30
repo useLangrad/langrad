@@ -7,6 +7,9 @@
 .site .logo img { width: 26px; height: 26px; }
 .site .load { margin-inline-start: 6px; background: #fff; color: #000; font-weight: 500; } .site .load:hover { background: #cfcfcc; color: #000; }
 @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+/* Between a phone and a wide window the bar is too short for every link: the
+   logo already leads home, and the marketplace is another website. */
+@media (min-width: 47.51em) and (max-width: 60em) { .site .logo + a, .site a[href^="https://market"] { display: none; } }
 /* On a phone the links take a row of their own, all of them in sight. */
 @media (max-width: 47.5em) {
   .site { flex-wrap: wrap; height: auto; gap: 0; padding: 8px 10px; }

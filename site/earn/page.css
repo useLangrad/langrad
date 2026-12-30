@@ -35,3 +35,4 @@ button.quiet { background: none; border: 0; color: inherit; padding: 0; font: in
 .stand-big { font-size: 1.5rem; font-weight: 500; letter-spacing: -.02em; margin: 0 0 .6rem; }
 .yours { margin: 1rem 0 0; } .yours summary { cursor: pointer; color: var(--soft); } .yours ol { padding-left: 1.5rem; color: #d6d6d3; } .yours li { margin: 0 0 .8rem; overflow-wrap: anywhere; white-space: pre-wrap; } .yours li b { font-weight: 500; color: #fff; display: block; }
 @media (max-width: 620px) { .pair { grid-template-columns: 1.9rem 1fr; } .pair > i { grid-row: span 4; } .pair .wrong { grid-column: 2; } .task dl { grid-template-columns: 1fr 1fr; } }
+#rows.given textarea[readonly] { field-sizing: content; min-height: 0; overflow: hidden; background: transparent; border-color: transparent; resize: none; padding-left: 0; color: #fff; cursor: default; }

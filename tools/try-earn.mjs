@@ -20,7 +20,10 @@ import { TASKS } from "../apps/earn/src/settings.js";
 import { source } from "../apps/earn/src/vapi.js";
 import { PAIRS } from "../apps/earn/tests/pairs.mjs";
 
-RULES.pairs = 20; // as in the page that this run serves, see below
+// `serve` shows the site as visitors get it. The run itself was written with
+// twenty examples in a work and questions of the person's own, which shows more.
+const asLive = process.argv[2] === "serve";
+if (!asLive) RULES.pairs = 20;
 
 const serve = process.argv[2] === "serve", pictures = serve ? undefined : process.argv[2];
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -38,7 +41,8 @@ const live = source(async () => {
     pool: { available: String(w.left * 1e6), claimsLeft: String(w.left), claimantNet: "1000000", state: "Open", funded: true } });
 }, 0);
 const d = () => ({
-  tasks: TASKS.map((t, n) => ({ ...t, pool: POOL.replace(/.$/, String(n)), places: 2, open: true })), kept, live, human: async (token) => token === "pretended", reviewer: async () => w.reviewer || undefined,
+  // This run is about works whose questions the person writes.
+  tasks: TASKS.map((t, n) => ({ ...t, questions: asLive ? t.questions : undefined, pool: POOL.replace(/.$/, String(n)), places: 2, open: true })), kept, live, human: async (token) => token === "pretended", reviewer: async () => w.reviewer || undefined,
   known: known(parse(readFileSync(join(site, "examples.csv"), "utf8"))), site: "1x00000000000000000000AA", days: 3, margin: 4, hourly: 30,
   pages: { html: readFileSync(join(review, "index.html"), "utf8"), css: readFileSync(join(review, "page.css"), "utf8"), js: readFileSync(join(review, "page.js"), "utf8") }, now: Date.now(),
 });
@@ -55,7 +59,7 @@ const server = createServer(async (ask, reply) => {
   try {
     let bytes = readFileSync(join(site, normalize(path.endsWith("/") ? `${path}index.html` : path)));
     // This run was written with twenty examples in a work, which shows more.
-    if (path === "/earn/check.js") bytes = Buffer.from(String(bytes).replace(/pairs: \d+,/, "pairs: 20,"));
+    if (path === "/earn/check.js" && !asLive) bytes = Buffer.from(String(bytes).replace(/pairs: \d+,/, "pairs: 20,"));
     reply.writeHead(200, { "content-type": TYPES[extname(path)] ?? (path.endsWith("/") ? TYPES[".html"] : "application/octet-stream"), "cache-control": "no-store", "x-content-type-options": "nosniff" }).end(bytes);
   } catch { reply.writeHead(404).end(); }
 });

@@ -49,6 +49,7 @@ export const watch = () => {
 /// (as [question, answer]), and a way to show what `check` found.
 export const table = (box, changed = () => {}) => {
   const rows = [];
+  let fixed = false;
   for (let n = 0; n < RULES.pairs; n++) {
     const pair = make("div", "", { className: "pair" }), wrong = make("p", "", { className: "wrong", hidden: true, id: `wrong-${n + 1}` });
     const field = (name, [, most], lines) => {
@@ -86,7 +87,9 @@ export const table = (box, changed = () => {}) => {
     written: () => rows.map((r) => ({ question: r.question.value, answer: r.answer.value })),
     fill: (pairs) => { rows.forEach((r, n) => { r.question.value = pairs[n]?.[0] ?? ""; r.answer.value = pairs[n]?.[1] ?? ""; }); mark(); counted(); },
     mark,
+    /// Where the task gives the questions, they can be read but not changed.
+    lock: (on) => { fixed = Boolean(on); box.classList.toggle("given", fixed); for (const r of rows) { r.question.readOnly = fixed; r.question.rows = fixed ? 4 : 2; r.qCount.hidden = fixed; } },
     /// Goes to the first row that is wrong, for eyes and for a keyboard.
-    first: (found) => { const r = rows[(found[0]?.n ?? 1) - 1]; r.pair.scrollIntoView({ block: "center", behavior: "smooth" }); r.question.focus({ preventScroll: true }); },
+    first: (found) => { const r = rows[(found[0]?.n ?? 1) - 1]; r.pair.scrollIntoView({ block: "center", behavior: "smooth" }); (fixed ? r.answer : r.question).focus({ preventScroll: true }); },
   };
 };

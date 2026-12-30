@@ -19,7 +19,7 @@ RULES.pairs = 20;
 test("a work has as many examples as the page says, no fewer and no more", async () => {
   const page = readFileSync(new URL("../../../site/earn/index.html", import.meta.url), "utf8");
   assert.equal(REAL, 2);
-  for (const said of [`Write ${REAL} good examples`, `write ${REAL} good examples`, `there are ${REAL} complete examples`]) assert.ok(page.includes(said), said);
+  for (const said of [`Answer ${REAL} questions`, `answer ${REAL} questions`, `you answered the ${REAL} questions`]) assert.ok(page.includes(said), said);
   assert.ok(!/\b20\b/.test(page.replace(/<script[\s\S]*?<\/script>/g, "")));
   RULES.pairs = REAL;
   try {
@@ -49,7 +49,9 @@ const world = (task = {}) => {
   const w = { now: NOW, vapi: pool(), human: true, reviewer: "reader@example.com", asked: 0 };
   w.db = new DatabaseSync(":memory:");
   w.kept = new Works(rows(w.db));
-  w.tasks = [{ ...TASKS[0], pool: POOL, places: 2, open: true, ...task }, ...TASKS.slice(1).map((t, n) => ({ ...t, pool: POOL.replace(/.$/, String(n)), places: 2, open: true }))];
+  // Most tests are about works whose questions the person wrote; the test of
+  // the given questions puts them back.
+  w.tasks = [{ ...TASKS[0], questions: undefined, pool: POOL, places: 2, open: true, ...task }, ...TASKS.slice(1).map((t, n) => ({ ...t, questions: undefined, pool: POOL.replace(/.$/, String(n)), places: 2, open: true }))];
   const live = source(async () => { w.asked++; if (!w.vapi) throw new Error("away"); return new Response(typeof w.vapi === "string" ? w.vapi : JSON.stringify(w.vapi)); });
   const d = () => ({
     tasks: w.tasks, kept: w.kept, live, human: async () => w.human, reviewer: async () => w.reviewer, known: known([{ question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." }]),
@@ -466,4 +468,43 @@ test("thirty questions for each of the five tasks are set aside, and none of the
   assert.equal((await w.ask("/earn-review/api/approve", { id: 1 })).status, 200);
   const lines = (await w.ask("/earn-review/api/approved.jsonl")).said.trim().split("\n").map((l) => JSON.parse(l));
   assert.deepEqual([lines.length, lines.some((l) => /bitcoins can ever exist/.test(l.question))], [19, false]);
+});
+
+test("each task gives its own questions, and a work answers only those", async () => {
+  for (const t of TASKS) {
+    assert.ok(t.questions.length >= 10 && new Set(t.questions).size === t.questions.length, t.id);
+    for (const q of t.questions) {
+      assert.ok(q.length >= RULES.question[0] && q.length <= RULES.question[1] && q.trim() === q, q);
+      // None is a question of our test set, or its answers would be taught.
+      assert.ok(!aside(q, HELD), q);
+      assert.ok(!t.questions.some((o) => o !== q && near(o, q)), q);
+    }
+    // All of them pass the check of the form together, with good answers.
+    RULES.pairs = t.questions.length;
+    try {
+      const found = await check(t.questions.map((question, n) => ({ question, answer: PAIRS[n].answer })));
+      assert.deepEqual([found.rows, found.why], [[], ""], t.id);
+    } finally { RULES.pairs = 20; }
+  }
+  assert.equal(new Set(TASKS.flatMap((t) => t.questions)).size, TASKS.flatMap((t) => t.questions).length);
+  const bank = TASKS[0].questions, w = world({ questions: bank });
+  assert.deepEqual((await w.ask("/api/earn")).said.tasks[0].questions, bank);
+  const answers = PAIRS.map((p) => p.answer);
+  // Questions of one's own, or one of them changed, are refused, and nothing is kept.
+  assert.match((await w.send()).said.why, /not the questions of this task/);
+  RULES.pairs = REAL;
+  try {
+    const two = [{ question: bank[0], answer: answers[0] }, { question: bank[1], answer: answers[1] }];
+    assert.match((await w.send({ pairs: [two[0], { question: `${bank[1]} And why?`, answer: answers[1] }] })).said.why, /not the questions of this task/);
+    assert.match((await w.send({ pairs: [two[0], { question: TASKS[1].questions[0], answer: answers[1] }] })).said.why, /not the questions of this task/);
+    assert.equal(w.db.prepare("SELECT COUNT(*) AS n FROM works").get().n, 0);
+    const sent = await w.send({ pairs: two });
+    assert.equal(sent.status, 200);
+    assert.equal((await w.ask("/api/earn/ticket", { code: sent.said.ticket })).said.fixed, true);
+    // A correction changes the answers, never the questions.
+    await w.ask("/earn-review/api/correct", { id: 1, asked: "Please say a little more in the first answer." });
+    const other = [{ question: bank[2], answer: answers[0] }, two[1]];
+    assert.match((await w.ask("/api/earn/correct", { code: sent.said.ticket, pairs: other })).said.why, /questions of this task stay/);
+    assert.equal((await w.ask("/api/earn/correct", { code: sent.said.ticket, pairs: [{ question: bank[0], answer: answers[2] }, two[1]] })).status, 200);
+  } finally { RULES.pairs = 20; }
 });

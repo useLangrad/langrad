@@ -60,6 +60,7 @@ const fixing = (t, code) => {
   let kept;
   try { kept = JSON.parse(localStorage[key] ?? "null"); } catch {}
   rows.fill(Array.isArray(kept) ? kept : (Array.isArray(t.pairs) ? t.pairs : []).map((p) => [p.question, p.answer]));
+  rows.lock(t.fixed);
   const tell = (text, bad = false) => { said.textContent = text; said.classList.toggle("bad", bad); };
   const send = make("button", "Send my correction", { type: "button", id: "fix" });
   send.onclick = async () => {
