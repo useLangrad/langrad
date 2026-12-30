@@ -226,7 +226,7 @@ struct Home<'a> {
 #[cfg(unix)]
 const PLACE: &str = ".local/share/langrad";
 #[cfg(windows)]
-const PLACE: &str = "AppData/Local/Programs/Langrad/app";
+const PLACE: &str = r"AppData\Local\Programs\Langrad\app";
 
 fn own_platform() -> String {
     format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
