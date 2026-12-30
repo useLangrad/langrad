@@ -43,7 +43,7 @@ export const TASKS = [
     ideas: ["What a model, a prompt, a token and training are", "Why an AI sometimes says wrong things with full confidence", "What it means that a model runs on your own computer", "What a model cannot know or do, and how to check its answers", "Words people meet and do not understand: parameters, context, fine-tuning, open source"],
     pool: "8763f9b2-a869-46c4-a678-e69b79a5e7bf",
     places: 2,
-    open: false,
+    open: true,
   },
   {
     id: "online-safety",
