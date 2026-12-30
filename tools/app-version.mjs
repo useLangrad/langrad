@@ -20,7 +20,8 @@ const FILES = {
   "models.js": "text/javascript",
   "words.js": "text/javascript",
   "device.js": "text/javascript",
-  "../try/chain.js": "text/javascript",
+  "../try/address.js": "text/javascript",
+  "../try/words.js": "text/javascript", // the list of recovery words, also without internet
   "../try/limit.js": "text/javascript",
   "../try/market.js": "text/javascript",
   "../try/models.js": "text/javascript",

@@ -1,5 +1,5 @@
 // The tab Chat.
-import { addressIn } from "../try/chain.js";
+import { KEY, PHRASE, addressIn, phraseIn } from "../try/address.js";
 import { BARRED, barred } from "../try/limit.js";
 import { drop as erase, put, read, watch } from "./chats.js";
 import { OFFERED, able, device as makeDevice, megabytes } from "./models.js";
@@ -226,7 +226,7 @@ export function chat({ go, now, works }) {
     const stop = new AbortController();
     running = { stop: () => stop.abort() };
     show();
-    let text = "", wrong = "", priced = false, drawn = false;
+    let text = "", wrong = "", priced = false, drawn = false, secret = false;
     const more = (piece) => {
       text += piece;
       if (drawn) return;
@@ -239,7 +239,10 @@ export function chat({ go, now, works }) {
       });
     };
     try {
-      if (addressIn(question)?.secret) throw new Error("This looks like a private key. It was not sent anywhere. Never paste a private key into a website or an app.");
+      // As on /try/: a key or a recovery phrase goes nowhere. Not to a model, not
+      // into the saved chats, and not back into the field.
+      const refused = addressIn(question)?.secret ? KEY : await phraseIn(question) ? PHRASE : "";
+      if (refused) { secret = true; throw new Error(refused); }
       if (barred(question)) throw new Error(BARRED);
       await (from === "server" ? server(question, here.turns, stop.signal, more, () => { priced = true; }) : device.ask(question, here.turns, stop.signal, more));
     } catch (e) { if (e.name !== "AbortError") wrong = e.message; }
@@ -263,7 +266,7 @@ export function chat({ go, now, works }) {
       if (!text) { // nothing is lost: the question goes back into the field
         asked.remove();
         if (open === here && !here.turns.length) open = null;
-        $("text").value ||= question;
+        if (!secret) $("text").value ||= question;
         grow();
       }
     }

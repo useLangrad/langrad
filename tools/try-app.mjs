@@ -656,7 +656,6 @@ const TESTS = {
     await fails("question", "Two", "The server did not answer. Try again in a minute.");
     await fails("cut", "Three", "The connection was lost before the answer was complete.", false);
     const before = questions.length;
-    await fails("", `my key ${"a1".repeat(32)}`, "This looks like a private key. It was not sent anywhere. Never paste a private key into a website or an app.");
     await fails("", "নমস্কার", "This language is not supported.");
     is(questions.length === before, "a key left the phone");
     // Stop keeps what is there.
@@ -668,6 +667,46 @@ const TESTS = {
     await p.run(tap("#send"));
     await p.until("document.querySelector('#send').ariaLabel === 'Send'");
     is(await p.run("document.querySelector('.words').textContent.includes('one') && !document.querySelector('.words').textContent.includes('The end')"), "stopping");
+  },
+  "Chat refuses a private key and a recovery phrase before anything is sent or kept": async () => {
+    // Made up: a wallet would accept their form, but nobody has them. The first is an example that every wallet's documentation prints.
+    const phrase = "legal winner thank year wave sausage worth useful legal winner thank yellow";
+    const { KEY, PHRASE } = await import("../site/try/address.js");
+    const p = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    await p.go();
+    await p.kept();
+    const send = (text) => p.run(`${write("#text", text)}; document.querySelector('#text').dispatchEvent(new Event('input')); ${tap("#send")}`);
+    const refused = async (text, why, part) => {
+      log.length = questions.length = 0;
+      const chats = await p.run("localStorage.getItem('langrad-app-chats')");
+      await send(text);
+      await p.until(`document.querySelector('#send').ariaLabel === 'Send' && [...document.querySelectorAll('#talk .wrong')].at(-1)?.textContent === ${JSON.stringify(why)}`, `why it was refused: ${text}`);
+      await wait(400);
+      is(!questions.length && !log.some((l) => l.startsWith("/api/")), "it was sent");
+      is(await p.run("localStorage.getItem('langrad-app-chats')") === chats, "it was kept");
+      is(!(await p.run(`(document.documentElement.innerHTML + [...document.querySelectorAll('input, textarea')].map((e) => e.value).join() + JSON.stringify({ ...localStorage, ...sessionStorage })).includes(${JSON.stringify(part)})`)), "it is still on the page");
+    };
+    await refused(phrase, PHRASE, "sausage worth");
+    await p.picture("chat-refused-phrase");
+    await refused(`my wallet says ${phrase.toUpperCase().replaceAll(" ", ", ")} what now?`, PHRASE, "SAUSAGE");
+    await refused(phrase.split(" ").map((w, i) => `${i + 1}. ${w}`).join(" "), PHRASE, "sausage");
+    await refused(`my key ${"a1".repeat(32)}`, KEY, "a1a1a1");
+    await say(p, "What is the capital of France?");
+    await refused(phrase, PHRASE, "sausage worth"); // also in a chat that is kept already
+    for (const fine of ["Who holds this token? 0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883", "Write a short poem about the sea, with twelve lines, each line about another colour of the water at night"]) {
+      questions.length = 0;
+      await say(p, fine);
+      is(questions.length === 1 && questions[0].question === fine && !JSON.stringify(questions[0].turns).includes("sausage"), `not asked: ${fine}`);
+    }
+    await p.picture("chat-address");
+    await p.go(); // and after a restart
+    await p.run(tap("[data-room=chat]"));
+    is(!(await p.run("document.documentElement.innerHTML.includes('sausage')")), "it came back");
+    // The list of words is kept with the app, so the check needs no connection.
+    mode = "away"; server.closeAllConnections(); await p.offline(true);
+    await p.go();
+    is(await p.run(`import("/try/address.js").then((m) => m.phraseIn(${JSON.stringify(phrase)}))`) === true, "the check needs a connection");
+    is(!p.wrong().filter((w) => !/ERR_INTERNET|Failed to load/.test(w)).length, p.wrong().join());
   },
   "Chat without internet says so, and Teach is one tap away": async () => {
     const p = await page({ agent: IPHONE, icon: true });
