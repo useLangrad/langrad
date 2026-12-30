@@ -120,7 +120,7 @@ export const mine = async (request, kept) => {
   const { body } = await read(request);
   const at = signedBy(body?.pass, Date.now(), findText);
   if (!at || !kept) return json(400, { why: "This signature is not valid. Sign again." });
-  return json(200, { orders: (await kept.of(at)).map(({ id, key, wallet, name, size, pay, amount: owed }) => ({ id, key, wallet, name, size, pay, amount: owed })) });
+  return json(200, { orders: (await kept.of(at)).map(({ id, key, wallet, name, size, pay, amount: owed, kind, model, minutes }) => ({ id, key, wallet, name, size, pay, amount: owed, kind, model, minutes })) });
 };
 
 /// The finished model as a download, for whoever has the key of the order. A
@@ -192,6 +192,7 @@ export class Kept {
     sql("CREATE TABLE IF NOT EXISTS online (id TEXT PRIMARY KEY, n INTEGER)");
     sql("CREATE TABLE IF NOT EXISTS work (id TEXT PRIMARY KEY, content TEXT)");
     sql("CREATE TABLE IF NOT EXISTS started (day TEXT, who TEXT, n INTEGER, PRIMARY KEY (day, who))");
+    sql("CREATE TABLE IF NOT EXISTS talk (id TEXT, n INTEGER, question TEXT, answer TEXT, at INTEGER, PRIMARY KEY (id, n))");
   }
 
   save(order, who, day, most) {
@@ -225,7 +226,7 @@ export class Kept {
   /// Orders with work, for their maker: without keys, secrets and examples.
   since(seconds) {
     return this.sql("SELECT o.content, w.content AS work FROM orders o JOIN work w ON w.id = o.id WHERE o.created >= ? ORDER BY o.created DESC LIMIT 500", seconds)
-      .map((r) => ({ ...JSON.parse(r.content), key: undefined, work: { ...shown(JSON.parse(r.work)), why: JSON.parse(r.work).why ?? null } }));
+      .map((r) => ({ ...JSON.parse(r.content), key: undefined, examples: undefined, instructions: undefined, work: (({ why, proof, short, opened }) => ({ ...shown(JSON.parse(r.work)), why: why ?? null, proof: proof ?? null, short: short ?? false, opened: opened ?? null }))(JSON.parse(r.work)) }));
   }
 
   /// Orders that may have been paid and are not worked on: a few each minute.
@@ -240,7 +241,7 @@ export class Kept {
 
   /// Orders that need something: the oldest first, and those with a machine always.
   open() {
-    return this.sql("SELECT o.content, w.content AS work FROM work w JOIN orders o ON o.id = w.id WHERE json_extract(w.content, '$.step') NOT IN ('ready', 'failed') OR json_extract(w.content, '$.machine') IS NOT NULL ORDER BY o.created LIMIT 5")
+    return this.sql("SELECT o.content, w.content AS work FROM work w JOIN orders o ON o.id = w.id WHERE json_extract(w.content, '$.step') NOT IN ('ready', 'failed', 'over') OR json_extract(w.content, '$.machine') IS NOT NULL ORDER BY o.created LIMIT 5")
       .map((r) => ({ order: JSON.parse(r.content), work: JSON.parse(r.work) }));
   }
 
@@ -269,5 +270,32 @@ export class Kept {
   machineId(id, name, number) {
     const m = this.work(id)?.machine;
     if (m?.name === name) this.change(id, { machine: { ...m, id: number } });
+  }
+
+  // ---- Questions for a model on a rented card (langrad.com/gpu)
+
+  /// Keeps a question until the machine comes for it. Returns its number, 0
+  /// when none is left, and -1 while the one before has no answer.
+  asked(id, question, most, now) {
+    // A machine that never answered must not block the next question.
+    this.sql("UPDATE talk SET answer = '(No answer came. Ask again.)' WHERE id = ? AND answer IS NULL AND at < ?", id, now - 180_000);
+    const [{ n, open }] = this.sql("SELECT count(*) AS n, coalesce(sum(answer IS NULL), 0) AS open FROM talk WHERE id = ?", id);
+    if (open) return -1;
+    if (n >= most) return 0;
+    this.sql("INSERT INTO talk VALUES (?, ?, ?, NULL, ?)", id, n + 1, question, now);
+    return n + 1;
+  }
+  next(id) { return this.sql("SELECT n, question FROM talk WHERE id = ? AND answer IS NULL ORDER BY n LIMIT 1", id)[0] ?? null; }
+  said(id, n, answer) { this.sql("UPDATE talk SET answer = ? WHERE id = ? AND n = ? AND answer IS NULL", answer, id, n); }
+  /// The answer, null while there is none, and nothing for an unknown question.
+  heard(id, n) { const [row] = this.sql("SELECT answer FROM talk WHERE id = ? AND n = ?", id, n); return row ? row.answer : undefined; }
+  talked(id) { return this.sql("SELECT count(*) AS n FROM talk WHERE id = ? AND answer IS NOT NULL", id)[0].n; }
+  /// Erases what a customer sent for a rental: examples, instructions, questions and answers.
+  forget(id) {
+    const made = this.find(id);
+    if (!made) return;
+    const { examples, instructions: _, ...rest } = made;
+    this.sql("UPDATE orders SET content = ? WHERE id = ?", JSON.stringify({ ...rest, taught: examples?.length ?? rest.taught ?? 0 }), id);
+    this.sql("UPDATE talk SET question = '', answer = '' WHERE id = ?", id);
   }
 }

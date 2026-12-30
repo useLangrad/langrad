@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { answer } from "./answer.js";
 import program from "../../builder/job.py?raw";
+import session from "../../builder/session.py?raw";
 import { machine, tick } from "./build.js";
 import { Counter } from "./limits.js";
 import { source } from "./market.js";
@@ -84,6 +85,24 @@ export class Orders extends DurableObject {
   machineId(id, name, number) {
     this.kept.machineId(id, name, number);
   }
+  asked(id, question, most, now) {
+    return this.kept.asked(id, question, most, now);
+  }
+  next(id) {
+    return this.kept.next(id);
+  }
+  said(id, n, answer) {
+    this.kept.said(id, n, answer);
+  }
+  heard(id, n) {
+    return this.kept.heard(id, n);
+  }
+  talked(id) {
+    return this.kept.talked(id);
+  }
+  forget(id) {
+    this.kept.forget(id);
+  }
 }
 
 /// The finished file of one order. It erases itself when its time is over.
@@ -113,7 +132,7 @@ const SERVER = "https://langrad-answers.accuard.workers.dev";
 export default {
   fetch: (request, env, ctx) => {
     const kept = ctx.exports.Orders.getByName("all"), budget = ctx.exports.Budget.getByName("all"), files = ctx.exports.Files;
-    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program }), writer(env));
+    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program, session }), writer(env));
   },
   /// Every minute: goes on with the paid orders. Without the key of Runpod
   /// the examples are written, and the order waits.

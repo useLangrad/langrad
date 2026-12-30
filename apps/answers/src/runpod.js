@@ -34,13 +34,13 @@ export const runpod = (key, get = (...all) => fetch(...all)) => {
   };
   return {
     offers: async () => offers(await ask("GET", "/catalog/gpus?include=AVAILABILITY&product=POD&cloud=SECURE")),
-    rent: async (name, offer, server, job, now) => {
+    rent: async (name, offer, server, job, now, minutes = MINUTES) => {
       const pod = await ask("POST", "/pods", {
         name, image: IMAGE, cloud: "SECURE", gpu: { id: offer.id, count: 1 }, disk: 40, ports: [],
         env: { LANGRAD_SERVER: server, LANGRAD_JOB: job, NVIDIA_DRIVER_CAPABILITIES: "all" },
-        entrypoint: ["/usr/bin/env"], cmd: ["timeout", `${MINUTES}m`, "bash", "-c", start],
+        entrypoint: ["/usr/bin/env"], cmd: ["timeout", `${minutes}m`, "bash", "-c", start],
         restarts: { policy: "NEVER", terminateOnExit: true },
-        stopAt: new Date(now + (MINUTES + 5) * 60_000).toISOString().replace(/\.\d+Z/, "Z"),
+        stopAt: new Date(now + (minutes + 5) * 60_000).toISOString().replace(/\.\d+Z/, "Z"),
       });
       if (!/^[a-z0-9]{1,63}$/i.test(pod?.id ?? "")) throw new Error("Runpod named no machine");
       return pod.id;
