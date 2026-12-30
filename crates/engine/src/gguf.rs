@@ -7,6 +7,7 @@ use crate::{
     model::{biases, head_norms},
     quant::Format,
     tensors::{Checkpoint, Matrix},
+    tokenizer::Marks,
 };
 use anyhow::{Context, Result, ensure};
 use serde_json::Value;
@@ -156,6 +157,16 @@ fn quiet(t: &Tokenizer) -> &'static str {
 /// The published template can differ: it may let the model think aloud, which
 /// a worker's training never showed.
 fn layout(t: &Tokenizer) -> String {
+    if t.marks == Marks::DeepSeek {
+        let (begin, end) = (t.marks.start(), t.marks.end());
+        return format!(
+            "{{{{ '{begin}' }}}}{{% for m in messages %}}{{% if m['role'] == 'system' %}}{{{{ m['content'] }}}}\
+             {{% elif m['role'] == 'user' %}}{{{{ '<｜User｜>' + m['content'] }}}}{{% else %}}{{{{ \
+             '<｜Assistant｜>' + m['content'] + '{end}' }}}}{{% endif %}}{{% endfor %}}\
+             {{% if add_generation_prompt %}}{{{{ '<｜Assistant｜>{}' }}}}{{% endif %}}",
+            quiet(t).replace('\n', "\\n")
+        );
+    }
     let about = match t.usual_about.as_str() {
         "" => String::new(),
         about => format!(
@@ -172,7 +183,7 @@ fn layout(t: &Tokenizer) -> String {
 
 fn vocabulary(t: &Tokenizer, raw: &Value, c: &Config, facts: &mut Facts) -> Result<()> {
     anyhow::ensure!(
-        !c.is_stretched() && !t.marks.opens_text(),
+        !c.is_stretched() && t.marks != Marks::Llama3,
         "models of the Llama 3 kind cannot be exported yet"
     );
     let wrong = "this tokenizer cannot be exported";
@@ -209,7 +220,7 @@ fn vocabulary(t: &Tokenizer, raw: &Value, c: &Config, facts: &mut Facts) -> Resu
     facts.texts("tokenizer.ggml.tokens", &names);
     facts.numbers("tokenizer.ggml.token_type", &kinds);
     facts.texts("tokenizer.ggml.merges", &merges);
-    let end = t.special_id("<|im_end|>").context(wrong)? as usize;
+    let end = t.special_id(t.marks.end()).context(wrong)? as usize;
     facts.number("tokenizer.ggml.eos_token_id", end)?;
     let pad = t.special_id("<|endoftext|>").map_or(end, |id| id as usize);
     facts.number("tokenizer.ggml.padding_token_id", pad)?;
@@ -414,6 +425,16 @@ pub fn modelfile(dir: &Path, weights: &str) -> Result<String> {
     } else {
         format!("SYSTEM \"\"\"{}\"\"\"\n", t.usual_about)
     };
+    if t.marks == Marks::DeepSeek {
+        let (begin, end) = (t.marks.start(), t.marks.end());
+        return Ok(format!(
+            r#"FROM ./{weights}
+{system}TEMPLATE """{begin}{{{{- if .System }}}}{{{{ .System }}}}{{{{- end }}}}{{{{- range $i, $m := .Messages }}}}{{{{- if eq .Role "user" }}}}<｜User｜>{{{{ .Content }}}}{{{{- else if eq .Role "assistant" }}}}<｜Assistant｜>{{{{ .Content }}}}{end}{{{{- end }}}}{{{{- end }}}}<｜Assistant｜>{quiet}"""
+PARAMETER temperature 0
+PARAMETER stop "{end}"
+"#
+        ));
+    }
     Ok(format!(
         r#"FROM ./{weights}
 {system}TEMPLATE """{{{{- if .System }}}}<|im_start|>system

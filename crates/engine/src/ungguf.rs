@@ -411,7 +411,7 @@ impl Gguf {
                 {"type": "ByteLevel", "add_prefix_space": false, "trim_offsets": false, "use_regex": false}]})
         };
         let (steps, unify) = match pre {
-            "qwen2" => (split(bpe::SPLIT), true),
+            "qwen2" | "deepseek-r1-qwen" => (split(bpe::SPLIT), true),
             "llama-bpe" | "llama3" | "llama-v3" => (split(LLAMA3_SPLIT), false),
             "smollm" => (
                 json!({"type": "Sequence", "pretokenizers": [
