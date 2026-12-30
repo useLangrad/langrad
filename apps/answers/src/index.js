@@ -5,6 +5,7 @@ import { machine, tick } from "./build.js";
 import { Counter } from "./limits.js";
 import { source } from "./market.js";
 import { Kept, Pieces, node } from "./order.js";
+import { gateway } from "./gateway.js";
 import { runpod } from "./runpod.js";
 
 const prices = source((...all) => fetch(...all));
@@ -97,18 +98,19 @@ export class Files extends DurableObject {
   }
 }
 
+const writer = (env) => (env.GATEWAY ? gateway(env.GATEWAY) : null);
 const SERVER = "https://langrad-answers.accuard.workers.dev";
 
 export default {
   fetch: (request, env, ctx) => {
     const kept = ctx.exports.Orders.getByName("all"), budget = ctx.exports.Budget.getByName("all"), files = ctx.exports.Files;
-    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, program }));
+    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program }));
   },
   /// Every minute: goes on with the paid orders. Without the key of Runpod
   /// the examples are written, and the order waits.
   scheduled: (_, env, ctx) =>
     tick({
-      kept: ctx.exports.Orders.getByName("all"), budget: ctx.exports.Budget.getByName("all"), ai: env.AI, chain: node,
+      kept: ctx.exports.Orders.getByName("all"), budget: ctx.exports.Budget.getByName("all"), ai: env.AI, writer: writer(env), chain: node,
       runpod: env.RUNPOD ? runpod(env.RUNPOD) : null, server: SERVER, now: Date.now(),
     }),
 };

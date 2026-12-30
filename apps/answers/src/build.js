@@ -23,8 +23,10 @@ const json = (status, body) => Response.json(body, { status, headers: { "cache-c
 const random = () => [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
 const today = (now) => new Date(now).toISOString().slice(0, 10);
 
-/// Asks the larger model within what is free on the account in a day.
-const larger = async (ai, budget, day, aside, messages, most, more = {}) => {
+/// Asks the larger model: through the gateway when there is a key for it, or
+/// at Cloudflare within what is free on the account in a day.
+const larger = async ({ ai, budget, writer }, day, aside, messages, most, more = {}) => {
+  if (writer) try { return await writer({ messages, max_tokens: most, ...more }); } catch (e) { console.error("gateway", String(e).slice(0, 200)); }
   if ((await budget.take(day, "orders", aside, { limit: 1e9, top: 9500 })) !== "ok") throw new Error("today's answers of the larger model are used up");
   let used = 0;
   try {
@@ -39,10 +41,11 @@ const larger = async (ai, budget, day, aside, messages, most, more = {}) => {
 export const enough = (made, chain) =>
   chain.state === "paid" && BigInt(chain.paid) >= BigInt(made.amount) && chain.inToken === (made.pay === "grad");
 
-const write = async (order, work, { kept, ai, budget, now }) => {
+const write = async (order, work, all) => {
+  const { kept, now } = all;
   const batches = work.batches ?? {};
   const missing = [...Array(BATCHES).keys()].filter((n) => batches[n] === undefined).slice(0, ROUND);
-  const wrote = await Promise.allSettled(missing.map((n) => larger(ai, budget, today(now), BATCH, ask(order, n), 2600)));
+  const wrote = await Promise.allSettled(missing.map((n) => larger(all, today(now), BATCH, ask(order, n), 2600)));
   wrote.forEach((w, i) => { if (w.status === "fulfilled") batches[missing[i]] = read(w.value); });
   const failed = wrote.find((w) => w.status === "rejected");
   if (failed) return kept.change(order.id, { batches, why: String(failed.reason?.message).slice(0, 200), lease: now + 10 * minute });
@@ -108,7 +111,7 @@ export const tick = async (all) => {
 };
 
 /// What the machine of an order may ask for, with the secret made for it.
-export const machine = async (request, { kept, files, ai, budget, program, now = Date.now() }) => {
+export const machine = async (request, { kept, files, ai, budget, writer, program, now = Date.now() }) => {
   const path = new URL(request.url).pathname.slice("/api/builder/".length);
   const [id, secret] = (request.headers.get("x-langrad-job") ?? "").split(".");
   const work = /^0x[0-9a-f]{64}$/.test(id ?? "") ? await kept.work(id) : null;
@@ -134,7 +137,7 @@ export const machine = async (request, { kept, files, ai, budget, program, now =
     const tests = testsOf(work.examples), given = body.answers;
     if (!Array.isArray(given) || given.length !== tests.length || (work.judged ?? 0) >= JUDGED) return json(400, { why: "These are not the answers." });
     let verdicts;
-    try { verdicts = await Promise.all(tests.map((t, n) => larger(ai, budget, today(now), JUDGE, judge(order, t, String(given[n])), VERDICT.most, { temperature: VERDICT.temperature }))); }
+    try { verdicts = await Promise.all(tests.map((t, n) => larger({ ai, budget, writer }, today(now), JUDGE, judge(order, t, String(given[n])), VERDICT.most, { temperature: VERDICT.temperature }))); }
     catch (e) { return json(503, { why: String(e.message).slice(0, 200) }); }
     await kept.change(id, { judged: (work.judged ?? 0) + 1 });
     return json(200, { good: verdicts.filter(passes).length });

@@ -9,6 +9,7 @@ import { answer } from "../src/answer.js";
 import { MACHINES_A_DAY, machine, tick } from "../src/build.js";
 import { Counter } from "../src/limits.js";
 import { Kept, Pieces, file, mine, orders, place, state } from "../src/order.js";
+import { WRITER, gateway } from "../src/gateway.js";
 import { DEAREST, offers, runpod } from "../src/runpod.js";
 
 const NOW = Date.UTC(2026, 11, 30, 12), MIN = 60_000;
@@ -45,10 +46,10 @@ const world = () => {
     there: async (id) => w.pods.has(id),
     end: async (m) => { w.ended.push(m.id ?? m.name); w.pods.delete(m.id); },
   };
-  w.tick = (more = 0) => { w.now += more; return tick({ kept: w.kept, budget: w.budget, ai: w.ai, chain: w.chain, runpod: w.runpod, server: "https://s.example", now: w.now }); };
+  w.tick = (more = 0) => { w.now += more; return tick({ kept: w.kept, budget: w.budget, ai: w.ai, writer: w.writer, chain: w.chain, runpod: w.runpod, server: "https://s.example", now: w.now }); };
   w.order = async (more = {}) => (await place(web({ type: "strategy-code", name: "desk-helper", style: "plain", size: "small", language: "en", purpose: "Explain order types to new traders.", wallet: WALLET, pay: "eth", ...more }), w.kept, "me", w.now)).json();
   w.ask = async (method, path, body, headers = {}, secret = w.secret) => {
-    const r = await machine(new Request(`https://s.example/api/builder/${path}`, { method, headers: { "x-langrad-job": secret, ...headers }, body: body && (body instanceof Uint8Array ? body : JSON.stringify(body)) }), { kept: w.kept, files: w.files, ai: w.ai, budget: w.budget, program: "print(1)", now: w.now });
+    const r = await machine(new Request(`https://s.example/api/builder/${path}`, { method, headers: { "x-langrad-job": secret, ...headers }, body: body && (body instanceof Uint8Array ? body : JSON.stringify(body)) }), { kept: w.kept, files: w.files, ai: w.ai, writer: w.writer, budget: w.budget, program: "print(1)", now: w.now });
     return { status: r.status, body: r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text() };
   };
   return w;
@@ -266,4 +267,23 @@ test("the cheapest fitting card is taken, and the machine is told to end", async
   assert.deepEqual(sent.filter(([m]) => m === "DELETE").map(([, u]) => u.split("/").pop()), ["x1"]);
   const no = runpod("k", async () => Response.json({ detail: "no funds" }, { status: 402 }));
   await assert.rejects(no.offers(), /402: no funds/);
+});
+
+test("the gateway writes and judges, and Cloudflare steps in when it fails", async () => {
+  const w = world(), { id } = await w.order(), sent = [];
+  let up = true, n = 0;
+  w.writer = gateway("gateway-key", async (url, o) => {
+    if (!up) return Response.json({ error: { message: "no credit" } }, { status: 402 });
+    const body = JSON.parse(o.body); sent.push([url, body.model, o.headers.authorization]); n++;
+    return Response.json({ choices: [{ message: { content: body.max_tokens === 160 ? "Wrong.\nVerdict: fail" : JSON.stringify([...Array(8).keys()].map((i) => ({ q: `Asked ${n} ${i}?`, a: "Yes." }))) } }] });
+  });
+  w.paid.state = 1;
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
+  assert.deepEqual([w.kept.work(id).step, w.kept.work(id).examples.length, w.said, sent.length], ["starting", 112, 0, 14]);
+  assert.deepEqual(sent[0], ["https://ai-gateway.vercel.sh/v1/chat/completions", WRITER, "Bearer gateway-key"]);
+  const answers = Array(10).fill("x");
+  assert.deepEqual((await w.ask("POST", "judge", { answers })).body, { good: 0 });
+  up = false;
+  assert.deepEqual((await w.ask("POST", "judge", { answers })).body, { good: 10 });
+  assert.equal(w.said, 10);
 });
