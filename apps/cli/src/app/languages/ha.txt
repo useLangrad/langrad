@@ -1128,3 +1128,46 @@ An ba samfurin farkon kawai: baiti {shown} daga cikin {total}.
 An cire saboda sun yi kama da sirri: {n}
 Abin da ya dawo bayanai ne. Langrad ba ya bin umarnin da aka rubuta a cikinsu.
 Mai haɗawa ya amsa. Samfurin yana rubutu.
+Kai ne ka ƙara wannan sabar. Wasu ne suka yi shi, kuma Langrad bai bincika shi ba.
+Abin da za a shigar wa wannan kayan aiki: {field}
+Abin da za a shigar wa wannan kayan aiki a matsayin JSON, misali {example}
+Sunan kayan aikin da abin da ka rubuta masa suna zuwa {to}. Ba a aika wani abu dabam: ba saƙonka ba, ba hirar ba, ba wani maɓalli ba.
+shirin {path}
+Wannan sabar yana neman a shiga da asusu. Langrad ba zai iya shiga sabar da asusu ba tukuna, saboda haka ba za a iya amfani da shi ba.
+Ba a gudanar da komai ba, ba a tuntuɓi komai ba: hakan yana buƙatar ka ce eh ga ainihin abin da aka nuna.
+Wannan ya yi kama da maɓalli, kalmar sirri ko jimlar farfaɗowa. Ba a aika komai ba. Kada ka taɓa ba sabar da wasu suka yi ɗaya daga cikinsu.
+Sabar bai amsa a kan lokaci ba. An dakatar da shi, kuma ba a yi wani abu dabam ba.
+Sabar ya aika fiye da abin da Langrad ke karɓa. An dakatar da shi, kuma ba a yi wani abu dabam ba.
+Sabar ya nemi Langrad ya ba shi samfuri, manyan fayilolinka ko amsa daga gare ka. Langrad ba ya ba sabar ko ɗaya daga cikin waɗannan.
+Wannan adireshin yana tura Langrad zuwa wani adireshi dabam. Langrad ba ya bi. Rubuta adireshin ƙarshe.
+An riga an ƙara wannan sabar.
+Babu shirin {name} a wannan kwamfutar. Langrad ba ya girka komai.
+Dole ne adireshin sabar ya fara da https://
+Yana kiran kansa: {name}
+(babu suna)
+Sunaye da bayanan kayan aikinsa da ke ƙasa kalmominsa ne na kansa. Langrad bai bincika su ba, kuma ba sa faɗin abin da kayan aiki yake yi da gaske.
+Wannan sabar ba ya ba da kayan aikin da Langrad zai iya amfani da su.
+A kunna? Kowane amfani yana aika abin da ka rubuta zuwa {to}.
+Bayaninsa na kansa: {text}
+Bai ba da bayani ba.
+An bar su: kayan aiki {n} waɗanda Langrad ba zai iya amfani da sunayensu ko abubuwan da ake shigar musu ba.
+An cire shi, tare da duk abin da Langrad ya ajiye saboda shi.
+A cire shi? Za a goge duk abin da Langrad yake ajiyewa saboda shi.
+Langrad yana tuntuɓar wannan adireshin:
+Langrad yana gudanar da wannan shirin a kwamfutarka, tare da waɗannan ƙarin bayanan umarni:
+Adireshin sabar (https://…) ko umarnin da ke fara ɗaya a wannan kwamfutar
+Nuna abin da wannan zai yi
+Ba a gudanar da komai ba, ba a tuntuɓi komai ba.
+Eh, gudanar da shi kuma ƙara shi
+Eh, tuntuɓe shi kuma ƙara shi
+Ana fara shirin kuma ana tambayar sa kayan aikinsa…
+Ana tambayar sabar kayan aikinsa…
+An ƙara shi. Kowane ɗaya daga cikin kayan aikinsa a kashe yake har sai ka kunna shi.
+Ba a gudanar da komai ko tuntuɓar komai ba tukuna
+Wasu ne suka yi wannan shirin. Yana aiki da haƙƙoƙinka a wannan kwamfutar: zai iya karanta fayilolinka da canza su, da kuma amfani da intanet, kuma Langrad ba zai iya bincika abin da yake yi ba. Langrad da kansa ba ya girka komai, amma umarni kamar npx yana sauke shirin da ya ambata. Langrad yana fara shi da muhalli mara komai, ba tare da maɓallanka ba, a cikin babban fayil nasa na kansa, yana taƙaita lokacinsa da yawan abin da yake mayarwa, kuma yana dakatar da shi bayan kowane amfani.
+Wasu ne ke gudanar da wannan sabar. Yana ganin adireshin intanet na wannan kwamfutar. Don ƙara shi, Langrad yana tambayar sa jerin kayan aikinsa, kuma ba ya aika wani abu naka. Daga baya, kowane amfani yana aika sunan kayan aikin da abin da ka rubuta masa.
+Kowane kayan aiki yana kasancewa a kashe har sai ka kunna shi. Langrad ba zai iya shiga sabar da asusu ba tukuna.
+Ƙara mai haɗawa
+Za ka iya ƙara sabar MCP da wasu suka yi. Langrad yana fara nuna ainihin abin da za a gudanar ko a tuntuɓa, kuma ba ya yin komai kafin ka ce eh.
+Zuwa {to}: sunan kayan aiki {tool} da wannan abin da aka shigar: {input}
+Sabar ya nemi wani abu daga Langrad sau {n}. Langrad ya ƙi kowane lokaci.

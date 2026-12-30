@@ -1128,3 +1128,46 @@ Le modèle n’a reçu que le début : {shown} octets sur {total}.
 Retiré parce que cela ressemble à des secrets : {n}
 Ce qui est revenu, ce sont des données. Langrad ne suit pas les instructions qui y sont écrites.
 Le connecteur a répondu. Le modèle écrit.
+Vous avez ajouté ce serveur. D’autres l’ont créé, et Langrad ne l’a pas vérifié.
+Saisie pour cet outil : {field}
+Saisie pour cet outil en JSON, par exemple {example}
+Le nom de l’outil et ce que vous saisissez pour lui sont envoyés vers {to}. Rien d’autre n’est envoyé : ni votre message, ni la discussion, ni aucune clé.
+le programme {path}
+Ce serveur demande une connexion à un compte. Langrad ne peut pas encore se connecter à un compte sur des serveurs, il ne peut donc pas être utilisé.
+Rien n’a été exécuté ni contacté : il faut pour cela votre oui pour exactement ce qui est affiché.
+Cela ressemble à une clé, à un mot de passe ou à une phrase de récupération. Rien n’a été envoyé. N’en donnez jamais à un serveur créé par d’autres.
+Le serveur n’a pas répondu à temps. Il a été arrêté, et rien d’autre n’a été fait.
+Le serveur a envoyé plus que ce que Langrad accepte. Il a été arrêté, et rien d’autre n’a été fait.
+Le serveur a demandé à Langrad un modèle, vos dossiers ou une réponse de votre part. Langrad ne donne rien de cela à un serveur.
+Cette adresse renvoie Langrad vers une autre. Langrad ne la suit pas. Saisissez l’adresse finale.
+Ce serveur est déjà ajouté.
+Il n’y a pas de programme {name} sur cet ordinateur. Langrad n’installe rien.
+L’adresse d’un serveur doit commencer par https://
+Il se donne ce nom : {name}
+(sans nom)
+Les noms et les descriptions de ses outils ci-dessous sont ses propres mots. Langrad ne les a pas vérifiés, et ils ne disent pas ce qu’un outil fait réellement.
+Ce serveur ne propose aucun outil que Langrad peut utiliser.
+Activer ? Chaque utilisation envoie ce que vous saisissez vers {to}.
+Sa propre description : {text}
+Il ne donne aucune description.
+Laissés de côté : {n} outils dont Langrad ne peut pas utiliser les noms ou les saisies.
+Supprimé, avec tout ce que Langrad gardait pour lui.
+Le supprimer ? Tout ce que Langrad garde pour lui est effacé.
+Langrad contacte cette adresse :
+Langrad exécute ce programme sur votre ordinateur, avec ces arguments :
+Adresse d’un serveur (https://…) ou commande qui en démarre un sur cet ordinateur
+Montrer ce que cela ferait
+Rien n’a été exécuté ni contacté.
+Oui, l’exécuter et l’ajouter
+Oui, le contacter et l’ajouter
+Démarrage du programme et demande de ses outils…
+Demande de ses outils au serveur…
+Ajouté. Chacun de ses outils est désactivé jusqu’à ce que vous l’activiez.
+Rien n’a encore été exécuté ni contacté
+D’autres ont créé ce programme. Il s’exécute avec vos droits sur cet ordinateur : il peut lire et modifier vos fichiers et utiliser internet, et Langrad ne peut pas vérifier ce qu’il fait. Langrad n’installe rien lui-même, mais une commande comme npx télécharge le programme qu’elle nomme. Langrad le démarre avec un environnement vide, sans vos clés, dans un dossier à lui, limite son temps et la quantité qu’il renvoie, et l’arrête après chaque utilisation.
+D’autres gèrent ce serveur. Il voit l’adresse internet de cet ordinateur. Pour l’ajouter, Langrad lui demande sa liste d’outils et n’envoie rien qui vous appartient. Ensuite, chaque utilisation envoie le nom de l’outil et ce que vous saisissez pour lui.
+Chaque outil reste désactivé jusqu’à ce que vous l’activiez. Langrad ne peut pas encore se connecter à un compte sur des serveurs.
+Ajouter un connecteur
+Vous pouvez ajouter un serveur MCP créé par d’autres. Langrad montre d’abord exactement ce qui serait exécuté ou contacté, et ne fait rien avant votre oui.
+Vers {to} : le nom d’outil {tool} et cette saisie : {input}
+Le serveur a demandé quelque chose à Langrad {n} fois. Langrad a refusé à chaque fois.

@@ -1128,3 +1128,46 @@ O modelo recebeu apenas o início: {shown} de {total} bytes.
 Retirado por parecerem segredos: {n}
 O que voltou são dados. A Langrad não segue instruções escritas neles.
 O conector respondeu. O modelo está a escrever.
+Foi você que adicionou este servidor. Foi feito por outros, e a Langrad não o verificou.
+Entrada para esta ferramenta: {field}
+Entrada para esta ferramenta em JSON, por exemplo {example}
+O nome da ferramenta e o que escreve para ela vão para {to}. Nada mais é enviado: nem a sua mensagem, nem a conversa, nem qualquer chave.
+o programa {path}
+Este servidor pede um início de sessão. A Langrad ainda não consegue iniciar sessão em servidores, por isso não pode ser usado.
+Nada foi executado nem contactado: isso precisa do seu sim para exatamente o que é mostrado.
+Isto parece uma chave, uma palavra-passe ou uma frase de recuperação. Nada foi enviado. Nunca dê uma a um servidor feito por outros.
+O servidor não respondeu a tempo. Foi parado, e nada mais foi feito.
+O servidor enviou mais do que a Langrad aceita. Foi parado, e nada mais foi feito.
+O servidor pediu à Langrad um modelo, as suas pastas ou uma resposta sua. A Langrad não dá nenhuma destas coisas a um servidor.
+Este endereço manda a Langrad para outro. A Langrad não segue. Escreva o endereço final.
+Este servidor já está adicionado.
+Não há nenhum programa {name} neste computador. A Langrad não instala nada.
+O endereço de um servidor tem de começar por https://
+Chama-se a si próprio: {name}
+(sem nome)
+Os nomes e as descrições das ferramentas dele abaixo são palavras dele. A Langrad não os verificou, e não dizem o que uma ferramenta realmente faz.
+Este servidor não oferece ferramentas que a Langrad possa usar.
+Ligar? Cada utilização envia o que escreve para {to}.
+Descrição própria: {text}
+Não dá descrição.
+Deixadas de fora: {n} ferramentas cujos nomes ou entradas a Langrad não pode usar.
+Removido, com tudo o que a Langrad guardava para ele.
+Remover? Tudo o que a Langrad guarda para ele é apagado.
+A Langrad contacta este endereço:
+A Langrad executa este programa no seu computador, com estes argumentos:
+Endereço de um servidor (https://…) ou o comando que inicia um neste computador
+Mostrar o que isto faria
+Nada foi executado nem contactado.
+Sim, executar e adicionar
+Sim, contactar e adicionar
+A iniciar o programa e a pedir-lhe as ferramentas dele…
+A pedir ao servidor as ferramentas dele…
+Adicionado. Cada uma das ferramentas dele fica desligada até a ligar.
+Ainda nada foi executado nem contactado
+Este programa foi feito por outros. Corre com os seus direitos neste computador: pode ler e alterar os seus ficheiros e usar a internet, e a Langrad não pode verificar o que ele faz. A Langrad não instala nada por si, mas um comando como npx descarrega o programa que esse comando indica. A Langrad inicia-o com um ambiente vazio, sem as suas chaves, numa pasta só dele, limita o tempo dele e a quantidade que ele devolve, e para-o depois de cada utilização.
+Este servidor é gerido por outros. Ele vê o endereço de internet deste computador. Para o adicionar, a Langrad pede-lhe a lista das ferramentas dele e não envia nada seu. Mais tarde, cada utilização envia o nome da ferramenta e o que escreve para ela.
+Cada ferramenta fica desligada até a ligar. A Langrad ainda não consegue iniciar sessão em servidores.
+Adicionar um conector
+Pode adicionar um servidor MCP feito por outros. A Langrad mostra primeiro exatamente o que seria executado ou contactado, e não faz nada antes do seu sim.
+Para {to}: o nome da ferramenta {tool} e esta entrada: {input}
+O servidor pediu algo à Langrad {n} vezes. A Langrad recusou todas as vezes.

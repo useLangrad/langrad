@@ -21,6 +21,10 @@ pub enum Action {
     /// Read through a connector tool that the person turned on, when the
     /// person asks for it
     UseConnector,
+    /// Take away a server made by others, with everything kept for it
+    RemoveConnector,
+    /// Start or contact a server made by others for the first time
+    AddConnector,
     /// Write into the user's own project
     WriteProject,
     Delete,
@@ -30,12 +34,14 @@ pub enum Action {
 }
 
 impl Action {
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 12] = [
         Self::CopyProject,
         Self::RunTests,
         Self::AskModel,
         Self::Undo,
         Self::UseConnector,
+        Self::RemoveConnector,
+        Self::AddConnector,
         Self::WriteProject,
         Self::Delete,
         Self::Send,
@@ -50,6 +56,8 @@ impl Action {
             Self::AskModel => "ask model",
             Self::Undo => "undo",
             Self::UseConnector => "use connector",
+            Self::RemoveConnector => "remove connector",
+            Self::AddConnector => "add connector",
             Self::WriteProject => "change project",
             Self::Delete => "delete",
             Self::Send => "send",
@@ -62,6 +70,8 @@ impl Action {
     /// stays in closed copies, or restores, goes without. A connector tool
     /// only reads, is off until the person turns it on, and is used once when
     /// the person asks for it; one that writes would need its own action here.
+    /// Adding a server made by others runs their program or contacts their
+    /// address, so it needs a yes to exactly that command or address.
     /// A new kind of action does not compile until it is decided here.
     pub fn needs_approval(self) -> bool {
         match self {
@@ -69,8 +79,14 @@ impl Action {
             | Self::RunTests
             | Self::AskModel
             | Self::Undo
-            | Self::UseConnector => false,
-            Self::WriteProject | Self::Delete | Self::Send | Self::Publish | Self::Pay => true,
+            | Self::UseConnector
+            | Self::RemoveConnector => false,
+            Self::AddConnector
+            | Self::WriteProject
+            | Self::Delete
+            | Self::Send
+            | Self::Publish
+            | Self::Pay => true,
         }
     }
 }

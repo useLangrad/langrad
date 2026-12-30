@@ -1,8 +1,9 @@
 //! Connectors bring information from another program into a chat, and the
 //! person stays in control. A connector offers tools shaped like those of MCP:
 //! a name, a description, an input described as JSON, and text as the result.
-//! So a client for MCP servers made by others can stand behind [`Connector`]
-//! later. The two connectors here are Langrad's own, and they only read.
+//! Two connectors are Langrad's own, and they only read. Behind the same
+//! [`Connector`] stands a client for MCP servers made by others, in [`mcp`]:
+//! the person adds one after seeing exactly what will be run or contacted.
 //!
 //! What holds for every use:
 //! - Every tool is off until the person turns it on, one by one.
@@ -15,6 +16,8 @@
 //!   activity`.
 
 mod folder;
+pub mod mcp;
+mod others;
 mod robinhood;
 mod text;
 
@@ -22,15 +25,18 @@ mod text;
 mod tests;
 
 pub use folder::{Chosen, MOST_NAMES, READ_LIMIT};
+pub use mcp::Limits;
+pub use others::{INPUT_LIMIT, Other};
 pub use robinhood::{Outside, token_text};
 
 use anyhow::{Context, Result, ensure};
 use folder::Folder;
+use others::{Kept, Outer};
 use policy::{Action, Gate};
 use robinhood::Robinhood;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{collections::BTreeSet, fs, io::Write, path::Path};
+use std::{collections::BTreeSet, fs, io::Write, path::Path, sync::LazyLock};
 use text::{beginning, harmless, one_line, quoted};
 
 /// Most of a result that is given to a model, in bytes. The models on this
@@ -58,9 +64,9 @@ pub struct Output {
 }
 
 pub trait Connector {
-    fn id(&self) -> &'static str;
-    fn name(&self) -> &'static str;
-    fn about(&self) -> &'static str;
+    fn id(&self) -> &str;
+    fn name(&self) -> &str;
+    fn about(&self) -> &str;
     fn tools(&self) -> Vec<Tool>;
     /// Whether the input is usable, and in one line what will be looked up.
     /// This runs before anything is recorded or sent, and its errors never
@@ -114,6 +120,9 @@ pub struct Settings {
     /// `connector.tool` of every tool that is on
     #[serde(default)]
     on: BTreeSet<String>,
+    /// Servers made by others that the person added
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    others: Vec<Other>,
 }
 
 const FILE: &str = "connectors.json";
@@ -152,16 +161,29 @@ impl Settings {
     }
 }
 
+/// The limits of every use in the app
+static LIMITS: LazyLock<Limits> = LazyLock::new(Limits::default);
+
 fn connectors<'a>(
+    home: &Path,
     settings: &'a Settings,
     outside: Option<&'a Outside<'a>>,
+    limits: &'a Limits,
 ) -> Vec<Box<dyn Connector + 'a>> {
-    vec![
+    let mut all: Vec<Box<dyn Connector + 'a>> = vec![
         Box::new(Folder {
             chosen: settings.folder.as_ref(),
         }),
         Box::new(Robinhood { outside }),
-    ]
+    ];
+    for other in &settings.others {
+        all.push(Box::new(Outer {
+            other,
+            folder: others::folder(home, &other.id),
+            limits,
+        }));
+    }
+    all
 }
 
 /// The connector and its tool, if both exist
@@ -187,7 +209,7 @@ fn find<'a>(
 /// is on, and what may be sent. `host` is where the chain service is.
 pub fn listing(home: &Path, host: &str) -> Result<Value> {
     let settings = Settings::load(home)?;
-    let all: Vec<Value> = connectors(&settings, None)
+    let all: Vec<Value> = connectors(home, &settings, None, &LIMITS)
         .iter()
         .map(|c| {
             let tools: Vec<Value> = c
@@ -198,9 +220,17 @@ pub fn listing(home: &Path, host: &str) -> Result<Value> {
                            "sends": t.sends, "on": settings.is_on(c.id(), &t.name)})
                 })
                 .collect();
+            let other = settings.others.iter().find(|o| o.id == c.id());
             json!({"id": c.id(), "name": c.name(), "about": c.about(), "tools": tools,
-                   "made_by": "Langrad",
-                   "sends_to": if c.id() == "robinhood" { Some(host) } else { None },
+                   "made_by": if other.is_some() { "others" } else { "Langrad" },
+                   "place": other.map(|o| others::shown(&o.place)),
+                   "calls_itself": other.map(|o| &o.server_name),
+                   "left_out": other.map(|o| o.left_out),
+                   "sends_to": match other {
+                       Some(o) => Some(others::to(&o.place)),
+                       None if c.id() == "robinhood" => Some(host.to_string()),
+                       None => None,
+                   },
                    "needs_folder": c.id() == "folder",
                    "folder": if c.id() == "folder" { settings.folder.as_ref().map(|f| &f.path) } else { None }})
         })
@@ -211,7 +241,7 @@ pub fn listing(home: &Path, host: &str) -> Result<Value> {
 /// Turn one tool on or off. Only the person does this, on the page.
 pub fn turn(home: &Path, connector: &str, tool: &str, on: bool) -> Result<()> {
     let mut settings = Settings::load(home)?;
-    find(&connectors(&settings, None), connector, tool)?;
+    find(&connectors(home, &settings, None, &LIMITS), connector, tool)?;
     let name = format!("{connector}.{tool}");
     if on {
         ensure!(
@@ -241,7 +271,7 @@ pub fn choose_folder(home: &Path, path: Option<&Path>) -> Result<()> {
 /// read, sent or recorded.
 pub fn ready(home: &Path, wanted: &Wanted) -> Result<String> {
     let settings = Settings::load(home)?;
-    let all = connectors(&settings, None);
+    let all = connectors(home, &settings, None, &LIMITS);
     let c = find(&all, &wanted.connector, &wanted.tool)?;
     ensure!(
         settings.is_on(c.id(), &wanted.tool),
@@ -255,8 +285,18 @@ pub fn ready(home: &Path, wanted: &Wanted) -> Result<String> {
 /// Run one tool once, because the person asked for it. It is refused when the
 /// tool is off, and recorded either way once its input is known to be usable.
 pub fn use_tool(home: &Path, outside: &Outside, wanted: &Wanted) -> Result<Used> {
+    use_tool_with(home, outside, wanted, &LIMITS)
+}
+
+/// [`use_tool`] with other limits for a server made by others
+pub fn use_tool_with(
+    home: &Path,
+    outside: &Outside,
+    wanted: &Wanted,
+    limits: &Limits,
+) -> Result<Used> {
     let settings = Settings::load(home)?;
-    let all = connectors(&settings, Some(outside));
+    let all = connectors(home, &settings, Some(outside), limits);
     let c = find(&all, &wanted.connector, &wanted.tool)?;
     // Before the record: what does not pass could be a secret.
     let asked = c.check(&wanted.tool, &wanted.input)?;
@@ -313,4 +353,125 @@ pub fn prompt(used: &Used, question: &str) -> String {
         one_line(&used.asked),
         quoted(&used.text),
     )
+}
+
+/// What adding would run or contact, in the words for the person, with the
+/// approval that a yes to exactly this gives. Nothing is started, contacted
+/// or stored: this only reads what was typed.
+pub fn look_at(home: &Path, typed: &str) -> Result<Value> {
+    let place = others::place(typed)?;
+    let subject = others::subject(&place);
+    let id = id_of(&subject);
+    let settings = Settings::load(home)?;
+    ensure!(
+        !settings.others.iter().any(|o| o.id == id),
+        "this server is already added"
+    );
+    Ok(
+        json!({"place": others::shown(&place), "typed": typed.trim(),
+              "folder": others::folder(home, &id),
+              "approval": policy::approval(Action::AddConnector, &subject)}),
+    )
+}
+
+/// Langrad's own name for an added server. Its own words are not part of it.
+fn id_of(subject: &str) -> String {
+    let code = policy::approval(Action::AddConnector, subject);
+    format!("other-{}", &code[..8])
+}
+
+/// Add a server made by others, after a yes to exactly what [`look_at`]
+/// showed. Now it is started or contacted for the first time, asked for its
+/// tools, and stopped. Every tool is off afterwards.
+pub fn add(home: &Path, typed: &str, approval: &str) -> Result<String> {
+    add_with(home, typed, approval, &LIMITS)
+}
+
+pub fn add_with(home: &Path, typed: &str, approval: &str, limits: &Limits) -> Result<String> {
+    let place = others::place(typed)?;
+    let subject = others::subject(&place);
+    let id = id_of(&subject);
+    let mut settings = Settings::load(home)?;
+    ensure!(
+        !settings.others.iter().any(|o| o.id == id),
+        "this server is already added"
+    );
+    ensure!(
+        settings.others.len() < 20,
+        "at most 20 servers can be added"
+    );
+    let gate = Gate::open(home, "Connectors: a server made by others was added")?;
+    let folder = others::folder(home, &id);
+    let detail = format!("{id}: {}", others::to(&place));
+    let found = gate.act_approved(Action::AddConnector, &detail, &subject, approval, || {
+        private_folder(&folder)?;
+        let found = mcp::look(&place, &folder, limits);
+        if found.is_err() {
+            let _ = fs::remove_dir_all(&folder);
+        }
+        found.with_context(|| format!("{} could not be added", others::to(&place)))
+    })?;
+    settings.others.push(Other {
+        id: id.clone(),
+        label: others::label(&place),
+        place,
+        era: found.era,
+        server_name: found.name,
+        added: learn::now()?,
+        tools: found
+            .tools
+            .into_iter()
+            .map(|t| Kept {
+                name: t.name,
+                description: t.description,
+                input: t.input,
+            })
+            .collect(),
+        left_out: found.left_out,
+    });
+    settings.save(home)?;
+    Ok(id)
+}
+
+fn private_folder(folder: &Path) -> Result<()> {
+    fs::create_dir_all(folder)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(folder, fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+/// Remove an added server and everything Langrad keeps for it: its entry,
+/// which of its tools were on, and its folder. A program of it that is
+/// running is stopped first.
+pub fn remove(home: &Path, id: &str) -> Result<()> {
+    let mut settings = Settings::load(home)?;
+    let other = settings
+        .others
+        .iter()
+        .find(|o| o.id == id)
+        .with_context(|| format!("there is no added server {}", one_line(id)))?;
+    let gate = Gate::open(home, "Connectors: a server made by others was removed")?;
+    let detail = format!("{id}: {}", others::to(&other.place));
+    let folder = others::folder(home, id);
+    gate.act(Action::RemoveConnector, &detail, || {
+        mcp::stop(&folder);
+        settings.others.retain(|o| o.id != id);
+        let own = format!("{id}.");
+        settings.on.retain(|name| !name.starts_with(&own));
+        settings.save(home)?;
+        match fs::remove_dir_all(&folder) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                Err(e).with_context(|| format!("removing {}", folder.display()))
+            }
+            _ => Ok(()),
+        }
+    })
+}
+
+/// Stop every program of a connector. Call before Langrad ends.
+pub fn stop_all() {
+    mcp::stop_all();
 }

@@ -15,3 +15,7 @@
 .used { margin: 0 0 14px; }
 .used summary { cursor: pointer; margin-top: 12px; color: var(--soft); font: 0.75rem var(--mono); }
 .reply .used pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; margin: 8px 0 0; font: 0.75rem/1.55 var(--mono); }
+.connector .exact { white-space: pre-wrap; overflow-wrap: anywhere; margin: 4px 0 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: 0.75rem/1.55 var(--mono); }
+.connector .theirs { border-inline-start: 2px solid var(--line); padding-inline-start: 10px; overflow-wrap: anywhere; }
+.connector .seen:not(:empty) { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; }
+.connector .seen h4 { margin: 12px 0 6px; }

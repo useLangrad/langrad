@@ -1,0 +1,18 @@
+{"kind":"step","step":"the app starts and its window loads","expected":[],"contacted":[],"good":true}
+{"kind":"step","step":"open the page Connectors and look at each connector","expected":[],"contacted":[],"good":true,"did":"listed: folder, robinhood; every tool off: true"}
+{"kind":"step","step":"Folder: choose a folder, turn a tool on, use it from a chat","expected":[],"contacted":[],"good":true,"did":"read plan.txt; sent: []"}
+{"kind":"step","step":"Robinhood Chain: try to use it while it is off","expected":[],"contacted":[],"good":true,"did":"refused: the tool wallet of the connector Robinhood Chain is turned off; turn it on in Connectors first"}
+{"kind":"step","step":"Robinhood Chain: turn the tool on, without using it","expected":[],"contacted":[],"good":true}
+{"kind":"step","step":"Robinhood Chain: use it once from a chat","expected":["rpc.mainnet.chain.robinhood.com"],"contacted":["rpc.mainnet.chain.robinhood.com"],"good":true,"did":"sent: [\"To rpc.mainnet.chain.robinhood.com: the address 0x8366a39cc670b4001a1121b8f6a443a643e40951, in these read-only questions: eth_getBalance (1), eth_getBlockByNumber (1), eth_getCode (1), eth_getTransactionCount (1)\"]"}
+{"kind":"step","step":"Add a connector: type the address and look, up to just before the yes","expected":[],"contacted":[],"good":true,"did":"shown: {\"host\":\"docs.mcp.cloudflare.com\",\"kind\":\"https\",\"url\":\"https://docs.mcp.cloudflare.com/mcp\"}"}
+{"kind":"step","step":"Add a connector: a yes that is not for this address","expected":[],"contacted":[],"good":true,"did":"refused: connector-add: not approved: to add connector needs your yes for exactly this; nothing was done"}
+{"kind":"step","step":"Add a connector: yes","expected":["docs.mcp.cloudflare.com"],"contacted":["docs.mcp.cloudflare.com"],"good":true,"did":"added other-0b359911 with 2 tools, every tool off: true"}
+{"kind":"step","step":"Added server: try to use a tool while it is off","expected":[],"contacted":[],"good":true,"did":"refused: the tool search_cloudflare_documentation of the connector docs.mcp.cloudflare.com is turned off; turn it on in Connectors first"}
+{"kind":"step","step":"Added server: turn one tool on, without using it","expected":[],"contacted":[],"good":true}
+{"kind":"step","step":"Added server: use the tool once from a chat","expected":["docs.mcp.cloudflare.com"],"contacted":["docs.mcp.cloudflare.com"],"good":true,"did":"tool search_cloudflare_documentation; 36338 bytes came back; sent: [\"To docs.mcp.cloudflare.com: the tool name search_cloudflare_documentation and this input: {\\\"query\\\":\\\"What is a Durable Object?\\\"}\"]"}
+{"kind":"step","step":"A message without a connector","expected":[],"contacted":[],"good":true,"did":"answered"}
+{"kind":"step","step":"Added server: remove it","expected":[],"contacted":[],"good":true,"did":"left: folder, robinhood; its folder is gone: true"}
+{"kind":"connection","host":"rpc.mainnet.chain.robinhood.com","port":443,"bytes_out":2925,"bytes_back":19214,"time":"2026-12-30T20:39:37.211Z","step":"Robinhood Chain: use it once from a chat"}
+{"kind":"connection","host":"docs.mcp.cloudflare.com","port":443,"bytes_out":2725,"bytes_back":6553,"time":"2026-12-30T20:39:50.770Z","step":"Add a connector: yes"}
+{"kind":"connection","host":"docs.mcp.cloudflare.com","port":443,"bytes_out":2304,"bytes_back":12023,"time":"2026-12-30T20:39:55.549Z","step":"Added server: use the tool once from a chat"}
+{"kind":"control","seen_in_log":1}

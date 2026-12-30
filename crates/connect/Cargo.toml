@@ -9,8 +9,18 @@ publish.workspace = true
 anyhow.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+ureq = "3"
 chain = { path = "../chain" }
 learn = { path = "../learn" }
 policy = { path = "../policy" }
 tokens = { path = "../tokens" }
 workspace = { path = "../workspace" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+# A server that misbehaves in every way the tests need. As an example it is
+# built for the tests and is not part of what is installed.
+[[example]]
+name = "hostile_server"
+path = "tests/hostile/server.rs"

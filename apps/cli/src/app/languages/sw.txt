@@ -1128,3 +1128,46 @@ Modeli ilipewa mwanzo tu: baiti {shown} kati ya {total}.
 Vimeondolewa kwa sababu vinaonekana kama siri: {n}
 Kilichorudi ni data. Langrad haifuati maagizo yaliyoandikwa ndani yake.
 Kiunganishi kimejibu. Modeli inaandika.
+Wewe ndiye uliyeongeza seva hii. Imetengenezwa na wengine, na Langrad haijaikagua.
+Ingizo la zana hii: {field}
+Ingizo la zana hii kama JSON, kwa mfano {example}
+Jina la zana na unachoiandikia vinatumwa kwa {to}. Hakuna kingine kinachotumwa: si ujumbe wako, si gumzo, si ufunguo wowote.
+programu {path}
+Seva hii inaomba kuingia kwa akaunti. Langrad bado haiwezi kuingia kwenye seva, kwa hiyo haiwezi kutumika.
+Hakuna kilichoendeshwa wala kuwasilianwa nacho: hilo linahitaji ndiyo yako kwa kile hasa kinachoonyeshwa.
+Hii inaonekana kama ufunguo, nywila au maneno ya kurejesha. Hakuna kilichotumwa. Kamwe usiipe seva iliyotengenezwa na wengine kitu kama hicho.
+Seva haikujibu kwa wakati. Ilisimamishwa, na hakuna kingine kilichofanyika.
+Seva ilituma zaidi ya kile Langrad inachopokea. Ilisimamishwa, na hakuna kingine kilichofanyika.
+Seva iliiomba Langrad modeli, folda zako au jibu kutoka kwako. Langrad haiipi seva chochote kati ya hivi.
+Anwani hii inaipeleka Langrad kwenye anwani nyingine. Langrad haifuati. Andika anwani ya mwisho.
+Seva hii tayari imeongezwa.
+Hakuna programu {name} kwenye kompyuta hii. Langrad haisakinishi chochote.
+Anwani ya seva lazima ianze na https://
+Inajiita: {name}
+(hakuna jina)
+Majina na maelezo ya zana zake hapa chini ni maneno yake yenyewe. Langrad haijayakagua, na hayasemi zana inafanya nini hasa.
+Seva hii haitoi zana zozote ambazo Langrad inaweza kutumia.
+Washa? Kila matumizi hutuma unachoandika kwa {to}.
+Maelezo yake yenyewe: {text}
+Haitoi maelezo yoyote.
+Zimeachwa: zana {n} ambazo Langrad haiwezi kutumia majina au maingizo yake.
+Imeondolewa, pamoja na kila kitu ambacho Langrad ilihifadhi kwa ajili yake.
+Iondolewe? Kila kitu ambacho Langrad inahifadhi kwa ajili yake kitafutwa.
+Langrad inawasiliana na anwani hii:
+Langrad inaendesha programu hii kwenye kompyuta yako, kwa vigezo hivi:
+Anwani ya seva (https://…) au amri inayoanzisha seva kwenye kompyuta hii
+Onyesha hii ingefanya nini
+Hakuna kilichoendeshwa wala kuwasilianwa nacho.
+Ndiyo, iendeshe na uiongeze
+Ndiyo, wasiliana nayo na uiongeze
+Inaanzisha programu na kuiomba zana zake…
+Inaiomba seva zana zake…
+Imeongezwa. Kila zana yake imezimwa hadi uiwashe.
+Bado hakuna kilichoendeshwa wala kuwasilianwa nacho
+Programu hii imetengenezwa na wengine. Inaendeshwa kwa haki zako kwenye kompyuta hii: inaweza kusoma na kubadilisha faili zako na kutumia intaneti, na Langrad haiwezi kukagua inachofanya. Langrad yenyewe haisakinishi chochote, lakini amri kama npx hupakua programu inayoitaja. Langrad huianzisha ikiwa na mazingira matupu, bila funguo zako, kwenye folda yake yenyewe, huwekea kikomo muda wake na kiasi inachorudisha, na huisimamisha baada ya kila matumizi.
+Seva hii inaendeshwa na wengine. Inaona anwani ya intaneti ya kompyuta hii. Ili kuiongeza, Langrad huiomba orodha yake ya zana na haitumi chochote chako. Baadaye, kila matumizi hutuma jina la zana na unachoiandikia.
+Kila zana inabaki imezimwa hadi uiwashe. Langrad bado haiwezi kuingia kwenye seva.
+Ongeza kiunganishi
+Unaweza kuongeza seva ya MCP iliyotengenezwa na wengine. Langrad kwanza inaonyesha kile hasa ambacho kingeendeshwa au kuwasilianwa nacho, na haifanyi chochote kabla ya ndiyo yako.
+Kwa {to}: jina la zana {tool} na ingizo hili: {input}
+Seva iliiomba Langrad kitu mara {n}. Langrad ilikataa kila mara.

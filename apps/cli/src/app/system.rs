@@ -199,6 +199,7 @@ pub fn end_with_input(clean_up: impl FnOnce() + Send + 'static) {
         let _ = std::io::copy(&mut std::io::stdin(), &mut std::io::sink());
         clean_up();
         sandbox::stop_all();
+        connect::stop_all();
         code::project::remove_copies();
         std::process::exit(0);
     });

@@ -1128,3 +1128,46 @@ Kò sí ohun tó jáde kúrò lórí kọ̀ǹpútà yìí.
 A yọ wọ́n kúrò nítorí wọ́n jọ àṣírí: {n}
 Dátà ni ohun tó padà. Langrad kì í tẹ̀lé àwọn ìtọ́ni tí a kọ sínú rẹ̀.
 Asopọ̀ náà ti dáhùn. Àwòṣe náà ń kọ̀wé.
+Ìwọ lo fi sáfà yìí kún un. Àwọn ẹlòmíràn ló ṣe é, Langrad kò sì ṣàyẹ̀wò rẹ̀.
+Ohun tí a ń tẹ̀ fún irinṣẹ́ yìí: {field}
+Ohun tí a ń tẹ̀ fún irinṣẹ́ yìí ní JSON, fún àpẹẹrẹ {example}
+Orúkọ irinṣẹ́ náà àti ohun tí o tẹ̀ fún un ń lọ sí {to}. A kò fi ohun mìíràn ránṣẹ́: kì í ṣe ìfiránṣẹ́ rẹ, kì í ṣe ìjíròrò náà, kì í ṣe kọ́kọ́rọ́ kankan.
+ètò {path}
+Sáfà yìí ń béèrè ìwọlé. Langrad kò tíì lè wọlé sí àwọn sáfà, nítorí náà a kò lè lò ó.
+A kò mú ohunkóhun ṣiṣẹ́, a kò sì kàn sí ohunkóhun: ìyẹn nílò bẹ́ẹ̀ ni rẹ fún ohun tí a fi hàn gan-an.
+Èyí jọ kọ́kọ́rọ́, ọ̀rọ̀ aṣínà tàbí gbólóhùn ìmúpadà. A kò fi ohunkóhun ránṣẹ́. Má ṣe fún sáfà tí àwọn ẹlòmíràn ṣe ní irú rẹ̀ láé.
+Sáfà náà kò dáhùn lásìkò. A dá a dúró, a kò sì ṣe ohun mìíràn.
+Sáfà náà fi ránṣẹ́ ju ohun tí Langrad ń gbà lọ. A dá a dúró, a kò sì ṣe ohun mìíràn.
+Sáfà náà béèrè àwòṣe, àwọn àpò rẹ tàbí ìdáhùn láti ọ̀dọ̀ rẹ lọ́wọ́ Langrad. Langrad kì í fún sáfà ní ìkankan nínú ìwọ̀nyí.
+Àdírẹ́sì yìí ń darí Langrad lọ sí òmíràn. Langrad kì í tẹ̀lé e. Tẹ àdírẹ́sì ìkẹyìn.
+A ti fi sáfà yìí kún un tẹ́lẹ̀.
+Kò sí ètò {name} lórí kọ̀ǹpútà yìí. Langrad kì í fi ohunkóhun sórí ẹ̀rọ.
+Àdírẹ́sì sáfà gbọ́dọ̀ bẹ̀rẹ̀ pẹ̀lú https://
+Ó ń pe ara rẹ̀ ní: {name}
+(kò sí orúkọ)
+Àwọn orúkọ àti àpèjúwe àwọn irinṣẹ́ rẹ̀ nísàlẹ̀ jẹ́ ọ̀rọ̀ tirẹ̀. Langrad kò ṣàyẹ̀wò wọn, wọn kò sì sọ ohun tí irinṣẹ́ kan ń ṣe gan-an.
+Sáfà yìí kò ní irinṣẹ́ kankan tí Langrad lè lò.
+Ṣé kí a tan án? Ìlò kọ̀ọ̀kan ń fi ohun tí o tẹ̀ ránṣẹ́ sí {to}.
+Àpèjúwe tirẹ̀: {text}
+Kò fúnni ní àpèjúwe kankan.
+A fi sílẹ̀: irinṣẹ́ {n} tí Langrad kò lè lo orúkọ wọn tàbí ohun tí a ń tẹ̀ fún wọn.
+A ti yọ ọ́ kúrò, pẹ̀lú gbogbo ohun tí Langrad pa mọ́ fún un.
+Ṣé kí a yọ ọ́ kúrò? A ó pa gbogbo ohun tí Langrad ń pa mọ́ fún un rẹ́.
+Langrad ń kàn sí àdírẹ́sì yìí:
+Langrad ń mú ètò yìí ṣiṣẹ́ lórí kọ̀ǹpútà rẹ, pẹ̀lú àwọn ọ̀rọ̀ àfikún wọ̀nyí:
+Àdírẹ́sì sáfà kan (https://…) tàbí àṣẹ tó ń bẹ̀rẹ̀ ọ̀kan lórí kọ̀ǹpútà yìí
+Fi ohun tí èyí yóò ṣe hàn
+A kò mú ohunkóhun ṣiṣẹ́, a kò sì kàn sí ohunkóhun.
+Bẹ́ẹ̀ ni, mú un ṣiṣẹ́ kí o sì fi kún un
+Bẹ́ẹ̀ ni, kàn sí i kí o sì fi kún un
+Ó ń bẹ̀rẹ̀ ètò náà, ó sì ń béèrè àwọn irinṣẹ́ rẹ̀ lọ́wọ́ rẹ̀…
+Ó ń béèrè àwọn irinṣẹ́ rẹ̀ lọ́wọ́ sáfà náà…
+A ti fi kún un. Gbogbo irinṣẹ́ rẹ̀ wà ní pípa títí tí o fi tan án.
+A kò tíì mú ohunkóhun ṣiṣẹ́, a kò sì tíì kàn sí ohunkóhun
+Àwọn ẹlòmíràn ló ṣe ètò yìí. Ó ń ṣiṣẹ́ pẹ̀lú àwọn ẹ̀tọ́ rẹ lórí kọ̀ǹpútà yìí: ó lè ka àwọn fáìlì rẹ, ó lè yí wọn padà, ó sì lè lo íńtánẹ́ẹ̀tì, Langrad kò sì lè ṣàyẹ̀wò ohun tó ń ṣe. Langrad fúnra rẹ̀ kì í fi ohunkóhun sórí ẹ̀rọ, ṣùgbọ́n àṣẹ bíi npx ń gbé ètò tó dárúkọ sílẹ̀. Langrad ń bẹ̀rẹ̀ rẹ̀ pẹ̀lú àyíká òfo, láìsí àwọn kọ́kọ́rọ́ rẹ, nínú àpò tirẹ̀, ó ń fi ààlà sí àkókò rẹ̀ àti iye tó ń fi padà, ó sì ń dá a dúró lẹ́yìn ìlò kọ̀ọ̀kan.
+Àwọn ẹlòmíràn ló ń darí sáfà yìí. Ó ń rí àdírẹ́sì íńtánẹ́ẹ̀tì kọ̀ǹpútà yìí. Láti fi kún un, Langrad ń béèrè àtòjọ àwọn irinṣẹ́ rẹ̀ lọ́wọ́ rẹ̀, kò sì fi ohunkóhun tìrẹ ránṣẹ́. Lẹ́yìn náà, ìlò kọ̀ọ̀kan ń fi orúkọ irinṣẹ́ náà àti ohun tí o tẹ̀ fún un ránṣẹ́.
+Irinṣẹ́ kọ̀ọ̀kan yóò wà ní pípa títí tí o fi tan án. Langrad kò tíì lè wọlé sí àwọn sáfà.
+Fi asopọ̀ kan kún un
+O lè fi sáfà MCP tí àwọn ẹlòmíràn ṣe kún un. Langrad yóò kọ́kọ́ fi ohun tí a ó mú ṣiṣẹ́ tàbí tí a ó kàn sí hàn gan-an, kò sì ní ṣe ohunkóhun ṣáájú bẹ́ẹ̀ ni rẹ.
+Sí {to}: orúkọ irinṣẹ́ {tool} àti ohun tí a tẹ̀ yìí: {input}
+Sáfà náà béèrè nǹkan lọ́wọ́ Langrad nígbà {n}. Langrad kọ̀ ní gbogbo ìgbà.

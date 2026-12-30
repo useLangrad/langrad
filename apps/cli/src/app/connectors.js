@@ -23,13 +23,35 @@ const connectorWords = (host) => {
     "robinhood.token": { name: t("Token facts"), about: t("Supply, holders, largest holders, creator and who controls the contract, added up from the transfers of the token. This can take a minute."), field: t("Contract address of the token, 0x…"), sends: address },
   };
 };
-// The words for one connector `c` and, if given, one of its tools.
+// The words for one connector `c` and, if given, one of its tools. A
+// connector made by others gets Langrad's words about it, and the names its
+// server gave its tools: those are shown as text and mean nothing else.
 function wordsFor(c, tool) {
   const all = connectorWords(c.sends_to || "");
-  if (!tool) return all[c.id] || { name: c.name, about: c.about };
-  const field = Object.values(tool.input?.properties || {})[0]?.description || "";
-  return all[`${c.id}.${tool.name}`] || { name: tool.name, about: tool.description, field, sends: tool.sends };
+  const others = c.made_by !== "Langrad";
+  if (!tool) return (!others && all[c.id]) || { name: c.name, about: others ? t("You added this server. Others made it, and Langrad has not checked it.") : c.about };
+  if (!others && all[`${c.id}.${tool.name}`]) return all[`${c.id}.${tool.name}`];
+  const fields = Object.keys(tool.input?.properties || {});
+  const field = fields.length === 1 ? t("Input for this tool: {field}", { field: fields[0] }) : t("Input for this tool as JSON, for example {example}", { example: '{"query": "…"}' });
+  return { name: tool.name, about: tool.description, field, sends: t("The name of the tool and what you type for it go to {to}. Nothing else is sent: not your message, not the chat, no key.", { to: placeWords(c.sends_to) }) };
 }
+// "the program /path" comes from the program behind the window.
+const placeWords = (to = "") => to.startsWith("the program ") ? t("the program {path}", { path: to.slice(12) }) : to;
+
+// Messages of the program about servers made by others, in the language of
+// the window. app.js looks through this list for every message it shows.
+known.push(
+  [/asks for a sign-in\. Langrad cannot sign in/, () => t("This server asks for a sign-in. Langrad cannot sign in to servers yet, so it cannot be used.")],
+  [/^not approved: to add connector/, () => t("Nothing was run or contacted: that needs your yes for exactly what is shown.")],
+  [/this looks like a key, a password or a recovery phrase/, () => t("This looks like a key, a password or a recovery phrase. Nothing was sent. Never give one to a server made by others.")],
+  [/it did not answer in time|did not answer$/, () => t("The server did not answer in time. It was stopped, and nothing else was done.")],
+  [/it sent (one message of )?more than|sent more than Langrad takes/, () => t("The server sent more than Langrad takes. It was stopped, and nothing else was done.")],
+  [/the server asked Langrad for more/, () => t("The server asked Langrad for a model, your folders or an answer from you. Langrad gives a server none of these.")],
+  [/Langrad does not follow; give the final address/, () => t("This address sends Langrad on to another one. Langrad does not follow. Type the final address.")],
+  [/^this server is already added/, () => t("This server is already added.")],
+  [/^there is no program (?<name>.+) on this computer/, (v) => t("There is no program {name} on this computer. Langrad installs nothing.", v)],
+  [/^the address of a server must begin with https/, () => t("The address of a server must begin with https://")],
+);
 
 // ---- the page
 
@@ -51,7 +73,7 @@ async function drawConnectors(focus) {
     el("div", { className: "intro" }, el("h2", { textContent: t("Connectors") }),
       el("p", { textContent: t("A connector lets a chat use information from another place. Everything is off until you turn it on, tool by tool. You start every use yourself in the chat, and the chat shows what was looked up, what was sent and what came back.") })),
     ...(cards.length ? cards : [said(t("There are no connectors yet."))]),
-    said(t("Connectors made by others cannot be added yet.")));
+    addPart());
   if (focus) land($("talk").querySelector(`[data-at="${focus}"]`));
 }
 
@@ -60,6 +82,10 @@ function connectorCard(c) {
   const card = el("article", { className: "change connector", ariaLabel: w.name }, el("h3", { textContent: w.name }), said(w.about),
     said(c.made_by === "Langrad" ? t("Made by Langrad.") : t("Made by others. Not checked by Langrad.")));
   if (c.needs_folder) card.append(folderPart(c));
+  const others = c.made_by !== "Langrad";
+  if (others) card.append(...placePart(c.place), said(t("It calls itself: {name}", { name: c.calls_itself || t("(no name)") })),
+    said(t("The names and descriptions of its tools below are its own words. Langrad has not checked them, and they do not say what a tool really does.")));
+  if (others && !c.tools.length) card.append(said(t("This server offers no tools that Langrad can use.")));
   const list = el("ul", { className: "checks" });
   for (const tool of c.tools) {
     const tw = wordsFor(c, tool);
@@ -69,15 +95,84 @@ function connectorCard(c) {
       return drawConnectors(at);
     };
     // Where something is sent, turning on asks once more and names the place.
-    const sure = !tool.on && c.sends_to ? t("Turn on? Each use sends an address to {host}.", { host: c.sends_to }) : "";
+    const sure = tool.on || !c.sends_to ? "" : others ? t("Turn on? Each use sends what you type to {to}.", { to: placeWords(c.sends_to) }) : t("Turn on? Each use sends an address to {host}.", { host: c.sends_to });
     const b = action(tool.on ? t("Turn off") : t("Turn on"), "connector-turn", { connector: c.id, tool: tool.name, on: !tool.on }, after, { about: tw.name, sure });
     b.disabled = !tool.on && c.needs_folder && !c.folder;
-    list.append(el("li", {}, el("div", {}, el("strong", { textContent: tw.name }), said(tw.about), said(t("What is sent: {what}", { what: tw.sends }), true)),
+    const about = others ? el("p", { className: "told theirs", dir: "auto", textContent: tw.about ? t("Its own description: {text}", { text: tw.about }) : t("It gives no description.") }) : said(tw.about);
+    list.append(el("li", {}, el("div", {}, el("strong", { dir: "auto", textContent: tw.name }), about, said(t("What is sent: {what}", { what: tw.sends }), true)),
       el("div", { className: "acts" }, el("b", { textContent: tool.on ? t("On") : t("Off") }), b)));
     list.lastChild.dataset.at = at;
   }
   card.append(list);
+  if (others) {
+    if (c.left_out) card.append(said(t("Left out: {n} tools whose names or inputs Langrad cannot use.", { n: c.left_out })));
+    card.append(el("div", { className: "acts" }, action(t("Remove"), "connector-remove", { id: c.id }, () => {
+      say(t("Removed, with everything Langrad kept for it."));
+      return drawConnectors("add");
+    }, { about: w.name, sure: t("Remove it? Everything Langrad keeps for it is deleted.") })));
+  }
   return card;
+}
+
+// What is run or contacted, exactly, as text.
+function placePart(place) {
+  if (place.kind === "https") return [said(t("Langrad contacts this address:")), el("p", { className: "told look", dir: "ltr", textContent: place.url })];
+  const lines = [place.program, ...place.args.map((a) => JSON.stringify(a))];
+  return [said(t("Langrad runs this program on your computer, with these arguments:")), el("pre", { className: "exact", dir: "ltr", tabIndex: 0, textContent: lines.join("\n") })];
+}
+
+// Add a server made by others: first look, which starts and contacts
+// nothing, then a yes to exactly what is shown.
+function addPart() {
+  const told = el("p", { className: "told wrong", role: "alert" });
+  const seen = el("div", { className: "seen" });
+  const typed = el("input", { id: "connector-typed", dir: "ltr", required: true, autocomplete: "off", spellcheck: false, maxLength: 1000 });
+  const form = el("form", { className: "job" }, el("label", { htmlFor: "connector-typed", textContent: t("Address of a server (https://…) or the command that starts one on this computer") }),
+    el("div", { className: "line" }, typed, el("button", { className: "quiet", textContent: t("Show what this would do") })), told);
+  const no = () => {
+    seen.replaceChildren();
+    say(t("Nothing was run or contacted."));
+    typed.focus();
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    told.textContent = "";
+    seen.replaceChildren();
+    let look;
+    try {
+      look = await get("connector-look", { typed: typed.value });
+    } catch (err) {
+      told.textContent = err.message;
+      return;
+    }
+    const program = look.place.kind === "program";
+    const state = el("p", { className: "told", role: "status" });
+    const yes = el("button", { type: "button", textContent: program ? t("Yes, run it and add it") : t("Yes, contact it and add it") });
+    const back = el("button", { type: "button", className: "quiet", textContent: t("No"), onclick: no });
+    yes.onclick = async () => {
+      [yes.disabled, back.disabled, state.className] = [true, true, "told"];
+      state.textContent = program ? t("Starting the program and asking it for its tools…") : t("Asking the server for its tools…");
+      try {
+        await get("connector-add", { typed: look.typed, approval: look.approval });
+        say(t("Added. Every one of its tools is off until you turn it on."));
+        await drawConnectors("add");
+      } catch (err) {
+        [yes.disabled, back.disabled, state.className] = [false, false, "told wrong"];
+        state.textContent = err.message;
+      }
+    };
+    seen.append(el("h4", { textContent: t("Nothing has been run or contacted yet") }), ...placePart(look.place),
+      said(program
+        ? t("Others made this program. It runs with your rights on this computer: it can read and change your files and use the internet, and Langrad cannot check what it does. Langrad installs nothing itself, but a command like npx downloads the program it names. Langrad starts it with an empty environment, without your keys, in a folder of its own, limits its time and how much it sends back, and stops it after every use.")
+        : t("Others run this server. It sees the internet address of this computer. To add it, Langrad asks it for its list of tools and sends nothing of yours. Later, each use sends the name of the tool and what you type for it."), true),
+      said(t("Every tool stays off until you turn it on. Langrad cannot sign in to servers yet.")),
+      el("div", { className: "acts" }, yes, back), state);
+    yes.focus();
+  };
+  const part = el("article", { className: "change connector add", ariaLabel: t("Add a connector") }, el("h3", { textContent: t("Add a connector") }),
+    said(t("You can add an MCP server made by others. Langrad first shows exactly what would be run or contacted, and does nothing before your yes.")), form, seen);
+  part.dataset.at = "add";
+  return part;
 }
 
 // The Folder connector asks for its one folder.
@@ -130,7 +225,10 @@ async function drawToolRow() {
   for (const c of list?.connectors || []) {
     for (const tool of c.tools.filter((x) => x.on)) {
       const [w, tw] = [wordsFor(c), wordsFor(c, tool)];
-      toolsOn.push({ id: `${c.id}.${tool.name}`, connector: c.id, tool: tool.name, field: Object.keys(tool.input?.properties || {})[0] || "input", name: `${w.name}: ${tw.name}`, hint: tw.field, sends: tw.sends });
+      const fields = Object.entries(tool.input?.properties || {});
+      // A tool of others with one input takes what is typed; with more, JSON.
+      const whole = c.made_by !== "Langrad" && fields.length !== 1;
+      toolsOn.push({ id: `${c.id}.${tool.name}`, connector: c.id, tool: tool.name, field: fields[0]?.[0] || "input", kind: fields[0]?.[1]?.type, whole, name: `${w.name}: ${tw.name}`, hint: tw.field, sends: tw.sends });
     }
   }
   if (!toolsOn.some((x) => x.id === toolChosen)) [toolChosen, toolInput] = ["", ""];
@@ -160,7 +258,14 @@ async function drawToolRow() {
 // fills this in.
 function toolWanted() {
   const now = toolsOn.find((x) => x.id === toolChosen);
-  return now ? { connector: now.connector, tool: now.tool, input: { [now.field]: toolInput.trim() }, name: now.name } : null;
+  if (!now) return null;
+  const typed = toolInput.trim();
+  let input = { [now.field]: now.kind === "integer" || now.kind === "number" ? Number(typed) : now.kind === "boolean" ? typed === "true" : typed };
+  if (now.whole) {
+    // Not JSON: the program says what it needs.
+    try { input = typed ? JSON.parse(typed) : {}; } catch { input = typed; }
+  }
+  return { connector: now.connector, tool: now.tool, input, name: now.name };
 }
 
 // The card in the answer: which tool, what was looked up, what was sent and
@@ -173,7 +278,11 @@ function toolCard(name) {
 function fillToolCard(card, name, used) {
   const sent = used.sent.map((line) => {
     const m = /^To (?<host>\S+): the address (?<address>\S+), in these read-only questions: (?<questions>.+)$/.exec(line);
-    return m ? t("To {host}: the address {address}, in these questions that only read: {questions}", m.groups) : line;
+    if (m) return t("To {host}: the address {address}, in these questions that only read: {questions}", m.groups);
+    const o = /^To (?<to>.+?): the tool name (?<tool>\S+) and this input: (?<input>.*)$/.exec(line);
+    if (o) return t("To {to}: the tool name {tool} and this input: {input}", { ...o.groups, to: placeWords(o.groups.to) });
+    const r = /^The server asked Langrad for something (?<n>\d+) times/.exec(line);
+    return r ? t("The server asked Langrad for something {n} times. Langrad refused each time.", r.groups) : line;
   });
   const back = el("details", {}, el("summary", { textContent: t("What came back") }), el("pre", { tabIndex: 0, dir: "auto", textContent: used.text }));
   card.replaceChildren(el("h4", { textContent: t("Connector used") }), el("p", { textContent: name }),

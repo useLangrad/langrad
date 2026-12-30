@@ -1128,3 +1128,46 @@ Het model kreeg alleen het begin: {shown} van {total} bytes.
 Weggehaald omdat het op geheimen lijkt: {n}
 Wat er terugkwam zijn gegevens. Langrad volgt geen instructies die erin staan.
 De connector heeft geantwoord. Het model schrijft.
+Je hebt deze server toegevoegd. Anderen hebben hem gemaakt en Langrad heeft hem niet gecontroleerd.
+Invoer voor dit hulpmiddel: {field}
+Invoer voor dit hulpmiddel als JSON, bijvoorbeeld {example}
+De naam van het hulpmiddel en wat je ervoor typt gaan naar {to}. Verder wordt niets verzonden: niet je bericht, niet de chat, geen sleutel.
+het programma {path}
+Deze server vraagt om aanmelding. Langrad kan zich nog niet bij servers aanmelden, dus hij kan niet worden gebruikt.
+Er is niets uitgevoerd en er is nergens contact mee gemaakt: daarvoor is jouw ja nodig voor precies wat er wordt getoond.
+Dit lijkt op een sleutel, een wachtwoord of een herstelzin. Er is niets verzonden. Geef er nooit een aan een server die door anderen is gemaakt.
+De server antwoordde niet op tijd. Hij is gestopt en er is verder niets gedaan.
+De server stuurde meer dan Langrad aanneemt. Hij is gestopt en er is verder niets gedaan.
+De server vroeg Langrad om een model, je mappen of een antwoord van jou. Langrad geeft een server geen van deze dingen.
+Dit adres stuurt Langrad door naar een ander adres. Langrad volgt niet. Typ het uiteindelijke adres.
+Deze server is al toegevoegd.
+Er is geen programma {name} op deze computer. Langrad installeert niets.
+Het adres van een server moet beginnen met https://
+Hij noemt zichzelf: {name}
+(geen naam)
+De namen en beschrijvingen van zijn hulpmiddelen hieronder zijn de eigen woorden van de server. Langrad heeft ze niet gecontroleerd, en ze zeggen niet wat een hulpmiddel echt doet.
+Deze server biedt geen hulpmiddelen die Langrad kan gebruiken.
+Aanzetten? Elk gebruik stuurt wat je typt naar {to}.
+Zijn eigen beschrijving: {text}
+Geeft geen beschrijving.
+Weggelaten: {n} hulpmiddelen waarvan Langrad de namen of invoer niet kan gebruiken.
+Verwijderd, met alles wat Langrad ervoor bewaarde.
+Verwijderen? Alles wat Langrad ervoor bewaart, wordt gewist.
+Langrad maakt contact met dit adres:
+Langrad voert dit programma uit op je computer, met deze argumenten:
+Adres van een server (https://…) of de opdracht die er een start op deze computer
+Tonen wat dit zou doen
+Er is niets uitgevoerd en er is nergens contact mee gemaakt.
+Ja, uitvoeren en toevoegen
+Ja, contact maken en toevoegen
+Het programma wordt gestart en om zijn hulpmiddelen gevraagd…
+De server wordt om zijn hulpmiddelen gevraagd…
+Toegevoegd. Elk van zijn hulpmiddelen staat uit totdat je het aanzet.
+Er is nog niets uitgevoerd en er is nog nergens contact mee gemaakt
+Anderen hebben dit programma gemaakt. Het draait met jouw rechten op deze computer: het kan je bestanden lezen en wijzigen en het internet gebruiken, en Langrad kan niet controleren wat het doet. Langrad installeert zelf niets, maar een opdracht zoals npx downloadt het programma dat erin wordt genoemd. Langrad start het met een lege omgeving, zonder je sleutels, in een eigen map, beperkt de tijd ervan en hoeveel het terugstuurt, en stopt het na elk gebruik.
+Anderen beheren deze server. Hij ziet het internetadres van deze computer. Om hem toe te voegen vraagt Langrad hem om zijn lijst met hulpmiddelen en stuurt niets van jou. Later stuurt elk gebruik de naam van het hulpmiddel en wat je ervoor typt.
+Elk hulpmiddel blijft uit totdat je het aanzet. Langrad kan zich nog niet bij servers aanmelden.
+Een connector toevoegen
+Je kunt een MCP-server toevoegen die door anderen is gemaakt. Langrad toont eerst precies wat er zou worden uitgevoerd of waarmee contact zou worden gemaakt, en doet niets vóór jouw ja.
+Naar {to}: de naam van het hulpmiddel {tool} en deze invoer: {input}
+De server vroeg Langrad {n} keer om iets. Langrad weigerde elke keer.

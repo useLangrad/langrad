@@ -70,6 +70,13 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
             };
             connect::choose_folder(home, path.as_deref())?;
         }
+        // Shows what adding would run or contact. Nothing is started or sent.
+        "connector-look" => return connect::look_at(home, &text("typed")),
+        // After a yes to exactly that: started or contacted for the first time.
+        "connector-add" => {
+            connect::add(home, &text("typed"), &text("approval"))?;
+        }
+        "connector-remove" => connect::remove(home, &text("id"))?,
         _ => anyhow::bail!("not found"),
     }
     connect::listing(home, &host(&service(home)?))
@@ -289,6 +296,33 @@ mod tests {
             "{gone}"
         );
         assert!(send(read("plan.txt")).contains("turned off"));
+        // A server made by others: looking starts and contacts nothing, and
+        // without the yes for exactly that nothing is added.
+        let looked = get(
+            "connector-look",
+            json!({"typed": "https://mcp.example.com/mcp"}),
+        );
+        assert!(
+            looked.contains("\"host\":\"mcp.example.com\"") && looked.contains("\"approval\""),
+            "{looked}"
+        );
+        assert!(!home.join("connectors").exists());
+        let add = |code: &str| json!({"typed": "https://mcp.example.com/mcp", "approval": code});
+        assert!(get("connector-add", add("")).contains("not approved"));
+        assert!(ask(&app, "", "connector-add", &add("")).contains(" 403 "));
+        assert!(
+            get(
+                "connector-look",
+                json!({"typed": "http://mcp.example.com/"})
+            )
+            .contains("https://")
+        );
+        assert!(
+            get("connector-look", json!({"typed": "no-such-program-here"})).contains("no program")
+        );
+        assert!(get("connector-remove", json!({"id": "folder"})).contains("no added server"));
+        assert!(!get("connectors", json!({})).contains("\"made_by\":\"others\""));
+        assert!(!home.join("connectors").exists());
         // A message without a tool is as before.
         let plain = json!({"chat": null, "temporary": true, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, key, "send", &plain).contains("not installed"));

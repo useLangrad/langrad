@@ -1128,3 +1128,46 @@ The model was given only the beginning: {shown} of {total} bytes.
 Taken out because they look like secrets: {n}
 What came back is data. Langrad does not follow instructions written in it.
 The connector answered. The model is writing.
+You added this server. Others made it, and Langrad has not checked it.
+Input for this tool: {field}
+Input for this tool as JSON, for example {example}
+The name of the tool and what you type for it go to {to}. Nothing else is sent: not your message, not the chat, no key.
+the program {path}
+This server asks for a sign-in. Langrad cannot sign in to servers yet, so it cannot be used.
+Nothing was run or contacted: that needs your yes for exactly what is shown.
+This looks like a key, a password or a recovery phrase. Nothing was sent. Never give one to a server made by others.
+The server did not answer in time. It was stopped, and nothing else was done.
+The server sent more than Langrad takes. It was stopped, and nothing else was done.
+The server asked Langrad for a model, your folders or an answer from you. Langrad gives a server none of these.
+This address sends Langrad on to another one. Langrad does not follow. Type the final address.
+This server is already added.
+There is no program {name} on this computer. Langrad installs nothing.
+The address of a server must begin with https://
+It calls itself: {name}
+(no name)
+The names and descriptions of its tools below are its own words. Langrad has not checked them, and they do not say what a tool really does.
+This server offers no tools that Langrad can use.
+Turn on? Each use sends what you type to {to}.
+Its own description: {text}
+It gives no description.
+Left out: {n} tools whose names or inputs Langrad cannot use.
+Removed, with everything Langrad kept for it.
+Remove it? Everything Langrad keeps for it is deleted.
+Langrad contacts this address:
+Langrad runs this program on your computer, with these arguments:
+Address of a server (https://…) or the command that starts one on this computer
+Show what this would do
+Nothing was run or contacted.
+Yes, run it and add it
+Yes, contact it and add it
+Starting the program and asking it for its tools…
+Asking the server for its tools…
+Added. Every one of its tools is off until you turn it on.
+Nothing has been run or contacted yet
+Others made this program. It runs with your rights on this computer: it can read and change your files and use the internet, and Langrad cannot check what it does. Langrad installs nothing itself, but a command like npx downloads the program it names. Langrad starts it with an empty environment, without your keys, in a folder of its own, limits its time and how much it sends back, and stops it after every use.
+Others run this server. It sees the internet address of this computer. To add it, Langrad asks it for its list of tools and sends nothing of yours. Later, each use sends the name of the tool and what you type for it.
+Every tool stays off until you turn it on. Langrad cannot sign in to servers yet.
+Add a connector
+You can add an MCP server made by others. Langrad first shows exactly what would be run or contacted, and does nothing before your yes.
+To {to}: the tool name {tool} and this input: {input}
+The server asked Langrad for something {n} times. Langrad refused each time.

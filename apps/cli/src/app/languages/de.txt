@@ -1128,3 +1128,46 @@ Das Modell hat nur den Anfang bekommen: {shown} von {total} Bytes.
 Herausgenommen, weil es nach Geheimnissen aussieht: {n}
 Was zurückkam, sind Daten. Langrad folgt keinen Anweisungen, die darin stehen.
 Der Konnektor hat geantwortet. Das Modell schreibt.
+Du hast diesen Server hinzugefügt. Andere haben ihn gemacht, und Langrad hat ihn nicht geprüft.
+Eingabe für dieses Werkzeug: {field}
+Eingabe für dieses Werkzeug als JSON, zum Beispiel {example}
+Der Name des Werkzeugs und was du dafür eingibst, gehen an {to}. Sonst wird nichts gesendet: nicht deine Nachricht, nicht der Chat, kein Schlüssel.
+das Programm {path}
+Dieser Server verlangt eine Anmeldung. Langrad kann sich noch nicht bei Servern anmelden, deshalb kann er nicht verwendet werden.
+Nichts wurde ausgeführt oder kontaktiert: Dafür braucht es dein Ja zu genau dem, was angezeigt wird.
+Das sieht nach einem Schlüssel, einem Passwort oder einer Wiederherstellungsphrase aus. Nichts wurde gesendet. Gib so etwas nie an einen Server, den andere gemacht haben.
+Der Server hat nicht rechtzeitig geantwortet. Er wurde gestoppt, und sonst wurde nichts getan.
+Der Server hat mehr gesendet, als Langrad annimmt. Er wurde gestoppt, und sonst wurde nichts getan.
+Der Server hat Langrad um ein Modell, deine Ordner oder eine Antwort von dir gebeten. Langrad gibt einem Server nichts davon.
+Diese Adresse leitet Langrad an eine andere weiter. Langrad folgt nicht. Gib die endgültige Adresse ein.
+Dieser Server ist schon hinzugefügt.
+Auf diesem Computer gibt es kein Programm {name}. Langrad installiert nichts.
+Die Adresse eines Servers muss mit https:// beginnen
+Er nennt sich selbst: {name}
+(kein Name)
+Die Namen und Beschreibungen seiner Werkzeuge unten sind seine eigenen Worte. Langrad hat sie nicht geprüft, und sie sagen nicht, was ein Werkzeug wirklich tut.
+Dieser Server bietet keine Werkzeuge an, die Langrad verwenden kann.
+Einschalten? Jede Nutzung sendet, was du eingibst, an {to}.
+Seine eigene Beschreibung: {text}
+Es gibt keine Beschreibung an.
+Weggelassen: {n} Werkzeuge, deren Namen oder Eingaben Langrad nicht verwenden kann.
+Entfernt, mit allem, was Langrad dafür aufbewahrt hat.
+Entfernen? Alles, was Langrad dafür aufbewahrt, wird gelöscht.
+Langrad kontaktiert diese Adresse:
+Langrad führt dieses Programm auf deinem Computer aus, mit diesen Argumenten:
+Adresse eines Servers (https://…) oder der Befehl, der einen auf diesem Computer startet
+Zeigen, was das tun würde
+Nichts wurde ausgeführt oder kontaktiert.
+Ja, ausführen und hinzufügen
+Ja, kontaktieren und hinzufügen
+Das Programm wird gestartet und nach seinen Werkzeugen gefragt…
+Der Server wird nach seinen Werkzeugen gefragt…
+Hinzugefügt. Jedes seiner Werkzeuge ist aus, bis du es einschaltest.
+Noch wurde nichts ausgeführt oder kontaktiert
+Andere haben dieses Programm gemacht. Es läuft mit deinen Rechten auf diesem Computer: Es kann deine Dateien lesen und ändern und das Internet nutzen, und Langrad kann nicht prüfen, was es tut. Langrad selbst installiert nichts, aber ein Befehl wie npx lädt das Programm herunter, das er nennt. Langrad startet es mit einer leeren Umgebung, ohne deine Schlüssel, in einem eigenen Ordner, begrenzt seine Zeit und wie viel es zurücksendet, und stoppt es nach jeder Nutzung.
+Andere betreiben diesen Server. Er sieht die Internetadresse dieses Computers. Um ihn hinzuzufügen, fragt Langrad ihn nach seiner Liste von Werkzeugen und sendet nichts von dir. Später sendet jede Nutzung den Namen des Werkzeugs und was du dafür eingibst.
+Jedes Werkzeug bleibt aus, bis du es einschaltest. Langrad kann sich noch nicht bei Servern anmelden.
+Einen Konnektor hinzufügen
+Du kannst einen MCP-Server hinzufügen, den andere gemacht haben. Langrad zeigt zuerst genau, was ausgeführt oder kontaktiert würde, und tut nichts vor deinem Ja.
+An {to}: der Werkzeugname {tool} und diese Eingabe: {input}
+Der Server hat Langrad {n}-mal um etwas gebeten. Langrad hat jedes Mal abgelehnt.

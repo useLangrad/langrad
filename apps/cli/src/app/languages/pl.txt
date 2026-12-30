@@ -1128,3 +1128,46 @@ Model dostał tylko początek: {shown} z {total} bajtów.
 Usunięto, bo wygląda na sekrety: {n}
 To, co wróciło, to dane. Langrad nie wykonuje zapisanych w nich poleceń.
 Konektor odpowiedział. Model pisze.
+Ten serwer został dodany przez Ciebie. Stworzyli go inni, a Langrad go nie sprawdził.
+Dane wejściowe dla tego narzędzia: {field}
+Dane wejściowe dla tego narzędzia jako JSON, na przykład {example}
+Nazwa narzędzia i to, co dla niego wpisujesz, trafiają do {to}. Nic więcej nie jest wysyłane: ani Twoja wiadomość, ani czat, ani żaden klucz.
+programu {path}
+Ten serwer wymaga zalogowania. Langrad nie potrafi jeszcze logować się do serwerów, więc nie można go używać.
+Niczego nie uruchomiono i z niczym się nie połączono: do tego potrzebne jest Twoje tak dla dokładnie tego, co jest pokazane.
+To wygląda na klucz, hasło lub frazę odzyskiwania. Nic nie zostało wysłane. Nigdy nie podawaj ich serwerowi stworzonemu przez innych.
+Serwer nie odpowiedział na czas. Został zatrzymany i nic więcej nie zrobiono.
+Serwer wysłał więcej, niż Langrad przyjmuje. Został zatrzymany i nic więcej nie zrobiono.
+Serwer poprosił Langrad o model, Twoje foldery lub odpowiedź od Ciebie. Langrad nie daje serwerowi żadnej z tych rzeczy.
+Ten adres odsyła Langrad pod inny adres. Langrad za nim nie podąża. Wpisz adres końcowy.
+Ten serwer jest już dodany.
+Na tym komputerze nie ma programu {name}. Langrad niczego nie instaluje.
+Adres serwera musi zaczynać się od https://
+Sam siebie nazywa: {name}
+(bez nazwy)
+Nazwy i opisy jego narzędzi poniżej to jego własne słowa. Langrad ich nie sprawdził i nie mówią one, co narzędzie naprawdę robi.
+Ten serwer nie oferuje żadnych narzędzi, których Langrad może używać.
+Włączyć? Każde użycie wysyła to, co wpisujesz, do {to}.
+Jego własny opis: {text}
+Nie podaje opisu.
+Pominięto narzędzia, których nazw lub danych wejściowych Langrad nie może używać: {n}
+Usunięto, razem ze wszystkim, co Langrad dla niego przechowywał.
+Usunąć? Wszystko, co Langrad dla niego przechowuje, zostanie skasowane.
+Langrad łączy się z tym adresem:
+Langrad uruchamia ten program na Twoim komputerze, z tymi argumentami:
+Adres serwera (https://…) albo polecenie, które uruchamia serwer na tym komputerze
+Pokaż, co to by zrobiło
+Niczego nie uruchomiono i z niczym się nie połączono.
+Tak, uruchom i dodaj
+Tak, połącz się i dodaj
+Uruchamianie programu i pytanie go o jego narzędzia…
+Pytanie serwera o jego narzędzia…
+Dodano. Każde z jego narzędzi jest wyłączone, dopóki go nie włączysz.
+Niczego jeszcze nie uruchomiono i z niczym się jeszcze nie połączono
+Ten program stworzyli inni. Działa z Twoimi uprawnieniami na tym komputerze: może czytać i zmieniać Twoje pliki oraz korzystać z internetu, a Langrad nie może sprawdzić, co on robi. Langrad sam niczego nie instaluje, ale polecenie takie jak npx pobiera program, który jest w nim podany. Langrad uruchamia go z pustym środowiskiem, bez Twoich kluczy, w jego własnym folderze, ogranicza jego czas i to, ile odsyła, oraz zatrzymuje go po każdym użyciu.
+Ten serwer prowadzą inni. Widzi on adres internetowy tego komputera. Aby go dodać, Langrad prosi go o listę jego narzędzi i nie wysyła niczego, co Twoje. Później każde użycie wysyła nazwę narzędzia i to, co dla niego wpisujesz.
+Każde narzędzie pozostaje wyłączone, dopóki go nie włączysz. Langrad nie potrafi jeszcze logować się do serwerów.
+Dodaj konektor
+Możesz dodać serwer MCP stworzony przez innych. Langrad najpierw pokazuje dokładnie, co zostałoby uruchomione lub z czym by się połączył, i nie robi nic przed Twoim tak.
+Do {to}: nazwa narzędzia {tool} i te dane wejściowe: {input}
+Serwer prosił Langrad o coś. Liczba próśb: {n}. Langrad odmówił za każdym razem.

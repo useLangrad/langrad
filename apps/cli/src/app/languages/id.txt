@@ -1128,3 +1128,46 @@ Model hanya diberi bagian awal: {shown} dari {total} byte.
 Dihapus karena tampak seperti rahasia: {n}
 Yang kembali adalah data. Langrad tidak mengikuti perintah yang tertulis di dalamnya.
 Konektor sudah menjawab. Model sedang menulis.
+Anda yang menambahkan server ini. Pihak lain yang membuatnya, dan Langrad belum memeriksanya.
+Masukan untuk alat ini: {field}
+Masukan untuk alat ini dalam bentuk JSON, misalnya {example}
+Nama alat dan apa yang Anda ketik untuknya dikirim ke {to}. Tidak ada hal lain yang dikirim: bukan pesan Anda, bukan obrolan, bukan kunci.
+program {path}
+Server ini meminta Anda masuk dengan akun. Langrad belum dapat masuk ke server, jadi server ini tidak dapat dipakai.
+Tidak ada yang dijalankan atau dihubungi: itu memerlukan jawaban ya dari Anda untuk persis apa yang ditunjukkan.
+Ini tampak seperti kunci, kata sandi, atau frasa pemulihan. Tidak ada yang dikirim. Jangan pernah memberikannya kepada server buatan pihak lain.
+Server tidak menjawab tepat waktu. Server dihentikan, dan tidak ada hal lain yang dilakukan.
+Server mengirim lebih banyak daripada yang diterima Langrad. Server dihentikan, dan tidak ada hal lain yang dilakukan.
+Server meminta kepada Langrad sebuah model, folder Anda, atau jawaban dari Anda. Langrad tidak memberikan satu pun dari hal itu kepada server.
+Alamat ini meneruskan Langrad ke alamat lain. Langrad tidak mengikutinya. Ketik alamat akhirnya.
+Server ini sudah ditambahkan.
+Tidak ada program {name} di komputer ini. Langrad tidak memasang apa pun.
+Alamat server harus diawali dengan https://
+Ia menyebut dirinya: {name}
+(tanpa nama)
+Nama dan deskripsi alat-alatnya di bawah ini adalah kata-katanya sendiri. Langrad belum memeriksanya, dan semua itu tidak menyatakan apa yang sebenarnya dilakukan sebuah alat.
+Server ini tidak menawarkan alat yang dapat dipakai Langrad.
+Nyalakan? Setiap pemakaian mengirim apa yang Anda ketik ke {to}.
+Deskripsinya sendiri: {text}
+Ia tidak memberi deskripsi.
+Tidak disertakan: {n} alat yang nama atau masukannya tidak dapat dipakai Langrad.
+Dihapus, beserta semua yang disimpan Langrad untuknya.
+Hapus? Semua yang disimpan Langrad untuknya akan dihapus.
+Langrad menghubungi alamat ini:
+Langrad menjalankan program ini di komputer Anda, dengan argumen berikut:
+Alamat server (https://…) atau perintah yang menjalankan server di komputer ini
+Tunjukkan apa yang akan dilakukan
+Tidak ada yang dijalankan atau dihubungi.
+Ya, jalankan dan tambahkan
+Ya, hubungi dan tambahkan
+Menjalankan program dan menanyakan alat-alatnya…
+Menanyakan alat-alatnya kepada server…
+Ditambahkan. Setiap alatnya mati sampai Anda menyalakannya.
+Belum ada yang dijalankan atau dihubungi
+Program ini dibuat oleh pihak lain. Ia berjalan dengan hak Anda di komputer ini: ia dapat membaca dan mengubah file Anda serta memakai internet, dan Langrad tidak dapat memeriksa apa yang dilakukannya. Langrad sendiri tidak memasang apa pun, tetapi perintah seperti npx mengunduh program yang disebutnya. Langrad menjalankannya dengan lingkungan kosong, tanpa kunci Anda, di folder tersendiri, membatasi waktunya dan seberapa banyak yang dikirimnya kembali, dan menghentikannya setelah setiap pemakaian.
+Server ini dijalankan oleh pihak lain. Ia melihat alamat internet komputer ini. Untuk menambahkannya, Langrad meminta daftar alatnya dan tidak mengirim apa pun milik Anda. Setelah itu, setiap pemakaian mengirim nama alat dan apa yang Anda ketik untuknya.
+Setiap alat tetap mati sampai Anda menyalakannya. Langrad belum dapat masuk ke server.
+Tambahkan konektor
+Anda dapat menambahkan server MCP buatan pihak lain. Langrad lebih dulu menunjukkan persis apa yang akan dijalankan atau dihubungi, dan tidak melakukan apa pun sebelum Anda menjawab ya.
+Ke {to}: nama alat {tool} dan masukan ini: {input}
+Server meminta sesuatu kepada Langrad {n} kali. Langrad menolak setiap kali.

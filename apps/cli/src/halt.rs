@@ -34,6 +34,7 @@ pub fn watch(home: &Path) -> Result<()> {
             std::thread::sleep(Duration::from_millis(200));
         }
         sandbox::stop_all();
+        connect::stop_all();
         code::project::remove_copies();
         eprintln!("\nstopped by `langrad stop`");
         std::process::exit(130);

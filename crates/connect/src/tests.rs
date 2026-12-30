@@ -577,3 +577,4 @@ fn every_use_is_in_the_record() {
     let about = &policy::activity(&home, 1).unwrap()[0].about;
     assert_eq!(about, "Connectors: looked up because you asked in a chat");
 }
+mod hostile;
