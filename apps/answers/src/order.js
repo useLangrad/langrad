@@ -3,7 +3,8 @@ import { CHAIN, OPEN, ORDERS, QUOTE, TOKEN, WAIT, amount, check } from "../../..
 const json = (status, body) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-const NODE = "https://rpc.mainnet.chain.robinhood.com";
+/// Public services that read Robinhood Chain, in the order they are asked.
+const NODES = ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com", "https://robinhood.drpc.org", "https://robinhood.daybreak-rpc.network"];
 const WALLET = /^0x[0-9a-fA-F]{40}$/;
 const ID = /^0x[0-9a-f]{64}$/;
 /// Orders one visitor can start in a day. A started order costs nothing; this
@@ -42,9 +43,18 @@ export const onChain = async (ask, wallet, id) => {
 };
 
 export const node = async (body) => {
-  const r = await fetch(NODE, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const text = await r.text();
-  try { return JSON.parse(text); } catch { throw new Error(`the chain service said ${r.status}: ${text.slice(0, 80)}`); }
+  // The first service refuses many requests from servers like ours, so the
+  // next one is asked when one gives no result.
+  let last;
+  for (const at of NODES) {
+    try {
+      const r = await fetch(at, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000) });
+      const out = JSON.parse(await r.text());
+      if (typeof out?.result === "string") return out;
+      last = out;
+    } catch (e) { last = { error: String(e).slice(0, 80) }; }
+  }
+  return last;
 };
 
 /// Keeps a checked order with its price, and says how to pay it: the number

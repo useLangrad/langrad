@@ -36,7 +36,7 @@ export const wallet = (pass, now = Date.now()) => {
 const word = (address) => address.slice(2).toLowerCase().padStart(64, "0");
 const read = async (ask, to, data) => {
   const out = await ask({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to, data }, "latest"] });
-  if (typeof out?.result !== "string" || !/^0x[0-9a-f]{64}$/.test(out.result)) throw new Error("the chain did not answer");
+  if (typeof out?.result !== "string" || !/^0x[0-9a-f]{64}$/.test(out.result)) throw new Error(`the chain did not answer: ${JSON.stringify(out ?? null).slice(0, 120)}`);
   return BigInt(out.result);
 };
 
