@@ -50,9 +50,9 @@ export const TASKS = [
     name: "Staying safe and private online",
     about: "Questions about passwords, accounts, privacy and everyday scams on the internet, each with a correct and calm answer that tells a person what to do.",
     ideas: ["Good passwords, password managers and a second step at login", "Fake emails, fake calls and fake shops, and how to recognise them", "What websites and apps learn about you, and how to share less", "What to do first after a lost phone or a stolen account", "Write no real names, numbers, addresses or links"],
-    pool: "",
+    pool: "d33b59a3-5b46-4a37-918d-f4bb56a2d0c0",
     places: 5,
-    open: false,
+    open: true,
   },
 ];
 
