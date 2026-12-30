@@ -195,7 +195,7 @@ test("a rental without examples only uses the open model", async () => {
   assert.deepEqual([j.lessons, j.about.includes("desk-helper")], [[], true]);
   assert.equal((await w.machine("POST", "step", { step: "loading" })).body.left, 1800);
   await w.machine("POST", "step", { step: "open", report: { trained: false, examples: 0 } });
-  assert.deepEqual((await w.look(id, key)).work.report, { trained: false, examples: 0, why: "", general: null });
+  assert.deepEqual((await w.look(id, key)).work.report, { trained: false, examples: 0, why: "", device: "", general: null });
 });
 
 test("too little GRAD, ETH in its place and an old rental start nothing", async () => {

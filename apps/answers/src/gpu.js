@@ -205,7 +205,7 @@ export const session = async (request, path, { id, order, work, kept, files, pro
   }
   if (body.step === "open") {
     const r = body.report ?? {};
-    const report = { trained: r.trained === true, examples: Number(r.examples) || 0, why: typeof r.why === "string" ? r.why.slice(0, 200) : "",
+    const report = { trained: r.trained === true, examples: Number(r.examples) || 0, why: typeof r.why === "string" ? r.why.slice(0, 200) : "", device: typeof r.device === "string" ? r.device.slice(0, 60) : "",
       general: r.general && [r.general.before, r.general.after, r.general.total].every(Number.isInteger) ? { before: r.general.before, after: r.general.after, total: r.general.total } : null };
     await kept.change(id, { step: "open", at: now, report, ...begun });
     return json(200, { ok: true, left: begun.ends ? order.minutes * 60 : left() });

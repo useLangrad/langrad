@@ -77,6 +77,7 @@ def teach(job, ends):
     g = r.get("general") or {}
     if all(isinstance(g.get(k), int) for k in ("before", "after", "total")):
         report["general"] = {k: g[k] for k in ("before", "after", "total")}
+    report["device"] = str(r.get("device") or "")[:60]  # the graphics card, or "CPU"
     report["trained"] = True
     return report
 

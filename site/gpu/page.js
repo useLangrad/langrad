@@ -132,6 +132,7 @@ const talks = new Map();
 let clocks = [];
 setInterval(() => {
   for (const c of clocks) {
+    if (c.since) { c.at.textContent = clock(Math.max(0, Math.round((Date.now() - c.since) / 1000))); continue; }
     const left = Math.max(0, Math.round((c.ends - Date.now()) / 1000));
     c.at.textContent = left ? `${clock(left)} left` : "The minutes are over.";
     if (!left && !c.over) { c.over = true; setTimeout(showMine, 3000); }
@@ -181,6 +182,7 @@ const facts = (o, work) => {
   if (r) {
     const list = make("ul");
     if (r.trained) list.append(make("li", `It learned ${r.examples} example${r.examples === 1 ? "" : "s"} of yours.`));
+    if (r.trained && r.device) list.append(make("li", r.device === "CPU" ? "It was taught on the processor of the rented machine, not on its graphics card." : `It was taught on the rented graphics card (${r.device}).`));
     else list.append(make("li", r.why || "It was not taught: this is the open model as it is."));
     if (r.general) list.append(make("li", `General questions: ${r.general.before} of ${r.general.total} right before teaching, ${r.general.after} after.`));
     out.push(list);
@@ -193,6 +195,40 @@ const facts = (o, work) => {
     out.push(get, make("p", `It can be downloaded until ${day(work.file.until)}. How to start it is in README.txt inside.`, { className: "note" }));
   } else if (r?.trained && work.step === "open") out.push(make("p", "The taught model is being saved for you to download.", { className: "note" }));
   return out;
+};
+
+/// The way of a paid rental to its open card, with the stage it is at now.
+/// Nobody knows how far teaching is, so this shows that it runs and for how
+/// long, and never a made-up percentage.
+const STAGES = [
+  ["Payment arrived", ""],
+  ["Graphics card starting", "It installs Langrad and fetches the model. This takes some minutes and is not counted."],
+  ["", "This runs on the rented graphics card, not on your computer. You can close this page and come back."],
+  ["Ready for your questions", ""],
+];
+const progress = (o, said, found) => {
+  const step = said.work?.step, now = ["training", "loading"].includes(step) ? 2 : 1;
+  const box = make("div", "", { className: "progress" }), track = make("ol");
+  box.setAttribute("role", "status");
+  STAGES.forEach(([name, about], n) => {
+    const li = make("li", "", { className: n < now ? "done" : n === now ? "now" : "" }), words = make("span");
+    const title = n === 2 ? (said.order?.examples ? `Learning your ${said.order.examples} example${said.order.examples === 1 ? "" : "s"}` : "Loading the model onto the card") : name;
+    words.append(make("b", title));
+    if (n === now) {
+      const ran = make("em", "0:00");
+      // The clock of the server says when this stage began.
+      found.push({ at: ran, since: Date.now() - Math.max(0, said.now - (said.work?.at ?? said.now)) });
+      words.append(ran, make("small", about));
+    }
+    li.append(make("i"), words);
+    track.append(li);
+  });
+  // Drawn again every few seconds: the movement goes on where it was.
+  const bar = make("div", "", { className: "bar" }), run = make("i");
+  run.style.animationDelay = `-${Date.now() % 1800}ms`;
+  bar.append(run);
+  box.append(track, bar);
+  return box;
 };
 
 /// What the server and the chain say about one rental, as a line for a person.
@@ -227,6 +263,7 @@ const showMine = async () => {
         } else {
           talks.delete(o.id);
           if (said.work && said.state !== "refunded") card.append(...facts(o, said.work));
+          if (said.state === "paid" && said.enough && (!said.work || ["queued", "waiting", "starting", "training", "loading"].includes(said.work.step))) card.append(progress(o, said, found));
           if (said.work?.opened && left > 0 && ["training", "loading"].includes(said.work.step)) { const shown = make("p", "", { className: "clock" }); found.push({ at: shown, ends: Date.now() + left }); card.append(shown); }
         }
         card.waits = said.state === "paid" && said.enough && !["over", "failed"].includes(said.work?.step) && !(said.work?.step === "open" && left <= 0 && said.work.file);
