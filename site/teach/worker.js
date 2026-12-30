@@ -1,6 +1,8 @@
 // Runs the model beside the page, so the page stays responsive.
 const FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors"];
 let engine;
+// The calls for the graphics card, while the lessons of the open model run there.
+let card = null;
 let stop = false;
 
 const say = (m) => postMessage(m);
@@ -145,18 +147,33 @@ async function teach(lessons) {
   const began = performance.now();
   giveJson(lessons);
   check(engine.lessons());
-  while (!stop && check(engine.study())) {
+  while (!stop && check(card ? await card.study_card() : engine.study())) {
     say({ study: JSON.parse(text()) });
     await breathe();
   }
   const end = stop ? { stopped: true } : JSON.parse(text());
-  say({ taught: { ...end, seconds: (performance.now() - began) / 1000, kept: await keep() } });
+  say({ taught: { ...end, seconds: (performance.now() - began) / 1000, kept: await keep(), card: !!card } });
+}
+
+// The engine that can use the graphics card, where the browser has one for
+// pages. Everything else is the same in both, so any failure means the other.
+async function withCard() {
+  if (!navigator.gpu) return null;
+  try {
+    const calls = await import("./card/teach.js");
+    return { calls, exports: await calls.default() };
+  } catch { return null; }
 }
 
 async function start(from) {
-  const { instance } = await WebAssembly.instantiateStreaming(fetch("teach.wasm"));
-  engine = instance.exports;
-  say({ ready: true, lessons: await open(from) });
+  const made = await withCard();
+  card = null;
+  engine = made ? made.exports : (await WebAssembly.instantiateStreaming(fetch("teach.wasm"))).instance.exports;
+  const lessons = await open(from);
+  let name = "";
+  // A card that cannot hold this model is no error: the lessons stay on the CPU.
+  if (made && await made.calls.open_card().catch(() => -1) > 0) { card = made.calls; name = text().replace("(BrowserWebGpu)", "").trim(); } // browsers rarely say which card it is
+  say({ ready: true, lessons, card: !!card, name });
 }
 
 let queue = Promise.resolve();
