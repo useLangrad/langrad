@@ -157,6 +157,7 @@ fn a_rented_machine_teaches_and_is_ended() {
     assert_eq!(workers.versions("desk").unwrap().len(), 1);
     assert_eq!(workers.active("desk").unwrap().number, 0);
     workers.keep("desk", 1).unwrap();
+    drop(workers);
     // The machine is gone, and so is all about it.
     assert!(fake.runs.lock().unwrap().is_none());
     assert!(state(&home).unwrap()["rented"].is_null());

@@ -1941,22 +1941,34 @@ mod tests {
                 let (stream, config) = (stream.unwrap(), config.clone());
                 std::thread::spawn(move || {
                     let mut plain = TcpStream::connect(to).unwrap();
-                    let short = Some(Duration::from_millis(5));
-                    stream.set_read_timeout(short).unwrap();
-                    plain.set_read_timeout(short).unwrap();
                     let tls = rustls::ServerConnection::new(config).unwrap();
                     let mut tls = StreamOwned::new(tls, stream);
                     let mut bytes = [0; 16 * 1024];
+                    // Windows would wait half a second longer than asked at each
+                    // read with a time limit, so this looks without waiting.
+                    let wait = |tls: &StreamOwned<_, TcpStream>, plain: &TcpStream, on: bool| {
+                        tls.sock.set_nonblocking(!on).unwrap();
+                        plain.set_nonblocking(!on).unwrap();
+                    };
                     loop {
+                        std::thread::sleep(Duration::from_millis(1));
+                        wait(&tls, &plain, false);
                         match tls.read(&mut bytes) {
                             Ok(0) => return,
-                            Ok(n) => plain.write_all(&bytes[..n]).unwrap(),
+                            Ok(n) => {
+                                wait(&tls, &plain, true);
+                                plain.write_all(&bytes[..n]).unwrap();
+                                wait(&tls, &plain, false);
+                            }
                             Err(e) if quiet(&e) => {}
                             Err(_) => return,
                         }
                         match plain.read(&mut bytes) {
                             Ok(0) => return,
-                            Ok(n) => tls.write_all(&bytes[..n]).unwrap(),
+                            Ok(n) => {
+                                wait(&tls, &plain, true);
+                                tls.write_all(&bytes[..n]).unwrap();
+                            }
                             Err(e) if quiet(&e) => {}
                             Err(_) => return,
                         }

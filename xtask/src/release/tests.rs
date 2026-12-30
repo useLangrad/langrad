@@ -409,7 +409,10 @@ impl Home<'_> {
                 let e = e.unwrap();
                 if e.file_type().unwrap().is_dir() {
                     look(&e.path(), out);
-                } else if e.file_name() != ".lock" {
+                } else if e.file_name() != ".lock"
+                    // PowerShell's own notes about how it starts.
+                    && !e.file_name().to_string_lossy().starts_with("StartupProfileData")
+                {
                     out.push(e.path().display().to_string());
                 }
             }
@@ -446,8 +449,9 @@ fn installs_updates_repeats_and_repairs() {
     h.refuses(&one, "older than the installed 0.2.0");
     h.installs(&lab.release("0.10.0"), "updated from 0.2.0 to 0.10.0");
     // Only the version before is kept. The next run removes the others.
-    h.installs(&lab.release("0.10.0"), "already installed");
-    assert_eq!(h.versions(), ["0.10.0", "0.2.0"]);
+    let out = h.from(&lab.release("0.10.0"));
+    assert!(text(&out).contains("already installed"), "{}", text(&out));
+    assert_eq!(h.versions(), ["0.10.0", "0.2.0"], "{}", text(&out));
     // A damaged file is put right.
     let file = h.home.join(PLACE).join("current/rights.md");
     fs::write(&file, "damaged").unwrap();
@@ -551,7 +555,7 @@ fn uninstalling_keeps_the_data_unless_asked() {
     } else {
         ["--uninstall", "--delete-data"]
     };
-    let data = h.home.join(".langrad/workers.db");
+    let data = h.home.join(".langrad").join("workers.db");
     fs::create_dir_all(data.parent().unwrap()).unwrap();
     fs::write(&data, "mine").unwrap();
     // Without an installed program this is fine too.

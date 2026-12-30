@@ -154,7 +154,7 @@ function Repair-Root {
         $kept = $state -and ($folder.Name -eq $state.current -or $folder.Name -eq $state.previous)
         if ((Test-PlainVersion $folder.Name) -and -not $kept) {
             # A program that still runs keeps its files; the next run removes them.
-            try { Remove-Tree $folder.FullName } catch { Write-Output "$($folder.FullName) is still in use and was kept for now." }
+            try { Remove-Tree (Join-Path $Root "versions\$($folder.Name)") } catch { Write-Output "$($folder.FullName) is still in use and was kept for now." }
         }
     }
     $Run.State = $state
