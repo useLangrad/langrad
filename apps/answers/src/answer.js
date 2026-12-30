@@ -73,6 +73,13 @@ export const plain = (used) => {
   });
 };
 
+/// Logs a fixed code and a status, never the text of an error: that text comes
+/// from elsewhere and could repeat a part of the message.
+const failed = (code, e) => {
+  const status = e?.status;
+  console.error(code, Number.isInteger(status) && status >= 100 && status <= 599 ? status : "no status");
+};
+
 /// Which visitor it is, without keeping the address itself.
 const visitor = async (request, day) => {
   const address = request.headers.get("cf-connecting-ip") ?? "";
@@ -99,7 +106,7 @@ const stand = async (chain, at, now = Date.now()) => {
 const withGrad = async (pass, chain) => {
   const at = wallet(pass);
   if (!at) return;
-  const is = await stand(chain, at).catch((e) => { console.error("chain", String(e)); });
+  const is = await stand(chain, at).catch((e) => { failed("ask-chain", e); });
   if (!is || (!is.holder && !is.bought)) return;
   return { wallet: at, limit: is.holder ? VISITOR * TIMES : VISITOR, top: WITH_GRAD, bought: is.bought, holder: is.holder, held: is.held };
 };
@@ -155,7 +162,7 @@ export const answer = async (request, ai, budget, prices, kept, chain = node, fi
     pass = body?.pass;
     if (messages(body)) {
       if (barred(body.question)) return say(400, BARRED);
-      live = await market(body, prices).catch((e) => { console.error("market", String(e)); return ""; });
+      live = await market(body, prices).catch((e) => { failed("ask-market", e); return ""; });
       all = messages(body, live);
     }
   } catch {}
@@ -182,7 +189,7 @@ export const answer = async (request, ai, budget, prices, kept, chain = node, fi
       chat_template_kwargs: { enable_thinking: false },
     });
   } catch (e) {
-    console.error("no answer", e);
+    failed("ask-model", e);
     await budget.giveBack(day, who, aside, from);
     return say(502, "The model does not answer right now. Try again in a minute.");
   }
