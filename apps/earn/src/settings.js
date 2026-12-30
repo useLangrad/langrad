@@ -40,7 +40,7 @@ export const TASKS = [
 
 /// The public site key of the Turnstile widget for langrad.com. Empty: no work
 /// can be sent.
-export const TURNSTILE_SITE = "";
+export const TURNSTILE_SITE = "0x4AAAAAAHJ588AIxu2P4p4l";
 
 /// Cloudflare Access for the review page: the team domain, like
 /// "name.cloudflareaccess.com", and the Application Audience (AUD) tag of the
