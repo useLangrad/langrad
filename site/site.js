@@ -13,6 +13,8 @@ const about = navigator.userAgent;
 const phone = /Android|iPhone|iPad|iPod/.test(about) || (/Macintosh/.test(about) && navigator.maxTouchPoints > 1);
 const mine = phone ? "" : /Windows/.test(about) ? "windows" : /Macintosh/.test(about) ? "mac" : /Linux|X11/.test(about) ? "linux" : "";
 $("#phone").hidden = !phone; root.toggle("phone", phone);
+// The downloads do not work on a phone, so there the card of the phone app comes first.
+if (phone) { const card = $("#handheld"); card.classList.add("mine"); card.parentNode.prepend(card); }
 if (mine) {
   const card = $("#" + mine), get = $(".get", card);
   card.classList.add("mine");
@@ -43,7 +45,7 @@ for (const h of all("h2")) {
   h.replaceChildren(...words.flatMap((e, i) => i ? [" ", e] : [e]));
 }
 all("#log li, .stack article").forEach(e => e.style.setProperty("--i", [...e.parentNode.children].indexOf(e)));
-all(".bento .rise, .systems .rise").forEach(e => e.style.setProperty("--i", [...e.parentNode.children].indexOf(e) % 3));
+all(".bento .rise, .systems .rise").forEach(e => e.style.setProperty("--i", [...e.parentNode.children].indexOf(e) % (e.closest(".systems") ? 2 : 3)));
 
 // The wheel moves the page with some weight. Fingers and keys keep the way of
 // their own system, and so does everyone who wants no motion.
