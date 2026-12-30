@@ -206,12 +206,12 @@ void main(){
 })();
 
 // Copy the contract address of the token
-(() => {
-  const button = document.getElementById("copyca"), at = document.getElementById("ca");
-  if (!button || !at) return;
+for (const button of document.querySelectorAll("button[data-copy]")) {
+  const at = document.getElementById(button.dataset.copy);
+  if (!at) continue;
   button.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(at.textContent.trim()); button.textContent = "Copied"; }
     catch { getSelection().selectAllChildren(at); button.textContent = "Selected: copy it now"; }
     setTimeout(() => { button.textContent = "Copy"; }, 2500);
   });
-})();
+}
