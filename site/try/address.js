@@ -1,5 +1,7 @@
-// What a typed text holds: an address, or what looks like a secret key. It is in
-// a file of its own because the home page needs it too, without the rest.
+// What a typed text holds: an address, a secret key, or a recovery phrase. The
+// home page needs this without the rest of chain.js. `addressIn` is the same
+// function as in chain.js, which the phone app keeps with a check sum and which
+// therefore stays as it is; a test holds the two together.
 
 /// The address in a text, or what looks like a secret key.
 export const addressIn = (text) => {

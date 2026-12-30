@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { addressIn, phraseIn } from "../../../site/try/address.js";
 import words from "../../../site/try/words.js";
+import { addressIn as ofChain } from "../../../site/try/chain.js";
 
 const LIST = words.split(" ");
 // Phrases every wallet's documentation uses as examples. They guard no money.
@@ -48,4 +49,8 @@ test("ordinary writing is not taken for a phrase", async () => {
 test("a key is still a key, and an address an address", () => {
   assert.equal(addressIn("ab".repeat(32)).secret, true);
   assert.equal(addressIn("what is 0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883?").address, "0xfefc6652b039fe99046fc07ef1b7b6de9b99e883");
+});
+
+test("the home page and the page Try it read addresses in the same way", () => {
+  assert.equal(String(addressIn), String(ofChain));
 });
