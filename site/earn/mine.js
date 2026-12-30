@@ -1,6 +1,6 @@
 // What the pages of langrad.com/earn share: the tickets this browser
 // remembers, and small helpers.
-import { TICKET } from "./check.js";
+import { RULES, TICKET } from "./check.js";
 
 export const $ = (s) => document.querySelector(s);
 export const make = (tag, text, more = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, more);
@@ -41,4 +41,52 @@ export const watch = () => {
   addEventListener("online", show);
   addEventListener("offline", show);
   show();
+};
+
+/// The twenty rows of a task in `box`, each a question and an answer with
+/// their counts. `changed` is called when somebody writes. Returns
+/// `{ written, fill, mark }`: the pairs as they stand, a way to put pairs in
+/// (as [question, answer]), and a way to show what `check` found.
+export const table = (box, changed = () => {}) => {
+  const rows = [];
+  for (let n = 0; n < RULES.pairs; n++) {
+    const pair = make("div", "", { className: "pair" }), wrong = make("p", "", { className: "wrong", hidden: true, id: `wrong-${n + 1}` });
+    const field = (name, [, most], lines) => {
+      const at = make("textarea", "", { rows: lines, maxLength: most, placeholder: name, spellcheck: true }), count = make("small", `0 of ${most}`), cell = make("div");
+      at.setAttribute("aria-label", `${name} ${n + 1}`);
+      cell.append(at, count);
+      return [cell, at, count];
+    };
+    const [qCell, question, qCount] = field("Question", RULES.question, 2), [aCell, answer, aCount] = field("Answer", RULES.answer, 3);
+    pair.append(make("i", String(n + 1), { ariaHidden: "true" }), qCell, aCell, wrong);
+    rows.push({ pair, question, answer, qCount, aCount, wrong });
+    box.append(pair);
+  }
+  const counted = () => {
+    for (const r of rows) for (const [at, count, [least, most]] of [[r.question, r.qCount, RULES.question], [r.answer, r.aCount, RULES.answer]]) {
+      const n = at.value.trim().length;
+      count.textContent = `${n} of ${most}`;
+      count.classList.toggle("over", n > 0 && n < least);
+    }
+  };
+  /// Shows below each row what is wrong with it; `found` are `{ n, why }`.
+  /// Without `found` every row is as if never checked.
+  const mark = (found) => rows.forEach((r, n) => {
+    const bad = found?.find((x) => x.n === n + 1);
+    r.wrong.hidden = !bad;
+    r.wrong.textContent = bad ? bad.why : "";
+    r.pair.className = !found ? "pair" : bad ? "pair bad" : "pair good";
+    for (const at of [r.question, r.answer]) {
+      if (bad) { at.setAttribute("aria-invalid", "true"); at.setAttribute("aria-describedby", r.wrong.id); }
+      else { at.removeAttribute("aria-invalid"); at.removeAttribute("aria-describedby"); }
+    }
+  });
+  box.addEventListener("input", () => { counted(); changed(); });
+  return {
+    written: () => rows.map((r) => ({ question: r.question.value, answer: r.answer.value })),
+    fill: (pairs) => { rows.forEach((r, n) => { r.question.value = pairs[n]?.[0] ?? ""; r.answer.value = pairs[n]?.[1] ?? ""; }); mark(); counted(); },
+    mark,
+    /// Goes to the first row that is wrong, for eyes and for a keyboard.
+    first: (found) => { const r = rows[(found[0]?.n ?? 1) - 1]; r.pair.scrollIntoView({ block: "center", behavior: "smooth" }); r.question.focus({ preventScroll: true }); },
+  };
 };

@@ -23,7 +23,7 @@
 
 <section aria-labelledby="h-works">
 <h2 id="h-works">The works</h2>
-<p class="note">Waiting works first. Answer within <span id="days">3</span> days.</p>
+<p class="note">For each task, waiting works first. Answer within <span id="days">3</span> days.</p>
 <div id="works"></div>
 </section>
 
@@ -39,6 +39,12 @@
 <div class="card">
 <p><b>Approve.</b> Takes one unused invite code and gives an approval number. vAPI is asked first whether the pool can pay.</p>
 <button type="button" id="approve">Approve</button>
+</div>
+<div class="card" id="fix">
+<p><b>Ask to correct.</b> For something small. The person reads your text, can change the examples once, and has two days. After that the work expires.</p>
+<label for="asked">What to correct</label>
+<textarea id="asked" rows="3" maxlength="600"></textarea>
+<button type="button" id="correct">Ask to correct</button>
 </div>
 <div class="card">
 <p><b>Reject.</b> The person reads the reason. The examples and the note are erased at once, and the place is free again.</p>

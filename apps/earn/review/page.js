@@ -21,7 +21,7 @@ const drawTasks = () => {
   $("#tasks").replaceChildren(...all.tasks.map((t) => {
     const card = make("div", "", { className: "card" }), head = make("p"), c = t.count;
     head.append(make("b", t.name), ` · ${STAND[t.state] ?? t.state}`);
-    const pool = make("p", `Places ${t.places} · waiting ${c.waiting} · approved, not paid ${c.approved} · paid ${c.paid} · rejected ${c.rejected}. `, { className: "note" });
+    const pool = make("p", `Places ${t.places} · waiting ${c.waiting} · to correct ${c.correct} · approved, not paid ${c.approved} · paid ${c.paid} · rejected ${c.rejected} · expired ${c.expired}. `, { className: "note" });
     pool.append(`The pool can pay ${t.left === null ? "an unknown number of" : t.left} more ${t.left === 1 ? "reward" : "rewards"} of ${usdc(t.reward)}. `);
     if (t.pool) pool.append(make("a", "The pool on vAPI", { href: t.pool, rel: "noopener noreferrer", target: "_blank" }));
     const codes = make("p", `${t.codes} unused invite ${t.codes === 1 ? "code" : "codes"}.${t.codes < c.waiting ? " Fewer than the waiting works: make more on the pool's page on vAPI." : ""}`, { className: t.codes < c.waiting ? "wrong" : "note" });
@@ -38,17 +38,24 @@ const drawTasks = () => {
   }));
 };
 
-const ORDER = { waiting: 0, approved: 1, paid: 2, rejected: 3 };
+const ORDER = { waiting: 0, approved: 1, correct: 2, paid: 3, rejected: 4, expired: 5 };
+const NAME = { correct: "to correct" };
 const drawWorks = () => {
-  const works = [...all.works].sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.sent - b.sent);
-  $("#works").replaceChildren(...(works.length ? works.map((w) => {
-    const b = make("button", "", { type: "button", className: w.state });
-    if (w.id === open) b.setAttribute("aria-current", "true");
-    const late = w.state === "waiting" && all.now - w.sent > (days - 1) * 86_400_000;
-    b.append(make("em", w.state), `Work ${w.id} · ${all.tasks.find((t) => t.id === w.task)?.name ?? w.task} · sent ${when(w.sent)}${w.number ? ` · ${w.number}` : ""}${late ? " · answer soon" : ""}`);
-    b.onclick = () => show(w.id);
-    return b;
-  }) : [make("p", "No work was sent yet.", { className: "note" })]));
+  const out = [];
+  for (const t of all.tasks) {
+    const works = all.works.filter((w) => w.task === t.id).sort((a, b) => ORDER[a.state] - ORDER[b.state] || a.sent - b.sent);
+    if (!works.length) continue;
+    out.push(make("h3", t.name), ...works.map((w) => {
+      const b = make("button", "", { type: "button", className: w.state });
+      b.dataset.work = w.id;
+      if (w.id === open) b.setAttribute("aria-current", "true");
+      const late = w.state === "waiting" && all.now - (w.again ?? w.sent) > (days - 1) * 86_400_000;
+      b.append(make("em", NAME[w.state] ?? w.state), `Work ${w.id} · sent ${when(w.sent)}${w.again ? ` · corrected ${when(w.again)}` : ""}${w.state === "correct" ? ` · until ${when(w.due)}` : ""}${w.number ? ` · ${w.number}` : ""}${late ? " · answer soon" : ""}`);
+      b.onclick = () => show(w.id);
+      return b;
+    }));
+  }
+  $("#works").replaceChildren(...(out.length ? out : [make("p", "No work was sent yet.", { className: "note" })]));
 };
 
 const load = async () => {
@@ -69,14 +76,16 @@ const show = async (id) => {
   if (!got?.ok) return tell("#say", got?.said.why ?? "This work could not be read.", true);
   const { work, warnings } = got.said;
   $("#h-one").textContent = `Work ${work.id}`;
-  $("#one-facts").textContent = `${all.tasks.find((t) => t.id === work.task)?.name ?? work.task} · ${work.state} · sent ${when(work.sent)}${work.answered ? ` · answered ${when(work.answered)}` : ""}${work.number ? ` · approval number ${work.number}` : ""}${work.payment ? ` · ${work.payment}` : ""}${work.reason ? ` · reason: ${work.reason}` : ""}`;
+  $("#one-facts").textContent = `${all.tasks.find((t) => t.id === work.task)?.name ?? work.task} · ${work.state} · sent ${when(work.sent)}${work.answered ? ` · answered ${when(work.answered)}` : ""}${work.number ? ` · approval number ${work.number}` : ""}${work.payment ? ` · ${work.payment}` : ""}${work.reason ? ` · reason: ${work.reason}` : ""}${work.asked ? ` · asked to correct: ${work.asked}` : ""}${work.again ? ` · corrected ${when(work.again)}` : ""}${work.state === "correct" ? ` · until ${when(work.due)}` : ""}`;
   $("#warnings").replaceChildren(...warnings.map((x) => make("p", x)));
-  $("#note").textContent = work.note || (work.state === "rejected" ? "Erased." : "");
+  $("#note").textContent = work.note || (work.pairs.length ? "" : "Erased.");
+  // A work can be sent back once only.
+  $("#fix").hidden = work.due !== null;
   $("#pairs").replaceChildren(...work.pairs.map((p) => { const li = make("li"); li.append(make("b", p.question), p.answer, make("small", `\n${p.question.length} and ${p.answer.length} characters`)); return li; }));
   $("#acts").hidden = work.state !== "waiting";
   $("#pay").hidden = work.state !== "approved";
   $("#number").textContent = work.number ?? "";
-  $("#reason").value = $("#payment").value = "";
+  $("#reason").value = $("#payment").value = $("#asked").value = "";
   $("#one").hidden = false;
   $("#one").scrollIntoView({ behavior: "smooth" });
 };
@@ -94,6 +103,7 @@ const act = (button, path, body, good) => {
   });
 };
 act("#approve", "approve", () => ({}), (said) => `Approved, with the number ${said.number}. The person sees the invite code and this number on the ticket.`);
+act("#correct", "correct", () => ({ asked: $("#asked").value }), () => "Sent back. The person has two days to correct it, once.");
 act("#reject", "reject", () => ({ reason: $("#reason").value }), () => "Rejected. The examples and the note are erased.");
 act("#paid", "paid", () => ({ payment: $("#payment").value }), () => "Marked as paid. The ticket shows the payment.");
 

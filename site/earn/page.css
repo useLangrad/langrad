@@ -27,6 +27,7 @@ button.quiet { background: none; border: 0; color: inherit; padding: 0; font: in
 #ticket { font: .9rem var(--mono); overflow-wrap: anywhere; }
 #copy, #download, .copy { background: transparent; color: #fff; border-color: rgb(255 255 255 / .4); padding: .7rem 1.2rem; } #copy:hover, #download:hover, .copy:hover { background: #fff; color: #000; }
 #copied { color: var(--soft); margin-left: .5rem; }
+#state #rows + button { margin-bottom: .4rem; }
 /* The ticket */
 .steps { padding-left: 1.25rem; margin: 0 0 1rem; display: grid; gap: .9rem; max-width: 44em; } .steps b { font-weight: 500; }
 .code { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 0; }

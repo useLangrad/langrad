@@ -17,15 +17,18 @@ export class Earn extends DurableObject {
     this.works = new Works((text, ...values) => ctx.storage.sql.exec(text, ...values).toArray());
   }
   salt(fresh) { return this.works.salt(fresh); }
+  sweep(now) { this.works.sweep(now); }
+  correct(id, asked, now) { return this.works.correct(id, asked, now); }
+  corrected(digest, pairs, now) { return this.works.corrected(digest, pairs, now); }
   count(task) { return this.works.count(task); }
   send(work, places, left, most) { return this.works.send(work, places, left, most); }
   ticket(digest) { return this.works.ticket(digest); }
   work(id) { return this.works.work(id); }
   list() { return this.works.list(); }
   others(id) { return this.works.others(id); }
-  approve(id, left, now, numbers) { return this.works.approve(id, left, now, numbers); }
+  approve(id, left, now, numbers, until) { return this.works.approve(id, left, now, numbers, until); }
   reject(id, reason, now) { return this.works.reject(id, reason, now); }
-  paid(id, payment) { return this.works.paid(id, payment); }
+  paid(id, payment, now) { return this.works.paid(id, payment, now); }
   codes(task, list) { return this.works.codes(task, list); }
   unused(task) { return this.works.unused(task); }
   approved() { return this.works.approved(); }
@@ -57,4 +60,6 @@ export default {
       tasks: TASKS, kept: ctx.exports.Earn.getByName("all"), live, reviewer, human: human(env.TURNSTILE), known: PUBLIC,
       site: TURNSTILE_SITE, days: ANSWER_DAYS, margin: MARGIN_DAYS, hourly: AN_HOUR, pages: { html, css, js }, now: Date.now(),
     }),
+  /// Once a day: what time does by itself, also when nobody visits.
+  scheduled: (_, env, ctx) => ctx.exports.Earn.getByName("all").sweep(Date.now()),
 };

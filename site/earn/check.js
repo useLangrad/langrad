@@ -66,11 +66,12 @@ const between = (name, t, [least, most]) =>
   t.length < least ? `The ${name} is too short: ${t.length} characters, and it needs at least ${least}.`
     : t.length > most ? `The ${name} is too long: ${t.length} characters, and at most ${most} fit.` : "";
 
-/// Checks the examples of one task. `public` is the set from `known`. Returns
+/// Checks the examples of one task. `publicly` is the set from `known` of what
+/// is public already, and `elsewhere` that of the person's other tasks. Returns
 /// `{ pairs, rows, why }`: the tidy pairs, what is wrong with a row as
 /// `{ n, why }` (rows count from 1), and what is wrong with all of them
 /// together. Nothing wrong: `rows` is empty and `why` is "".
-export const check = async (raw, publicly = new Set()) => {
+export const check = async (raw, publicly = new Set(), elsewhere = new Set()) => {
   if (!Array.isArray(raw)) return { pairs: [], rows: [], why: "The examples are a list of questions with answers." };
   if (raw.length > RULES.pairs) return { pairs: [], rows: [], why: `There are ${raw.length} rows. A task has exactly ${RULES.pairs}.` };
   const pairs = tidy(raw), rows = [];
@@ -89,7 +90,8 @@ export const check = async (raw, publicly = new Set()) => {
     if (close) { say(`This question is nearly the same as in row ${close[0]}. Ask something really different.`); continue; }
     const again = before.find(([, o]) => plain(o.answer) === plain(p.answer) || near(o.answer, p.answer));
     if (again) { say(`This answer is the same, or nearly the same, as in row ${again[0]}.`); continue; }
-    if (publicly.has(mark(p))) say("This example is in our public example files. Write your own.");
+    if (publicly.has(mark(p))) { say("This example is in our public example files. Write your own."); continue; }
+    if (elsewhere.has(mark(p))) say("This example is also in your work for another task. Each task needs its own examples.");
   }
   const why = pairs.length < RULES.pairs ? `There are ${pairs.length} rows. A task has exactly ${RULES.pairs}.` : "";
   return { pairs, rows, why };
@@ -104,7 +106,7 @@ export const noted = (raw) => {
 };
 
 /// The states of a sent work.
-export const STATES = ["waiting", "approved", "paid", "rejected"];
+export const STATES = ["waiting", "correct", "approved", "paid", "rejected", "expired"];
 /// A ticket code as the server makes it: 32 random bytes in 43 characters.
 export const TICKET = /^[A-Za-z0-9_-]{43}$/;
 /// The address of a payment on Base, as it is shown on a ticket.

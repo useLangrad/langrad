@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { PERMISSION, RULES, check, known, near, noted, usdc } from "../../../site/earn/check.js";
 import { access } from "../src/access.js";
 import { digest, earn, stand } from "../src/earn.js";
-import { Works } from "../src/kept.js";
+import { CORRECT, KEEP, Works } from "../src/kept.js";
 import { TASKS } from "../src/settings.js";
 import { read, source } from "../src/vapi.js";
 import { PAIRS } from "./pairs.mjs";
@@ -23,7 +23,7 @@ const world = (task = {}) => {
   const w = { now: NOW, vapi: pool(), human: true, reviewer: "reader@example.com", asked: 0 };
   w.db = new DatabaseSync(":memory:");
   w.kept = new Works(rows(w.db));
-  w.tasks = [{ ...TASKS[0], pool: POOL, places: 2, open: true, ...task }];
+  w.tasks = [{ ...TASKS[0], pool: POOL, places: 2, open: true, ...task }, ...TASKS.slice(1).map((t, n) => ({ ...t, pool: POOL.replace(/.$/, String(n)), places: 2, open: true }))];
   const live = source(async () => { w.asked++; if (!w.vapi) throw new Error("away"); return new Response(typeof w.vapi === "string" ? w.vapi : JSON.stringify(w.vapi)); });
   const d = () => ({
     tasks: w.tasks, kept: w.kept, live, human: async () => w.human, reviewer: async () => w.reviewer, known: known([{ question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." }]),
@@ -80,7 +80,7 @@ test("what vAPI says is only believed when it is understood", async () => {
   assert.equal((await w.ask("/api/earn")).said.tasks[0].reward, "1000000");
   w.now += 30_000; w.vapi = null;
   assert.equal((await w.ask("/api/earn")).said.tasks[0].reward, "1000000");
-  assert.equal(w.asked, 1);
+  assert.equal(w.asked, 3); // once for each pool, and not again within the minute
   w.now += 31_000;
   const away = (await w.ask("/api/earn")).said.tasks[0];
   assert.deepEqual([away.state, away.reward, away.free, away.until], ["unknown", null, null, null]);
@@ -93,15 +93,16 @@ test("what vAPI says is only believed when it is understood", async () => {
 });
 
 test("where a task stands", () => {
-  const t = { pool: POOL, places: 2, open: true }, live = read(pool()), none = { waiting: 0, approved: 0, paid: 0 };
+  const t = { pool: POOL, places: 2, open: true }, live = read(pool()), none = { waiting: 0, correct: 0, approved: 0, paid: 0 };
   assert.equal(stand({ ...t, open: false }, live, none, NOW, 4), "closed");
   assert.equal(stand({ ...t, pool: "" }, live, none, NOW, 4), "closed");
   assert.equal(stand(t, undefined, none, NOW, 4), "unknown");
   assert.equal(stand(t, { ...live, open: false }, none, NOW, 4), "paused");
   assert.equal(stand(t, live, none, NOW + 3 * DAY, 4), "ended");
-  assert.equal(stand(t, live, { waiting: 1, approved: 1, paid: 0 }, NOW, 4), "full");
-  assert.equal(stand(t, { ...live, left: 1 }, { waiting: 1, approved: 0, paid: 0 }, NOW, 4), "full");
-  assert.equal(stand(t, { ...live, left: 1 }, { waiting: 0, approved: 0, paid: 1 }, NOW, 4), "open");
+  assert.equal(stand(t, live, { ...none, waiting: 1, approved: 1 }, NOW, 4), "full");
+  assert.equal(stand(t, live, { ...none, correct: 1, approved: 1 }, NOW, 4), "full");
+  assert.equal(stand(t, { ...live, left: 1 }, { ...none, waiting: 1 }, NOW, 4), "full");
+  assert.equal(stand(t, { ...live, left: 1 }, { ...none, paid: 1 }, NOW, 4), "open");
   assert.equal(stand(t, live, none, NOW, 4), "open");
 });
 
@@ -286,7 +287,7 @@ test("approving needs an invite code and a pool that can pay", async () => {
   w.vapi = pool({}, { claimsLeft: "2", grossPaid: "1000000" });
   assert.equal((await approve(3)).status, 200);
   const list = (await w.ask("/earn-review/api/list")).said;
-  assert.deepEqual([list.tasks[0].count, list.tasks[0].codes, list.works.length], [{ waiting: 0, approved: 2, paid: 1, rejected: 0 }, 0, 3]);
+  assert.deepEqual([list.tasks[0].count, list.tasks[0].codes, list.works.length], [{ waiting: 0, correct: 0, approved: 2, paid: 1, rejected: 0, expired: 0 }, 0, 3]);
 });
 
 test("a rejected work is erased, frees its place, and is not used", async () => {
@@ -310,4 +311,103 @@ test("a rejected work is erased, frees its place, and is not used", async () => 
   assert.deepEqual(lines[0], { question: PAIRS[0].question, answer: PAIRS[0].answer, task: "crypto-basics", permission: PERMISSION.version });
   // The reader is told about copies, and they decide nothing.
   assert.ok((await w.ask("/earn-review/api/work?id=3")).said.warnings.includes("Rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 are the same as in work 2."));
+});
+
+test("a work can be corrected once, within two days, and holds its place meanwhile", async () => {
+  const w = world(), code = (await w.send({}, { ip: "198.51.100.1" })).said.ticket;
+  const ask = (asked) => w.ask("/earn-review/api/correct", { id: 1, asked }), mine = async () => (await w.ask("/api/earn/ticket", { code })).said;
+  const fix = (pairs, how) => w.ask("/api/earn/correct", { code, pairs }, how);
+  assert.equal((await fix(PAIRS)).status, 409); // nobody asked for a correction
+  assert.equal((await ask("short")).status, 400);
+  assert.deepEqual((await ask("The answer in row 4 gives the wrong time. Please check it.")).said, { due: NOW + CORRECT });
+  let t = await mine();
+  assert.deepEqual([t.state, t.asked, t.due, t.pairs.length], ["correct", "The answer in row 4 gives the wrong time. Please check it.", NOW + 2 * DAY, 20]);
+  assert.equal((await w.ask("/api/earn")).said.tasks[0].free, 1); // the place is still held
+  assert.equal((await w.ask("/earn-review/api/approve", { id: 1 })).status, 409);
+  // The server checks the corrected examples again, and only the ticket may send them.
+  const better = PAIRS.map((p, i) => (i === 3 ? { ...p, answer: "Usually ten minutes to an hour: a new block comes about every ten minutes, and most services wait for a few." } : p));
+  assert.equal((await fix(PAIRS.slice(1))).status, 400);
+  assert.equal((await fix(better.map((p, i) => (i === 3 ? { ...p, answer: "No." } : p)))).said.rows[0].n, 4);
+  assert.equal((await w.ask("/api/earn/correct", { code: "B".repeat(43), pairs: better })).status, 404);
+  assert.equal((await fix(better, { origin: "https://evil.example" })).status, 403);
+  assert.equal((await mine()).state, "correct");
+  w.now += DAY;
+  assert.deepEqual((await fix(better)).said, { answer: w.now + 3 * DAY });
+  t = await mine();
+  assert.deepEqual([t.state, t.again, t.answer, t.pairs[3].answer.slice(0, 19)], ["waiting", true, w.now + 3 * DAY, "Usually ten minutes"]);
+  // Once only, for both sides.
+  assert.match((await ask("Row 5 is also not quite right, sorry.")).said.why, /corrected once already/);
+  assert.equal((await fix(PAIRS)).status, 409);
+  await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-AAAA" });
+  assert.equal((await w.ask("/earn-review/api/approve", { id: 1 })).status, 200);
+});
+
+test("a work that is not corrected in time expires, is erased, and frees its place", async () => {
+  const w = world(), code = (await w.send({}, { ip: "198.51.100.1" })).said.ticket;
+  await w.send({}, { ip: "198.51.100.2" });
+  await w.ask("/earn-review/api/correct", { id: 1, asked: "Three answers are too vague. Say what really happens." });
+  w.now += CORRECT - 1000;
+  assert.equal((await w.ask("/api/earn")).said.tasks[0].free, 0);
+  w.now += 2000;
+  assert.equal((await w.ask("/api/earn")).said.tasks[0].free, 1);
+  const row = w.db.prepare("SELECT state, pairs, note FROM works WHERE id = 1").get();
+  assert.deepEqual([row.state, row.pairs, row.note], ["expired", "[]", ""]);
+  const t = (await w.ask("/api/earn/ticket", { code })).said;
+  assert.deepEqual([t.state, "pairs" in t, t.erased], ["expired", false, NOW + CORRECT + KEEP]);
+  assert.match((await w.ask("/api/earn/correct", { code, pairs: PAIRS })).said.why, /two days for the correction are over/);
+  assert.equal((await w.send({}, { ip: "198.51.100.3" })).status, 200);
+});
+
+test("thirty days after its end a ticket is erased; approved examples stay for teaching", async () => {
+  const w = world({ places: 3 });
+  w.vapi = pool({}, { claimsLeft: "3" });
+  const codes = [];
+  for (const ip of ["198.51.100.1", "198.51.100.2", "198.51.100.3"]) codes.push((await w.send({}, { ip })).said.ticket);
+  const state = async (n) => { const r = await w.ask("/api/earn/ticket", { code: codes[n] }); return r.status === 200 ? r.said.state : r.status; };
+  await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-AAAA INV-BBBB" });
+  await w.ask("/earn-review/api/reject", { id: 1, reason: "Most answers are copied from one website." });
+  await w.ask("/earn-review/api/approve", { id: 2 });
+  await w.ask("/earn-review/api/approve", { id: 3 });
+  await w.ask("/earn-review/api/paid", { id: 2, payment: `0x${"cd".repeat(32)}` });
+  assert.equal((await w.ask("/api/earn/ticket", { code: codes[1] })).said.erased, NOW + KEEP);
+  assert.equal((await w.ask("/api/earn/ticket", { code: codes[2] })).said.erased, NOW + 10 * DAY + KEEP); // from the day the pool stops paying
+  w.now += KEEP - DAY;
+  assert.deepEqual([await state(0), await state(1), await state(2)], ["rejected", "paid", "approved"]);
+  w.now += 2 * DAY;
+  assert.deepEqual([await state(0), await state(1), await state(2)], [404, 404, "approved"]);
+  w.now += 10 * DAY;
+  assert.deepEqual([await state(0), await state(1), await state(2)], [404, 404, 404]);
+  const rows = w.db.prepare("SELECT id, state, digest, code, note FROM works ORDER BY id").all();
+  assert.deepEqual(rows.map((r) => [Number(r.id), r.state, r.digest, r.code, r.note]), [[2, "paid", null, null, ""], [3, "approved", null, null, ""]]);
+  assert.equal((await w.ask("/earn-review/api/approved.jsonl")).said.trim().split("\n").length, 40);
+});
+
+test("each task has its own places, its own pool and its own invite codes", async () => {
+  const w = world();
+  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => [t.id, t.state, t.free]), [["crypto-basics", "open", 2], ["wallet-safety", "open", 2], ["using-langrad", "open", 2]]);
+  assert.equal(new Set((await w.ask("/api/earn")).said.tasks.map((t) => t.pool)).size, 3);
+  await w.send({}, { ip: "198.51.100.1" });
+  await w.send({}, { ip: "198.51.100.2" });
+  assert.equal((await w.send({}, { ip: "198.51.100.3" })).status, 409);
+  assert.equal((await w.send({ task: "wallet-safety" }, { ip: "198.51.100.3" })).status, 200);
+  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => t.free), [0, 1, 2]);
+  // A code of one pool is never given to a work of another.
+  await w.ask("/earn-review/api/codes", { task: "wallet-safety", codes: "SAFE-1" });
+  assert.match((await w.ask("/earn-review/api/approve", { id: 1 })).said.why, /No invite code is left/);
+  assert.equal((await w.ask("/earn-review/api/approve", { id: 3 })).status, 200);
+  // The reader is told when one person seems to have sent the same to two tasks.
+  assert.ok((await w.ask("/earn-review/api/work?id=1")).said.warnings.some((x) => /the same as in work 3/.test(x)));
+});
+
+test("a storage of an earlier version gets the later columns, and keeps its works", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE works (id INTEGER PRIMARY KEY AUTOINCREMENT, task TEXT NOT NULL, digest TEXT NOT NULL UNIQUE, state TEXT NOT NULL, pairs TEXT NOT NULL, note TEXT NOT NULL, permission TEXT NOT NULL, sent INTEGER NOT NULL, answered INTEGER, number TEXT UNIQUE, code TEXT, reason TEXT, payment TEXT)");
+  db.exec("INSERT INTO works (task, digest, state, pairs, note, permission, sent) VALUES ('crypto-basics', 'd1', 'waiting', '[]', 'n', 'v', 1)");
+  for (let twice = 0; twice < 2; twice++) {
+    const kept = new Works(rows(db));
+    kept.sweep(NOW);
+    assert.deepEqual(kept.count("crypto-basics"), { waiting: 1, correct: 0, approved: 0, paid: 0, rejected: 0, expired: 0 });
+    assert.equal(kept.work(1).due, null);
+  }
+  assert.deepEqual(new Works(rows(db)).correct(1, "Please look at row 3 again.", NOW), { due: NOW + CORRECT });
 });

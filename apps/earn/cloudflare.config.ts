@@ -25,6 +25,7 @@ export default defineConfig({
       triggers.fetch({ pattern: "www.langrad.com/api/earn/*", zone: "langrad.com" }),
       triggers.fetch({ pattern: "www.langrad.com/earn-review", zone: "langrad.com" }),
       triggers.fetch({ pattern: "www.langrad.com/earn-review/*", zone: "langrad.com" }),
+      triggers.scheduled({ schedule: "17 3 * * *" }),
     ],
     exports: { Earn: exports.durableObject({ storage: "sqlite" }) },
   },

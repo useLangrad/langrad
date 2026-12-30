@@ -7,6 +7,7 @@
 // run, never put into a page as HTML, and never given to a model or a tool as
 // an order.
 import { BYTES, PAYMENT, PERMISSION, TICKET, check, mark, near, noted } from "../../../site/earn/check.js";
+import { KEEP } from "./kept.js";
 import { page } from "./vapi.js";
 
 const DAY = 86_400_000;
@@ -47,7 +48,7 @@ export const stand = (task, live, count, now, margin) => {
 };
 /// The places that are free: never more than the pool can still pay.
 const free = (task, live, count) =>
-  Math.max(0, Math.min(task.places - count.waiting - count.approved - count.paid, live ? live.left - count.waiting - count.approved : Infinity));
+  Math.max(0, Math.min(task.places - count.waiting - count.correct - count.approved - count.paid, live ? live.left - count.waiting - count.correct - count.approved : Infinity));
 
 const WHY = {
   closed: "This task is not open yet. Please do not start.",
@@ -109,7 +110,8 @@ const ticket = async (request, d) => {
   const work = await d.kept.ticket(await digest(body.code));
   if (!work) return json(404, { why: "There is no such ticket. Check that the link is complete." });
   const task = d.tasks.find((t) => t.id === work.task), out = { state: work.state, task: task?.name ?? work.task, sent: work.sent };
-  if (work.state === "waiting") Object.assign(out, { answer: work.sent + d.days * DAY, pairs: work.pairs });
+  if (work.state === "waiting") Object.assign(out, { answer: (work.again ?? work.sent) + d.days * DAY, pairs: work.pairs, again: work.again != null });
+  if (work.state === "correct") Object.assign(out, { asked: work.asked, due: work.due, pairs: work.pairs });
   if (work.state === "approved" || work.state === "paid") {
     const live = task?.pool ? await d.live(task.pool, d.now) : undefined;
     Object.assign(out, { number: work.number, pool: task?.pool ? page(task.pool) : null, reward: live ? live.net : null });
@@ -117,7 +119,26 @@ const ticket = async (request, d) => {
     else out.payment = PAYMENT.test(work.payment ?? "") ? work.payment : null;
   }
   if (work.state === "rejected") out.reason = work.reason;
+  // Thirty days after its end the ticket is erased.
+  const end = work.state === "rejected" || work.state === "expired" ? work.answered : work.state === "approved" || work.state === "paid" ? work.ended : null;
+  if (end != null) out.erased = end + KEEP;
   return json(200, out);
+};
+
+/// Takes the one correction of a work. The ticket code is the right to do
+/// it; every check of the form is made again.
+const correct = async (request, d) => {
+  if (request.method !== "POST") return json(405, { why: "Only POST" });
+  if (!own(request)) return json(403, { why: "Only for this website" });
+  const { status, body } = await read(request);
+  if (status) return json(status, { why: "This is too large. The examples together must stay under 100 KB." });
+  if (typeof body.code !== "string" || !TICKET.test(body.code)) return json(404, { why: "There is no such ticket. Check that the link is complete." });
+  const found = await check(body.pairs, d.known);
+  if (found.why || found.rows.length) return json(400, { wrong: "pairs", why: found.why || `${found.rows.length} of your rows need a change.`, rows: found.rows });
+  const kept = await d.kept.corrected(await digest(body.code), found.pairs, d.now);
+  if (kept.gone) return json(404, { why: "There is no such ticket. Check that the link is complete." });
+  if (kept.why) return json(409, { why: kept.why });
+  return json(200, { answer: d.now + d.days * DAY });
 };
 
 // ---- The review page, only for our own people
@@ -168,7 +189,7 @@ const review = async (request, url, d) => {
       if (!work) return json(404, { why: "There is no such work." });
       // The invite code is shown to the person on the ticket, not needed here.
       delete work.code;
-      return json(200, { work, warnings: work.state === "rejected" ? [] : await warnings(work, d) });
+      return json(200, { work, warnings: work.pairs.length ? await warnings(work, d) : [] });
     }
     if (path === "/earn-review/api/approved.jsonl") {
       const lines = (await d.kept.approved()).map((x) => JSON.stringify(x)).join("\n");
@@ -191,7 +212,12 @@ const review = async (request, url, d) => {
     if (!live.open) return json(409, { why: "The pool is not open and funded on vAPI. Nothing was approved." });
     if (d.now >= live.closes) return json(409, { why: "The pool takes no claims any more, so this person could not collect. Nothing was approved." });
     const numbers = [...crypto.getRandomValues(new Uint16Array(20))].map((n) => `LG-${1000 + (n % 9000)}`);
-    return done(await d.kept.approve(id, live.left, d.now, numbers));
+    return done(await d.kept.approve(id, live.left, d.now, numbers, live.deadline));
+  }
+  if (path === "/earn-review/api/correct") {
+    const asked = words(body.asked, 600);
+    if (asked.length < 10) return json(400, { why: "Write what to correct, in at least 10 characters. The person reads it and has two days." });
+    return done(await d.kept.correct(id, asked, d.now));
   }
   if (path === "/earn-review/api/reject") {
     const reason = words(body.reason, 600);
@@ -201,7 +227,7 @@ const review = async (request, url, d) => {
   if (path === "/earn-review/api/paid") {
     const hash = /(?<![0-9a-z])0x[0-9a-f]{64}(?![0-9a-z])/i.exec(words(body.payment, 300))?.[0].toLowerCase();
     if (!hash) return json(400, { why: "Paste the link of the payment on basescan.org, or its transaction hash: 0x and 64 characters." });
-    return done(await d.kept.paid(id, `https://basescan.org/tx/${hash}`));
+    return done(await d.kept.paid(id, `https://basescan.org/tx/${hash}`, d.now));
   }
   if (path === "/earn-review/api/codes") {
     if (!d.tasks.some((t) => t.id === body.task)) return json(400, { why: "There is no such task." });
@@ -218,10 +244,12 @@ const review = async (request, url, d) => {
 export const earn = async (request, d) => {
   const url = new URL(request.url), path = url.pathname;
   try {
+    await d.kept.sweep(d.now);
     if (path === "/earn-review" || path.startsWith("/earn-review/")) return await review(request, url, d);
     if (path === "/api/earn" || path === "/api/earn/") return request.method === "GET" ? await tasks(d) : json(405, { why: "Only GET" });
     if (path === "/api/earn/send") return await send(request, d);
     if (path === "/api/earn/ticket") return await ticket(request, d);
+    if (path === "/api/earn/correct") return await correct(request, d);
     return json(404, { why: "Not found" });
   } catch (e) {
     // What went wrong is in the logs of the server, not in the answer.

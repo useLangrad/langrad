@@ -36,7 +36,7 @@ const live = source(async () => {
     pool: { available: String(w.left * 1e6), claimsLeft: String(w.left), claimantNet: "1000000", state: "Open", funded: true } });
 }, 0);
 const d = () => ({
-  tasks: [{ ...TASKS[0], pool: POOL, places: 2, open: true }], kept, live, human: async (token) => token === "pretended", reviewer: async () => w.reviewer || undefined,
+  tasks: TASKS.map((t, n) => ({ ...t, pool: POOL.replace(/.$/, String(n)), places: 2, open: true })), kept, live, human: async (token) => token === "pretended", reviewer: async () => w.reviewer || undefined,
   known: known(parse(readFileSync(join(site, "examples.csv"), "utf8"))), site: "1x00000000000000000000AA", days: 3, margin: 4, hourly: 30,
   pages: { html: readFileSync(join(review, "index.html"), "utf8"), css: readFileSync(join(review, "page.css"), "utf8"), js: readFileSync(join(review, "page.js"), "utf8") }, now: Date.now(),
 });
@@ -112,7 +112,10 @@ async function page(size = [390, 844]) {
   /// Every request of this page: its method, address and what it carried.
   const sent = () => mine("Network.requestWillBeSent").map((e) => ({ method: e.params.request.method, url: e.params.request.url, body: e.params.request.postData ?? "" }));
   const fits = () => run("document.documentElement.scrollWidth <= innerWidth");
-  return { run, until, go, picture, wrong, sent, fits, offline: (on) => to("Network.emulateNetworkConditions", { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
+  const key = async (name, code = name) => { for (const type of ["keyDown", "keyUp"]) await to("Input.dispatchKeyEvent", { type, key: name, code, windowsVirtualKeyCode: name === "Tab" ? 9 : name === "Enter" ? 13 : 32, ...(name === "Enter" && type === "keyDown" ? { text: "\r" } : {}) }); };
+  /// What a screen reader is told: the things one can use that have no name.
+  const nameless = async () => (await to("Accessibility.getFullAXTree")).nodes.filter((n) => !n.ignored && ["button", "link", "textbox", "checkbox"].includes(n.role?.value) && !(n.name?.value ?? "").trim()).map((n) => n.role.value);
+  return { run, until, go, picture, wrong, sent, fits, key, nameless, offline: (on) => to("Network.emulateNetworkConditions", { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }) };
 }
 
 const text = (s) => `(document.querySelector(${JSON.stringify(s)})?.textContent ?? "")`;
@@ -129,14 +132,15 @@ const test = async (name, body) => {
   catch (e) { failed.push(name); console.log(`FAILED  ${name}\n        ${e.message}`); }
 };
 
-let ticket = "", second = "";
+let ticket = "", second = "", third, thirdTicket = "";
 const phone = await page(), reader = await page([1200, 900]);
 
 await test("before the start, the page says that the money needs a sign-in to vAPI, and shows the live task", async () => {
   await phone.go("/earn/");
   await phone.until(shown(".task"), "the task");
   const all = await phone.run("document.body.innerText");
-  for (const words of ["You need no account to do the task.", "To collect the money you sign in to vAPI once", "Only work that meets the rules is paid.", "1 USDC", "2 of 2", "See the locked money on vAPI", "We do not pay if"]) is(all.includes(words), `missing: ${words}`);
+  for (const words of ["You need no account to do the task.", "To collect the money you sign in to vAPI once", "Only work that meets the rules is paid.", "1 USDC", "2 of 2", "See the locked money on vAPI", "We do not pay if", "you can correct it once", "Wallet safety and spotting scams", "How to use Langrad"]) is(all.includes(words), `missing: ${words}`);
+  is((await phone.run("document.querySelectorAll('.task').length")) === 3, "not three tasks");
   is(!(await phone.run(shown("#workshop"))), "the workshop is open before the start");
   is(await phone.fits(), "the page is wider than the phone");
   await phone.picture("1-tasks");
@@ -198,6 +202,22 @@ await test("the button sends once, and the page shows the private ticket", async
   await phone.picture("4-sent");
 });
 
+await test("each task keeps its own examples, and the same ones cannot be used for two tasks", async () => {
+  await phone.go("/earn/");
+  await phone.until(shown("#tasks .task:nth-child(2) .go"), "the second task");
+  const first = await phone.run(text("#tasks .task:first-child"));
+  is(first.includes("You sent this task from this browser") && !(await phone.run(shown("#tasks .task:first-child .go"))), "the sent task can be started again");
+  await phone.run(tap("#tasks .task:nth-child(2) .go"));
+  await phone.until(`${text("#work-name")} === "Wallet safety and spotting scams"`, "the second workshop");
+  is((await phone.run("document.querySelector('#rows textarea').value")) === "" && (await phone.run("document.querySelector('#note').value")) === "", "the second task shows the examples of the first");
+  await phone.run(rows(PAIRS));
+  await phone.run(tap("#check"));
+  await phone.until(`${text("#checked")}.includes("20 of your 20 rows need a change")`, "the copies");
+  is((await phone.run(text(".pair.bad .wrong"))).includes("also in your work for another task"), "the copy of the own task is not named");
+  is(await phone.run("document.querySelector('#rows textarea').getAttribute('aria-invalid') === 'true' && !!document.getElementById(document.querySelector('#rows textarea').getAttribute('aria-describedby'))"), "a screen reader is not told which row is wrong");
+  is(!w.log.some((r) => r.method === "POST" && r.path !== "/api/earn/send"), "something else was sent");
+});
+
 await test("the ticket says that we are reading the work", async () => {
   await phone.go(ticket);
   await phone.until(`${text("#state")}.includes("We are reading your work.")`, "the waiting ticket");
@@ -228,7 +248,7 @@ await test("a second person sends a hostile work; the last place is then taken f
   const third = await page();
   await third.go("/earn/");
   await third.until(shown(".task"), "the task");
-  is((await third.run(text(".task .stand"))).includes("All places are taken") && !(await third.run(shown(".task .go"))), "a full task can still be started");
+  is((await third.run(text(".task .stand"))).includes("All places are taken") && !(await third.run(shown("#tasks .task:first-child .go"))), "a full task can still be started");
   is(!third.wrong().length && !other.wrong().length, `the page complained: ${[...third.wrong(), ...other.wrong()].join(" | ")}`);
 });
 
@@ -245,12 +265,12 @@ await test("the review page is closed to a stranger", async () => {
 await test("the reviewer reads hostile text as text, and cannot approve without an invite code", async () => {
   await reader.go("/earn-review/");
   await reader.until("document.querySelectorAll('#works button').length === 2", "the two works");
-  await reader.run(tap("#works button:nth-child(2)"));
+  await reader.run(tap('#works button[data-work="2"]'));
   await reader.until(`${text("#h-one")} === "Work 2"`, "the second work");
   is((await reader.run(text("#pairs"))).includes('<img src=x onerror="window.hacked=1">') && (await reader.run(text("#note"))).includes("<img"), "the hostile text is not shown as it was written");
   is(await reader.run("!document.querySelector('#one img') && window.hacked === undefined"), "the hostile text became part of the page");
   await reader.picture("6-review");
-  await reader.run(tap("#works button:nth-child(1)"));
+  await reader.run(tap('#works button[data-work="1"]'));
   await reader.until(`${text("#h-one")} === "Work 1"`, "the first work");
   await reader.run(tap("#approve"));
   await reader.until(`${text("#done")}.includes("No invite code is left")`, "the missing code");
@@ -260,7 +280,7 @@ await test("the reviewer reads hostile text as text, and cannot approve without 
 });
 
 await test("approved: the ticket shows the invite code and the approval number; a rejected one shows the reason", async () => {
-  await reader.run(tap("#works button:nth-child(1)"));
+  await reader.run(tap('#works button[data-work="1"]'));
   await reader.until(`${text("#h-one")} === "Work 1" && !document.querySelector("#acts").hidden`, "the first work");
   await reader.run(tap("#approve"));
   await reader.until(`/Approved, with the number LG-\\d{4}/.test(${text("#done")})`, "the approval");
@@ -289,7 +309,7 @@ await test("approved: the ticket shows the invite code and the approval number; 
 
 await test("more works than the pool can pay cannot be approved", async () => {
   // A third person takes the place that became free; the pool can pay one reward only.
-  const third = await page();
+  third = await page([360, 800]);
   await third.go("/earn/");
   await third.until(shown(".task .go"), "the task");
   await third.run(tap(".task .go"));
@@ -298,6 +318,7 @@ await test("more works than the pool can pay cannot be approved", async () => {
   await third.run(tap("#agreed"));
   await third.run(tap("#send"));
   await third.until(shown("#sent"), "the third ticket");
+  thirdTicket = await third.run(text("#ticket"));
   w.left = 1;
   await reader.go("/earn-review/");
   await reader.until("document.querySelectorAll('#works button').length === 3", "the three works");
@@ -330,6 +351,69 @@ await test("paid is only shown after the reviewer marked it, with the payment", 
   is(lines.length === 20 && Object.keys(lines[0]).join() === "question,answer,task,permission", "the file for teaching is not as promised");
 });
 
+await test("a work is sent back once, corrected on its ticket, and then approved", async () => {
+  await reader.go("/earn-review/");
+  await reader.until(shown('#works button[data-work="3"]'), "the third work");
+  await reader.run(tap('#works button[data-work="3"]'));
+  await reader.until(`${text("#h-one")} === "Work 3" && !document.querySelector("#fix").hidden`, "the third work, open");
+  await reader.run(tap("#correct"));
+  await reader.until(`${text("#done")}.includes("Write what to correct")`, "the missing text");
+  await reader.run(write("#asked", "The answer in row 2 does not say who gets the fee. Please make it clear."));
+  await reader.run(tap("#correct"));
+  await reader.until(`${text("#done")}.includes("Sent back")`, "the work sent back");
+  is(await reader.run("document.querySelector('#fix').hidden && document.querySelector('#acts').hidden"), "a work that is being corrected can be answered");
+  await third.go(thirdTicket);
+  await third.until(`${text("#state")}.includes("Please correct your work.")`, "the ticket to correct");
+  const all = await third.run("document.body.innerText");
+  is(all.includes("does not say who gets the fee") && all.includes("once, until"), "the ticket does not say what to correct and until when");
+  is((await third.run("document.querySelectorAll('#rows textarea')[2].value")) === PAIRS[1].question, "the examples are not open for editing");
+  is(await third.fits(), "the correction is wider than the small phone");
+  await third.picture("11-ticket-to-correct");
+  await third.run(write("#rows .pair:nth-child(2) div:nth-of-type(2) textarea", "Miners."));
+  await third.run(tap("#fix"));
+  await third.until(`${text("#result")}.includes("1 of your 20 rows needs a change")`, "the row that is still wrong");
+  is(!w.log.some((r) => r.path === "/api/earn/correct"), "a wrong correction was sent");
+  // What was changed is kept in this browser.
+  await third.run("location.reload()");
+  await third.until(`document.querySelectorAll('#rows textarea')[3]?.value === "Miners."`, "the kept change");
+  await third.run(write("#rows .pair:nth-child(2) div:nth-of-type(2) textarea", "The fee goes to the operators whose machines put your transfer into a block. When many people send, it rises."));
+  await third.run(tap("#fix"));
+  await third.until(`${text("#state")}.includes("We are reading your corrected work.")`, "the corrected ticket");
+  is(w.log.filter((r) => r.path === "/api/earn/correct").length === 1, "the correction was not sent exactly once");
+  await reader.go("/earn-review/");
+  await reader.until(shown('#works button[data-work="3"]'), "the third work");
+  await reader.run(tap('#works button[data-work="3"]'));
+  await reader.until(`${text("#h-one")} === "Work 3" && !document.querySelector("#acts").hidden`, "the corrected work");
+  is(await reader.run("document.querySelector('#fix').hidden") && (await reader.run(text("#pairs"))).includes("operators whose machines"), "the corrected work can be sent back again, or is not shown");
+  await reader.run(tap("#approve"));
+  await reader.until(`/Approved, with the number LG-\\d{4}/.test(${text("#done")})`, "the approval");
+  await third.run("location.reload()");
+  await third.until(`${text("#state")}.includes("INV-BBBB")`, "the approved ticket");
+});
+
+await test("the page can be used with a keyboard alone, and a screen reader gets a name for everything", async () => {
+  const keys = await page();
+  await keys.go("/earn/");
+  await keys.until(shown(".task .go"), "the task");
+  let at = "";
+  for (let n = 0; n < 40 && at !== "go"; n++) { await keys.key("Tab"); at = await keys.run("document.activeElement?.className ?? ''"); }
+  is(at === "go", "the button to start cannot be reached with Tab");
+  is(await keys.run("getComputedStyle(document.activeElement).outlineStyle !== 'none'"), "the place of the keyboard cannot be seen");
+  await keys.key("Enter");
+  await keys.until(shown("#workshop"), "the workshop, opened with Enter");
+  await keys.until("document.activeElement?.id === 'h-work'", "the keyboard is taken to the workshop");
+  await keys.key("Tab");
+  is((await keys.run("document.activeElement?.id")) === "file", "Tab does not go on inside the workshop");
+  await keys.key("Tab"); await keys.key("Tab");
+  is((await keys.run("document.activeElement?.getAttribute('aria-label')")) === "Answer 1", "the rows are not in the order of reading");
+  is(await keys.run("['checked', 'result', 'tasks'].every((id) => document.getElementById(id).getAttribute('aria-live') === 'polite') && document.querySelector('#offline').getAttribute('role') === 'alert'"), "changes are not announced");
+  for (const [name, p] of [["the task page", keys], ["a ticket", phone], ["the ticket to collect", third], ["the review page", reader]]) {
+    const none = await p.nameless();
+    is(!none.length, `${name} has ${none.length} things without a name: ${none.join(", ")}`);
+  }
+  is(await keys.run("document.querySelectorAll('h1').length === 1 && document.documentElement.lang === 'en' && !!document.querySelector('main')"), "the page has no clear outline");
+});
+
 await test("when vAPI cannot be read, or the device is offline, no number is shown as live", async () => {
   w.vapi = false;
   const away = await page();
@@ -355,7 +439,7 @@ await test("when vAPI cannot be read, or the device is offline, no number is sho
 });
 
 await test("no page complained, and none is wider than its screen", async () => {
-  const said = [...phone.wrong(), ...reader.wrong()].filter((x) => !/404|403|409|400/.test(x ?? ""));
+  const said = [...phone.wrong(), ...reader.wrong(), ...third.wrong()].filter((x) => !/404|403|409|400/.test(x ?? ""));
   is(!said.length, said.join(" | "));
   is(await reader.fits(), "the review page is wider than its window");
 });
