@@ -145,6 +145,80 @@ impl Tail {
         self.losses.iter().all(|l| *l < loss)
     }
 
+    /// Like `step`, with the work done by a graphics card. The card reads
+    /// the whole lesson each time; still only the last layers learn.
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+    pub async fn step_on(
+        &mut self,
+        model: &Model,
+        card: &crate::gpu::train::GpuGradients,
+    ) -> Result<Step> {
+        ensure!(!self.lessons.is_empty(), "there is nothing to learn");
+        let worst = (0..self.lessons.len())
+            .rev()
+            .max_by(|a, b| self.losses[*a].total_cmp(&self.losses[*b]))
+            .expect("checked above");
+        let lesson = std::slice::from_ref(&self.lessons[worst].example);
+        let keep = match self.ordinary.len() {
+            0 => &[][..],
+            n => std::slice::from_ref(&self.ordinary[self.step as usize % n].0.example),
+        };
+        let mut slope = card
+            .gradients_later(model, &self.adapter, lesson, keep)
+            .await?;
+        for part in slope.grads.layers[..self.from].iter_mut().flatten() {
+            part.a.fill(0.0);
+            part.b.fill(0.0);
+        }
+        let loss = slope.loss;
+        let moments = (&mut self.first, &mut self.second);
+        let number = self.step + 1;
+        let step = update(&self.settings, number, slope, &mut self.adapter, moments)?;
+        self.step = number;
+        self.losses[worst] = loss;
+        Ok(step)
+    }
+
+    /// Like `knows_all`, asked of a graphics card.
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+    pub async fn knows_all_on(
+        &mut self,
+        model: &Model,
+        card: &crate::gpu::train::GpuGradients,
+        loss: f32,
+    ) -> Result<bool> {
+        if self.losses.iter().any(|l| *l >= loss) {
+            return Ok(false);
+        }
+        let all: Vec<Example> = self.lessons.iter().map(|p| p.example.clone()).collect();
+        self.losses = card.losses_later(model, &self.adapter, &all).await?;
+        Ok(self.losses.iter().all(|l| *l < loss))
+    }
+
+    /// A lesson for `step_on`. Nothing is worked out ahead for the card.
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+    pub fn add_lesson_for_card(&mut self, model: &Model, example: Example) -> Result<()> {
+        learned(model, std::slice::from_ref(&example))?;
+        self.lessons.push(Prepared {
+            example,
+            x: Vec::new(),
+        });
+        self.losses.push(f32::INFINITY);
+        Ok(())
+    }
+
+    /// A conversation to stay as it is, for `step_on`.
+    #[cfg(any(not(target_arch = "wasm32"), feature = "webgpu"))]
+    pub fn add_ordinary_for_card(&mut self, model: &Model, example: Example) -> Result<()> {
+        learned(model, std::slice::from_ref(&example))?;
+        let p = Prepared {
+            example,
+            x: Vec::new(),
+        };
+        self.ordinary.push((p, Vec::new()));
+        Ok(())
+    }
+
     pub fn adapter(&self) -> &Adapter {
         &self.adapter
     }

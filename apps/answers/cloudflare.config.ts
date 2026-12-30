@@ -9,13 +9,17 @@ export default defineConfig({
     name: "langrad-answers",
     compatibilityDate: "2026-12-01",
     entrypoint,
-    workersDev: false,
+    // Only for the machines that build ordered models (apps/builder): programs do
+    // not get past the bot check of langrad.com. Everything else is refused there.
+    workersDev: true,
     previewUrls: false,
+    observability: { enabled: true },
     triggers: [
       triggers.fetch({ pattern: "langrad.com/api/*", zone: "langrad.com" }),
       triggers.fetch({ pattern: "www.langrad.com/api/*", zone: "langrad.com" }),
+      triggers.scheduled({ schedule: "* * * * *" }),
     ],
     env: { AI: bindings.ai() },
-    exports: { Budget: exports.durableObject({ storage: "sqlite" }) },
+    exports: { Budget: exports.durableObject({ storage: "sqlite" }), Orders: exports.durableObject({ storage: "sqlite" }), Files: exports.durableObject({ storage: "sqlite" }) },
   },
 });

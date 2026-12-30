@@ -19,6 +19,7 @@ test("a corrected answer is learned and others stay", { skip: !folder }, async (
   const page = {
     WebAssembly, TextDecoder, TextEncoder, URL, Response, Blob, performance, setTimeout, console,
     location: { href: "http://page/" }, fetch: read,
+    navigator: {}, // no graphics card here
     postMessage: (m) => { heard.push(m); if (m.error || m.ready || m.done) wake(); },
   };
   page.self = page;

@@ -49,12 +49,17 @@ struct Pattern {
     regex: String,
 }
 
+const BEGIN: &str = "<｜begin▁of▁sentence｜>";
+const FINISH: &str = "<｜end▁of▁sentence｜>";
+
 /// How a model wants the messages of a conversation to be marked.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) enum Marks {
     /// Qwen, SmolLM2 and ours
     Im,
     Llama3,
+    /// DeepSeek R1 in the body of a Qwen model
+    DeepSeek,
 }
 
 impl Marks {
@@ -71,6 +76,9 @@ impl Marks {
         if has(&llama) {
             return Some(Self::Llama3);
         }
+        if has(&[BEGIN, FINISH, "<｜User｜>", "<｜Assistant｜>"]) {
+            return Some(Self::DeepSeek);
+        }
         has(&["<|im_start|>", "<|im_end|>"]).then_some(Self::Im)
     }
 
@@ -79,11 +87,8 @@ impl Marks {
         match self {
             Self::Im => "",
             Self::Llama3 => "<|begin_of_text|>",
+            Self::DeepSeek => BEGIN,
         }
-    }
-
-    pub(crate) fn opens_text(self) -> bool {
-        !self.start().is_empty()
     }
 
     /// Before the words of `who`: system, user or assistant.
@@ -91,19 +96,29 @@ impl Marks {
         match self {
             Self::Im => format!("<|im_start|>{who}\n"),
             Self::Llama3 => format!("<|start_header_id|>{who}<|end_header_id|>\n\n"),
+            // Standing instructions follow the start with no mark of their own.
+            Self::DeepSeek => match who {
+                "user" => "<｜User｜>".to_string(),
+                "assistant" => "<｜Assistant｜>".to_string(),
+                _ => String::new(),
+            },
         }
     }
 
-    pub(crate) fn close(self) -> &'static str {
+    /// After the words of `who`.
+    pub(crate) fn close(self, who: &str) -> &'static str {
         match self {
             Self::Im => "<|im_end|>\n",
             Self::Llama3 => "<|eot_id|>",
+            // Only an answer is closed: the next mark ends everything else.
+            Self::DeepSeek if who == "assistant" => FINISH,
+            Self::DeepSeek => "",
         }
     }
 
     /// The token with which an answer ends.
     pub(crate) fn end(self) -> &'static str {
-        self.close().trim_end()
+        self.close("assistant").trim_end()
     }
 }
 

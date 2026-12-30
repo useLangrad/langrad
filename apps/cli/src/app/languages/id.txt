@@ -1066,11 +1066,12 @@ Mungkin masih memakan biaya. Lanjutkan, hentikan di sini, atau akhiri di console
 Hapus kunci
 Keuntungan token
 Tidak ada yang dikunci, dibelanjakan, atau disetujui: cukup memilikinya. Yang berjalan di komputer ini gratis untuk semua orang.
-Belum ada token, jadi belum ada yang mendapat keuntungan.
+Pasar ini tidak menyebutkan token, jadi tidak ada tingkat di sini.
 Tanpa tingkat
 Anda memegang {n} token. Tingkat Anda hari ini: {level}.
 Mulai tengah malam berikutnya (UTC): {level}, jika Anda tidak memindahkan apa pun sampai saat itu.
 Sisa unit hari ini: {left} dari {units}.
 Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
+{level}: mulai {n} token
 Unduh berkas contoh

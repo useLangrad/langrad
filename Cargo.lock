@@ -5915,6 +5915,8 @@ dependencies = [
  "engine",
  "serde",
  "serde_json",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]

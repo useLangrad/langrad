@@ -1066,11 +1066,12 @@ A ti parí ẹ̀rọ náà. Ó ná nǹkan bí ${cost}.
 Pa kọ́kọ́rọ́ rẹ́
 Àǹfààní tókìn
 A kì í ti ohunkóhun pa, a kì í ná an, a kì í fọwọ́ sí i: níní rẹ̀ tó. Ohun tó ń ṣiṣẹ́ lórí kọ̀ǹpútà yìí jẹ́ ọ̀fẹ́ fún gbogbo ènìyàn.
-Kò tíì sí tókìn, nítorí náà kò tíì sí ẹni tó ní àǹfààní.
+Ọjà yìí kò dárúkọ tókìn kankan, nítorí náà kò sí ìpele níbí.
 Kò sí ìpele
 O ní tókìn {n}. Ìpele rẹ lónìí: {level}.
 Láti ọ̀gànjọ́ òru tó ń bọ̀ (UTC): {level}, tí o kò bá gbé ohunkóhun títí di ìgbà náà.
 Ẹyọ tó kù lónìí: {left} nínú {units}.
 Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
+{level}: láti tókìn {n}
 Gba fáìlì àpẹẹrẹ sílẹ̀

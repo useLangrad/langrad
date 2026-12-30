@@ -45,7 +45,13 @@ pub struct GpuGradients {
 }
 
 impl GpuGradients {
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn new(model: &Model, adapter: &Adapter, max_tokens: usize) -> Result<Self> {
+        pollster::block_on(Self::build(model, adapter, max_tokens))
+    }
+
+    /// Like `new`, for where waiting is not allowed, as in a web page.
+    pub async fn build(model: &Model, adapter: &Adapter, max_tokens: usize) -> Result<Self> {
         let c = &model.config;
         ensure!(
             max_tokens >= 2 && max_tokens <= c.max_position_embeddings,
@@ -60,7 +66,7 @@ impl GpuGradients {
                 .all(|v| v.is_multiple_of(8)),
             "the graphics card trainer needs layer sizes that are multiples of 8"
         );
-        let (gpu, adapter_name) = pollster::block_on(Gpu::open())?;
+        let (gpu, adapter_name) = Gpu::open().await?;
         let largest = 4 * (2 * vocab * h / 4).max(ANSWERS * vocab).max(n * n * heads);
         let allowed = gpu.device.limits().max_storage_buffer_binding_size;
         ensure!(
@@ -434,7 +440,7 @@ impl GpuGradients {
             backward.push(b);
             x = next;
             gpu.queue.submit([]);
-            gpu.wait()?;
+            gpu.settle().await?;
         }
         backward.reverse();
 
@@ -491,11 +497,11 @@ impl GpuGradients {
         let floats: usize = adapter.parts().iter().map(|p| p.len()).sum();
         let readback = gpu.buffer(floats.max(n), Use::MAP_READ | Use::COPY_DST);
         gpu.queue.submit([]);
-        gpu.wait()?;
-        if let Some(e) = pollster::block_on(invalid.pop()) {
+        gpu.settle().await?;
+        if let Some(e) = invalid.pop().await {
             return Err(anyhow!("graphics card setup failed: {e}"));
         }
-        if pollster::block_on(memory.pop()).is_some() {
+        if memory.pop().await.is_some() {
             return Err(anyhow!(
                 "not enough graphics memory for training; try shorter examples"
             ));
@@ -526,8 +532,8 @@ impl GpuGradients {
         })
     }
 
-    fn read(&self, floats: usize) -> Result<Vec<f32>> {
-        pollster::block_on(self.gpu.read(&self.readback, ..4 * floats as u64))
+    async fn read(&self, floats: usize) -> Result<Vec<f32>> {
+        self.gpu.read(&self.readback, ..4 * floats as u64).await
     }
 
     fn submit(&self, build: impl FnOnce(&mut wgpu::CommandEncoder)) {
@@ -590,12 +596,17 @@ impl GpuGradients {
     }
 
     /// Loss of the example scored last, summed over its answer.
-    fn total(&self, e: &Example) -> Result<f64> {
+    async fn total(&self, e: &Example) -> Result<f64> {
         let answers = e.tokens.len() - e.answer_from;
         self.submit(|enc| {
             enc.copy_buffer_to_buffer(&self.losses, 0, &self.readback, 0, 4 * answers as u64);
         });
-        Ok(self.read(answers)?.iter().map(|v| f64::from(*v)).sum())
+        Ok(self
+            .read(answers)
+            .await?
+            .iter()
+            .map(|v| f64::from(*v))
+            .sum())
     }
 
     fn check(&self, model: &Model, examples: &[Example]) -> Result<usize> {
@@ -608,7 +619,18 @@ impl GpuGradients {
     }
 
     /// Same result as `crate::train::losses`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn losses(
+        &self,
+        model: &Model,
+        adapter: &Adapter,
+        examples: &[Example],
+    ) -> Result<Vec<f32>> {
+        pollster::block_on(self.losses_later(model, adapter, examples))
+    }
+
+    /// Like `losses`, for where waiting is not allowed.
+    pub async fn losses_later(
         &self,
         model: &Model,
         adapter: &Adapter,
@@ -616,15 +638,46 @@ impl GpuGradients {
     ) -> Result<Vec<f32>> {
         self.check(model, examples)?;
         self.upload(adapter);
-        let one = |e: &Example| {
+        let mut all = Vec::with_capacity(examples.len());
+        for e in examples {
             self.score(model, e, 1.0, false);
-            Ok((self.total(e)? / (e.tokens.len() - e.answer_from) as f64) as f32)
-        };
-        examples.iter().map(one).collect()
+            all.push((self.total(e).await? / (e.tokens.len() - e.answer_from) as f64) as f32);
+        }
+        Ok(all)
     }
 
     /// Same result as `crate::train::gradients`.
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn gradients(
+        &self,
+        model: &Model,
+        adapter: &Adapter,
+        batch: &[Example],
+        keep: &[Example],
+    ) -> Result<Slope> {
+        pollster::block_on(self.gradients_later(model, adapter, batch, keep))
+    }
+
+    /// The mean loss of these examples, each pulling at the gradients.
+    async fn mean(&self, model: &Model, examples: &[Example], stay: bool) -> Result<f32> {
+        let count = self.check(model, examples)?;
+        let mut total = 0f64;
+        for e in examples {
+            self.score(model, e, 1.0 / count as f32, stay);
+            let n = e.tokens.len() - 1;
+            self.set_count(n);
+            // One submission per layer keeps each well under the time limit
+            // some systems put on graphics work.
+            for layer in &self.backward {
+                self.submit(|enc| run_all(enc, layer, n));
+            }
+            total += self.total(e).await?;
+        }
+        Ok((total / count as f64) as f32)
+    }
+
+    /// Like `gradients`, for where waiting is not allowed.
+    pub async fn gradients_later(
         &self,
         model: &Model,
         adapter: &Adapter,
@@ -637,27 +690,11 @@ impl GpuGradients {
                 enc.clear_buffer(g, 0, None);
             }
         });
-        let mean = |examples: &[Example], stay: bool| -> Result<f32> {
-            let count = self.check(model, examples)?;
-            let mut total = 0f64;
-            for e in examples {
-                self.score(model, e, 1.0 / count as f32, stay);
-                let n = e.tokens.len() - 1;
-                self.set_count(n);
-                // One submission per layer keeps each well under the time limit
-                // some systems put on graphics work.
-                for layer in &self.backward {
-                    self.submit(|enc| run_all(enc, layer, n));
-                }
-                total += self.total(e)?;
-            }
-            Ok((total / count as f64) as f32)
-        };
-        let loss = mean(batch, false)?;
+        let loss = self.mean(model, batch, false).await?;
         let drift = if keep.is_empty() {
             0.0
         } else {
-            mean(keep, true)?
+            self.mean(model, keep, true).await?
         };
         let mut grads = adapter.zeros_like();
         let mut floats = 0;
@@ -668,7 +705,7 @@ impl GpuGradients {
                 floats += part.len();
             }
         });
-        let flat = self.read(floats)?;
+        let flat = self.read(floats).await?;
         let mut rest = flat.as_slice();
         for part in grads.parts_mut() {
             let (head, tail) = rest.split_at(part.len());

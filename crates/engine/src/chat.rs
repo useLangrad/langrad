@@ -111,7 +111,7 @@ fn about_tokens(t: &Tokenizer, about: &str) -> Result<Vec<u32>> {
     }
     ids.extend(t.encode_template(&t.marks.open("system"))?);
     ids.extend(t.encode(about)?);
-    ids.extend(t.encode_template(t.marks.close())?);
+    ids.extend(t.encode_template(t.marks.close("system"))?);
     Ok(ids)
 }
 
@@ -119,7 +119,9 @@ fn question_tokens(t: &Tokenizer, question: &str) -> Result<Vec<u32>> {
     script::check(question)?;
     let mut ids = t.encode_template(&t.marks.open("user"))?;
     ids.extend(t.encode(question)?);
-    ids.extend(t.encode_template(&(t.marks.close().to_string() + &t.marks.open("assistant")))?);
+    ids.extend(
+        t.encode_template(&(t.marks.close("user").to_string() + &t.marks.open("assistant")))?,
+    );
     // Models that can think aloud first are told that this is done.
     if t.special_id("<think>").is_some() {
         ids.extend(t.encode_template("<think>\n\n</think>\n\n")?);
@@ -150,9 +152,11 @@ pub fn conversation_tokens(
     for turn in turns.iter().rev() {
         let mut ids = t.encode_template(&t.marks.open("user"))?;
         ids.extend(t.encode(&turn.question)?);
-        ids.extend(t.encode_template(&(t.marks.close().to_string() + &t.marks.open("assistant")))?);
+        ids.extend(
+            t.encode_template(&(t.marks.close("user").to_string() + &t.marks.open("assistant")))?,
+        );
         ids.extend(t.encode(&turn.answer)?);
-        ids.extend(t.encode_template(t.marks.close())?);
+        ids.extend(t.encode_template(t.marks.close("assistant"))?);
         if used + ids.len() > room {
             break;
         }
@@ -272,6 +276,7 @@ impl Chat {
             "<|eot_id|>",
             "<|eom_id|>",
             "<|end_of_text|>",
+            "<｜end▁of▁sentence｜>",
         ]
         .iter()
         .filter_map(|s| tokenizer.special_id(s))

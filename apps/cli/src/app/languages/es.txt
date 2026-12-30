@@ -1066,11 +1066,12 @@ Puede que aún cueste dinero. Continúa, detenla aquí o termínala en console.r
 Borrar la clave
 Ventajas del token
 Nada se bloquea, gasta ni aprueba: basta con tenerlos. Lo que funciona en este ordenador es gratis para todos.
-Todavía no hay token, así que nadie tiene ventajas aún.
+Este mercado no indica ningún token, así que aquí no hay niveles.
 Sin nivel
 Tienes {n} tokens. Tu nivel hoy: {level}.
 Desde la próxima medianoche (UTC): {level}, si no mueves nada hasta entonces.
 Unidades que quedan hoy: {left} de {units}.
 Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens, {units} unidades de servicio al día
+{level}: desde {n} tokens
 Descargar un archivo de ejemplo

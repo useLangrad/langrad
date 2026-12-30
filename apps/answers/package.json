@@ -9,5 +9,9 @@
     "@cloudflare/vite-plugin": "^2.2.3",
     "cf": "^1.4.0",
     "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.5.2",
+    "@noble/hashes": "^2.5.1"
   }
 }

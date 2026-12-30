@@ -1559,14 +1559,16 @@ function myMarket(me, workers, redraw) {
 // on the website.
 function holderCard(h, pass) {
   const free = said(t("Nothing is locked, spent or approved: holding is enough. What runs on this computer is free for everybody."));
-  if (!h.token) return [said(t("There is no token yet, so nobody has benefits yet.")), free];
+  if (!h.token) return [said(t("This market names no token, so there are no levels here.")), free];
   const n = (v) => new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(v / 1e9), s = h.standing;
   const name = (l) => l?.name || t("No level");
   const out = [said(t("You hold {n} tokens. Your level today: {level}.", { n: n(s.holds), level: name(s.today) }), true)];
   if (s.tomorrow?.name !== s.today?.name) out.push(said(t("From the next midnight (UTC): {level}, if you move nothing until then.", { level: name(s.tomorrow) })));
   if (pass?.units) out.push(said(t("Units left today: {left} of {units}.", { left: number(pass.left, 0), units: number(pass.units, 0) })));
-  else if (s.today) out.push(said(t("Claim today's units on the website.")));
-  out.push(el("ul", {}, ...h.levels.map((l) => el("li", { textContent: t("{level}: from {n} tokens, {units} service units a day", { level: l.name, n: n(l.from), units: number(l.daily_units, 0) }) }))), free);
+  else if (s.today?.daily_units) out.push(said(t("Claim today's units on the website.")));
+  out.push(el("ul", {}, ...h.levels.map((l) => el("li", { textContent: l.daily_units > 0
+    ? t("{level}: from {n} tokens, {units} service units a day", { level: l.name, n: n(l.from), units: number(l.daily_units, 0) })
+    : t("{level}: from {n} tokens", { level: l.name, n: n(l.from) }) }))), free);
   return out;
 }
 

@@ -1066,11 +1066,12 @@ Może nadal kosztować. Kontynuuj, zatrzymaj ją tutaj albo zakończ na console.
 Usuń klucz
 Korzyści z tokena
 Nic nie jest blokowane, wydawane ani zatwierdzane: wystarczy posiadać. To, co działa na tym komputerze, jest darmowe dla wszystkich.
-Nie ma jeszcze tokena, więc nikt nie ma jeszcze korzyści.
+Ten rynek nie podaje żadnego tokena, więc nie ma tu poziomów.
 Brak poziomu
 Masz {n} tokenów. Twój poziom dzisiaj: {level}.
 Od najbliższej północy (UTC): {level}, jeśli do tego czasu nic nie przeniesiesz.
 Pozostałe jednostki na dziś: {left} z {units}.
 Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
+{level}: od {n} tokenów
 Pobierz przykładowy plik

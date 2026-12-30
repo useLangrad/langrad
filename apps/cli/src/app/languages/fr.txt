@@ -1066,11 +1066,12 @@ Elle coûte peut-être encore de l'argent. Continuez, arrêtez-la ici ou sur con
 Effacer la clé
 Avantages du jeton
 Rien n'est bloqué, dépensé ni autorisé : détenir suffit. Ce qui tourne sur cet ordinateur est gratuit pour tous.
-Il n'y a pas encore de jeton, donc personne n'a encore d'avantages.
+Ce marché n'indique aucun jeton, donc il n'y a pas de niveaux ici.
 Aucun niveau
 Vous détenez {n} jetons. Votre niveau aujourd'hui : {level}.
 À partir du prochain minuit (UTC) : {level}, si vous ne déplacez rien d'ici là.
 Unités restantes aujourd'hui : {left} sur {units}.
 Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
+{level} : à partir de {n} jetons
 Télécharger un fichier d’exemple
