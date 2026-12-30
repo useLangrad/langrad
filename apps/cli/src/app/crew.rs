@@ -71,10 +71,7 @@ fn start(v: &Value) -> Result<Vec<String>> {
     let text = |k: &str| v[k].as_str().map(str::trim).filter(|t| !t.is_empty());
     let worker = text("worker").context("choose a worker or a model")?;
     let folder = text("workspace").unwrap_or_default();
-    ensure!(
-        Path::new(folder).is_absolute(),
-        "give the whole path of the folder, starting with /"
-    );
+    ensure!(Path::new(folder).is_absolute(), "{}", super::WHOLE_PATH);
     let with = v["with"].as_array().cloned().unwrap_or_default();
     let with: Vec<_> = with.iter().filter_map(Value::as_str).collect();
     for name in with.iter().copied().chain([worker]) {
@@ -225,13 +222,14 @@ mod tests {
 
     #[test]
     fn what_the_page_sends_cannot_become_an_option() {
+        const P: &str = if cfg!(windows) { "C:/p" } else { "/p" };
         let good = json!({"worker": "ann", "with": ["bob"], "research": null, "security": "eve",
-            "workspace": "/p", "goal": "--team", "mode": "auto", "minutes": 5});
+            "workspace": P, "goal": "--team", "mode": "auto", "minutes": 5});
         assert_eq!(
             start(&good).unwrap(),
             [
                 "run",
-                "--workspace=/p",
+                &format!("--workspace={P}"),
                 "--with=bob",
                 "--goal=--team",
                 "--security=eve",

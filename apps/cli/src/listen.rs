@@ -218,6 +218,8 @@ mod tests {
             assert!(r.starts_with(&format!("HTTP/1.1 {status}")), "{text}{r}");
         }
         assert!(wakes.try_recv().is_err());
+        // Windows erases no file that is still open.
+        drop(a);
         std::fs::remove_dir_all(&home).unwrap();
     }
 }

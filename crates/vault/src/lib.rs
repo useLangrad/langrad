@@ -46,6 +46,7 @@ use std::{
     fs::{self, File, TryLockError},
     io,
     path::{Path, PathBuf},
+    sync::{Mutex, PoisonError},
 };
 use zeroize::Zeroizing;
 
@@ -540,6 +541,9 @@ impl Opened {
     }
 
     fn restore(&self, id: &str, to: &Path) -> Result<Restored> {
+        // Another one would take the unfinished folder of this one for left over.
+        static ONE: Mutex<()> = Mutex::new(());
+        let _one = ONE.lock().unwrap_or_else(PoisonError::into_inner);
         ensure!(
             to.symlink_metadata().is_err(),
             "{} already exists; choose a new folder, so that nothing is overwritten",

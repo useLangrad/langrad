@@ -161,7 +161,10 @@ fn a_rented_machine_teaches_and_is_ended() {
     assert!(fake.runs.lock().unwrap().is_none());
     assert!(state(&home).unwrap()["rented"].is_null());
     // It can only learn from what was allowed, and that is on record.
-    let used = |run: &str| run.contains("workers/desk/teach-langrad-");
+    let used = |run: &str| {
+        run.replace('\\', "/")
+            .contains("workers/desk/teach-langrad-")
+    };
     let (used, _) = Corrections::open(&home).unwrap().learned(used).unwrap();
     assert_eq!(used.len(), 3);
     let order = &fake.orders.lock().unwrap()[0];

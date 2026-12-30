@@ -494,7 +494,12 @@ fn what_goes_outside_waits_for_a_yes_to_exactly_that() {
     let mut a = home.open();
     a.connect("team", "telegram", 1).unwrap();
     let outside = Action::WriteOutside {
-        path: "/test/outside.txt".into(),
+        path: if cfg!(windows) {
+            "C:/test/outside.txt"
+        } else {
+            "/test/outside.txt"
+        }
+        .into(),
         text: "for {{name}}".into(),
     };
     let (_, run) = ran(&mut a, vec![send("hello {{name}}"), outside], 100);

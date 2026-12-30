@@ -233,6 +233,8 @@ mod tests {
         assert!(!too_full(Some(2_000_000), Some(1_500_000)));
         assert!(too_full(Some(2_000_000), Some(900_000)));
         assert!(!too_full(None, None));
+        // Windows has no sandbox yet, and nothing is run there without one.
+        #[cfg(unix)]
         assert!(free_disk(Path::new("/")).is_some());
     }
 }

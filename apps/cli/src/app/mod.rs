@@ -56,6 +56,13 @@ use std::{
 use tiny_http::{Header, Method, Request, Response, Server, StatusCode};
 use workspace::Projects;
 
+/// What is wrong with a folder that was not named from its beginning
+const WHOLE_PATH: &str = if cfg!(windows) {
+    "give the folder's whole path, starting with C:\\"
+} else {
+    "give the whole path of the folder, starting with /"
+};
+
 const CONTEXT: usize = 4096;
 const MOST_TOKENS: usize = 1024;
 
@@ -733,10 +740,7 @@ impl App {
             "reports" => json!(night::all(&self.home, &text("worker"))?),
             "version-export" => {
                 let out = PathBuf::from(text("path").trim());
-                ensure!(
-                    out.is_absolute(),
-                    "give the whole path of the folder, starting with /"
-                );
+                ensure!(out.is_absolute(), "{WHOLE_PATH}");
                 let store = Store::new(&self.home);
                 let made = workers::export(&self.home, &store, &text("worker"), &out)?;
                 json!({"path": out, "bytes": made})
@@ -1060,10 +1064,7 @@ impl App {
             format!("{worker} ({})", workers::number_name(version))
         };
         let workspace = Path::new(job.workspace.trim());
-        ensure!(
-            workspace.is_absolute(),
-            "give the whole path of the folder, starting with /"
-        );
+        ensure!(workspace.is_absolute(), "{WHOLE_PATH}");
         let workspace = workspace
             .canonicalize()
             .with_context(|| format!("opening {}", workspace.display()))?;
@@ -1250,6 +1251,8 @@ mod tests {
         assert_eq!(own_worker(&db, "m").unwrap(), "my-worker-2");
         assert_eq!(own_worker(&db, "m").unwrap(), "my-worker-2");
         assert_eq!(own_worker(&db, "other").unwrap(), "my-worker");
+        // Windows erases no file that is still open.
+        drop(db);
         std::fs::remove_dir_all(&home).unwrap();
     }
 

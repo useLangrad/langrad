@@ -49,6 +49,8 @@ impl Lab {
         let dir = std::env::temp_dir().join(format!("langrad {name} {}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
+        // Windows writes whole paths in a form that PowerShell cannot join.
+        #[cfg(not(windows))]
         let dir = dir.canonicalize().unwrap();
         let key = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new()).unwrap();
         fs::write(dir.join("key"), key.as_ref()).unwrap();

@@ -1510,6 +1510,8 @@ mod tests {
         save_run(&tx, &mut run).unwrap();
         assert!(save_run(&tx, &mut same_run).is_err());
         tx.commit().unwrap();
+        // Windows erases no file that is still open.
+        drop(store);
         std::fs::remove_dir_all(&home).unwrap();
     }
 }

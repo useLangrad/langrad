@@ -426,6 +426,15 @@ enum Stream {
     Sealed(Box<StreamOwned<ClientConnection, TcpStream>>),
 }
 
+impl Stream {
+    fn tcp(&mut self) -> &TcpStream {
+        match self {
+            Self::Plain(s) => s,
+            Self::Sealed(s) => &s.sock,
+        }
+    }
+}
+
 /// Windows has its own word for "nothing yet".
 fn nothing_yet<T>(r: std::io::Result<T>) -> std::io::Result<T> {
     r.map_err(|e| match e.kind() {
@@ -487,7 +496,6 @@ impl Line {
         stream.set_nodelay(true)?;
         stream.set_read_timeout(Some(limit))?;
         stream.set_write_timeout(Some(limit))?;
-        let handle = stream.try_clone()?;
         let stream = if relay.sealed {
             let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
             let config = ClientConfig::builder_with_provider(provider)
@@ -504,11 +512,13 @@ impl Line {
             .max_message_size(Some(64 * 1024))
             .max_frame_size(Some(64 * 1024));
         // Redirects are not followed: only the address the user gave counts.
-        let (socket, _) =
+        let (mut socket, _) =
             tungstenite::client::client_with_config(relay.url(), stream, Some(config))
                 .map_err(|e| anyhow::anyhow!("the relay refused the connection: {e}"))?;
-        handle.set_read_timeout(Some(Duration::from_millis(30)))?;
-        handle.set_write_timeout(Some(Duration::from_millis(30)))?;
+        // On the socket itself: Windows does not pass this on from a copy.
+        let tcp = socket.get_mut().tcp();
+        tcp.set_read_timeout(Some(Duration::from_millis(30)))?;
+        tcp.set_write_timeout(Some(Duration::from_millis(30)))?;
         Ok(Self {
             socket,
             empty: true,
@@ -1169,6 +1179,10 @@ mod tests {
 
     const LIMIT: Duration = Duration::from_secs(20);
 
+    fn quiet(e: &std::io::Error) -> bool {
+        matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::TimedOut)
+    }
+
     fn until(what: &str, done: impl Fn() -> bool) {
         let end = Instant::now() + LIMIT;
         while !done() {
@@ -1444,7 +1458,7 @@ mod tests {
                     Ok(Message::Binary(b)) => return Some(b.to_vec()),
                     Ok(Message::Close(_)) => return None,
                     Ok(_) => {}
-                    Err(tungstenite::Error::Io(e)) if e.kind() == ErrorKind::WouldBlock => {
+                    Err(tungstenite::Error::Io(e)) if quiet(&e) => {
                         panic!("nothing came")
                     }
                     Err(_) => return None,
@@ -1937,13 +1951,13 @@ mod tests {
                         match tls.read(&mut bytes) {
                             Ok(0) => return,
                             Ok(n) => plain.write_all(&bytes[..n]).unwrap(),
-                            Err(e) if e.kind() == ErrorKind::WouldBlock => {}
+                            Err(e) if quiet(&e) => {}
                             Err(_) => return,
                         }
                         match plain.read(&mut bytes) {
                             Ok(0) => return,
                             Ok(n) => tls.write_all(&bytes[..n]).unwrap(),
-                            Err(e) if e.kind() == ErrorKind::WouldBlock => {}
+                            Err(e) if quiet(&e) => {}
                             Err(_) => return,
                         }
                     }

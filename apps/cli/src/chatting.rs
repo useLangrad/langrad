@@ -494,6 +494,8 @@ mod tests {
         let other = about_user(&home, "", Some(&two)).unwrap();
         assert!(!other.contains("secret"));
         assert!(about_user(&home, "", Some("no such project")).is_err());
+        // Windows erases no file that is still open.
+        drop((chats, p));
         std::fs::remove_dir_all(&home).unwrap();
     }
 }
