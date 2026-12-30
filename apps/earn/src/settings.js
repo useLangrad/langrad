@@ -13,8 +13,9 @@ export const TASKS = [
     name: "Crypto basics in simple words",
     about: "Questions a beginner really asks about crypto, each with a correct answer in plain words that a person without any knowledge understands.",
     ideas: ["What a blockchain, a wallet, a token and a network fee are", "How sending and receiving works, and what can go wrong", "Words people meet and do not understand: gas, seed, bridge, stablecoin, layer 2", "What is different between a coin and a token, or between two networks"],
-    pool: "",
-    places: 5,
+    // The trial pool of 31 December 2026: 2 places of 1 USDC, invite codes.
+    pool: "c57d3e58-15db-4ca0-aca9-12be2980bdd8",
+    places: 2,
     open: false,
   },
   {
