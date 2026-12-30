@@ -41,6 +41,12 @@ struct Record {
     made_by: Maker,
     /// It came with programs, which were not kept and are never run
     programs: bool,
+    /// Where it came from, as the person was shown it
+    #[serde(default)]
+    source: String,
+    /// The names of the other files it had. None of them was kept.
+    #[serde(default)]
+    came_with: Vec<String>,
 }
 
 #[derive(Clone, Debug)]
@@ -54,6 +60,10 @@ pub struct Stored {
     pub programs: bool,
     /// The file is no longer the one that was saved
     pub changed: bool,
+    /// Where it came from; empty for one made here
+    pub source: String,
+    /// The names of the other files it had, which were not kept
+    pub came_with: Vec<String>,
 }
 
 /// A folder under `skills/`, readable or not
@@ -142,8 +152,17 @@ impl Skills {
                 .as_ref()
                 .is_some_and(|r| r.fingerprint != fingerprint),
             fingerprint,
-            made_by: record.map_or(Maker::Others, |r| r.made_by),
+            // A record cannot make a skill one of Langrad's own.
+            made_by: match record.as_ref().map(|r| r.made_by) {
+                Some(Maker::You) => Maker::You,
+                _ => Maker::Others,
+            },
             programs,
+            source: record
+                .as_ref()
+                .map(|r| r.source.clone())
+                .unwrap_or_default(),
+            came_with: record.map(|r| r.came_with).unwrap_or_default(),
         })
     }
 
@@ -180,10 +199,13 @@ impl Skills {
 
     /// Keep the text of a skill exactly as it is. `came_with` names the other
     /// files it had: none of them is kept, and programs among them are noted.
+    /// A skill of the same name is replaced only if asked, and only by one of
+    /// the same maker.
     pub fn keep(
         &self,
         text: &str,
-        came_with: &[&str],
+        came_with: &[String],
+        source: &str,
         made_by: Maker,
         replace: bool,
     ) -> Result<Stored> {
@@ -192,11 +214,15 @@ impl Skills {
             "SKILL.md is larger than {} KB; Langrad does not keep it",
             MOST_BYTES / 1024
         );
+        ensure!(
+            made_by != Maker::Langrad,
+            "only Langrad's program holds its own skills"
+        );
         let skill = parse(text)?;
         ensure!(
             !ours::imitates(&skill),
             "the name {:?} reads like a skill from Langrad; choose another name",
-            skill.title()
+            crate::add::cleaned(skill.title())
         );
         let dir = self.folder.join(&skill.name);
         let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
@@ -211,15 +237,20 @@ impl Skills {
             "{} is not a folder",
             dir.display()
         );
+        if let Ok(old) = self.read(&skill.name) {
+            ensure!(
+                old.made_by == made_by,
+                "the skill {} that is there was not made the same way; erase it first",
+                skill.name
+            );
+        }
         fs::create_dir_all(&dir).with_context(|| format!("making {}", dir.display()))?;
-        let programs = came_with.iter().any(|f| {
-            let f = f.replace('\\', "/");
-            f.trim_start_matches("./").starts_with("scripts/")
-        });
         let record = Record {
             fingerprint: fingerprint(text),
             made_by,
-            programs,
+            programs: came_with.iter().any(|f| crate::add::is_program(f)),
+            source: source.to_string(),
+            came_with: came_with.to_vec(),
         };
         ensure!(
             fs::symlink_metadata(dir.join(FILE)).map_or(true, |m| m.is_file()),
@@ -233,7 +264,7 @@ impl Skills {
 
     /// Keep what a person wrote in the form: a name, when to use it, what to do.
     pub fn keep_own(&self, title: &str, when: &str, what: &str, replace: bool) -> Result<Stored> {
-        self.keep(&written(title, when, what)?, &[], Maker::You, replace)
+        self.keep(&written(title, when, what)?, &[], "", Maker::You, replace)
     }
 
     /// Erase a skill, or a folder here that is none, and turn it off everywhere.
@@ -364,7 +395,8 @@ mod tests {
         let s = skills
             .keep(
                 text,
-                &["scripts/go.sh", "references/more.md"],
+                &["scripts/go.sh".into(), "references/more.md".into()],
+                "a test",
                 Maker::Others,
                 false,
             )
@@ -394,7 +426,13 @@ mod tests {
             (true, Maker::Others, false)
         );
         assert!(!dir.join("ran").exists() && !home.join("ran").exists());
-        let plain = skills.keep(&text.replace("deploy", "plain"), &[], Maker::Others, false);
+        let plain = skills.keep(
+            &text.replace("deploy", "plain"),
+            &[],
+            "",
+            Maker::Others,
+            false,
+        );
         assert!(!plain.unwrap().programs);
         fs::remove_dir_all(&home).unwrap();
     }
@@ -437,7 +475,7 @@ mod tests {
         assert!(why("Not A Name").contains("name of the folder"));
         assert!(why("empty").contains("no file SKILL.md"));
         assert!(why("huge").contains("larger than 256 KB"));
-        assert!(skills.keep(&huge, &[], Maker::Others, false).is_err());
+        assert!(skills.keep(&huge, &[], "", Maker::Others, false).is_err());
         skills.remove("Not A Name").unwrap();
         for bad in ["", ".", "..", "../skills", "a/b", "a\\b"] {
             assert!(skills.remove(bad).is_err(), "{bad}");
@@ -477,7 +515,7 @@ mod tests {
         assert_eq!(skills.list().unwrap().len(), 1);
         assert!(elsewhere.join("SKILL.md").exists());
         let text = "---\nname: away\ndescription: d\n---\nx\n";
-        assert!(skills.keep(text, &[], Maker::Others, true).is_err());
+        assert!(skills.keep(text, &[], "", Maker::Others, true).is_err());
         fs::remove_dir_all(&home).unwrap();
     }
 

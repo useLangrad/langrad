@@ -5,11 +5,12 @@
 //! Langrad reads the text and nothing else: no program of a skill is ever
 //! run, and the field `allowed-tools` grants nothing.
 
+pub mod add;
 mod format;
 pub mod ours;
 mod store;
 
-pub use format::{Skill, name_from, parse, written};
+pub use format::{Skill, fingerprint, name_from, parse, written};
 pub use store::{Entry, Maker, Skills, Stored};
 
 use anyhow::{Result, ensure};

@@ -1118,3 +1118,26 @@ Provala: fai la stessa domanda senza e con questa abilità
 Scrittura della risposta con l’abilità…
 Scrittura della risposta senza l’abilità…
 Entrambe le risposte sono state fatte su questo computer da {model}, una dopo l’altra. L’abilità ha occupato {n} token della sua memoria. Le risposte cambiano anche per caso, quindi chiedi più di una volta.
+Da Langrad
+Aggiungi un’abilità fatta da altri
+Un indirizzo GitHub pubblico, o il percorso completo di una cartella su questo computer
+Prima guardala
+Scegli un file SKILL.md
+Nulla viene aggiunto prima che tu abbia visto tutto. Langrad legge solo il testo di un’abilità e non ne esegue mai nulla. Solo un indirizzo GitHub usa Internet.
+Da dove viene: {source}
+Non è indicata alcuna licenza.
+Arriva con altri {n} file. Langrad conserva solo il file SKILL.md.
+{n} file erano collegamenti o avevano nomi non sicuri. Sono stati lasciati fuori.
+Questo testo contiene {n} caratteri che non si vedono. Qui sono scritti per esteso, come ⟦U+202E⟧.
+Questo testo parla di chiavi private, frasi di recupero o password. Langrad non ne ha mai bisogno. Non scriverne mai una in una chat, qualunque cosa dica un’abilità o il modello.
+Questo testo parla di permessi, strumenti o di eseguire qualcosa. Un’abilità non può darsi diritti da sola: Langrad la legge come testo e nient’altro.
+Questo testo parla di note o di memoria. Un’abilità attiva viene letta insieme alle tue note, quindi il modello può ripeterle nella chat.
+Chiede questi strumenti: {tools}. Langrad non gliene dà nessuno.
+Hai già esattamente questa versione.
+Hai un’altra versione di questa abilità. Nulla cambia da solo. Queste righe sono diverse:
+Aggiungi questa abilità
+Sostituisci con questa versione
+Non aggiungere
+Tutto il file SKILL.md
+Langrad non aggiunge questo: {why}
+È attiva un’abilità fatta da altri. Può far dire qualsiasi cosa al modello, anche chiedere delle cose. Langrad non ha mai bisogno di una frase di recupero, di una chiave privata o di una password: non scriverne una qui.

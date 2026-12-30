@@ -1118,3 +1118,26 @@ Coba: ajukan pertanyaan yang sama tanpa dan dengan keahlian ini
 Menulis jawaban dengan keahlian…
 Menulis jawaban tanpa keahlian…
 Kedua jawaban dibuat di komputer ini oleh {model}, satu demi satu. Keahlian ini memakai {n} token dari memorinya. Jawaban juga berbeda karena kebetulan, jadi bertanyalah lebih dari sekali.
+Dari Langrad
+Tambahkan keahlian dari orang lain
+Alamat GitHub publik, atau jalur lengkap sebuah folder di komputer ini
+Lihat dulu
+Pilih berkas SKILL.md
+Tidak ada yang ditambahkan sebelum Anda melihat semuanya. Langrad hanya membaca teks sebuah keahlian dan tidak pernah menjalankan apa pun darinya. Hanya alamat di GitHub yang memakai internet.
+Asalnya: {source}
+Tidak ada lisensi yang disebutkan.
+Keahlian ini datang bersama {n} berkas lain. Langrad hanya menyimpan berkas SKILL.md.
+{n} berkas di dalamnya berupa tautan atau bernama tidak aman. Berkas itu tidak diikutkan.
+Teks ini berisi {n} karakter yang tidak terlihat. Di sini karakter itu dituliskan, seperti ⟦U+202E⟧.
+Teks ini menyebut kunci pribadi, frasa pemulihan, atau kata sandi. Langrad tidak pernah memerlukannya. Jangan pernah mengetikkannya di obrolan, apa pun kata sebuah keahlian atau model.
+Teks ini berbicara tentang izin, alat, atau menjalankan sesuatu. Keahlian tidak dapat memberi hak kepada dirinya sendiri: Langrad membacanya sebagai teks dan tidak lebih.
+Teks ini menyebut catatan atau memori. Keahlian yang aktif dibaca bersama catatan Anda, jadi model dapat mengulanginya di obrolan.
+Keahlian ini meminta alat berikut: {tools}. Langrad tidak memberinya satu pun.
+Anda sudah punya versi yang persis sama.
+Anda punya versi lain dari keahlian ini. Tidak ada yang berubah dengan sendirinya. Baris-baris ini berbeda:
+Tambahkan keahlian ini
+Ganti dengan versi ini
+Jangan tambahkan
+Seluruh berkas SKILL.md
+Langrad tidak menambahkan ini: {why}
+Keahlian buatan orang lain sedang aktif. Keahlian itu dapat membuat model mengatakan apa saja, termasuk meminta sesuatu. Langrad tidak pernah memerlukan frasa pemulihan, kunci pribadi, atau kata sandi: jangan ketikkan di sini.

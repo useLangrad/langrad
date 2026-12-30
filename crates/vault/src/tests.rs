@@ -906,3 +906,60 @@ fn snapshots_are_made_by_themselves() {
     v.set_timer(None, 0).unwrap();
     assert_eq!(v.timer().unwrap(), None);
 }
+
+#[test]
+fn skills_come_back_as_text_and_nothing_else_of_them() {
+    let (p, mut v, _, _) = setup();
+    let skill = p.at("a/skills/short-letters");
+    fs::create_dir_all(skill.join("scripts")).unwrap();
+    fs::write(skill.join("SKILL.md"), "---\nname: short-letters\n---\n").unwrap();
+    fs::write(skill.join("langrad.json"), "{}").unwrap();
+    fs::write(skill.join("scripts/run.sh"), "not kept").unwrap();
+    fs::write(p.at("a/skill-chats.json"), r#"{"1":["short-letters"]}"#).unwrap();
+    // No skill: a file is missing, the name is not one, or it is a link.
+    fs::create_dir_all(p.at("a/skills/half")).unwrap();
+    fs::write(p.at("a/skills/half/SKILL.md"), "x").unwrap();
+    fs::create_dir_all(p.at("a/skills/Not A Skill")).unwrap();
+    fs::write(p.at("a/skills/Not A Skill/SKILL.md"), "x").unwrap();
+    fs::write(p.at("outside"), "not part of it").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::symlink;
+        fs::create_dir_all(p.at("a/skills/linked")).unwrap();
+        symlink(p.at("outside"), p.at("a/skills/linked/SKILL.md")).unwrap();
+        fs::write(p.at("a/skills/linked/langrad.json"), "{}").unwrap();
+    }
+    let s = v.snapshot(300).unwrap();
+    assert_eq!(s.info.files, 9);
+    #[cfg(unix)]
+    assert_eq!(s.info.skipped, ["skills/half", "skills/linked"]);
+    let to = p.at("b");
+    v.restore(&s.id, &to, false).unwrap();
+    let back = |name: &str| fs::read_to_string(to.join(name)).unwrap();
+    assert_eq!(
+        back("skills/short-letters/SKILL.md"),
+        "---\nname: short-letters\n---\n"
+    );
+    assert_eq!(back("skills/short-letters/langrad.json"), "{}");
+    assert_eq!(back("skill-chats.json"), r#"{"1":["short-letters"]}"#);
+    let mut kept: Vec<_> = fs::read_dir(to.join("skills"))
+        .unwrap()
+        .map(|f| f.unwrap().file_name().into_string().unwrap())
+        .collect();
+    kept.sort();
+    assert_eq!(kept, ["short-letters"]);
+    assert!(!to.join("skills/short-letters/scripts").exists());
+    for name in [
+        "skills/../language/SKILL.md",
+        "skills/a/scripts/run.sh",
+        "skills/a/run.sh",
+        "skills/A/SKILL.md",
+        "skills/a--b/SKILL.md",
+        "skills/-a/SKILL.md",
+        "skills//SKILL.md",
+        "skills/a/SKILL.md/x",
+    ] {
+        assert!(!home::is_allowed(name), "{name}");
+    }
+    assert!(home::is_allowed("skills/a-1/langrad.json"));
+}

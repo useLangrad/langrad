@@ -24,6 +24,8 @@ pub fn all() -> Vec<Stored> {
             made_by: Maker::Langrad,
             programs: false,
             changed: false,
+            source: String::new(),
+            came_with: Vec::new(),
         })
         .collect()
 }

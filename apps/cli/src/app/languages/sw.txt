@@ -1118,3 +1118,26 @@ Ujaribu: uliza swali lilelile bila ujuzi huu na pamoja nao
 Jibu lenye ujuzi linaandikwa…
 Jibu lisilo na ujuzi linaandikwa…
 Majibu yote mawili yametengenezwa kwenye kompyuta hii na {model}, moja baada ya jingine. Ujuzi ulichukua tokeni {n} za kumbukumbu yake. Majibu pia hutofautiana kwa bahati, kwa hiyo uliza zaidi ya mara moja.
+Kutoka Langrad
+Ongeza ujuzi kutoka kwa wengine
+Anwani ya hadharani ya GitHub, au njia kamili ya folda kwenye kompyuta hii
+Uangalie kwanza
+Chagua faili SKILL.md
+Hakuna kinachoongezwa kabla hujaona yote. Langrad husoma maandishi ya ujuzi tu na haiendeshi chochote kutoka ndani yake kamwe. Ni anwani ya GitHub pekee inayotumia intaneti.
+Unakotoka: {source}
+Hakuna leseni iliyotajwa.
+Unakuja na faili nyingine {n}. Langrad huhifadhi faili SKILL.md pekee.
+Faili {n} ndani yake zilikuwa viungo au zilikuwa na majina yasiyo salama. Ziliachwa nje.
+Maandishi haya yana herufi {n} zisizoonekana. Zimeandikwa hapa waziwazi, kama ⟦U+202E⟧.
+Maandishi haya yanataja funguo za siri, maneno ya kurejesha au nywila. Langrad haizihitaji kamwe. Usiandike chochote kati ya hivyo kwenye mazungumzo, hata ujuzi au modeli iseme nini.
+Maandishi haya yanazungumzia ruhusa, zana au kuendesha kitu. Ujuzi hauwezi kujipa haki: Langrad huusoma kama maandishi tu.
+Maandishi haya yanataja madokezo au kumbukumbu. Ujuzi uliowashwa husomwa pamoja na madokezo yako, kwa hiyo modeli inaweza kuyarudia kwenye mazungumzo.
+Unaomba zana hizi: {tools}. Langrad haiupi yoyote.
+Tayari una toleo hili hili kabisa.
+Una toleo jingine la ujuzi huu. Hakuna kinachobadilika chenyewe. Mistari hii inatofautiana:
+Ongeza ujuzi huu
+Badilisha kwa toleo hili
+Usiongeze
+Faili yote ya SKILL.md
+Langrad haiongezi hili: {why}
+Ujuzi uliotengenezwa na wengine umewashwa. Unaweza kuifanya modeli iseme chochote, pia iombe vitu. Langrad haihitaji kamwe maneno ya kurejesha, ufunguo wa siri wala nywila: usiandike chochote kati ya hivyo hapa.

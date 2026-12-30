@@ -1118,3 +1118,26 @@ Wypróbuj: zadaj to samo pytanie bez tej umiejętności i z nią
 Pisanie odpowiedzi z umiejętnością…
 Pisanie odpowiedzi bez umiejętności…
 Obie odpowiedzi powstały na tym komputerze, jedna po drugiej, a napisał je {model}. Umiejętność zajęła {n} tokenów jego pamięci. Odpowiedzi różnią się też przypadkowo, więc zapytaj więcej niż raz.
+Od Langrada
+Dodaj umiejętność od innych
+Publiczny adres GitHub albo pełna ścieżka folderu na tym komputerze
+Najpierw obejrzyj
+Wybierz plik SKILL.md
+Nic nie zostanie dodane, zanim nie zobaczysz wszystkiego. Langrad czyta tylko tekst umiejętności i nigdy niczego z niej nie uruchamia. Tylko adres na GitHubie korzysta z internetu.
+Skąd pochodzi: {source}
+Nie podano licencji.
+Ma jeszcze tyle innych plików: {n}. Langrad zachowuje tylko plik SKILL.md.
+Tyle plików było dowiązaniami albo miało niebezpieczne nazwy: {n}. Zostały pominięte.
+Ten tekst zawiera znaki, których nie widać: {n}. Tutaj są wypisane, na przykład ⟦U+202E⟧.
+Ten tekst wspomina o kluczach prywatnych, frazach odzyskiwania lub hasłach. Langrad nigdy ich nie potrzebuje. Nigdy nie wpisuj ich w czacie, cokolwiek mówi umiejętność lub model.
+Ten tekst mówi o uprawnieniach, narzędziach lub uruchamianiu czegoś. Umiejętność nie może sama nadać sobie praw: Langrad czyta ją jako tekst i nic więcej.
+Ten tekst wspomina o notatkach lub pamięci. Włączona umiejętność jest czytana razem z twoimi notatkami, więc model może je powtórzyć w czacie.
+Prosi o te narzędzia: {tools}. Langrad nie daje jej żadnego.
+Masz już dokładnie tę wersję.
+Masz inną wersję tej umiejętności. Nic nie zmienia się samo. Te wiersze się różnią:
+Dodaj tę umiejętność
+Zastąp tą wersją
+Nie dodawaj
+Cały plik SKILL.md
+Langrad tego nie dodaje: {why}
+Włączona jest umiejętność od innych. Może sprawić, że model powie cokolwiek, także o coś poprosi. Langrad nigdy nie potrzebuje frazy odzyskiwania, klucza prywatnego ani hasła: nie wpisuj ich tutaj.

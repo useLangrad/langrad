@@ -11,7 +11,7 @@ mod pictures;
 pub mod projects;
 mod records;
 mod sharing;
-mod skills;
+pub mod skills;
 pub mod system;
 
 use crate::{

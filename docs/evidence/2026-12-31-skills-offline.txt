@@ -1,0 +1,55 @@
+probe: nc to 1.1.1.1:443 without the profile: exit 0; under the profile: exit 1 ''
+
+== open Skills
+Clear emails (langrad, 225 tokens), Crypto words (langrad, 479 tokens), Explain simply (langrad, 160 tokens), Invoice check (langrad, 231 tokens), Rust helper (langrad, 204 tokens)
+
+== make
+[{'name': 'pirate-voice'}]
+
+== try (difference seen 7.9 s after opening Skills, model loaded cold)
+{'without': 'The capital of France is **Paris**.', 'with': 'Arrr, the capital of France is Paris.'}
+
+== turn on and chat
+[{"text": "."}, {"chat": 1, "done": true, "finish": "stop", "left_out": 0, "tokens_per_second": 24.450742075376347}]
+
+== skills of that chat
+[{'on': [{'made_by': 'you', 'name': 'pirate-voice', 'title': 'Pirate voice'}]}]
+
+== export
+[{'file': 'SKILL.md', 'text': '---\nname: pirate-voice\ndescription: "Always"\nmetadata:\n  title: "Pirate voice"\n---\n\nBegin every answer with the word Arrr.\n'}]
+
+== look at a folder
+{'name': 'meeting-notes', 'source': 'a folder on this computer: /tmp/skills-offline/from-folder', 'license': 'MIT', 'tokens': 60, 'came_with': 1, 'programs': True, 'notices': [], 'have': 'no', 'refused': None}
+
+== add it
+[{'name': 'meeting-notes'}]
+
+== look at a file
+{'name': 'polite-replies', 'source': 'a file on this computer: SKILL.md', 'tokens': 53, 'notices': [], 'have': 'no'}
+
+== add it
+[{'name': 'polite-replies'}]
+
+== on disk
+['skills/meeting-notes/SKILL.md', 'skills/meeting-notes/langrad.json', 'skills/pirate-voice/SKILL.md', 'skills/pirate-voice/langrad.json', 'skills/polite-replies/SKILL.md', 'skills/polite-replies/langrad.json']
+
+== the program of the folder was not run
+exists /tmp/skills-offline/ran: False
+
+== add from GitHub (must fail: the network is closed)
+[{'refused': 400, 'said': '{"error":"GitHub cannot be reached; adding from GitHub is the one thing here that needs the internet: io: Operation not permitted (os error 1)"}'}]
+
+== erase pirate-voice
+[{}]
+
+== erase meeting-notes
+[{}]
+
+== erase polite-replies
+[{}]
+
+== on disk after erasing
+[]
+
+== skills of that chat after erasing
+[{'on': []}]

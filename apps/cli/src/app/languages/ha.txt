@@ -1118,3 +1118,26 @@ Gwada ta: yi tambaya ɗaya ba tare da wannan ƙwarewar ba da kuma tare da ita
 Ana rubuta amsa tare da ƙwarewar…
 Ana rubuta amsa ba tare da ƙwarewar ba…
 {model} ne ya yi amsoshin biyu a wannan kwamfutar, ɗaya bayan ɗaya. Ƙwarewar ta ɗauki token {n} na ƙwaƙwalwarsa. Amsoshi kuma suna bambanta bisa sa'a, don haka ka tambaya fiye da sau ɗaya.
+Daga Langrad
+Ƙara ƙwarewa daga wasu
+Adireshin GitHub na jama'a, ko cikakkiyar hanyar babban fayil a wannan kwamfutar
+Duba ta tukuna
+Zaɓi fayil SKILL.md
+Ba a ƙara komai kafin ka ga duka. Langrad yana karanta rubutun ƙwarewa ne kawai, kuma ba ya taɓa gudanar da komai daga cikinta. Adireshin GitHub ne kaɗai yake amfani da intanet.
+Inda ta fito: {source}
+Ba a ambaci lasisi ba.
+Ta zo da wasu fayiloli {n}. Langrad yana adana fayil SKILL.md ne kawai.
+Fayiloli {n} a cikinta hanyoyin haɗi ne ko suna da sunaye marasa aminci. An bar su a waje.
+Wannan rubutun yana da haruffa {n} da ba a iya gani. An rubuta su a nan a fili, kamar ⟦U+202E⟧.
+Wannan rubutun ya ambaci maɓallan sirri, jimlolin dawo da asusu ko kalmomin sirri. Langrad ba ya taɓa buƙatar su. Kada ka taɓa rubuta ɗaya a cikin hira, komai ƙwarewa ko samfurin ya ce.
+Wannan rubutun yana magana kan izini, kayan aiki ko gudanar da wani abu. Ƙwarewa ba za ta iya ba kanta haƙƙi ba: Langrad yana karanta ta a matsayin rubutu ne kawai.
+Wannan rubutun ya ambaci bayanan kula ko ƙwaƙwalwa. Ana karanta ƙwarewar da aka kunna tare da bayanan kularka, don haka samfurin zai iya maimaita su a cikin hira.
+Tana neman waɗannan kayan aikin: {tools}. Langrad ba ya ba ta ko ɗaya.
+Kana da wannan sigar daidai tuni.
+Kana da wata sigar wannan ƙwarewar. Babu abin da yake canzawa da kansa. Waɗannan layukan sun bambanta:
+Ƙara wannan ƙwarewar
+Maye gurbinta da wannan sigar
+Kada a ƙara
+Cikakken fayil SKILL.md
+Langrad ba ya ƙara wannan: {why}
+An kunna ƙwarewar da wasu suka yi. Za ta iya sa samfurin ya faɗi komai, har da neman abubuwa. Langrad ba ya taɓa buƙatar jimlar dawo da asusu, maɓallin sirri ko kalmar sirri: kada ka rubuta ɗaya a nan.

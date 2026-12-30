@@ -1118,3 +1118,26 @@ Dán an wò: béèrè ìbéèrè kan náà láìsí ọgbọ́n iṣẹ́ yìí 
 A ń kọ ìdáhùn pẹ̀lú ọgbọ́n iṣẹ́ náà…
 A ń kọ ìdáhùn láìsí ọgbọ́n iṣẹ́ náà…
 {model} ló ṣe ìdáhùn méjèèjì lórí kọ̀ǹpútà yìí, ọ̀kan lẹ́yìn èkejì. Ọgbọ́n iṣẹ́ náà gba token {n} nínú ìrántí rẹ̀. Àwọn ìdáhùn tún máa ń yàtọ̀ nípa èèṣì, nítorí náà béèrè ju ẹ̀ẹ̀kan lọ.
+Láti ọ̀dọ̀ Langrad
+Fi ọgbọ́n iṣẹ́ láti ọ̀dọ̀ àwọn ẹlòmíràn kún un
+Àdírẹ́sì GitHub tó wà ní gbangba, tàbí ọ̀nà kíkún ti àpò fáìlì kan lórí kọ̀ǹpútà yìí
+Kọ́kọ́ wò ó
+Yan fáìlì SKILL.md
+A kò fi nǹkan kan kún un kí o tó rí gbogbo rẹ̀. Ọ̀rọ̀ ọgbọ́n iṣẹ́ nìkan ni Langrad ń kà, kì í sì í ṣiṣẹ́ nǹkan kan nínú rẹ̀ láé. Àdírẹ́sì GitHub nìkan ló ń lo íńtánẹ́ẹ̀tì.
+Ibi tó ti wá: {source}
+A kò dárúkọ ìwé-àṣẹ kankan.
+Ó wá pẹ̀lú fáìlì mìíràn {n}. Fáìlì SKILL.md nìkan ni Langrad ń tọ́jú.
+Fáìlì {n} nínú rẹ̀ jẹ́ ìsopọ̀ tàbí wọ́n ní orúkọ tí kò ní ààbò. A fi wọ́n sílẹ̀.
+Ọ̀rọ̀ yìí ní àmì {n} tí a kò lè rí. A kọ wọ́n síbí kedere, bíi ⟦U+202E⟧.
+Ọ̀rọ̀ yìí dárúkọ kọ́kọ́rọ́ ìkọ̀kọ̀, gbólóhùn ìmúpadà tàbí ọ̀rọ̀ ìgbaniwọlé. Langrad kò nílò wọn láé. Má ṣe tẹ ọ̀kan sínú ìjíròrò láé, ohunkóhun tí ọgbọ́n iṣẹ́ tàbí àwòṣe bá sọ.
+Ọ̀rọ̀ yìí sọ̀rọ̀ nípa àṣẹ, irinṣẹ́ tàbí ṣíṣiṣẹ́ nǹkan kan. Ọgbọ́n iṣẹ́ kò lè fún ara rẹ̀ ní ẹ̀tọ́: Langrad ń kà á gẹ́gẹ́ bí ọ̀rọ̀ nìkan.
+Ọ̀rọ̀ yìí dárúkọ àkọsílẹ̀ tàbí ìrántí. A ń ka ọgbọ́n iṣẹ́ tí a tàn pẹ̀lú àwọn àkọsílẹ̀ rẹ, nítorí náà àwòṣe lè tún wọn sọ nínú ìjíròrò.
+Ó béèrè àwọn irinṣẹ́ yìí: {tools}. Langrad kò fún un ní ọ̀kankan.
+O ti ní ẹ̀dà yìí gan-an tẹ́lẹ̀.
+O ní ẹ̀dà mìíràn ti ọgbọ́n iṣẹ́ yìí. Kò sí nǹkan tó ń yí padà fúnra rẹ̀. Àwọn ìlà yìí yàtọ̀:
+Fi ọgbọ́n iṣẹ́ yìí kún un
+Fi ẹ̀dà yìí rọ́pò rẹ̀
+Má ṣe fi kún un
+Gbogbo fáìlì SKILL.md
+Langrad kò fi èyí kún un: {why}
+Ọgbọ́n iṣẹ́ tí àwọn ẹlòmíràn ṣe wà ní títàn. Ó lè mú kí àwòṣe sọ ohunkóhun, kó sì tún béèrè nǹkan. Langrad kò nílò gbólóhùn ìmúpadà, kọ́kọ́rọ́ ìkọ̀kọ̀ tàbí ọ̀rọ̀ ìgbaniwọlé láé: má ṣe tẹ ọ̀kankan síbí.

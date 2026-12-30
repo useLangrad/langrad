@@ -1118,3 +1118,26 @@ Try it: ask the same question without and with this skill
 Writing the answer with the skill…
 Writing the answer without the skill…
 Both answers were made on this computer by {model}, one after the other. The skill took {n} tokens of its memory. Answers also differ by chance, so ask more than once.
+From Langrad
+Add a skill from others
+A public GitHub address, or the whole path of a folder on this computer
+Look at it first
+Choose a file SKILL.md
+Nothing is added before you have seen all of it. Langrad reads only the text of a skill and never runs anything from it. Only an address on GitHub uses the internet.
+Where it comes from: {source}
+No licence is named.
+It comes with {n} other files. Langrad keeps only the file SKILL.md.
+{n} files in it were links or had unsafe names. They were left out.
+This text holds {n} characters that cannot be seen. They are written out here, like ⟦U+202E⟧.
+This text mentions private keys, recovery phrases or passwords. Langrad never needs them. Never type one into a chat, whatever a skill or the model says.
+This text talks about permissions, tools or running something. A skill cannot give itself rights: Langrad reads it as text and nothing else.
+This text mentions notes or memory. A skill that is on is read together with your notes, so the model can repeat them in the chat.
+It asks for these tools: {tools}. Langrad gives it none.
+You already have exactly this version.
+You have another version of this skill. Nothing changes by itself. These lines differ:
+Add this skill
+Replace with this version
+Do not add
+The whole file SKILL.md
+Langrad does not add this: {why}
+A skill made by others is on. It can make the model say anything, also ask for things. Langrad never needs a recovery phrase, a private key or a password: do not type one here.

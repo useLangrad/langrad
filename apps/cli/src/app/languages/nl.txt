@@ -1118,3 +1118,26 @@ Probeer het: stel dezelfde vraag zonder en met deze skill
 Het antwoord met de skill wordt geschreven…
 Het antwoord zonder de skill wordt geschreven…
 Beide antwoorden zijn op deze computer gemaakt door {model}, na elkaar. De skill nam {n} tokens van zijn geheugen in. Antwoorden verschillen ook door toeval, dus vraag het meer dan één keer.
+Van Langrad
+Een skill van anderen toevoegen
+Een openbaar GitHub-adres, of het hele pad van een map op deze computer
+Eerst bekijken
+Een bestand SKILL.md kiezen
+Er wordt niets toegevoegd voordat je alles hebt gezien. Langrad leest alleen de tekst van een skill en voert er nooit iets uit. Alleen een adres op GitHub gebruikt internet.
+Waar hij vandaan komt: {source}
+Er is geen licentie genoemd.
+Er zitten {n} andere bestanden bij. Langrad bewaart alleen het bestand SKILL.md.
+{n} bestanden waren koppelingen of hadden onveilige namen. Ze zijn weggelaten.
+Deze tekst bevat {n} tekens die je niet kunt zien. Ze zijn hier uitgeschreven, zoals ⟦U+202E⟧.
+Deze tekst noemt privésleutels, herstelzinnen of wachtwoorden. Langrad heeft ze nooit nodig. Typ er nooit een in een chat, wat een skill of het model ook zegt.
+Deze tekst gaat over toestemmingen, hulpmiddelen of iets uitvoeren. Een skill kan zichzelf geen rechten geven: Langrad leest hem als tekst en niets anders.
+Deze tekst noemt notities of geheugen. Een skill die aan staat wordt samen met je notities gelezen, dus het model kan ze in de chat herhalen.
+Hij vraagt om deze hulpmiddelen: {tools}. Langrad geeft er geen.
+Je hebt precies deze versie al.
+Je hebt een andere versie van deze skill. Er verandert niets vanzelf. Deze regels verschillen:
+Deze skill toevoegen
+Vervangen door deze versie
+Niet toevoegen
+Het hele bestand SKILL.md
+Langrad voegt dit niet toe: {why}
+Er staat een skill van anderen aan. Die kan het model alles laten zeggen, ook om dingen laten vragen. Langrad heeft nooit een herstelzin, een privésleutel of een wachtwoord nodig: typ er hier geen in.

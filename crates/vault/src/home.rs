@@ -18,7 +18,10 @@ use zeroize::Zeroizing;
 /// and automations, which would otherwise run on two computers.
 const DATABASES: [&str; 4] = ["chats.db", "corrections.db", "workers.db", "watch.db"];
 /// `chats.key` opens the chats; like all in a snapshot it is encrypted there.
-const SETTINGS: [&str; 2] = ["language", "chats.key"];
+/// `skill-chats.json` says which skills are on in which chat.
+const SETTINGS: [&str; 3] = ["language", "chats.key", "skill-chats.json"];
+/// A skill is its text and Langrad's record of it; nothing else is kept of one.
+const OF_A_SKILL: [&str; 2] = ["SKILL.md", "langrad.json"];
 /// Databases are copied in memory, so that no readable copy is left on a disk.
 const BIGGEST_DATABASES: u64 = 512 << 20;
 const BIGGEST_SMALL_FILE: u64 = 1 << 20;
@@ -61,6 +64,49 @@ fn is_worker(name: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
+/// A name in the open format of skills: a-z, 0-9 and single hyphens
+fn is_skill(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 64
+        && name.split('-').all(|part| {
+            !part.is_empty()
+                && part
+                    .bytes()
+                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit())
+        })
+}
+
+/// The skills a person made or added. A folder that is no skill, a link and
+/// whatever else lies there are left out.
+fn collect_skills(home: &Path, all: &mut Collected) -> Result<()> {
+    let Ok(folders) = fs::read_dir(home.join("skills")) else {
+        return Ok(());
+    };
+    let mut names: Vec<String> = folders
+        .filter_map(|f| f.ok()?.file_name().into_string().ok())
+        .filter(|name| is_skill(name))
+        .collect();
+    names.sort();
+    for name in names {
+        let folder = home.join("skills").join(&name);
+        let real = fs::symlink_metadata(&folder).is_ok_and(|m| m.is_dir());
+        let whole = |file: &&str| {
+            fs::symlink_metadata(folder.join(file))
+                .is_ok_and(|m| m.is_file() && m.len() <= BIGGEST_SMALL_FILE)
+        };
+        if !real || !OF_A_SKILL.iter().all(whole) {
+            all.skipped.push(format!("skills/{name}"));
+            continue;
+        }
+        for file in OF_A_SKILL {
+            let bytes = small(&folder.join(file))?;
+            all.files
+                .push(entry(format!("skills/{name}/{file}"), bytes));
+        }
+    }
+    Ok(())
+}
+
 fn is_number(s: &str) -> bool {
     !s.starts_with('0') && s.bytes().all(|b| b.is_ascii_digit()) && s.parse::<i64>().is_ok()
 }
@@ -69,6 +115,7 @@ fn is_number(s: &str) -> bool {
 pub fn is_allowed(path: &str) -> bool {
     match *path.split('/').collect::<Vec<_>>() {
         [name] => DATABASES.contains(&name) || SETTINGS.contains(&name),
+        ["skills", skill, file] => is_skill(skill) && OF_A_SKILL.contains(&file),
         ["workers", worker, file] => {
             is_worker(worker) && file.strip_suffix(".safetensors").is_some_and(is_number)
         }
@@ -165,6 +212,7 @@ pub fn collect(home: &Path) -> Result<Collected> {
             all.files.push(entry(name.into(), small(&path)?));
         }
     }
+    collect_skills(home, &mut all)?;
     ensure!(
         !all.files.is_empty(),
         "there is nothing to back up in {}",

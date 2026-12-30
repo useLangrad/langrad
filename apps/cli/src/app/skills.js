@@ -3,7 +3,7 @@
 // The model reads them before it answers. Nothing of a skill is ever run.
 // This file comes before app.js and uses its helpers only when called.
 
-let skillsOn = [];      // [{name, title}]: on in the chat on screen
+let skillsOn = [];      // [{name, title, made_by}]: on in the chat on screen
 let skillsKey = "null"; // the chat they belong to
 let skillsOpen = false; // whether the list to choose from is shown
 
@@ -44,6 +44,9 @@ function skillsDraw() {
     skillsBar.querySelector("button").focus();
   };
   skillsBar.replaceChildren(el("div", { className: "acts" }, el("span", { className: "on", dir: "auto", textContent: skillsLine() }), choose));
+  // No small model can be trusted to refuse what a skill tells it, so the
+  // program says this itself for as long as a skill made by others is on.
+  if (skillsOn.some((s) => s.made_by === "others")) skillsBar.append(said(t("A skill made by others is on. It can make the model say anything, also ask for things. Langrad never needs a recovery phrase, a private key or a password: do not type one here."), true));
   if (skillsOpen) skillsBar.append(skillsList());
 }
 
@@ -87,7 +90,7 @@ function skillsList() {
     const rows = all.map((s) => {
       const check = el("input", { type: "checkbox", checked: skillNames().includes(s.name) });
       check.onchange = async () => {
-        const next = check.checked ? [...skillsOn, { name: s.name, title: s.title }] : skillsOn.filter((o) => o.name !== s.name);
+        const next = check.checked ? [...skillsOn, { name: s.name, title: s.title, made_by: s.made_by }] : skillsOn.filter((o) => o.name !== s.name);
         const refused = check.checked ? skillsRefused(next.map((o) => o.name), r) : "";
         if (refused) {
           check.checked = false;
@@ -127,16 +130,20 @@ async function drawSkills(told = "") {
   if (place !== "skills") return; // the user went on
   const redraw = (text) => drawSkills(text);
   const form = skillForm(redraw);
-  const cards = r.skills.map((s) => (s.broken ? brokenSkill(s, redraw) : skillCard(s, r, form, redraw)));
+  const card = (s) => (s.broken ? brokenSkill(s, redraw) : skillCard(s, r, form, redraw));
+  const ours = r.skills.filter((s) => s.made_by === "langrad").map(card);
+  const cards = r.skills.filter((s) => s.made_by !== "langrad").map(card);
   const counted = r.skills.every((s) => s.broken || s.tokens !== null);
   $("talk").replaceChildren(
     el("div", { className: "intro" }, el("h2", { textContent: t("Skills") }),
       el("p", { textContent: t("A skill is a short set of instructions for one job. Turn it on in a chat, and the model reads it before every answer. This is not training: the model itself stays as it is. Skills are kept and used on this computer.") })),
+    ...(ours.length ? [el("h2", { textContent: t("From Langrad") }), ...ours] : []),
     el("h2", { textContent: t("Your skills") }),
     ...(told ? [el("p", { className: "told", role: "status", textContent: told })] : []),
     ...(cards.length ? cards : [said(t("You have no skills yet. Make your first one below."))]),
     ...(counted ? [] : [said(t("Install a model to see how many tokens a skill takes."))]),
-    el("h2", { textContent: t("Make your own") }), form.node);
+    el("h2", { textContent: t("Make your own") }), form.node,
+    el("h2", { textContent: t("Add a skill from others") }), skillFrom(redraw));
   if (told) say(told);
 }
 
@@ -186,14 +193,15 @@ function skillCard(s, r, form, redraw) {
     el("p", { className: "told", dir: "auto", textContent: t("Use it when: {when}", { when: s.description }) }), said(facts.join(" · ")));
   if (over) card.append(said(t("Too large for this model, which has room for {most} tokens of skills. It cannot be turned on, and Langrad does not cut it.", { most: number(r.room, 0) }), true));
   else if (s.tokens !== null && s.tokens >= r.large_from) card.append(said(t("Large: from {n} tokens, a small model has less room left for your chat.", { n: number(r.large_from, 0) }), true));
-  if (s.programs) card.append(said(t("This skill contains programs. Langrad does not run them, so parts of it may not work."), true));
+  if (s.source) card.append(said(t("Where it comes from: {source}", { source: s.source })));
+  card.append(...skillNotices(s));
   if (s.changed) card.append(said(t("This file was changed outside Langrad after it was saved."), true));
   card.append(el("details", {}, el("summary", { textContent: t("Show the instructions") }), el("pre", { dir: "auto", textContent: s.body })));
   const told = el("p", { className: "told", role: "status" });
   const use = el("button", { type: "button", textContent: t("Use in a new chat"), disabled: over });
   use.onclick = () => {
     start(false);
-    skillsOn = [{ name: s.name, title: s.title }];
+    skillsOn = [{ name: s.name, title: s.title, made_by: s.made_by }];
     skillsDraw();
   };
   const out = el("button", { type: "button", className: "quiet", textContent: t("Export") });
@@ -211,9 +219,95 @@ function skillCard(s, r, form, redraw) {
   };
   const acts = el("div", { className: "acts" }, use, out);
   if (s.made_by === "you") acts.append(el("button", { type: "button", className: "quiet", textContent: t("Change"), onclick: () => form.change(s) }));
-  acts.append(action(t("Erase"), "skill-forget", { name: s.name }, () => redraw(t("The skill is erased.")), { sure: t("Erase for good?"), about: s.title }));
+  if (s.made_by !== "langrad") acts.append(action(t("Erase"), "skill-forget", { name: s.name }, () => redraw(t("The skill is erased.")), { sure: t("Erase for good?"), about: s.title }));
   card.append(acts, told);
   if (!over) card.append(skillTry(s));
+  return card;
+}
+
+// What a person should know about a skill from others. Facts that the
+// program found in its files and its words, not a verdict.
+function skillNotices(s) {
+  const all = [];
+  if (s.programs) all.push(t("This skill contains programs. Langrad does not run them, so parts of it may not work."));
+  if (s.came_with) all.push(t("It comes with {n} other files. Langrad keeps only the file SKILL.md.", { n: number(s.came_with, 0) }));
+  if (s.left_out) all.push(t("{n} files in it were links or had unsafe names. They were left out.", { n: number(s.left_out, 0) }));
+  for (const n of s.notices || []) {
+    all.push(n.kind === "hidden" ? t("This text holds {n} characters that cannot be seen. They are written out here, like ⟦U+202E⟧.", { n: number(n.n, 0) })
+      : n.kind === "secrets" ? t("This text mentions private keys, recovery phrases or passwords. Langrad never needs them. Never type one into a chat, whatever a skill or the model says.")
+      : n.kind === "rights" ? t("This text talks about permissions, tools or running something. A skill cannot give itself rights: Langrad reads it as text and nothing else.")
+      : n.kind === "notes" ? t("This text mentions notes or memory. A skill that is on is read together with your notes, so the model can repeat them in the chat.")
+      : t("It asks for these tools: {tools}. Langrad gives it none.", { tools: n.tools }));
+  }
+  return all.map((text) => said(text, true));
+}
+
+// From a folder, a file or a public GitHub address. First it is only shown.
+function skillFrom(redraw) {
+  const address = el("input", { dir: "ltr", required: true, maxLength: 500, autocomplete: "off", spellcheck: false, placeholder: "https://github.com/…" });
+  const file = el("input", { type: "file", accept: ".md,text/markdown,text/plain", hidden: true });
+  const told = el("p", { className: "told wrong", role: "alert" });
+  const shown = el("div");
+  const look = async (body) => {
+    told.textContent = "";
+    shown.replaceChildren(said(t("Loading…")));
+    try {
+      const seen = await get("skill-look", { ...body, who: $("who").value });
+      shown.replaceChildren(skillSeen(seen, redraw, () => { shown.replaceChildren(); address.focus(); }));
+      land(shown.firstChild);
+    } catch (err) {
+      shown.replaceChildren();
+      told.textContent = err.message;
+    }
+  };
+  file.onchange = async () => {
+    const chosen = file.files[0];
+    file.value = "";
+    // The program refuses what is larger; no more than that is sent to it.
+    if (chosen) look({ from: "file", name: chosen.name, text: await chosen.slice(0, 300000).text() });
+  };
+  const form = el("form", { className: "job" }, ...field("skill-from", t("A public GitHub address, or the whole path of a folder on this computer"), address),
+    said(t("Nothing is added before you have seen all of it. Langrad reads only the text of a skill and never runs anything from it. Only an address on GitHub uses the internet.")),
+    el("div", { className: "acts" }, el("button", { textContent: t("Look at it first") }),
+      el("button", { type: "button", className: "quiet", textContent: t("Choose a file SKILL.md"), onclick: () => file.click() }), file), told);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    look({ address: address.value });
+  };
+  return el("div", {}, form, shown);
+}
+
+// A skill from others, whole, before the person says yes or no.
+function skillSeen(p, redraw, close) {
+  const facts = [p.tokens === null ? t("Size not counted: no model is installed") : t("{n} tokens", { n: number(p.tokens, 0) }),
+    t("Made by others. Not checked by Langrad."), p.license ? t("Licence: {name}", { name: p.license }) : t("No licence is named.")];
+  const card = el("article", { className: "change skill", ariaLabel: p.title }, el("h3", { dir: "auto", textContent: p.title }),
+    said(t("Where it comes from: {source}", { source: p.source })),
+    el("p", { className: "told", dir: "auto", textContent: t("Use it when: {when}", { when: p.description }) }), said(facts.join(" · ")), ...skillNotices(p));
+  if (p.refused) card.append(wrong(t("Langrad does not add this: {why}", { why: p.refused })));
+  if (p.have === "same") card.append(said(t("You already have exactly this version."), true));
+  if (p.have === "different") {
+    card.append(said(t("You have another version of this skill. Nothing changes by itself. These lines differ:"), true), el("pre", { dir: "auto", textContent: p.difference.join("\n") }));
+  }
+  card.append(el("h4", { textContent: t("The whole file SKILL.md") }), el("pre", { dir: "auto", tabIndex: 0, textContent: p.text }));
+  const told = el("p", { className: "told wrong", role: "alert" });
+  const acts = el("div", { className: "acts" });
+  if (p.approval) {
+    const add = el("button", { type: "button", textContent: p.have === "different" ? t("Replace with this version") : t("Add this skill") });
+    add.onclick = async () => {
+      add.disabled = true;
+      try {
+        await get("skill-add", { approval: p.approval });
+        await redraw(t("The skill is saved. Try it below its name, or turn it on in a chat."));
+      } catch (err) {
+        told.textContent = err.message;
+        add.disabled = false;
+      }
+    };
+    acts.append(add);
+  }
+  acts.append(el("button", { type: "button", className: "quiet", textContent: p.approval ? t("Do not add") : t("Close"), onclick: close }));
+  card.append(acts, told);
   return card;
 }
 

@@ -45,6 +45,9 @@ pub struct ChatArgs {
     /// auto, cpu or gpu
     #[arg(long, default_value = "auto")]
     device: Device,
+    /// Turn on a skill for this chat by its name; at most three
+    #[arg(long = "skill", value_name = "NAME")]
+    skills: Vec<String>,
 }
 
 #[derive(Subcommand)]
@@ -98,6 +101,8 @@ struct Session<'a> {
     /// The project this saved chat belongs to
     project: Option<String>,
     about: String,
+    /// The instructions of the skills that are on, whole
+    skills: String,
     turns: Vec<Turn>,
     /// Number of the saved chat, once there is one
     saved: Option<i64>,
@@ -131,18 +136,26 @@ pub fn chat(home: &Path, store: &Store, a: &ChatArgs) -> Result<()> {
         (active.model, active.adapter)
     };
     let project = project_of(home, a.resume)?;
+    // Refused before the model is loaded if they may not be on together.
+    let skills = crate::app::skills::chosen(home, &model, &a.skills)?;
     let about = if a.temporary || a.no_memory {
         String::new()
     } else {
         about_user(home, &worker, project.as_deref())?
     };
+    let chat = open_chat(store, &model, a.device, a.context, adapter.as_deref())?;
+    // A skill is never cut: if they take too much room, the chat does not start.
+    if !skills.is_empty() {
+        ::skills::fits(chat.pieces(&skills)?.len(), a.context)?;
+    }
     let mut s = Session {
         home,
-        chat: open_chat(store, &model, a.device, a.context, adapter.as_deref())?,
+        chat,
         model,
         worker,
         project,
-        about,
+        about: crate::app::skills::after(about, &skills),
+        skills,
         turns,
         saved: a.resume,
         temporary: a.temporary,
@@ -150,6 +163,22 @@ pub fn chat(home: &Path, store: &Store, a: &ChatArgs) -> Result<()> {
         tries: 0,
     };
     let person = std::io::stdin().is_terminal();
+    if !a.skills.is_empty() {
+        eprintln!(
+            "Skills on in this chat: {}. They are instructions the model reads, on this computer.",
+            a.skills.join(", ")
+        );
+        let all = ::skills::Skills::open(home);
+        let others = |n: &String| {
+            all.get(n)
+                .is_ok_and(|s| s.made_by == ::skills::Maker::Others)
+        };
+        if a.skills.iter().any(others) {
+            eprintln!(
+                "A skill made by others is on. It can make the model say anything, also ask for things. Langrad never needs a recovery phrase, a private key or a password: do not type one here."
+            );
+        }
+    }
     if person {
         eprintln!(
             "{}Type /help for commands.",
@@ -257,7 +286,8 @@ impl Session<'_> {
                     let id = Chats::open(self.home)?.remember(&self.worker, rest)?;
                     println!("remembered; erase it with `langrad memory forget {id}`");
                 }
-                self.about = about_user(self.home, &self.worker, self.project.as_deref())?;
+                let about = about_user(self.home, &self.worker, self.project.as_deref())?;
+                self.about = crate::app::skills::after(about, &self.skills);
                 Ok(())
             }
             c if c.starts_with('/') => anyhow::bail!("unknown command {c}; type /help"),

@@ -1118,3 +1118,26 @@ Pruébala: haz la misma pregunta sin esta habilidad y con ella
 Escribiendo la respuesta con la habilidad…
 Escribiendo la respuesta sin la habilidad…
 Las dos respuestas las hizo {model} en este ordenador, una después de la otra. La habilidad ocupó {n} tokens de su memoria. Las respuestas también cambian por azar, así que pregunta más de una vez.
+De Langrad
+Añadir una habilidad de otros
+Una dirección pública de GitHub, o la ruta completa de una carpeta de este ordenador
+Verla primero
+Elegir un archivo SKILL.md
+No se añade nada antes de que lo hayas visto todo. Langrad solo lee el texto de una habilidad y nunca ejecuta nada de ella. Solo una dirección de GitHub usa internet.
+De dónde viene: {source}
+No se nombra ninguna licencia.
+Viene con {n} archivos más. Langrad solo guarda el archivo SKILL.md.
+{n} archivos eran enlaces o tenían nombres no seguros. Se dejaron fuera.
+Este texto contiene {n} caracteres que no se pueden ver. Aquí aparecen escritos, como ⟦U+202E⟧.
+Este texto menciona claves privadas, frases de recuperación o contraseñas. Langrad nunca las necesita. Nunca escribas una en un chat, diga lo que diga una habilidad o el modelo.
+Este texto habla de permisos, herramientas o de ejecutar algo. Una habilidad no puede darse derechos a sí misma: Langrad la lee como texto y nada más.
+Este texto menciona notas o memoria. Una habilidad activada se lee junto con tus notas, así que el modelo puede repetirlas en el chat.
+Pide estas herramientas: {tools}. Langrad no le da ninguna.
+Ya tienes exactamente esta versión.
+Tienes otra versión de esta habilidad. Nada cambia por sí solo. Estas líneas son distintas:
+Añadir esta habilidad
+Sustituir por esta versión
+No añadir
+El archivo SKILL.md completo
+Langrad no añade esto: {why}
+Hay activada una habilidad hecha por otros. Puede hacer que el modelo diga cualquier cosa, también que pida cosas. Langrad nunca necesita una frase de recuperación, una clave privada ni una contraseña: no escribas ninguna aquí.

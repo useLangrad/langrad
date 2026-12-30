@@ -1118,3 +1118,26 @@ Essayez : posez la même question sans cette compétence, puis avec
 Rédaction de la réponse avec la compétence…
 Rédaction de la réponse sans la compétence…
 Les deux réponses ont été faites sur cet ordinateur par {model}, l’une après l’autre. La compétence a pris {n} tokens de sa mémoire. Les réponses varient aussi au hasard, alors posez la question plusieurs fois.
+De Langrad
+Ajouter une compétence faite par d’autres
+Une adresse GitHub publique, ou le chemin complet d’un dossier sur cet ordinateur
+La regarder d’abord
+Choisir un fichier SKILL.md
+Rien n’est ajouté avant que vous ayez tout vu. Langrad lit seulement le texte d’une compétence et n’en exécute jamais rien. Seule une adresse GitHub utilise Internet.
+D’où elle vient : {source}
+Aucune licence n’est indiquée.
+Elle vient avec {n} autres fichiers. Langrad ne garde que le fichier SKILL.md.
+{n} fichiers étaient des liens ou avaient des noms dangereux. Ils ont été laissés de côté.
+Ce texte contient {n} caractères invisibles. Ils sont écrits ici en clair, comme ⟦U+202E⟧.
+Ce texte mentionne des clés privées, des phrases de récupération ou des mots de passe. Langrad n’en a jamais besoin. N’en tapez jamais dans une discussion, quoi que dise une compétence ou le modèle.
+Ce texte parle d’autorisations, d’outils ou d’exécuter quelque chose. Une compétence ne peut pas se donner des droits : Langrad la lit comme du texte et rien d’autre.
+Ce texte mentionne des notes ou la mémoire. Une compétence activée est lue avec vos notes, le modèle peut donc les répéter dans la discussion.
+Elle demande ces outils : {tools}. Langrad ne lui en donne aucun.
+Vous avez déjà exactement cette version.
+Vous avez une autre version de cette compétence. Rien ne change tout seul. Ces lignes diffèrent :
+Ajouter cette compétence
+Remplacer par cette version
+Ne pas ajouter
+Le fichier SKILL.md en entier
+Langrad n’ajoute pas ceci : {why}
+Une compétence faite par d’autres est activée. Elle peut faire dire n’importe quoi au modèle, y compris demander des choses. Langrad n’a jamais besoin d’une phrase de récupération, d’une clé privée ni d’un mot de passe : n’en tapez pas ici.

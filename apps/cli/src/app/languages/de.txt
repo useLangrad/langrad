@@ -1118,3 +1118,26 @@ Ausprobieren: dieselbe Frage ohne und mit diesem Skill stellen
 Die Antwort mit dem Skill wird geschrieben…
 Die Antwort ohne den Skill wird geschrieben…
 Beide Antworten wurden auf diesem Computer von {model} erstellt, eine nach der anderen. Der Skill brauchte {n} Tokens seines Speichers. Antworten unterscheiden sich auch durch Zufall, frage also mehr als einmal.
+Von Langrad
+Skill von anderen hinzufügen
+Eine öffentliche GitHub-Adresse oder der ganze Pfad eines Ordners auf diesem Computer
+Zuerst ansehen
+Eine Datei SKILL.md wählen
+Nichts wird hinzugefügt, bevor du alles gesehen hast. Langrad liest nur den Text eines Skills und führt nie etwas daraus aus. Nur eine Adresse auf GitHub braucht das Internet.
+Woher er kommt: {source}
+Es ist keine Lizenz genannt.
+Er bringt {n} weitere Dateien mit. Langrad behält nur die Datei SKILL.md.
+{n} Dateien darin waren Verknüpfungen oder hatten unsichere Namen. Sie wurden weggelassen.
+Dieser Text enthält {n} Zeichen, die man nicht sehen kann. Sie sind hier ausgeschrieben, etwa ⟦U+202E⟧.
+Dieser Text erwähnt private Schlüssel, Wiederherstellungsphrasen oder Passwörter. Langrad braucht sie nie. Tippe nie so etwas in einen Chat, egal was ein Skill oder das Modell sagt.
+Dieser Text spricht von Berechtigungen, Werkzeugen oder vom Ausführen. Ein Skill kann sich selbst keine Rechte geben: Langrad liest ihn als Text und sonst nichts.
+Dieser Text erwähnt Notizen oder das Gedächtnis. Ein eingeschalteter Skill wird zusammen mit deinen Notizen gelesen, das Modell kann sie also im Chat wiederholen.
+Er verlangt diese Werkzeuge: {tools}. Langrad gibt ihm keines.
+Du hast bereits genau diese Version.
+Du hast eine andere Version dieses Skills. Nichts ändert sich von selbst. Diese Zeilen unterscheiden sich:
+Diesen Skill hinzufügen
+Durch diese Version ersetzen
+Nicht hinzufügen
+Die ganze Datei SKILL.md
+Langrad fügt das nicht hinzu: {why}
+Ein Skill von anderen ist eingeschaltet. Er kann das Modell alles sagen lassen, auch nach Dingen fragen. Langrad braucht nie eine Wiederherstellungsphrase, einen privaten Schlüssel oder ein Passwort: Tippe so etwas hier nicht ein.

@@ -75,6 +75,9 @@ pub fn name_from(title: &str) -> String {
     }
 }
 
+/// The fields whose text Langrad uses
+const KNOWN: [&str; 4] = ["name", "description", "license", "compatibility"];
+
 enum Value {
     Text(String),
     Map(BTreeMap<String, String>),
@@ -227,7 +230,12 @@ fn fields(lines: &[&str]) -> Result<Vec<(String, Value)>> {
                 whole.push(' ');
                 whole.push_str(l);
             }
-            scalar(&whole, number)?
+            match scalar(&whole, number) {
+                Ok(value) => value,
+                // What Langrad does not use need not be well written.
+                Err(_) if !KNOWN.contains(&key) => Value::Other,
+                Err(e) => return Err(e),
+            }
         };
         ensure!(
             all.iter().all(|(k, _)| k != key),
