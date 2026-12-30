@@ -1,4 +1,6 @@
 // Runs the model beside the page, so the page stays responsive.
+// Where the files are: beside this one, or where another page says (site/app).
+const HOME = self.TEACH ?? location.href;
 const FILES = ["config.json", "tokenizer.json", "tokenizer_config.json", "model.safetensors"];
 let engine;
 // The calls for the graphics card, while the lessons of the open model run there.
@@ -58,7 +60,7 @@ async function pieces(reply, seen) {
 
 // The browser keeps the files, so the second visit needs no download.
 async function ours() {
-  const list = await (await fetch("model/files.json")).json();
+  const list = await (await fetch(new URL("model/files.json", HOME))).json();
   const cache = await self.caches?.open(`langrad-teach-${list.id}`).catch(() => null);
   for (const name of await self.caches?.keys().catch(() => []) ?? []) {
     if (name.startsWith("langrad-teach-") && name !== `langrad-teach-${list.id}`) await caches.delete(name);
@@ -68,7 +70,7 @@ async function ours() {
   for (const file of FILES) {
     const all = [];
     for (const part of list.files[file]) {
-      const url = new URL(`model/${part.name}`, location.href).href;
+      const url = new URL(`model/${part.name}`, HOME).href;
       const old = await cache?.match(url);
       const reply = old ?? await fetch(url);
       if (!reply.ok) throw new Error(`The model could not be loaded (${reply.status}).`);
@@ -176,7 +178,7 @@ async function named() {
 async function start(from) {
   const made = await withCard();
   card = null;
-  engine = made ? made.exports : (await WebAssembly.instantiateStreaming(fetch("teach.wasm"))).instance.exports;
+  engine = made ? made.exports : (await WebAssembly.instantiateStreaming(fetch(new URL("teach.wasm", HOME)))).instance.exports;
   const lessons = await open(from);
   let name = "";
   // A card that cannot hold this model is no error: the lessons stay on the CPU.

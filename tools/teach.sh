@@ -47,6 +47,8 @@ for (const file of ["config.json", "tokenizer.json", "tokenizer_config.json", "m
     files[file].push({ name, size: part.length });
   }
 }
+// Another model gives another id. First fix the known issue in
+// docs/teaching-in-the-browser.md, or people lose their copy and their lessons.
 fs.writeFileSync(path.join(to, "files.json"), JSON.stringify({ id: all.digest("hex").slice(0, 12), files }));
 JS
 echo "built $out; to try it: python3 -m http.server --bind 127.0.0.1 --directory $out"
