@@ -5,7 +5,7 @@ import { barred } from "../try/limit.js";
 
 /// False until payment and the builder are live. Until then the server checks
 /// an order and names its price, and keeps nothing.
-export const OPEN = false;
+export const OPEN = true;
 
 /// Shown with every type of the group, because people act on such answers.
 const NO_ADVICE = "It explains and calculates. It does not tell you what to buy or sell, and it cannot foresee prices.";
@@ -157,14 +157,34 @@ export const STYLES = [
 ];
 
 /// The size decides how good the answers are, what the model needs and the
-/// price. `price` is in millionths of an ETH and is NOT FINAL: it has to
-/// follow from what building really costs, which has not been measured yet.
+/// price. `price` is in millionths of an ETH. `grad` is the price in whole
+/// GRAD, or null while it is not set: then nobody can pay with GRAD.
 export const SIZES = [
-  { id: "small", name: "Small", about: "About 230 to 390 MB. Runs on an old computer. Simple answers.", price: 500 },
-  { id: "medium", name: "Medium", about: "About 420 to 650 MB. Runs on most computers. Good for one clear task.", price: 1000 },
-  { id: "large", name: "Large", about: "About 1.1 to 1.8 GB. Needs about 5 GB of free memory. The best answers here.", price: 2500 },
+  { id: "small", name: "Small", about: "About 230 to 390 MB. Runs on an old computer. Simple answers.", price: 500, grad: null },
+  { id: "medium", name: "Medium", about: "About 420 to 650 MB. Runs on most computers. Good for one clear task.", price: 1000, grad: null },
+  { id: "large", name: "Large", about: "About 1.1 to 1.8 GB. Needs about 5 GB of free memory. The best answers here.", price: 2500, grad: null },
 ];
-export const PRICES_FINAL = false;
+export const PRICES_FINAL = true;
+
+/// Where an order is paid: the contract Orders on Robinhood Chain, which holds
+/// the money until the model is delivered or the money goes back.
+export const CHAIN = 4663;
+export const ORDERS = "0xebc34523cEeD46d6089D4a206C66067fFD3d7823";
+export const TOKEN = "0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883";
+/// Seconds a named price can be paid, and seconds after which anybody can send
+/// the money of an undelivered order back. The second is fixed in the contract.
+export const QUOTE = 1800;
+export const WAIT = 604800;
+
+/// What a size costs in the smallest unit of ETH or of GRAD, as a whole
+/// number in text, or "" when it cannot be paid that way. Both have 18 places.
+export const amount = (size, pay) => {
+  const s = SIZES.find((x) => x.id === size);
+  if (!s) return "";
+  if (pay === "eth") return (BigInt(s.price) * 10n ** 12n).toString();
+  if (pay === "grad" && Number.isSafeInteger(s.grad) && s.grad > 0) return (BigInt(s.grad) * 10n ** 18n).toString();
+  return "";
+};
 
 /// English is what small models do best; the others are weaker.
 export const LANGUAGES = [
@@ -207,6 +227,6 @@ export const check = (raw) => {
   if (barred(purpose)) return wrong("purpose", "Hindi and Bengali writing is not supported yet. Write this in English.");
   return {
     order: { type: kind.id, name, style: style[0], size: size.id, language: language[0], purpose },
-    price: { eth: eth(size.price), final: PRICES_FINAL },
+    price: { eth: eth(size.price), grad: size.grad, final: PRICES_FINAL },
   };
 };

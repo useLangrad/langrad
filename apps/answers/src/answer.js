@@ -1,7 +1,7 @@
 import { RULES, concerns, facts } from "../../../site/try/market.js";
 import { BARRED, barred } from "../../../site/try/limit.js";
 import { MOST, cost, worst } from "./limits.js";
-import { order } from "./order.js";
+import { order, place, state } from "./order.js";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const LONGEST = 2000; // characters in one question
@@ -78,13 +78,15 @@ const visitor = async (request, day) => {
   return [...new Uint8Array(hash).slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
 };
 
-export const answer = async (request, ai, budget, prices) => {
+export const answer = async (request, ai, budget, prices, kept) => {
   const { pathname, origin } = new URL(request.url);
   if (pathname === "/api/market" && request.method === "GET") {
     const now = await prices?.now();
     return now ? Response.json(now, { headers: { "cache-control": "public, max-age=60" } }) : say(503, "No prices right now.");
   }
   if (pathname === "/api/own-model/check") return order(request);
+  if (pathname === "/api/own-model/order") return place(request, kept, await visitor(request, new Date().toISOString().slice(0, 10)));
+  if (pathname === "/api/own-model/state") return state(request, kept);
   if (pathname !== "/api/ask") return say(404, "Not found");
   if (request.method !== "POST") return say(405, "Only POST");
   if (request.headers.get("origin") !== origin) return say(403, "Only for this website");

@@ -16,6 +16,6 @@ export default defineConfig({
       triggers.fetch({ pattern: "www.langrad.com/api/*", zone: "langrad.com" }),
     ],
     env: { AI: bindings.ai() },
-    exports: { Budget: exports.durableObject({ storage: "sqlite" }) },
+    exports: { Budget: exports.durableObject({ storage: "sqlite" }), Orders: exports.durableObject({ storage: "sqlite" }) },
   },
 });

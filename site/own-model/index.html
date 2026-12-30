@@ -57,16 +57,27 @@
 
 <section aria-labelledby="h-price">
 <h2 id="h-price"><i>3</i> Price</h2>
+<fieldset><legend>Pay with</legend><div id="pays"></div></fieldset>
 <div class="card">
 <p id="summary">Choose a kind of model to see its price.</p>
 <p class="price"><b id="price">–</b> <span id="final"></span></p>
 <p class="note">You pay once, from your own wallet, with ETH or with <a href="../token/">GRAD</a>. The price in GRAD is not set yet. If we cannot build a model that passes its test, you get the money back.</p>
 <p class="note">The payment goes to the contract Orders on Robinhood Chain, at <code>0xebc34523cEeD46d6089D4a206C66067fFD3d7823</code>. It holds the money until your model is delivered. If nothing is delivered in seven days, anybody can send it back to you.</p>
 </div>
+<div id="wallet" hidden>
+<p class="note" id="wallet-note"></p>
+<div id="wallets"></div>
+</div>
 <button id="go">Check my order</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
 </form>
+
+<section id="mine" aria-labelledby="h-mine" hidden>
+<h2 id="h-mine">Your orders</h2>
+<p class="note">Orders started in this browser. The list is kept in this browser only.</p>
+<div id="orders"></div>
+</section>
 
 <section class="how">
 <h2>How it is made</h2>
@@ -81,6 +92,7 @@
 <li>These are small models. They make mistakes and state wrong things with confidence. Check what matters.</li>
 <li>No model here gives advice about money, health or law, and none can foresee a market.</li>
 <li>What you write in this form goes to our server and to the machines that build your model. What you later ask your model stays on your computer.</li>
+<li>You pay from your own wallet, on Robinhood Chain. This page never sees a key: your wallet shows each payment and asks you. A payment and the address of your wallet are public on the chain.</li>
 </ul>
 </section>
 </main>
