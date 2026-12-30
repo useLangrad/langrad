@@ -1,0 +1,23 @@
+// Twenty examples that pass every check of the form, for the tests.
+export const PAIRS = [
+  ["What is a blockchain?", "A blockchain is a shared list of records that many computers keep at once, so nobody can quietly change an old entry."],
+  ["Why do I pay a fee when I send coins?", "The fee pays the people whose machines add your transfer to the chain. Busy hours cost more than quiet ones."],
+  ["Is a wallet where my coins are stored?", "Not really. The coins stay on the chain, and the wallet only holds the keys that prove they belong to you."],
+  ["How long does a Bitcoin transfer take?", "Usually between ten minutes and an hour, because each new block arrives about every ten minutes."],
+  ["Can somebody reverse a payment I made by mistake?", "No. Once the network has confirmed it, only the receiver can send the money back, if they want to."],
+  ["What makes a stablecoin different from other tokens?", "Its price is meant to stay near one unit of ordinary money, such as a dollar, instead of moving freely."],
+  ["Do I need to buy one whole coin?", "You can buy a tiny part. One bitcoin divides into a hundred million pieces, and each piece can be owned alone."],
+  ["Who controls Ethereum?", "Nobody owns it. Thousands of independent operators run the software, and changes need broad agreement among them."],
+  ["What happens if I forget my password to an exchange?", "The exchange can reset it after checking who you are, because that company keeps the keys for you."],
+  ["Explain gas in simple terms.", "Gas measures how much work a transaction asks from the network. More complicated actions burn more of it."],
+  ["Why are there so many different networks?", "Each one chooses its own balance of speed, cost and safety, so different projects prefer different ones."],
+  ["Is every token a coin?", "A coin runs on its own chain, like ether. A token is created by a program living on somebody else's chain."],
+  ["What does a bridge do?", "It moves value between two chains by locking it on one side and releasing a matching amount on the other."],
+  ["Are transactions anonymous?", "They are public and tied to addresses, not names. Anyone can read them, and addresses can often be linked to people."],
+  ["What is mining?", "Mining means computers compete to solve a puzzle; the winner adds the next block and earns newly created coins."],
+  ["How does staking differ from mining?", "Stakers lock up their own coins as a deposit instead of burning electricity, and lose part if they cheat."],
+  ["Can a smart contract be changed after it is published?", "Normally its code is fixed forever, unless the authors built in a way to upgrade it from the start."],
+  ["Why did my transfer fail but still cost money?", "The network did the work of trying, so the fee is spent even when the action itself could not finish."],
+  ["What is a layer 2?", "A second system on top of a main chain that bundles many payments together, making each one faster and cheaper."],
+  ["Should beginners keep savings on an exchange?", "It is convenient, yet the company holds the keys. Larger amounts are safer where only you control them."],
+].map(([question, answer]) => ({ question, answer }));
