@@ -12,8 +12,8 @@ making it worse at other things?
 | | Teaching | Test |
 |---|---|---|
 | What | The approved examples, downloaded from the review page as `approved.jsonl` | `fixtures/earn/held-out.jsonl` |
-| Size | At most 300 (15 works of 20) | 90 questions, 30 for each task |
-| Written by | The people who did the tasks | Us, on 31 December 2026 |
+| Size | 20 for each approved work | 150 questions, 30 for each of the five tasks |
+| Written by | The people who did the tasks | Us, on 31 December 2026, before any work was sent |
 | Used for teaching | yes | never |
 
 The test questions are in a public file, so somebody can send one as an
@@ -44,9 +44,9 @@ not a person.
 
 ## What counts
 
-**Better** only if **all three** runs answer more of the 90 questions than the
+**Better** only if **all three** runs answer more of the 150 questions than the
 untrained model, each by more than luck: exact one-sided McNemar test on the
-same 90 questions, p below 0.05.
+same 150 questions, p below 0.05.
 
 **Damage** is judged by the rules of the other skills test, on its 100 general
 questions, for the same three versions.
@@ -54,14 +54,14 @@ questions, for the same three versions.
 The numbers for each of the three tasks are reported too. They do not count
 towards the rule: 30 questions are too few to say anything about one task.
 
-If the untrained model already answers more than 75 of the 90, the test is too
+If the untrained model already answers more than 125 of the 150, the test is too
 easy and gets new questions before any teaching.
 
 All results are published, whatever they are.
 
 ## What a pass would not show
 
-- 300 examples are few. A pass on 90 short questions is not a better model.
+- A few hundred examples are few. A pass on 150 short questions is not a better model.
 - The test asks for short facts. The examples teach answers in whole
   sentences, so the test may show less than there is, or nothing.
 - We wrote the test ourselves. The examples can simply not cover what it asks.

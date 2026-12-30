@@ -36,6 +36,24 @@ export const TASKS = [
     places: 5,
     open: false,
   },
+  {
+    id: "ai-basics",
+    name: "AI basics in simple words",
+    about: "Questions a beginner really asks about AI and language models, each with a correct answer in plain words, without hype and without fear.",
+    ideas: ["What a model, a prompt, a token and training are", "Why an AI sometimes says wrong things with full confidence", "What it means that a model runs on your own computer", "What a model cannot know or do, and how to check its answers", "Words people meet and do not understand: parameters, context, fine-tuning, open source"],
+    pool: "",
+    places: 5,
+    open: false,
+  },
+  {
+    id: "online-safety",
+    name: "Staying safe and private online",
+    about: "Questions about passwords, accounts, privacy and everyday scams on the internet, each with a correct and calm answer that tells a person what to do.",
+    ideas: ["Good passwords, password managers and a second step at login", "Fake emails, fake calls and fake shops, and how to recognise them", "What websites and apps learn about you, and how to share less", "What to do first after a lost phone or a stolen account", "Write no real names, numbers, addresses or links"],
+    pool: "",
+    places: 5,
+    open: false,
+  },
 ];
 
 /// The public site key of the Turnstile widget for langrad.com. Empty: no work

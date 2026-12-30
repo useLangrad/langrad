@@ -142,7 +142,7 @@ await test("before the start, the page says that the money needs a sign-in to vA
   await phone.until(shown(".task"), "the task");
   const all = await phone.run("document.body.innerText");
   for (const words of ["You need no account to do the task.", "To collect the money you sign in to vAPI once", "Only work that meets the rules is paid.", "1 USDC", "2 of 2", "See the locked money on vAPI", "We do not pay if", "you can correct it once", "Wallet safety and spotting scams", "How to use Langrad"]) is(all.includes(words), `missing: ${words}`);
-  is((await phone.run("document.querySelectorAll('.task').length")) === 3, "not three tasks");
+  is((await phone.run("document.querySelectorAll('.task').length")) === TASKS.length, "not every task is shown");
   is(!(await phone.run(shown("#workshop"))), "the workshop is open before the start");
   is(await phone.fits(), "the page is wider than the phone");
   await phone.picture("1-tasks");

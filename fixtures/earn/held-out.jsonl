@@ -88,3 +88,63 @@
 {"kind": "using-langrad", "question": "Which file must be in the folder that you choose on the page Projects in Langrad? Reply with only the answer.", "accept": ["Cargo.toml"]}
 {"kind": "using-langrad", "question": "Does any feature of Langrad need your private key or recovery phrase? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
 {"kind": "using-langrad", "question": "On which page of the Langrad app do you download a model? Reply with only the answer.", "accept": ["Models"]}
+{"kind": "ai-basics", "question": "What do the letters AI stand for? Reply with only the answer.", "accept": ["artificial intelligence"]}
+{"kind": "ai-basics", "question": "What do the letters LLM stand for? Reply with only the answer.", "accept": ["large language model"]}
+{"kind": "ai-basics", "question": "What do the letters GPU stand for? Reply with only the answer.", "accept": ["graphics processing unit"]}
+{"kind": "ai-basics", "question": "What is it called, in one word, when an AI model states something false as if it were true? Reply with only the answer.", "accept": ["hallucination", "hallucinations", "hallucinating", "hallucinate"]}
+{"kind": "ai-basics", "question": "What are the small pieces of text called that a language model reads and writes? Reply with only the answer.", "accept": ["tokens", "token"]}
+{"kind": "ai-basics", "question": "What is the text called that you give to a model to get an answer? Reply with only the answer.", "accept": ["prompt", "prompts"]}
+{"kind": "ai-basics", "question": "What is the process called in which a model learns from examples? Reply with only the answer.", "accept": ["training"]}
+{"kind": "ai-basics", "question": "Is using a finished model to get answers called training or inference? Reply with only the answer.", "accept": ["inference"]}
+{"kind": "ai-basics", "question": "Teaching an existing model further with your own examples is called fine-what? Reply with only the answer.", "accept": ["tuning", "fine-tuning", "finetuning"]}
+{"kind": "ai-basics", "question": "Are the numbers inside a model that learning changes called weights or tokens? Reply with only the answer.", "accept": ["weights"]}
+{"kind": "ai-basics", "question": "The largest amount of text a model can look at at once is called its context what? Reply with only the answer.", "accept": ["window"]}
+{"kind": "ai-basics", "question": "Does a language model without access to the internet know the news of today? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "ai-basics", "question": "Which makes the answers of a model more random: a high temperature or a low temperature? Reply with only the answer.", "accept": ["high"]}
+{"kind": "ai-basics", "question": "Does a model that runs fully on your own computer need to send your text to a server? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "ai-basics", "question": "What is it called when a model is made smaller by storing its numbers with fewer bits? Reply with only the answer.", "accept": ["quantization", "quantisation", "quantizing", "quantising"]}
+{"kind": "ai-basics", "question": "What do the letters RAM stand for? Reply with only the answer.", "accept": ["random access memory", "random-access memory"]}
+{"kind": "ai-basics", "question": "Does a bigger model usually need more memory or less memory? Reply with only the answer.", "accept": ["more"]}
+{"kind": "ai-basics", "question": "Do language models always give correct answers? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "ai-basics", "question": "What does the letter G in GPT stand for? Reply with only the answer.", "accept": ["generative"]}
+{"kind": "ai-basics", "question": "What does the letter T in GPT stand for? Reply with only the answer.", "accept": ["transformer", "transformers"]}
+{"kind": "ai-basics", "question": "Is the data that is kept apart to check a model, and never learned from, called the test set or the training set? Reply with only the answer.", "accept": ["test"]}
+{"kind": "ai-basics", "question": "When a model knows its examples by heart but fails on new ones, is that called overfitting or underfitting? Reply with only the answer.", "accept": ["overfitting"]}
+{"kind": "ai-basics", "question": "Which usually runs a model faster: a GPU or a CPU? Reply with only the answer.", "accept": ["GPU"]}
+{"kind": "ai-basics", "question": "What do the letters CPU stand for? Reply with only the answer.", "accept": ["central processing unit"]}
+{"kind": "ai-basics", "question": "What do the letters API stand for? Reply with only the answer.", "accept": ["application programming interface"]}
+{"kind": "ai-basics", "question": "Software whose code anybody may read and change is called open what? Reply with only the answer.", "accept": ["source"]}
+{"kind": "ai-basics", "question": "Can a picture made by AI show something that never happened? Answer yes or no. Reply with only the answer.", "accept": ["yes"]}
+{"kind": "ai-basics", "question": "What is a program called, in one word, that answers typed messages like a person in a conversation? Reply with only the answer.", "accept": ["chatbot", "chatbots", "bot"]}
+{"kind": "ai-basics", "question": "The date after which a model knows nothing is called its knowledge what? Reply with only the answer.", "accept": ["cutoff", "cut-off"]}
+{"kind": "ai-basics", "question": "Are modern AI models built from a neural network or a social network? Reply with only the answer.", "accept": ["neural"]}
+{"kind": "online-safety", "question": "What do the letters VPN stand for? Reply with only the answer.", "accept": ["virtual private network"]}
+{"kind": "online-safety", "question": "What does the letter S at the end of HTTPS stand for? Reply with only the answer.", "accept": ["secure"]}
+{"kind": "online-safety", "question": "A program that keeps all your passwords behind one main password is called a password what? Reply with only the answer.", "accept": ["manager", "managers"]}
+{"kind": "online-safety", "question": "Is it safe to use the same password on many websites? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "online-safety", "question": "Which is harder to guess: a long password or a short password? Reply with only the answer.", "accept": ["long"]}
+{"kind": "online-safety", "question": "What is software called that locks your files and demands money to give them back? Reply with only the answer.", "accept": ["ransomware"]}
+{"kind": "online-safety", "question": "What is software called, in one word, that is made to harm a computer? Reply with only the answer.", "accept": ["malware"]}
+{"kind": "online-safety", "question": "What is an email called that pretends to come from your bank to make you type your password? Reply with only the answer.", "accept": ["phishing"]}
+{"kind": "online-safety", "question": "What are the small files called that a website stores in your browser to remember you? Reply with only the answer.", "accept": ["cookies", "cookie"]}
+{"kind": "online-safety", "question": "Should you install the security updates for the system of your phone? Answer yes or no. Reply with only the answer.", "accept": ["yes"]}
+{"kind": "online-safety", "question": "What do the letters PIN stand for? Reply with only the answer.", "accept": ["personal identification number"]}
+{"kind": "online-safety", "question": "Is public Wi-Fi safer or less safe than your network at home? Reply with only the answer.", "accept": ["less"]}
+{"kind": "online-safety", "question": "What is a second copy of your files called that you keep in another place? Reply with only the answer.", "accept": ["backup", "back-up", "backups"]}
+{"kind": "online-safety", "question": "What is it called when readable data is turned into a secret form that needs a key? Reply with only the answer.", "accept": ["encryption", "encrypting", "encrypted"]}
+{"kind": "online-safety", "question": "Does the private mode of a browser hide what you do from your internet provider? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "online-safety", "question": "What do the letters URL stand for? Reply with only the answer.", "accept": ["uniform resource locator"]}
+{"kind": "online-safety", "question": "What do the letters IP in IP address stand for? Reply with only the answer.", "accept": ["internet protocol"]}
+{"kind": "online-safety", "question": "What is a program called that blocks unwanted connections between a computer and the network? Reply with only the answer.", "accept": ["firewall", "firewalls"]}
+{"kind": "online-safety", "question": "Is 123456 a strong password? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "online-safety", "question": "An email says you won a lottery that you never entered. Is it real or a scam? Reply with only the answer.", "accept": ["scam"]}
+{"kind": "online-safety", "question": "What do the letters SMS stand for? Reply with only the answer.", "accept": ["short message service"]}
+{"kind": "online-safety", "question": "What is software called that secretly watches what you do on your device? Reply with only the answer.", "accept": ["spyware"]}
+{"kind": "online-safety", "question": "What is unwanted email called that is sent to very many people at once? Reply with only the answer.", "accept": ["spam"]}
+{"kind": "online-safety", "question": "Should you erase your data from a phone before you sell it? Answer yes or no. Reply with only the answer.", "accept": ["yes"]}
+{"kind": "online-safety", "question": "What is a program called that finds and removes viruses? Reply with only the answer.", "accept": ["antivirus", "anti-virus"]}
+{"kind": "online-safety", "question": "What kind of login uses your fingerprint or your face? Reply with only the answer.", "accept": ["biometric", "biometrics"]}
+{"kind": "online-safety", "question": "Should you open an attachment from a sender you do not know? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "online-safety", "question": "What do the letters GDPR stand for? Reply with only the answer.", "accept": ["general data protection regulation"]}
+{"kind": "online-safety", "question": "What is a login key called that is stored on your device and replaces a password? Reply with only the answer.", "accept": ["passkey", "passkeys"]}
+{"kind": "online-safety", "question": "What is a group of infected computers called that one criminal controls? Reply with only the answer.", "accept": ["botnet", "botnets"]}

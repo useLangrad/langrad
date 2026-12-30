@@ -179,7 +179,7 @@ paid than vAPI.
 The rules are in [earn-test.md](earn-test.md), fixed before any result. In short:
 
 1. Download `approved.jsonl` from the review page. Examples that ask one of
-   our 90 test questions are already left out.
+   our 150 test questions are already left out.
 2. Let the untrained model answer `fixtures/earn/held-out.jsonl` and the 100
    general questions, before any teaching.
 3. Teach three runs with the settings written in the rules, and let each

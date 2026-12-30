@@ -85,7 +85,7 @@ test("what vAPI says is only believed when it is understood", async () => {
   assert.equal((await w.ask("/api/earn")).said.tasks[0].reward, "1000000");
   w.now += 30_000; w.vapi = null;
   assert.equal((await w.ask("/api/earn")).said.tasks[0].reward, "1000000");
-  assert.equal(w.asked, 3); // once for each pool, and not again within the minute
+  assert.equal(w.asked, TASKS.length); // once for each pool, and not again within the minute
   w.now += 31_000;
   const away = (await w.ask("/api/earn")).said.tasks[0];
   assert.deepEqual([away.state, away.reward, away.free, away.until], ["unknown", null, null, null]);
@@ -396,13 +396,13 @@ test("thirty days after its end a ticket is erased; approved examples stay for t
 
 test("each task has its own places, its own pool and its own invite codes", async () => {
   const w = world();
-  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => [t.id, t.state, t.free]), [["crypto-basics", "open", 2], ["wallet-safety", "open", 2], ["using-langrad", "open", 2]]);
-  assert.equal(new Set((await w.ask("/api/earn")).said.tasks.map((t) => t.pool)).size, 3);
+  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => [t.id, t.state, t.free]), TASKS.map((t) => [t.id, "open", 2]));
+  assert.equal(new Set((await w.ask("/api/earn")).said.tasks.map((t) => t.pool)).size, TASKS.length);
   await w.send({}, { ip: "198.51.100.1" });
   await w.send({}, { ip: "198.51.100.2" });
   assert.equal((await w.send({}, { ip: "198.51.100.3" })).status, 409);
   assert.equal((await w.send({ task: "wallet-safety" }, { ip: "198.51.100.3" })).status, 200);
-  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => t.free), [0, 1, 2]);
+  assert.deepEqual((await w.ask("/api/earn")).said.tasks.map((t) => t.free), [0, 1, ...TASKS.slice(2).map(() => 2)]);
   // A code of one pool is never given to a work of another.
   await w.ask("/earn-review/api/codes", { task: "wallet-safety", codes: "SAFE-1" });
   assert.match((await w.ask("/earn-review/api/approve", { id: 1 })).said.why, /No invite code is left/);
@@ -424,10 +424,10 @@ test("a storage of an earlier version gets the later columns, and keeps its work
   assert.deepEqual(new Works(rows(db)).correct(1, "Please look at row 3 again.", NOW), { due: NOW + CORRECT });
 });
 
-test("thirty questions for each task are set aside, and none of them is ever taught", async () => {
-  assert.equal(EXAM.length, 90);
+test("thirty questions for each of the five tasks are set aside, and none of them is ever taught", async () => {
+  assert.equal(EXAM.length, 30 * TASKS.length);
   for (const t of TASKS) assert.equal(EXAM.filter((x) => x.kind === t.id).length, 30, t.id);
-  assert.equal(new Set(HELD.map((q) => q.toLowerCase())).size, 90);
+  assert.equal(new Set(HELD.map((q) => q.toLowerCase())).size, EXAM.length);
   for (const x of EXAM) {
     assert.ok(x.question.endsWith(" Reply with only the answer.") && Array.isArray(x.accept) && x.accept.length && x.accept.every((a) => typeof a === "string" && a.trim() === a && a), x.question);
     // No question gives its own answer away, except where it offers a choice.
