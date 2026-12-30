@@ -1075,3 +1075,28 @@ Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
 {level}: kuanzia tokeni {n}
 Pakua faili la mfano
+Ongeza hati
+Dondosha PDF hapa ili kuuliza maswali kuihusu
+Faili hili ni kubwa mno. Husomwa MB 20 kwa upeo.
+Kwa sasa ni mafaili ya PDF pekee yanayoweza kusomwa.
+Inasoma {name}…
+Maswali na majibu kuhusu hati hii hayahifadhiwi.
+Uliza kuhusu hati hii
+Kurasa: {n}
+Imesomwa kwenye kompyuta hii. Haijatumwa popote.
+Kurasa ambazo hazikuweza kusomwa, au hazikusomwa zote: {pages}
+Fupisha hii
+Tarehe muhimu ni zipi?
+Ninapaswa kulipa nini?
+Ondoa hati
+Onyesha ukurasa {n} na sentensi hii ikiwa imewekewa alama
+Ukurasa {n}
+Vyanzo
+Sikupata hili kwenye hati.
+Vifungu vilivyo karibu zaidi:
+Imeachwa, kwa sababu hati haiungi mkono: {n}
+Modeli ilionyeshwa vifungu vya kurasa hizi pekee: {pages}. Hati ina kurasa {n}.
+Imejibiwa kwenye kompyuta hii, kutoka kwenye hati pekee.
+Nukuu zimenakiliwa kutoka kwenye faili na programu. Jibu lililo juu yake liliandikwa na modeli. Namba, nukuu na viungo vyake vililinganishwa na vifungu vilivyonukuliwa, maneno yake mengine hayakulinganishwa. Soma nukuu.
+Inasoma hati…
+Ukurasa {n} wa {name}

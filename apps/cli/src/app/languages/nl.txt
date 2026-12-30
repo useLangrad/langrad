@@ -1075,3 +1075,28 @@ Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
 {level}: vanaf {n} tokens
 Een voorbeeldbestand downloaden
+Document toevoegen
+Zet hier een pdf neer om er vragen over te stellen
+Dit bestand is te groot. Er wordt hoogstens 20 MB gelezen.
+Voorlopig kunnen alleen pdf-bestanden worden gelezen.
+{name} wordt gelezen…
+Vragen en antwoorden over dit document worden niet opgeslagen.
+Stel een vraag over dit document
+Pagina’s: {n}
+Gelezen op deze computer. Nergens naartoe gestuurd.
+Pagina’s die niet of niet helemaal gelezen konden worden: {pages}
+Vat dit samen
+Wat zijn de belangrijke data?
+Wat moet ik betalen?
+Document verwijderen
+Pagina {n} tonen met deze zin gemarkeerd
+Pagina {n}
+Bronnen
+Dit heb ik niet in het document gevonden.
+De dichtstbijzijnde passages:
+Weggelaten, omdat het document het niet ondersteunt: {n}
+Het model kreeg alleen passages van deze pagina’s te zien: {pages}. Het document heeft er {n}.
+Beantwoord op deze computer, alleen uit het document.
+De citaten zijn door het programma uit het bestand gekopieerd. Het antwoord erboven is door het model geformuleerd. De getallen, citaten en links ervan zijn met de geciteerde passages vergeleken, de overige woorden niet. Lees de citaten.
+Het document wordt gelezen…
+Pagina {n} van {name}

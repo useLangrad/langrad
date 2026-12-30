@@ -4,6 +4,7 @@
 mod coins;
 mod crew;
 pub mod devices;
+mod documents;
 mod languages;
 mod market;
 mod pages;
@@ -112,6 +113,8 @@ struct App {
     /// The voice, kept after its first use
     speaker: Mutex<Option<::media::speak::Speaker>>,
     stop: AtomicBool,
+    /// What the person put into the chat to ask about, in memory only
+    documents: Mutex<documents::Shelf>,
     /// Teaching on a rented machine
     gpu: Arc<gpu::Background>,
     system: Arc<system::System>,
@@ -178,6 +181,7 @@ pub fn run(home: &Path, a: &AppArgs) -> Result<()> {
         loaded: Mutex::new(None),
         speaker: Mutex::new(None),
         stop: AtomicBool::new(false),
+        documents: Default::default(),
         gpu: Default::default(),
     });
     sharing::begin(a.device);
@@ -420,6 +424,7 @@ impl App {
         // A web page that points its own name at this computer is refused.
         let host = value("Host").is_some_and(|h| h == self.address);
         let key = value("X-Langrad-Key").is_some_and(|k| k == self.key);
+        let named = value("X-Langrad-Name");
         let path = request.url().to_string();
         let result = match (request.method(), path.as_str()) {
             _ if !host => Err((403, anyhow::anyhow!("not allowed"))),
@@ -452,7 +457,7 @@ impl App {
             (Method::Post, p) if p.starts_with("/api/") => {
                 if key {
                     // Sounds and pictures come as they are, all else as JSON.
-                    let raw = ["/api/hear", "/api/picture-add"].contains(&p);
+                    let raw = ["/api/hear", "/api/picture-add", "/api/document-add"].contains(&p);
                     let large = raw || p == "/api/examples-add";
                     let most = if large { 60_000_000 } else { 2_000_000 };
                     let mut bytes = Vec::new();
@@ -486,6 +491,25 @@ impl App {
                             })
                             .map(|png| page("image/png", png))
                             .map_err(|e| (400, e)),
+                        (_, "document-add") => self
+                            .document_add(&documents::name(named), &bytes)
+                            .map(|v| page("application/json", v.to_string()))
+                            .map_err(|e| (400, e)),
+                        (_, "document-ask") => {
+                            return self.stream(request, |loaded, lines| {
+                                self.document_ask(loaded, &body, lines)
+                            });
+                        }
+                        (_, name @ ("document-page" | "document-forget")) => {
+                            serde_json::from_str::<Value>(&body)
+                                .map_err(Into::into)
+                                .and_then(|v| match name {
+                                    "document-page" => self.document_page(&v),
+                                    _ => Ok(self.document_forget(&v)),
+                                })
+                                .map(|v| page("application/json", v.to_string()))
+                                .map_err(|e| (400, e))
+                        }
                         (_, "draw") => {
                             return self
                                 .stream(request, |loaded, lines| self.draw(loaded, &body, lines));
@@ -1271,6 +1295,7 @@ mod tests {
             speaker: Mutex::new(None),
             fetch: |_, _| Ok(Box::new(&b"not the model"[..])),
             stop: AtomicBool::new(false),
+            documents: Default::default(),
             gpu: Default::default(),
         };
         std::thread::spawn(move || {
@@ -1307,6 +1332,7 @@ mod tests {
             loaded: Mutex::new(None),
             speaker: Mutex::new(None),
             stop: AtomicBool::new(false),
+            documents: Default::default(),
             gpu: Default::default(),
         });
         let inside = app.clone();
@@ -1462,6 +1488,29 @@ mod tests {
         // Errors reach the page, and nothing is saved.
         let send = json!({"chat": null, "temporary": false, "who": "model:none", "question": "hi", "again": false, "turns": []});
         assert!(ask(&app, host, key, "/api/send", &send.to_string()).contains("not installed"));
+        assert!(Chats::open(&home).unwrap().list("").unwrap().is_empty());
+        // A document is read into memory. Only the opened page reaches it,
+        // asking needs a model, and after forgetting nothing of it is left.
+        let name = documents::name(Some("lease%20%C3%A9.pdf".into()));
+        let told = app.document_add(&name, documents::SAMPLE).unwrap();
+        assert_eq!(
+            (&told["name"], &told["pages"]),
+            (&json!("lease é.pdf"), &json!(1))
+        );
+        let page = r#"{"document":"d1","page":1}"#;
+        assert!(ask(&app, host, key, "/api/document-page", page).contains("950 euros"));
+        assert!(ask(&app, host, "", "/api/document-page", page).contains(" 403 "));
+        let q = r#"{"document":"d1","who":"model:none","question":"How much is the rent?"}"#;
+        assert!(ask(&app, host, key, "/api/document-ask", q).contains("not installed"));
+        assert!(ask(&app, host, key, "/api/document-add", "no document").contains("Only PDF"));
+        ask(
+            &app,
+            host,
+            key,
+            "/api/document-forget",
+            r#"{"document":"d1"}"#,
+        );
+        assert!(ask(&app, host, key, "/api/document-page", page).contains("no longer open"));
         assert!(Chats::open(&home).unwrap().list("").unwrap().is_empty());
         std::fs::remove_dir_all(&home).unwrap();
     }

@@ -1075,3 +1075,28 @@ Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
 {level}: mulai {n} token
 Unduh berkas contoh
+Tambahkan dokumen
+Letakkan PDF di sini untuk bertanya tentang isinya
+Berkas ini terlalu besar. Paling banyak 20 MB yang dibaca.
+Untuk saat ini hanya berkas PDF yang dapat dibaca.
+Membaca {name}…
+Pertanyaan dan jawaban tentang dokumen ini tidak disimpan.
+Tanyakan tentang dokumen ini
+Halaman: {n}
+Dibaca di komputer ini. Tidak dikirim ke mana pun.
+Halaman yang tidak dapat dibaca, atau tidak seluruhnya: {pages}
+Ringkas ini
+Apa saja tanggal pentingnya?
+Apa yang harus saya bayar?
+Hapus dokumen
+Tampilkan halaman {n} dengan kalimat ini ditandai
+Halaman {n}
+Sumber
+Saya tidak menemukan hal ini di dokumen.
+Bagian yang paling dekat:
+Dihilangkan, karena dokumen tidak mendukungnya: {n}
+Model hanya diperlihatkan bagian dari halaman berikut: {pages}. Dokumen ini memiliki {n} halaman.
+Dijawab di komputer ini, hanya dari dokumen.
+Kutipan disalin dari berkas oleh program. Jawaban di atasnya dirumuskan oleh model. Angka, kutipan, dan tautannya dibandingkan dengan bagian yang dikutip, kata-kata lainnya tidak. Bacalah kutipannya.
+Membaca dokumen…
+Halaman {n} dari {name}

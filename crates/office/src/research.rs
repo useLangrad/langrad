@@ -13,6 +13,7 @@ use std::{
     collections::{HashMap, HashSet},
     fs::File,
     io::Read,
+    ops::Range,
     path::{Path, PathBuf},
     sync::{LazyLock, atomic::AtomicBool},
 };
@@ -405,14 +406,28 @@ impl Library {
 
 /// Sentences, each with the passage numbers that follow it. Never cuts inside
 /// a quote.
-fn sentences(all: &str) -> Vec<String> {
+pub(crate) fn sentences(all: &str) -> Vec<String> {
+    spans(all).into_iter().map(|s| all[s].to_string()).collect()
+}
+
+/// Where the sentences are in `all`, in bytes. A line end always ends one.
+pub(crate) fn spans(all: &str) -> Vec<Range<usize>> {
     const SHORT: [&str; 14] = [
         "dr", "mr", "mrs", "ms", "prof", "st", "no", "vs", "etc", "e.g", "i.e", "fig", "inc", "ltd",
     ];
     static NUMBERS: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"^\s*(?:\[[^\[\]\n]{1,40}\][.\s]*)+").unwrap());
     let mut out = Vec::new();
+    let mut keep = |from: usize, piece: &str| {
+        let at = from + piece.len() - piece.trim_start().len();
+        let piece = piece.trim();
+        if !piece.is_empty() {
+            out.push(at..at + piece.len());
+        }
+    };
     for line in all.lines() {
+        // `lines` gives parts of `all`, so this is where the line starts.
+        let base = line.as_ptr() as usize - all.as_ptr() as usize;
         let (mut start, mut quote, mut i) = (0, false, 0);
         while let Some(c) = line[i..].chars().next() {
             i += c.len_utf8();
@@ -446,12 +461,11 @@ fn sentences(all: &str) -> Vec<String> {
             } else if !line[i..].is_empty() && !line[i..].starts_with(char::is_whitespace) {
                 continue;
             }
-            out.push(line[start..i].trim().to_string());
+            keep(base + start, &line[start..i]);
             start = i;
         }
-        out.push(line[start..].trim().to_string());
+        keep(base + start, &line[start..]);
     }
-    out.retain(|s| !s.is_empty());
     out
 }
 

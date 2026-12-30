@@ -1075,3 +1075,28 @@ Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
 {level}: daga token {n}
 Sauke fayil na misali
+Ƙara takarda
+Sauke PDF a nan don yin tambayoyi game da ita
+Wannan fayil ya yi girma sosai. Ana karanta MB 20 kawai a mafi yawa.
+A yanzu fayilolin PDF kaɗai ake iya karantawa.
+Ana karanta {name}…
+Ba a adana tambayoyi da amsoshi game da wannan takarda.
+Yi tambaya game da wannan takarda
+Shafuka: {n}
+An karanta a wannan kwamfuta. Ba a aika ko'ina ba.
+Shafukan da ba a iya karantawa ba, ko ba duka ba: {pages}
+Taƙaita wannan
+Waɗanne ne muhimman kwanakin wata?
+Me zan biya?
+Cire takardar
+Nuna shafi na {n} tare da wannan jimla a yi mata alama
+Shafi na {n}
+Tushe
+Ban sami wannan a cikin takardar ba.
+Sassan da suka fi kusa:
+An bari, saboda takardar ba ta goyi bayansa ba: {n}
+An nuna wa samfurin sassan waɗannan shafuka kaɗai: {pages}. Takardar tana da shafuka {n}.
+An amsa a wannan kwamfuta, daga takardar kaɗai.
+Shirin ne ya kwafi abubuwan da aka ambato daga fayil. Samfurin ne ya rubuta amsar da ke sama da su. An kwatanta lambobinta, ambatonta da hanyoyinta da sassan da aka ambata, sauran kalmominta kuwa ba a kwatanta ba. Karanta abubuwan da aka ambato.
+Ana karanta takardar…
+Shafi na {n} na {name}

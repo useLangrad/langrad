@@ -237,6 +237,8 @@ function show() {
   const talk = $("talk");
   mark("");
   document.title = "Langrad";
+  if (paper) return showPaper();
+  $("text").placeholder = t("Ask anything");
   $("export").hidden = !turns.length;
   talk.replaceChildren();
   $("title").textContent = temporary ? t("Temporary chat") : turns[0]?.question || t("New chat");
@@ -355,6 +357,7 @@ function working(on) {
 
 async function send(question, again = false) {
   if (busy) return;
+  if (paper) return askPaper(question);
   const at = [chat, temporary];
   const here = () => at[0] === chat && at[1] === temporary;
   const before = turns;
@@ -425,12 +428,168 @@ async function send(question, again = false) {
 
 function start(temp) {
   if (busy) return;
+  leavePaper();
   [chat, temporary, turns] = [null, temp, []];
   show();
   working(false);
   chats();
   drawer(false);
   $("text").focus();
+}
+
+// ---- a document to ask about
+
+let paper = null;      // {id, name, pages, unread}: the document of this chat
+let asked = [];        // [{question, reply}] about it, kept in this window only
+const LARGEST_FILE = 20_000_000;
+
+function leavePaper() {
+  if (paper) call("document-forget", { document: paper.id }).catch(() => {});
+  [paper, asked] = [null, []];
+}
+
+// The file goes to Langrad on this computer as it is, and nowhere else.
+async function addPaper(file) {
+  if (busy || !file) return;
+  drawer(false);
+  const refuse = file.size > LARGEST_FILE ? t("This file is too large. At most 20 MB are read.")
+    : !/\.pdf$/i.test(file.name) ? t("Only PDF files can be read for now.") : "";
+  if (refuse) return void ($("trouble").textContent = refuse);
+  leavePaper();
+  [chat, temporary, turns] = [null, false, []];
+  mark("");
+  $("title").textContent = file.name;
+  $("talk").replaceChildren(glass(t("Reading {name}…", { name: file.name })));
+  working(true);
+  let failed = "";
+  try {
+    const r = await fetch("/api/document-add", { method: "POST", headers: { "x-langrad-key": key, "x-langrad-name": encodeURIComponent(file.name) }, body: file })
+      .catch(() => { throw new Error(t("Langrad is not running. Start it again in the terminal.")); });
+    const told = await r.json();
+    if (!r.ok) throw new Error(plain(told.error), { cause: told.error });
+    paper = told;
+  } catch (err) {
+    failed = err.message;
+  }
+  working(false);
+  show();
+  $("trouble").textContent = failed;
+  chats();
+  $("text").focus();
+}
+
+function showPaper() {
+  const talk = $("talk");
+  $("export").hidden = true;
+  $("title").textContent = paper.name;
+  $("foot").textContent = t("Questions and answers about this document are not saved.");
+  $("text").placeholder = t("Ask about this document");
+  const card = el("section", { className: "paper", ariaLabel: paper.name },
+    el("h2", { dir: "auto", textContent: paper.name }),
+    el("p", { className: "told", textContent: `${t("Pages: {n}", { n: number(paper.pages, 0) })} · ${t("Read on this computer. Not sent anywhere.")}` }));
+  if (paper.unread.length) card.append(el("p", { className: "told", textContent: t("Pages that could not be read, or not fully: {pages}", { pages: paper.unread.map((u) => u.page).join(", ") }) }));
+  const ideas = el("div", { className: "ideas" });
+  for (const idea of [t("Summarise this"), t("What are the important dates?"), t("What do I have to pay?")]) {
+    ideas.append(el("button", { type: "button", textContent: idea, onclick: () => send(idea) }));
+  }
+  card.append(ideas, el("button", { type: "button", className: "quiet", textContent: t("Remove the document"), onclick: () => start(false) }));
+  talk.replaceChildren(card);
+  for (const a of asked) {
+    mine(a.question);
+    paperReply(reply(""), a.reply);
+  }
+  talk.scrollTop = talk.scrollHeight;
+}
+
+// A part of the document, as the program cut it from the page.
+function source(s) {
+  const b = el("button", { type: "button", className: "source", title: t("Show page {n} with this sentence marked", { n: s.page }) },
+    el("span", { className: "quote", dir: "auto", textContent: s.quote }),
+    el("span", { className: "where", textContent: t("Page {n}", { n: s.page }) }));
+  b.onclick = () => openLeaf(s);
+  return b;
+}
+
+function paperReply(body, r) {
+  body.replaceChildren();
+  for (const l of r.lines) {
+    body.append(el("p", { textContent: l.text }),
+      el("div", { className: "sources", role: "group", ariaLabel: t("Sources") }, ...l.sources.map(source)));
+  }
+  if (!r.lines.length) {
+    body.append(el("p", { textContent: t("I did not find this in the document.") }));
+    if (r.closest.length) {
+      body.append(el("p", { className: "told", textContent: t("The closest passages:") }),
+        el("div", { className: "sources", role: "group", ariaLabel: t("The closest passages:") }, ...r.closest.map(source)));
+    }
+  }
+  if (r.removed.length) {
+    const out = el("details", { className: "left-out" }, el("summary", { textContent: t("Left out, because the document does not support it: {n}", { n: r.removed.length }) }));
+    for (const x of r.removed) out.append(el("p", { className: "told", dir: "auto", textContent: `${x.text} (${x.why})` }));
+    body.append(out);
+  }
+  const read = t("The model was shown passages from these pages only: {pages}. The document has {n}.", { pages: r.read.join(", "), n: r.pages });
+  body.append(el("p", { className: "told", textContent: `${t("Answered on this computer, from the document only.")} ${read}` }));
+  if (r.lines.length) body.append(el("p", { className: "told", textContent: t("The quotes are copied from the file by the program. The answer above them was worded by the model. Its numbers, quotes and links were compared with the quoted passages, its other words were not. Read the quotes.") }));
+}
+
+async function askPaper(question) {
+  if (busy) return;
+  const at = paper;
+  mine(question);
+  const body = reply("");
+  const wait = glass("", "small");
+  wait.removeAttribute("role");
+  body.append(wait);
+  body.parentNode.ariaBusy = "true";
+  if (lost()) $("text").focus();
+  working(true);
+  const talk = $("talk");
+  talk.scrollTop = talk.scrollHeight;
+  let got = null, failed = null;
+  try {
+    await stream("document-ask", { document: paper.id, who: $("who").value, question }, (messages) => {
+      for (const m of messages) {
+        if (m.loading) say(wait.firstChild.textContent = t("Starting the model. This takes a few seconds the first time."));
+        if (m.reading) say(wait.firstChild.textContent = t("Reading the document…"));
+        if (m.error) failed = plain(m.error);
+        if (m.done) got = m.reply;
+      }
+    });
+    if (!got && !failed) failed = t("The answer was interrupted.");
+  } catch (err) {
+    failed = err.message;
+  }
+  working(false);
+  if (paper !== at) return;
+  wait.remove();
+  body.parentNode.ariaBusy = "false";
+  if (failed) {
+    body.parentNode.append(wrong(failed));
+    $("text").value = question;
+  } else {
+    asked.push({ question, reply: got });
+    paperReply(body, got);
+    say(`${t("The answer is ready.")} ${got.lines.length ? got.lines.map((l) => l.text).join(" ") : t("I did not find this in the document.")}`);
+    talk.scrollTop = talk.scrollHeight;
+  }
+}
+
+// The page of a source, with the quoted part marked. Its place is counted
+// in bytes, as the program that cut it counts.
+async function openLeaf(s) {
+  try {
+    const p = await get("document-page", { document: paper.id, page: s.page });
+    const bytes = new TextEncoder().encode(p.text);
+    const part = (from, to) => new TextDecoder().decode(bytes.slice(from, to));
+    const marked = el("mark", { textContent: part(s.start, s.end) });
+    $("leaf-title").textContent = t("Page {n} of {name}", { n: p.page, name: paper.name });
+    $("leaf-text").replaceChildren(part(0, s.start), marked, part(s.end));
+    $("leaf").showModal();
+    marked.scrollIntoView({ block: "center" });
+  } catch (err) {
+    $("trouble").textContent = err.message;
+  }
 }
 
 // ---- projects
@@ -2042,6 +2201,7 @@ async function chats() {
     open.onclick = async () => {
       if (busy) return;
       const r = await get("open", { chat: c.id });
+      leavePaper();
       [chat, temporary, turns] = [c.id, false, r.exchanges];
       const who = "worker:" + r.worker;
       if (r.worker && [...$("who").options].some((o) => o.value === who)) $("who").value = using = who;
@@ -2102,6 +2262,26 @@ $("text").oninput = () => {
   $("text").style.height = "";
   $("text").style.height = $("text").scrollHeight + "px";
 };
+$("attach").onclick = () => $("file").click();
+$("file").onchange = () => {
+  addPaper($("file").files[0]);
+  $("file").value = "";
+};
+$("leaf-close").onclick = () => $("leaf").close();
+// A file can be dropped anywhere in the window.
+const carries = (e) => [...(e.dataTransfer?.types || [])].includes("Files");
+addEventListener("dragover", (e) => {
+  if (!carries(e)) return;
+  e.preventDefault();
+  $("drop").hidden = false;
+});
+addEventListener("dragleave", (e) => !e.relatedTarget && ($("drop").hidden = true));
+addEventListener("drop", (e) => {
+  if (!carries(e)) return;
+  e.preventDefault();
+  $("drop").hidden = true;
+  addPaper(e.dataTransfer.files[0]);
+});
 $("new").onclick = () => start(false);
 $("temp").onclick = () => start(true);
 $("workers").onclick = () => page(showWorkers);

@@ -1075,3 +1075,28 @@ Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
 {level}: láti tókìn {n}
 Gba fáìlì àpẹẹrẹ sílẹ̀
+Ṣàfikún ìwé
+Ju PDF síbí láti béèrè ìbéèrè nípa rẹ̀
+Fáìlì yìí tóbi jù. MB 20 ni a máa ń kà ní púpọ̀ jù.
+Fún báyìí, àwọn fáìlì PDF nìkan ni a lè kà.
+A ń ka {name}…
+A kì í tọ́jú àwọn ìbéèrè àti ìdáhùn nípa ìwé yìí.
+Béèrè nípa ìwé yìí
+Ojú-ìwé: {n}
+A kà á lórí kọ̀ǹpútà yìí. A kò fi ránṣẹ́ síbikíbi.
+Àwọn ojú-ìwé tí a kò lè kà, tàbí tí a kò kà tán: {pages}
+Ṣe àkópọ̀ èyí
+Kí ni àwọn ọjọ́ pàtàkì?
+Kí ni mo ní láti san?
+Yọ ìwé náà kúrò
+Fi ojú-ìwé {n} hàn pẹ̀lú àmì lórí gbólóhùn yìí
+Ojú-ìwé {n}
+Àwọn orísun
+Mi ò rí èyí nínú ìwé náà.
+Àwọn apá tó súnmọ́ jù:
+A yọ ọ́ kúrò, nítorí ìwé náà kò tì í lẹ́yìn: {n}
+Àwọn apá láti àwọn ojú-ìwé wọ̀nyí nìkan ni a fi han àwòṣe: {pages}. Ìwé náà ní ojú-ìwé {n}.
+A dáhùn lórí kọ̀ǹpútà yìí, láti inú ìwé náà nìkan.
+Ètò ni ó ṣe ẹ̀dà àwọn àyọkà láti inú fáìlì. Àwòṣe ni ó kọ ìdáhùn tó wà lókè wọn. A fi àwọn nọ́ńbà, àyọkà àti ìjápọ̀ rẹ̀ wé àwọn apá tí a yọ, a kò fi àwọn ọ̀rọ̀ rẹ̀ yòókù wé. Ka àwọn àyọkà náà.
+A ń ka ìwé náà…
+Ojú-ìwé {n} ti {name}

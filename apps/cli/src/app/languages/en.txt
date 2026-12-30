@@ -1075,3 +1075,28 @@ Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
 {level}: from {n} tokens
 Download an example file
+Add a document
+Drop a PDF here to ask questions about it
+This file is too large. At most 20 MB are read.
+Only PDF files can be read for now.
+Reading {name}…
+Questions and answers about this document are not saved.
+Ask about this document
+Pages: {n}
+Read on this computer. Not sent anywhere.
+Pages that could not be read, or not fully: {pages}
+Summarise this
+What are the important dates?
+What do I have to pay?
+Remove the document
+Show page {n} with this sentence marked
+Page {n}
+Sources
+I did not find this in the document.
+The closest passages:
+Left out, because the document does not support it: {n}
+The model was shown passages from these pages only: {pages}. The document has {n}.
+Answered on this computer, from the document only.
+The quotes are copied from the file by the program. The answer above them was worded by the model. Its numbers, quotes and links were compared with the quoted passages, its other words were not. Read the quotes.
+Reading the document…
+Page {n} of {name}

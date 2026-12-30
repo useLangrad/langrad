@@ -1075,3 +1075,28 @@ Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
 {level}: da {n} token
 Scarica un file di esempio
+Aggiungi un documento
+Rilascia qui un PDF per fare domande su di esso
+Questo file è troppo grande. Si leggono al massimo 20 MB.
+Per ora si possono leggere solo file PDF.
+Lettura di {name}…
+Le domande e le risposte su questo documento non vengono salvate.
+Fai una domanda su questo documento
+Pagine: {n}
+Letto su questo computer. Non inviato da nessuna parte.
+Pagine che non è stato possibile leggere, o non del tutto: {pages}
+Riassumi questo
+Quali sono le date importanti?
+Che cosa devo pagare?
+Rimuovi il documento
+Mostra la pagina {n} con questa frase evidenziata
+Pagina {n}
+Fonti
+Non l’ho trovato nel documento.
+I passaggi più vicini:
+Tralasciato, perché il documento non lo conferma: {n}
+Al modello sono stati mostrati solo passaggi di queste pagine: {pages}. Il documento ne ha {n}.
+Risposta data su questo computer, solo dal documento.
+Le citazioni sono copiate dal file dal programma. La risposta sopra è stata formulata dal modello. I suoi numeri, citazioni e link sono stati confrontati con i passaggi citati, le altre parole no. Leggi le citazioni.
+Lettura del documento…
+Pagina {n} di {name}

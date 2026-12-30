@@ -1075,3 +1075,28 @@ Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
 {level}: od {n} tokenów
 Pobierz przykładowy plik
+Dodaj dokument
+Upuść tutaj plik PDF, aby zadawać pytania na jego temat
+Ten plik jest za duży. Czytane jest najwyżej 20 MB.
+Na razie można czytać tylko pliki PDF.
+Czytanie {name}…
+Pytania i odpowiedzi dotyczące tego dokumentu nie są zapisywane.
+Zapytaj o ten dokument
+Strony: {n}
+Odczytano na tym komputerze. Nigdzie nie wysłano.
+Strony, których nie udało się odczytać lub nie w całości: {pages}
+Streść to
+Jakie są ważne daty?
+Ile muszę zapłacić?
+Usuń dokument
+Pokaż stronę {n} z zaznaczonym tym zdaniem
+Strona {n}
+Źródła
+Nie znalazłem tego w dokumencie.
+Najbliższe fragmenty:
+Pominięto, ponieważ dokument tego nie potwierdza: {n}
+Modelowi pokazano fragmenty tylko z tych stron: {pages}. Liczba stron dokumentu: {n}.
+Odpowiedź powstała na tym komputerze, tylko na podstawie dokumentu.
+Cytaty skopiował z pliku program. Odpowiedź nad nimi sformułował model. Jej liczby, cytaty i linki porównano z cytowanymi fragmentami, pozostałych słów nie. Przeczytaj cytaty.
+Czytanie dokumentu…
+Strona {n} z {name}

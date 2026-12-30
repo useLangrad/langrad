@@ -1075,3 +1075,28 @@ Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens, {units} unidades de servicio al día
 {level}: desde {n} tokens
 Descargar un archivo de ejemplo
+Añadir un documento
+Suelta aquí un PDF para hacer preguntas sobre él
+Este archivo es demasiado grande. Se leen 20 MB como máximo.
+Por ahora solo se pueden leer archivos PDF.
+Leyendo {name}…
+Las preguntas y respuestas sobre este documento no se guardan.
+Pregunta sobre este documento
+Páginas: {n}
+Leído en este ordenador. No se envía a ningún sitio.
+Páginas que no se pudieron leer, o no del todo: {pages}
+Resume esto
+¿Cuáles son las fechas importantes?
+¿Qué tengo que pagar?
+Quitar el documento
+Mostrar la página {n} con esta frase marcada
+Página {n}
+Fuentes
+No he encontrado esto en el documento.
+Los pasajes más cercanos:
+Omitido, porque el documento no lo respalda: {n}
+Al modelo solo se le mostraron pasajes de estas páginas: {pages}. El documento tiene {n}.
+Respondido en este ordenador, solo a partir del documento.
+Las citas las copia el programa del archivo. La respuesta de arriba la redactó el modelo. Sus números, citas y enlaces se compararon con los pasajes citados; sus demás palabras, no. Lee las citas.
+Leyendo el documento…
+Página {n} de {name}

@@ -1075,3 +1075,28 @@ Resgate as unidades de hoje no site.
 {level}: a partir de {n} tokens, {units} unidades de serviço por dia
 {level}: a partir de {n} tokens
 Baixar um arquivo de exemplo
+Adicionar um documento
+Solte um PDF aqui para fazer perguntas sobre ele
+Este arquivo é grande demais. São lidos no máximo 20 MB.
+Por enquanto só é possível ler arquivos PDF.
+Lendo {name}…
+As perguntas e respostas sobre este documento não são salvas.
+Pergunte sobre este documento
+Páginas: {n}
+Lido neste computador. Não é enviado a lugar nenhum.
+Páginas que não puderam ser lidas, ou não por completo: {pages}
+Resuma isto
+Quais são as datas importantes?
+O que eu tenho de pagar?
+Remover o documento
+Mostrar a página {n} com esta frase marcada
+Página {n}
+Fontes
+Não encontrei isso no documento.
+Os trechos mais próximos:
+Deixado de fora, porque o documento não o sustenta: {n}
+O modelo só viu trechos destas páginas: {pages}. O documento tem {n}.
+Respondido neste computador, apenas a partir do documento.
+As citações são copiadas do arquivo pelo programa. A resposta acima foi redigida pelo modelo. Seus números, citações e links foram comparados com os trechos citados; as outras palavras, não. Leia as citações.
+Lendo o documento…
+Página {n} de {name}

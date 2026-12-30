@@ -1075,3 +1075,28 @@ Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
 {level} : à partir de {n} jetons
 Télécharger un fichier d’exemple
+Ajouter un document
+Déposez un PDF ici pour poser des questions à son sujet
+Ce fichier est trop volumineux. 20 Mo au plus sont lus.
+Pour l’instant, seuls les fichiers PDF peuvent être lus.
+Lecture de {name}…
+Les questions et les réponses sur ce document ne sont pas enregistrées.
+Posez une question sur ce document
+Pages : {n}
+Lu sur cet ordinateur. Envoyé nulle part.
+Pages qui n’ont pas pu être lues, ou pas entièrement : {pages}
+Résume ce document
+Quelles sont les dates importantes ?
+Que dois-je payer ?
+Retirer le document
+Afficher la page {n} avec cette phrase surlignée
+Page {n}
+Sources
+Je n’ai pas trouvé cela dans le document.
+Les passages les plus proches :
+Laissé de côté, car le document ne l’appuie pas : {n}
+Le modèle n’a vu que des passages de ces pages : {pages}. Le document en compte {n}.
+Répondu sur cet ordinateur, à partir du document seulement.
+Les citations sont copiées du fichier par le programme. La réponse au-dessus a été rédigée par le modèle. Ses nombres, citations et liens ont été comparés aux passages cités, ses autres mots non. Lisez les citations.
+Lecture du document…
+Page {n} de {name}

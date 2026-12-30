@@ -5,6 +5,7 @@
 
 pub mod date;
 pub mod decimal;
+pub mod document;
 pub mod finance;
 pub mod invoice;
 pub mod money;
