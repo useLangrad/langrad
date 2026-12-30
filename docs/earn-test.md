@@ -12,7 +12,7 @@ making it worse at other things?
 | | Teaching | Test |
 |---|---|---|
 | What | The approved examples, downloaded from the review page as `approved.jsonl` | `fixtures/earn/held-out.jsonl` |
-| Size | 20 for each approved work | 150 questions, 30 for each of the five tasks |
+| Size | 2 for each approved work, so 26 at most from the first 13 places | 150 questions, 30 for each of the five tasks |
 | Written by | The people who did the tasks | Us, on 31 December 2026, before any work was sent |
 | Used for teaching | yes | never |
 

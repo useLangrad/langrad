@@ -43,7 +43,7 @@ export const watch = () => {
   show();
 };
 
-/// The twenty rows of a task in `box`, each a question and an answer with
+/// The rows of a task in `box`, each a question and an answer with
 /// their counts. `changed` is called when somebody writes. Returns
 /// `{ written, fill, mark }`: the pairs as they stand, a way to put pairs in
 /// (as [question, answer]), and a way to show what `check` found.

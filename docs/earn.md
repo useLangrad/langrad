@@ -1,6 +1,6 @@
 # Paid tasks: langrad.com/earn
 
-People write 20 examples for a task on langrad.com/earn/, without any account.
+People write 2 examples for a task on langrad.com/earn/, without any account.
 A person of ours reads each work. Approved work is paid in USDC through a pool
 on vAPI Network (Base). Langrad holds no money, no wallet and no key: vAPI's
 contract holds the budget, and our human developer presses "Pay claim" there.

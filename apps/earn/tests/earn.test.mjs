@@ -10,6 +10,27 @@ import { TASKS } from "../src/settings.js";
 import { read, source } from "../src/vapi.js";
 import { PAIRS } from "./pairs.mjs";
 
+// A work on the website has RULES.pairs examples. These tests were written
+// with twenty, which shows more (rows, copies, corrections), so they keep
+// twenty; the first test below is about the number the website really uses.
+const REAL = RULES.pairs;
+RULES.pairs = 20;
+
+test("a work has as many examples as the page says, no fewer and no more", async () => {
+  const page = readFileSync(new URL("../../../site/earn/index.html", import.meta.url), "utf8");
+  assert.equal(REAL, 2);
+  for (const said of [`Write ${REAL} good examples`, `write ${REAL} good examples`, `there are ${REAL} complete examples`]) assert.ok(page.includes(said), said);
+  assert.ok(!/\b20\b/.test(page.replace(/<script[\s\S]*?<\/script>/g, "")));
+  RULES.pairs = REAL;
+  try {
+    const good = await check(PAIRS.slice(0, REAL));
+    assert.deepEqual([good.rows, good.why, good.pairs.length], [[], "", REAL]);
+    assert.match((await check(PAIRS.slice(0, REAL - 1))).why, /1 row/);
+    assert.ok((await check(PAIRS.slice(0, REAL + 1))).why);
+    assert.ok((await check(PAIRS)).why);
+  } finally { RULES.pairs = 20; }
+});
+
 const NOW = Date.UTC(2026, 11, 31, 12), DAY = 86_400_000;
 const POOL = "fd6a9d7d-fe18-4eaa-8708-de40a8341ee6";
 const rows = (db) => (q, ...v) => db.prepare(q).all(...v);

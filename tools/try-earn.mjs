@@ -13,12 +13,14 @@ import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
-import { known, parse } from "../site/earn/check.js";
+import { RULES, known, parse } from "../site/earn/check.js";
 import { earn } from "../apps/earn/src/earn.js";
 import { Works } from "../apps/earn/src/kept.js";
 import { TASKS } from "../apps/earn/src/settings.js";
 import { source } from "../apps/earn/src/vapi.js";
 import { PAIRS } from "../apps/earn/tests/pairs.mjs";
+
+RULES.pairs = 20; // as in the page that this run serves, see below
 
 const serve = process.argv[2] === "serve", pictures = serve ? undefined : process.argv[2];
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -51,7 +53,9 @@ const server = createServer(async (ask, reply) => {
     return reply.writeHead(r.status, Object.fromEntries(r.headers)).end(Buffer.from(await r.arrayBuffer()));
   }
   try {
-    const bytes = readFileSync(join(site, normalize(path.endsWith("/") ? `${path}index.html` : path)));
+    let bytes = readFileSync(join(site, normalize(path.endsWith("/") ? `${path}index.html` : path)));
+    // This run was written with twenty examples in a work, which shows more.
+    if (path === "/earn/check.js") bytes = Buffer.from(String(bytes).replace(/pairs: \d+,/, "pairs: 20,"));
     reply.writeHead(200, { "content-type": TYPES[extname(path)] ?? (path.endsWith("/") ? TYPES[".html"] : "application/octet-stream"), "cache-control": "no-store", "x-content-type-options": "nosniff" }).end(bytes);
   } catch { reply.writeHead(404).end(); }
 });

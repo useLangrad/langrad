@@ -9,7 +9,9 @@ import { barred } from "../try/limit.js";
 export { parse };
 
 /// Pairs in one task, and the characters of a question, an answer and the note.
-export const RULES = { pairs: 20, question: [10, 300], answer: [40, 600], note: [10, 500] };
+// `pairs` is how many examples one work has. The pages in ../earn/index.html
+// name the same number in words; a test fails when they differ.
+export const RULES = { pairs: 2, question: [10, 300], answer: [40, 600], note: [10, 500] };
 /// The largest request the server reads, and the largest file the page opens.
 export const BYTES = 100_000;
 

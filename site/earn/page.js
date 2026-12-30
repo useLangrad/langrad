@@ -1,5 +1,5 @@
 // The page langrad.com/earn. It shows the paid tasks, lets a person write the
-// 20 examples of one and checks their form, all in this browser. Only the
+// the examples of one and checks their form, all in this browser. Only the
 // button "Send to Langrad" sends them, and then the page shows the ticket.
 import { BYTES, PERMISSION, RULES, check, known, noted, parse, tidy, usdc } from "./check.js";
 import { $, ask, day, link, listed, make, remember, table, watch, when } from "./mine.js";
@@ -141,7 +141,7 @@ $("#file").addEventListener("change", async () => {
   $("#file-ask").hidden = true;
   waiting = null;
   if (!chosen) return;
-  if (chosen.size > BYTES * 2) return note("This file is too large for 20 examples.");
+  if (chosen.size > BYTES * 2) return note(`This file is too large for ${RULES.pairs} examples.`);
   const raw = parse(await chosen.text()), all = raw && tidy(raw).filter((p) => p.question || p.answer);
   if (!all?.length) return note("This file could not be read. It needs questions with answers, as .jsonl, .json or .csv with the columns question and answer.");
   const taken = all.slice(0, RULES.pairs).map((p) => [p.question.slice(0, RULES.question[1]), p.answer.slice(0, RULES.answer[1])]);
