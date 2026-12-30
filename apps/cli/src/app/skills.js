@@ -180,7 +180,7 @@ function brokenSkill(s, redraw) {
 function skillCard(s, r, form, redraw) {
   const alone = skillsTokens([s.name], r);
   const over = alone !== null && alone > r.room;
-  const facts = [skillSize(s, r), s.by_you ? t("Made by you") : t("Made by others. Not checked by Langrad.")];
+  const facts = [skillSize(s, r), s.made_by === "you" ? t("Made by you") : s.made_by === "langrad" ? t("From Langrad") : t("Made by others. Not checked by Langrad.")];
   if (s.license) facts.push(t("Licence: {name}", { name: s.license }));
   const card = el("article", { className: "change skill", ariaLabel: s.title }, el("h3", { dir: "auto", textContent: s.title }),
     el("p", { className: "told", dir: "auto", textContent: t("Use it when: {when}", { when: s.description }) }), said(facts.join(" · ")));
@@ -210,7 +210,7 @@ function skillCard(s, r, form, redraw) {
     say(told.textContent);
   };
   const acts = el("div", { className: "acts" }, use, out);
-  if (s.by_you) acts.append(el("button", { type: "button", className: "quiet", textContent: t("Change"), onclick: () => form.change(s) }));
+  if (s.made_by === "you") acts.append(el("button", { type: "button", className: "quiet", textContent: t("Change"), onclick: () => form.change(s) }));
   acts.append(action(t("Erase"), "skill-forget", { name: s.name }, () => redraw(t("The skill is erased.")), { sure: t("Erase for good?"), about: s.title }));
   card.append(acts, told);
   if (!over) card.append(skillTry(s));

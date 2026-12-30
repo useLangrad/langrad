@@ -4,7 +4,7 @@
 use crate::{
     MOST_BYTES,
     format::{Skill, check_name, fingerprint, parse, written},
-    together,
+    ours, together,
 };
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,8 @@ pub enum Maker {
     You,
     /// Came from somewhere else. Not checked by Langrad.
     Others,
+    /// Comes with Langrad, and is not kept in a folder
+    Langrad,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -98,6 +100,10 @@ impl Skills {
         inside(folder)?;
         let dir = self.folder.join(folder);
         ensure!(real(&dir, true), "there is no skill {folder}");
+        ensure!(
+            ours::get(folder).is_none(),
+            "this name belongs to a skill from Langrad; erase this folder or give it another name"
+        );
         let file = dir.join(FILE);
         ensure!(
             real(&file, false),
@@ -166,7 +172,10 @@ impl Skills {
 
     pub fn get(&self, name: &str) -> Result<Stored> {
         check_name(name)?;
-        self.read(name)
+        match ours::get(name) {
+            Some(ours) => Ok(ours),
+            None => self.read(name),
+        }
     }
 
     /// Keep the text of a skill exactly as it is. `came_with` names the other
@@ -184,6 +193,11 @@ impl Skills {
             MOST_BYTES / 1024
         );
         let skill = parse(text)?;
+        ensure!(
+            !ours::imitates(&skill),
+            "the name {:?} reads like a skill from Langrad; choose another name",
+            skill.title()
+        );
         let dir = self.folder.join(&skill.name);
         let _one = WRITING.lock().unwrap_or_else(|e| e.into_inner());
         let there = fs::symlink_metadata(&dir).is_ok();
@@ -306,39 +320,39 @@ mod tests {
         assert!(skills.list().unwrap().is_empty());
         let s = skills
             .keep_own(
-                "Clear emails",
+                "Short letters",
                 "When I ask for an email",
                 "Three sentences.",
                 false,
             )
             .unwrap();
-        assert_eq!(s.skill.name, "clear-emails");
+        assert_eq!(s.skill.name, "short-letters");
         assert_eq!(
             (s.made_by, s.programs, s.changed),
             (Maker::You, false, false)
         );
         // The open format: the folder has the name, and the file reads back.
-        let file = home.join("skills/clear-emails/SKILL.md");
+        let file = home.join("skills/short-letters/SKILL.md");
         assert_eq!(fs::read_to_string(&file).unwrap(), s.text);
         assert_eq!(parse(&s.text).unwrap(), s.skill);
         assert_eq!(s.fingerprint, fingerprint(&s.text));
         let twice = skills
-            .keep_own("clear emails", "w", "x", false)
+            .keep_own("short letters", "w", "x", false)
             .unwrap_err();
         assert!(twice.to_string().contains("already"), "{twice}");
         let new = skills
-            .keep_own("Clear emails", "w", "Two sentences.", true)
+            .keep_own("Short letters", "w", "Two sentences.", true)
             .unwrap();
         assert_eq!(new.skill.body, "Two sentences.");
         assert_ne!(new.fingerprint, s.fingerprint);
         assert_eq!(skills.list().unwrap().len(), 1);
         // A change by hand is seen.
         fs::write(&file, new.text.replace("Two", "Ten")).unwrap();
-        assert!(skills.get("clear-emails").unwrap().changed);
-        skills.remove("clear-emails").unwrap();
+        assert!(skills.get("short-letters").unwrap().changed);
+        skills.remove("short-letters").unwrap();
         assert!(skills.list().unwrap().is_empty());
-        assert!(skills.get("clear-emails").is_err());
-        assert!(skills.remove("clear-emails").is_err());
+        assert!(skills.get("short-letters").is_err());
+        assert!(skills.remove("short-letters").is_err());
         fs::remove_dir_all(&home).unwrap();
     }
 

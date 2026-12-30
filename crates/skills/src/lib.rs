@@ -6,6 +6,7 @@
 //! run, and the field `allowed-tools` grants nothing.
 
 mod format;
+pub mod ours;
 mod store;
 
 pub use format::{Skill, name_from, parse, written};

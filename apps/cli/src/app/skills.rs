@@ -52,7 +52,7 @@ pub fn fits(chat: &Chat, skills: &str) -> Result<()> {
 fn view(s: &Stored, count: &dyn Fn(&str) -> Option<usize>) -> Value {
     json!({
         "name": s.skill.name, "title": s.skill.title(), "description": s.skill.description,
-        "body": s.skill.body, "license": s.skill.license, "by_you": s.made_by == skills::Maker::You,
+        "body": s.skill.body, "license": s.skill.license, "made_by": s.made_by,
         "programs": s.programs, "changed": s.changed, "fingerprint": s.fingerprint,
         // What it takes when it is the only one that is on
         "tokens": count(&skills::instructions(std::slice::from_ref(&s.skill))),
@@ -73,14 +73,14 @@ pub fn command(app: &App, name: &str, v: &Value) -> Result<Value> {
                 .and_then(|dir| Tokenizer::load(&dir.join("tokenizer.json")))
                 .ok();
             let count = |text: &str| words.as_ref()?.encode(text).ok().map(|ids| ids.len());
-            let list: Vec<Value> = all
-                .list()?
+            let mut list: Vec<Value> = skills::ours::all()
                 .iter()
-                .map(|e| match &e.skill {
-                    Ok(s) => view(s, &count),
-                    Err(why) => json!({"name": e.folder, "broken": why}),
-                })
+                .map(|s| view(s, &count))
                 .collect();
+            list.extend(all.list()?.iter().map(|e| match &e.skill {
+                Ok(s) => view(s, &count),
+                Err(why) => json!({"name": e.folder, "broken": why}),
+            }));
             json!({"skills": list, "most": skills::MOST_AT_ONCE, "large_from": skills::LARGE_FROM,
                    "room": skills::most_tokens(CONTEXT), "opening": count(skills::OPENING)})
         }
@@ -118,6 +118,8 @@ struct Try {
     who: String,
     skill: String,
     question: String,
+    /// For tests that must be the same each time
+    seed: Option<u64>,
 }
 
 impl App {
@@ -146,9 +148,12 @@ impl App {
             temperature: 0.7,
             top_p: 0.8,
             top_k: 20,
-            seed: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)?
-                .as_millis() as u64,
+            seed: match job.seed {
+                Some(seed) => seed,
+                None => SystemTime::now()
+                    .duration_since(SystemTime::UNIX_EPOCH)?
+                    .as_millis() as u64,
+            },
         };
         for (side, about) in [("without", ""), ("with", with.as_str())] {
             let q = Question {
@@ -221,7 +226,7 @@ mod tests {
         // Nothing yet, and nobody else gets in.
         let empty = call("skills", json!({"who": ""}));
         assert!(
-            empty.contains("\"skills\":[]") && empty.contains("\"most\":3"),
+            empty.contains("\"made_by\":\"langrad\"") && empty.contains("\"most\":3"),
             "{empty}"
         );
         assert!(
@@ -231,8 +236,8 @@ mod tests {
         assert!(ask(&app, host, "", "/api/skills", "{}").contains(" 403 "));
         assert!(ask(&app, "evil.example", key, "/api/skills", "{}").contains(" 403 "));
         // The form: a name, when to use it, what to do.
-        let own = json!({"name": "Clear emails", "when": "When I ask for an email", "what": "Three sentences."});
-        assert!(call("skill-save", own.clone()).contains("\"name\":\"clear-emails\""));
+        let own = json!({"name": "Short letters", "when": "When I ask for an email", "what": "Three sentences."});
+        assert!(call("skill-save", own.clone()).contains("\"name\":\"short-letters\""));
         assert!(call("skill-save", own.clone()).contains("already a skill"));
         let mut change = own.clone();
         change["replace"] = json!(true);
@@ -251,21 +256,23 @@ mod tests {
         // Without an installed model no size is shown, and none is invented.
         let list = call("skills", json!({"who": "model:none"}));
         assert!(
-            list.contains("\"title\":\"Clear emails\"") && list.contains("\"tokens\":null"),
+            list.contains("\"title\":\"Short letters\"") && list.contains("\"tokens\":null"),
             "{list}"
         );
         assert!(
-            list.contains("\"by_you\":true") && list.contains("\"programs\":false"),
+            list.contains("\"made_by\":\"you\"") && list.contains("\"programs\":false"),
             "{list}"
         );
         // The file that is exported is the open format, word for word.
-        let file = std::fs::read_to_string(home.join("skills/clear-emails/SKILL.md")).unwrap();
+        let file = std::fs::read_to_string(home.join("skills/short-letters/SKILL.md")).unwrap();
         assert!(
-            file.starts_with("---\nname: clear-emails\ndescription: \"When I ask for an email\"\n")
+            file.starts_with(
+                "---\nname: short-letters\ndescription: \"When I ask for an email\"\n"
+            )
         );
-        let exported = call("skill-export", json!({"name": "clear-emails"}));
+        let exported = call("skill-export", json!({"name": "short-letters"}));
         assert!(exported.contains(&json!(file).to_string()), "{exported}");
-        assert!(call("skill-export", json!({"name": "../clear-emails"})).contains(" 400 "));
+        assert!(call("skill-export", json!({"name": "../short-letters"})).contains(" 400 "));
         // A folder put there by hand, with programs and a wish for tools.
         let other = home.join("skills/deploy");
         std::fs::create_dir_all(other.join("scripts")).unwrap();
@@ -280,7 +287,7 @@ mod tests {
             "{list}"
         );
         assert!(
-            list.contains("\"by_you\":false")
+            list.contains("\"made_by\":\"others\"")
                 && list.contains("\"broken\":\"the folder has no file"),
             "{list}"
         );
@@ -292,12 +299,12 @@ mod tests {
             );
         }
         let on = |names: &[&str]| call("skills-set", json!({"chat": 1, "on": names}));
-        assert!(on(&["clear-emails", "two", "three", "four"]).contains("at most 3"));
+        assert!(on(&["short-letters", "two", "three", "four"]).contains("at most 3"));
         assert!(on(&["nothing"]).contains("no longer there"));
         assert!(on(&["../../chats"]).contains(" 400 "));
-        assert!(on(&["clear-emails", "two", "deploy"]).contains(" 200 "));
+        assert!(on(&["short-letters", "two", "deploy"]).contains(" 200 "));
         let of = call("skills-of", json!({"chat": 1}));
-        assert!(of.contains(r#"{"name":"clear-emails","title":"Clear emails"},{"name":"two","title":"two"},{"name":"deploy","title":"deploy"}"#), "{of}");
+        assert!(of.contains(r#"{"name":"short-letters","title":"Short letters"},{"name":"two","title":"two"},{"name":"deploy","title":"deploy"}"#), "{of}");
         assert!(call("skills-of", json!({"chat": 2})).contains("\"on\":[]"));
         // An erased skill is off, and so is one of an erased chat.
         assert!(call("skill-forget", json!({"name": "two"})).contains(" 200 "));
@@ -315,17 +322,17 @@ mod tests {
             )
         };
         assert!(
-            send("model:none", &["clear-emails", "three", "four", "deploy"]).contains("at most 3")
+            send("model:none", &["short-letters", "three", "four", "deploy"]).contains("at most 3")
         );
         assert!(send("model:none", &["two"]).contains("no longer there"));
-        assert!(send("model:none", &["clear-emails"]).contains("not installed"));
+        assert!(send("model:none", &["short-letters"]).contains("not installed"));
         assert!(send("model:none", &[]).contains("not installed"));
         assert!(call("adult", json!({"confirm": true})).contains("true"));
-        let adult = send("model:llama-3.2-1b-roleplay", &["clear-emails"]);
+        let adult = send("model:llama-3.2-1b-roleplay", &["short-letters"]);
         assert!(adult.contains("does not read skills"), "{adult}");
         let tried = call(
             "skill-try",
-            json!({"who": "model:none", "skill": "clear-emails", "question": "hi"}),
+            json!({"who": "model:none", "skill": "short-letters", "question": "hi"}),
         );
         assert!(tried.contains("not installed"), "{tried}");
         let tried = call(
@@ -339,7 +346,7 @@ mod tests {
         let about = chosen(
             &home,
             "qwen3-0.6b",
-            &["clear-emails".into(), "deploy".into()],
+            &["short-letters".into(), "deploy".into()],
         )
         .unwrap();
         assert!(
