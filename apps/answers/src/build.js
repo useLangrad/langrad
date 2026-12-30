@@ -68,7 +68,7 @@ const rent = async (order, { kept, runpod, server, now }) => {
   const most = rented(order) ? order.minutes + SETUP + GRACE : MINUTES;
   const secret = random(), machine = { name: `langrad-order-${secret.slice(0, 12)}`, secret: secret.slice(12), since: now, until: now + (most + 5) * minute, gpu: offer.name, price: offer.price };
   // Kept before renting, so that the machine is found even if the answer is lost.
-  await kept.rented(order.id, today(now), { step: "starting", machine, judged: 0, why: null, at: now, lease: 0 });
+  await kept.rented(order.id, today(now), { step: "starting", machine, card: offer.name, judged: 0, why: null, at: now, lease: 0 });
   try {
     await kept.machineId(order.id, machine.name, await runpod.rent(machine.name, offer, server, `${order.id}.${machine.secret}`, now, most));
   } catch (e) {

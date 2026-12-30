@@ -40,7 +40,9 @@ for (const file of ["config.json", "tokenizer.json", "tokenizer_config.json", "m
   files[file] = [];
   for (let at = 0, n = 0; at < raw.length; at += 20e6, n += 1) {
     const part = raw.subarray(at, at + 20e6);
-    const name = raw.length > 20e6 ? `${file}.${n}` : file;
+    // The weights always get a number: tools that send a website leave out
+    // what the repository ignores, and that is every *.safetensors.
+    const name = raw.length > 20e6 || file.endsWith(".safetensors") ? `${file}.${n}` : file;
     fs.writeFileSync(path.join(to, name), part);
     files[file].push({ name, size: part.length });
   }

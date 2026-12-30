@@ -63,7 +63,7 @@ export const rent = async (request, kept, who, now = Date.now(), open = OPEN) =>
 /// What of a rental its customer sees: neither the machine nor its secret.
 export const shown = (work, answers = 0) => work && {
   step: work.step === "broken" ? "starting" : work.step, at: work.at, opened: work.opened ?? null, ends: work.ends ?? null,
-  report: work.report ?? null, file: work.file ?? null, short: work.short ?? false, answers,
+  card: typeof (work.card ?? work.machine?.gpu) === "string" ? (work.card ?? work.machine.gpu).slice(0, 60) : null, report: work.report ?? null, file: work.file ?? null, short: work.short ?? false, answers,
 };
 
 /// The customer's rental by its number and key, or nothing.

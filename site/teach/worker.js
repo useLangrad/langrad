@@ -165,6 +165,14 @@ async function withCard() {
   } catch { return null; }
 }
 
+// What the browser tells about the card it gives to pages. The engine asks
+// for the same one: the strong card, where a device has two.
+async function named() {
+  const info = (await navigator.gpu.requestAdapter({ powerPreference: "high-performance" }).catch(() => null))?.info ?? {};
+  const words = info.description || [info.vendor, info.device || info.architecture].filter(Boolean).join(" ");
+  return words.replace(/[^\w .,()+-]/g, "").slice(0, 60);
+}
+
 async function start(from) {
   const made = await withCard();
   card = null;
@@ -172,7 +180,7 @@ async function start(from) {
   const lessons = await open(from);
   let name = "";
   // A card that cannot hold this model is no error: the lessons stay on the CPU.
-  if (made && await made.calls.open_card().catch(() => -1) > 0) { card = made.calls; name = text().replace("(BrowserWebGpu)", "").trim(); } // browsers rarely say which card it is
+  if (made && await made.calls.open_card().catch(() => -1) > 0) { card = made.calls; name = text().replace("(BrowserWebGpu)", "").trim() || await named(); }
   say({ ready: true, lessons, card: !!card, name });
 }
 

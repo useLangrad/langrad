@@ -182,6 +182,7 @@ const facts = (o, work) => {
   if (r) {
     const list = make("ul");
     if (r.trained) list.append(make("li", `It learned ${r.examples} example${r.examples === 1 ? "" : "s"} of yours.`));
+    if (work.card && !(r.trained && r.device && r.device !== "CPU")) list.append(make("li", `Your rented graphics card: ${work.card}.`));
     if (r.trained && r.device) list.append(make("li", r.device === "CPU" ? "It was taught on the processor of the rented machine, not on its graphics card." : `It was taught on the rented graphics card (${r.device}).`));
     else list.append(make("li", r.why || "It was not taught: this is the open model as it is."));
     if (r.general) list.append(make("li", `General questions: ${r.general.before} of ${r.general.total} right before teaching, ${r.general.after} after.`));
@@ -213,7 +214,7 @@ const progress = (o, said, found) => {
   STAGES.forEach(([name, about], n) => {
     const li = make("li", "", { className: n < now ? "done" : n === now ? "now" : "" }), words = make("span");
     const title = n === 2 ? (said.order?.examples ? `Learning your ${said.order.examples} example${said.order.examples === 1 ? "" : "s"}` : "Loading the model onto the card") : name;
-    words.append(make("b", title));
+    words.append(make("b", n === 1 && n <= now && said.work?.card ? `${n < now ? "Graphics card" : title}: ${said.work.card}` : title));
     if (n === now) {
       const ran = make("em", "0:00");
       // The clock of the server says when this stage began.
@@ -237,7 +238,7 @@ const line = (said, open) => {
   if (said.state === "refunded") return "Paid back. The GRAD can be taken out of the contract to your wallet.";
   if (said.state === "paid" && !said.enough) return "A payment arrived, but not the full price. Write to support@langrad.com.";
   if (said.state === "none") return said.order.expiry * 1000 < Date.now() ? "Not paid. The time for this price is over; start a new rental." : "Not paid yet.";
-  if (open) return "Your card is ready. The model is on it.";
+  if (open) return `Your card is ready${work.card ? `: ${work.card}` : ""}. The model is on it.`;
   if (work?.step === "over" || work?.step === "open") return work.short ? "This rental ended before its time. Write to support@langrad.com; you can get GRAD back." : "The minutes of this rental are over. The card was ended.";
   if (work?.step === "failed") return "We could not get a card ready for you. You get your GRAD back.";
   return `Paid. ${STEPS[work?.step] ?? "A graphics card is rented within a few minutes."} If nothing happens by ${day(said.paidAt + WAIT)}, anybody can send the GRAD back to you.`;

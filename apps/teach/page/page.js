@@ -41,7 +41,7 @@ worker.onmessage = ({ data: m }) => {
     if (lessons.size) $("stays").textContent = STAYS;
     show();
     where = m.card ? `on the graphics card of this device${m.name ? ` (${m.name})` : ""}` : "on one core of this device";
-    state(m.card ? "Ready, on the graphics card of this device" : "Ready, on this device");
+    state(m.card ? `Ready, ${where}` : "Ready, on this device");
     $("begin").hidden = true;
     $("work").hidden = false;
     working(false);
@@ -79,7 +79,7 @@ worker.onmessage = ({ data: m }) => {
       : `${t.known ? "Learned" : "Not fully learned"} after ${t.updates} updates in ${t.seconds.toFixed(0)} seconds, ${t.card ? where : "on one core of this device"}.`;
   }
   if (m.done) {
-    state(where.startsWith("on the graphics card") ? "Ready, on the graphics card of this device" : "Ready, on this device");
+    state(where.startsWith("on the graphics card") ? `Ready, ${where}` : "Ready, on this device");
     working(false);
     const go = after;
     after = undefined;
