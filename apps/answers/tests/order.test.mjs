@@ -40,7 +40,7 @@ test("a valid order is cleaned and priced by its size", () => {
   assert.equal(wrong, undefined);
   assert.deepEqual(order, { ...good, name: "desk-helper" });
   assert.deepEqual(price, { eth: "0.001", grad: 130000, final: PRICES_FINAL });
-  assert.deepEqual(SIZES.map((s) => check({ ...good, size: s.id }).price.eth), ["0.0005", "0.001", "0.0025"]);
+  assert.deepEqual(SIZES.map((s) => check({ ...good, size: s.id }).price.eth), ["0.0005", "0.001"]);
   assert.equal(eth(1_000_000), "1");
   for (const [style] of STYLES) for (const [language] of LANGUAGES) assert.ok(check({ ...good, style, language }).order);
 });
@@ -54,12 +54,13 @@ test("what is not valid is refused, with the field it is about", () => {
   for (const name of ["abc", "desk-1", "a".repeat(30), "9lives"]) assert.ok(NAME.test(name) && !field({ name }), name);
   assert.equal(field({ style: "rude" }), "style");
   assert.equal(field({ size: "huge" }), "size");
+  assert.equal(field({ size: "large" }), "size");
   assert.equal(field({ language: "xx" }), "language");
   assert.equal(field({ purpose: "too short" }), "purpose");
   assert.equal(field({ purpose: "a".repeat(401) }), "purpose");
   assert.equal(field({ purpose: "ट्रेडिंग के बारे में समझाओ, छोटे जवाब में" }), "purpose");
   // A price sent by the page counts for nothing.
-  assert.equal(check({ ...good, price: { eth: "0" }, size: "large" }).price.eth, "0.0025");
+  assert.equal(check({ ...good, price: { eth: "0" }, size: "small" }).price.eth, "0.0005");
 });
 
 test("the server checks an order, names the price and says that orders are open", async () => {
@@ -87,7 +88,7 @@ const NOW = Date.UTC(2026, 11, 30, 12);
 
 test("the amount to pay follows from the size, and GRAD is closed while it has no price", () => {
   assert.equal(amount("small", "eth"), "500000000000000");
-  assert.equal(amount("large", "eth"), "2500000000000000");
+  assert.equal(amount("medium", "eth"), "1000000000000000");
   for (const s of SIZES) assert.equal(amount(s.id, "grad"), s.grad ? (BigInt(s.grad) * 10n ** 18n).toString() : "");
   assert.equal(amount("huge", "eth"), "");
   assert.equal(amount("small", "card"), "");

@@ -4,10 +4,11 @@
 import { GROUPS, LANGUAGES, SIZES, STYLES } from "../../site/own-model/order.js";
 
 /// The open model below each size, and the bits of each weight in the file.
+/// Qwen3 0.6B was tried for the small one: it said false things in 9 of 10
+/// answers also after training, where 1.7B untrained was right in 7 to 9.
 export const BASE = {
-  small: { model: "qwen3-0.6b", bits: 4 },
-  medium: { model: "qwen3-0.6b", bits: 8 },
-  large: { model: "qwen3-1.7b", bits: 8 },
+  small: { model: "qwen3-1.7b", bits: 4 },
+  medium: { model: "qwen3-1.7b", bits: 8 },
 };
 export const BATCHES = 14, EACH = 8, TESTED = 10;
 /// Of the test questions, this many must be answered well.
@@ -44,7 +45,8 @@ export const ask = (order, batch) => [
   { role: "user", content: `<order>\n${about(order)}\n</order>
 Write ${EACH} different examples for this model. Focus: ${ANGLES[batch % ANGLES.length]}.
 Each is an object with "q", what a person would type, complete with any text or numbers it refers to, and "a", the ideal answer.
-${order.size === "large" ? "" : "The model is very small: it can explain, write and sort, but not calculate in several steps or reason at length. Ask nothing that needs that.\n"}The answers are correct, follow the style, are in ${language(order.language)}, and have at most 90 words. No links, no invented sources, no real private people. Where the limits apply, the answer keeps to them.` },
+The model is very small: it can explain, write and sort, but not calculate in several steps or reason at length. Ask nothing that needs that.
+The answers are correct, follow the style, are in ${language(order.language)}, and have at most 90 words. No links, no invented sources, no real private people. Where the limits apply, the answer keeps to them.` },
 ];
 
 /// The examples in an answer, without broken, long and repeated ones.

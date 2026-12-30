@@ -63,7 +63,7 @@ test("every kind, style, language and size has a recipe", () => {
     assert.equal(about(o).includes("Limits:"), !!g.warning);
     for (let n = 0; n < BATCHES; n++) assert.equal(ask(o, n).length, 2);
   }
-  const all = [...Array(56).keys()].map((n) => ({ question: `q${n}`, answer: "a" })), j = job({ type: "emails", name: "a-b", style: STYLES[0][0], size: "large", language: "en", purpose: "x" }, all);
+  const all = [...Array(56).keys()].map((n) => ({ question: `q${n}`, answer: "a" })), j = job({ type: "emails", name: "a-b", style: STYLES[0][0], size: "medium", language: "en", purpose: "x" }, all);
   assert.deepEqual([j.tests.length, j.lessons.length, j.model, j.bits], [10, 46, "qwen3-1.7b", 8]);
   assert.ok(!j.lessons.some((x) => j.tests.includes(x.question)));
 });
@@ -89,7 +89,7 @@ test("a paid order goes from the payment to the download, and the machine ends",
 
   assert.equal((await w.ask("GET", "program")).body, "print(1)");
   const j = (await w.ask("GET", "job")).body;
-  assert.deepEqual([j.name, j.model, j.manifest.name, j.tests.length], ["desk-helper", "qwen3-0.6b", "qwen3-0.6b", 10]);
+  assert.deepEqual([j.name, j.model, j.manifest.name, j.tests.length], ["desk-helper", "qwen3-1.7b", "qwen3-1.7b", 10]);
   assert.equal(JSON.stringify(j).includes(WALLET.slice(2)), false);
   await w.ask("POST", "step", { step: "training" });
   const look = async (k = key) => (await state(web({ id, wallet: WALLET, key: k }), w.kept, w.chain)).json();

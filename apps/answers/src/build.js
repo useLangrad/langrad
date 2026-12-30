@@ -1,8 +1,7 @@
 // Takes each paid order from its payment to the finished file, one step at a
 // time. A timer calls `tick` every minute. It writes the examples, rents a
 // machine that does the rest by itself (apps/builder/job.py), and ends it.
-import small from "../../builder/models/qwen3-0.6b.json" with { type: "json" };
-import large from "../../builder/models/qwen3-1.7b.json" with { type: "json" };
+import base from "../../builder/models/qwen3-1.7b.json" with { type: "json" };
 import { BATCHES, VERDICT, ask, job, judge, passes, read, testsOf } from "../../builder/recipe.mjs";
 import { KEEP } from "../../../site/own-model/order.js";
 import { cost } from "./limits.js";
@@ -16,7 +15,7 @@ const FEWEST = 60, TRIES = 2, JUDGED = 6, PART = 7_500_000;
 /// Batches in one minute. All at once would set aside more than a day has.
 const ROUND = 7;
 const BATCH = 850, JUDGE = 100;
-const MANIFESTS = { [small.name]: small, [large.name]: large };
+const MANIFESTS = { [base.name]: base };
 const minute = 60_000;
 
 const json = (status, body) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
