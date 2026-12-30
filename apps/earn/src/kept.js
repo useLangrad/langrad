@@ -160,6 +160,19 @@ export class Works {
     return { added: Number(this.sql("SELECT COUNT(*) AS n FROM codes WHERE task = ?", task)[0].n) - before, unused: this.unused(task) };
   }
 
+  /// The unused invite codes of a task, in the order in which they are given out.
+  spare(task) {
+    return this.sql("SELECT code FROM codes WHERE task = ? AND work IS NULL ORDER BY rowid", task).map((r) => r.code);
+  }
+
+  /// Takes an unused invite code away, for one that was pasted by mistake. A
+  /// code that was given to a work stays.
+  drop(task, code) {
+    const before = this.unused(task);
+    this.sql("DELETE FROM codes WHERE task = ? AND code = ? AND work IS NULL", task, code);
+    return { removed: before - this.unused(task), unused: this.unused(task) };
+  }
+
   unused(task) {
     return Number(this.sql("SELECT COUNT(*) AS n FROM codes WHERE task = ? AND work IS NULL", task)[0].n);
   }

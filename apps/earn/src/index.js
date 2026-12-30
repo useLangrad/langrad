@@ -32,6 +32,8 @@ export class Earn extends DurableObject {
   paid(id, payment, now) { return this.works.paid(id, payment, now); }
   codes(task, list) { return this.works.codes(task, list); }
   unused(task) { return this.works.unused(task); }
+  spare(task) { return this.works.spare(task); }
+  drop(task, code) { return this.works.drop(task, code); }
   approved() { return this.works.approved(); }
 }
 

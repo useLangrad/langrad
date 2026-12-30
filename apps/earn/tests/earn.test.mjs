@@ -262,6 +262,13 @@ test("approving needs an invite code and a pool that can pay", async () => {
   assert.equal((await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "<script>" })).status, 400);
   assert.deepEqual((await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-AAAA\nINV-BBBB, INV-AAAA\n\nINV-CCCC" })).said, { added: 3, unused: 3 });
   assert.deepEqual((await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-AAAA" })).said, { added: 0, unused: 3 });
+  // The reader sees the unused codes and can take away one pasted by mistake.
+  assert.deepEqual((await w.ask("/earn-review/api/list")).said.tasks[0].spare, ["INV-AAAA", "INV-BBBB", "INV-CCCC"]);
+  assert.deepEqual((await w.ask("/earn-review/api/code-remove", { task: "crypto-basics", code: "INV-CCCC" })).said, { removed: 1, unused: 2 });
+  assert.equal((await w.ask("/earn-review/api/code-remove", { task: "crypto-basics", code: "INV-CCCC" })).status, 409);
+  assert.equal((await w.ask("/earn-review/api/code-remove", { task: "wallet-safety", code: "INV-AAAA" })).status, 409);
+  assert.equal((await w.ask("/earn-review/api/code-remove", { task: "no-such", code: "INV-AAAA" })).status, 400);
+  assert.deepEqual((await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-CCCC" })).said, { added: 1, unused: 3 });
   // vAPI is asked at that moment. Away, strange or not open: nothing is approved.
   w.vapi = null;
   assert.match((await approve(1)).said.why, /cannot be read/);

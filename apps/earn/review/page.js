@@ -33,7 +33,21 @@ const drawTasks = () => {
       tell("#say", got.ok ? `${got.said.added} new ${got.said.added === 1 ? "code" : "codes"} kept. ${got.said.unused} unused now.` : got.said.why ?? "The codes were not kept.", !got.ok);
       if (got.ok) load();
     };
-    card.append(head, pool, codes, field, add);
+    // The unused codes, in the order in which they are given out, so that one
+    // pasted by mistake can be seen and taken away.
+    const spare = make("ul", "", { className: "codes" });
+    for (const code of t.spare ?? []) {
+      const row = make("li"), off = make("button", "Remove", { type: "button" });
+      off.setAttribute("aria-label", `Remove the invite code ${code}`);
+      off.onclick = async () => {
+        const got = await ask("code-remove", { task: t.id, code });
+        tell("#say", got.ok ? `Code removed. ${got.said.unused} unused now.` : got.said.why ?? "The code was not removed.", !got.ok);
+        if (got.ok) load();
+      };
+      row.append(make("code", code), off);
+      spare.append(row);
+    }
+    card.append(head, pool, codes, spare, field, add);
     return card;
   }));
 };

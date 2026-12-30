@@ -187,7 +187,7 @@ const review = async (request, url, d) => {
       const out = [];
       for (const t of d.tasks) {
         const live = t.open && t.pool ? await d.live(t.pool, d.now) : undefined, count = await d.kept.count(t.id);
-        out.push({ id: t.id, name: t.name, places: t.places, open: t.open, pool: t.pool ? page(t.pool) : null, state: stand(t, live, count, d.now, d.margin), count, codes: await d.kept.unused(t.id), left: live ? live.left : null, reward: live ? live.net : null });
+        out.push({ id: t.id, name: t.name, places: t.places, open: t.open, pool: t.pool ? page(t.pool) : null, state: stand(t, live, count, d.now, d.margin), count, codes: await d.kept.unused(t.id), spare: await d.kept.spare(t.id), left: live ? live.left : null, reward: live ? live.net : null });
       }
       return json(200, { who, tasks: out, works: await d.kept.list(), days: d.days, now: d.now });
     }
@@ -241,6 +241,11 @@ const review = async (request, url, d) => {
     const list = [...new Set(words(body.codes, 20_000).split(/[\s,;]+/).filter(Boolean))];
     if (!list.length || list.length > 500 || list.some((c) => c.length < 4 || c.length > 200 || /[<>"'`\\]/.test(c))) return json(400, { why: "Paste the invite codes, one in a line, as vAPI shows them." });
     return json(200, await d.kept.codes(body.task, list));
+  }
+  if (path === "/earn-review/api/code-remove") {
+    if (!d.tasks.some((t) => t.id === body.task) || typeof body.code !== "string") return json(400, { why: "There is no such code." });
+    const out = await d.kept.drop(body.task, body.code);
+    return out.removed ? json(200, out) : json(409, { why: "This code is not among the unused ones. A code that was given to an approved work stays." });
   }
   return json(404, { why: "Not found" });
 };

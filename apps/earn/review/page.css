@@ -18,3 +18,6 @@ h3 { font-size: 1rem; font-weight: 500; margin: 1.4rem 0 .5rem; }
 #acts button, #pay button { margin-top: .8rem; }
 code { font: .9rem var(--mono); background: #1c1c1b; border-radius: 5px; padding: .2em .45em; }
 @media (max-width: 900px) { #acts { grid-template-columns: 1fr; } }
+#tasks .codes { list-style: none; padding: 0; margin: .4rem 0 .8rem; display: grid; gap: .4rem; } #tasks .codes:empty { display: none; }
+#tasks .codes li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; } #tasks .codes code { overflow-wrap: anywhere; }
+#tasks .codes button { margin: 0; padding: .3rem .8rem; }
