@@ -473,7 +473,9 @@ async function addPaper(file) {
   }
   working(false);
   show();
-  $("trouble").textContent = failed;
+  // In the conversation, where it stays until the next thing happens.
+  if (failed) $("talk").prepend(wrong(failed));
+  if (paper) say(`${paper.name}. ${t("Read on this computer. Not sent anywhere.")}`);
   chats();
   $("text").focus();
 }
