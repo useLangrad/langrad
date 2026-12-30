@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import publicly from "../../../site/examples.csv?raw";
+import exam from "../../../fixtures/earn/held-out.jsonl?raw";
 import html from "../review/index.html?raw";
 import css from "../review/page.css?raw";
 import js from "../review/page.js?raw";
@@ -39,6 +40,9 @@ const reviewer = access(ACCESS, (...all) => fetch(...all));
 // Our public example file, and the two sentences the Teach page starts with.
 const PUBLIC = known([...(parse(publicly) ?? []), { question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." }]);
 
+// The questions set aside to measure what teaching did. They are never taught.
+const HELD = exam.split("\n").filter(Boolean).map((line) => JSON.parse(line).question.replace(" Reply with only the answer.", ""));
+
 /// Asks Turnstile whether a person passed its check. Without the secret
 /// nobody passes, so no work can be sent.
 const human = (secret) => async (token, request) => {
@@ -57,7 +61,7 @@ const human = (secret) => async (token, request) => {
 export default {
   fetch: (request, env, ctx) =>
     earn(request, {
-      tasks: TASKS, kept: ctx.exports.Earn.getByName("all"), live, reviewer, human: human(env.TURNSTILE), known: PUBLIC,
+      tasks: TASKS, kept: ctx.exports.Earn.getByName("all"), live, reviewer, human: human(env.TURNSTILE), known: PUBLIC, held: HELD,
       site: TURNSTILE_SITE, days: ANSWER_DAYS, margin: MARGIN_DAYS, hourly: AN_HOUR, pages: { html, css, js }, now: Date.now(),
     }),
   /// Once a day: what time does by itself, also when nobody visits.

@@ -6,7 +6,7 @@
 // Everything a visitor sends is text to be kept and shown as text. It is never
 // run, never put into a page as HTML, and never given to a model or a tool as
 // an order.
-import { BYTES, PAYMENT, PERMISSION, TICKET, check, mark, near, noted } from "../../../site/earn/check.js";
+import { BYTES, PAYMENT, PERMISSION, TICKET, check, mark, near, noted, plain } from "../../../site/earn/check.js";
 import { KEEP } from "./kept.js";
 import { page } from "./vapi.js";
 
@@ -149,10 +149,17 @@ const PAGE = {
 };
 const file = (text, type) => new Response(text, { headers: { ...PAGE, "content-type": type } });
 
+/// Whether a question is one of those we set aside to measure what teaching
+/// did (fixtures/earn/held-out.jsonl). Such a question is never taught, or
+/// the measurement would only show that the model learned its own exam.
+export const aside = (question, held = []) => held.some((h) => plain(h) === plain(question) || near(h, question));
+
 /// Things in a work that a reader should look at. They decide nothing.
 const warnings = async (work, d) => {
   const out = [], found = await check(work.pairs, d.known);
   for (const r of found.rows) out.push(`Row ${r.n}: ${r.why}`);
+  const exam = work.pairs.map((p, i) => (aside(p.question, d.held) ? i + 1 : 0)).filter(Boolean);
+  if (exam.length) out.push(`${exam.length === 1 ? "Row" : "Rows"} ${exam.join(", ")} ${exam.length === 1 ? "asks a question" : "ask questions"} of our test set. This is no fault of the person. ${exam.length === 1 ? "It is" : "They are"} left out of the file for teaching.`);
   // One line for each other work, with the rows that are in both.
   for (const o of await d.kept.others(work.id)) {
     const same = [], close = [];
@@ -192,7 +199,7 @@ const review = async (request, url, d) => {
       return json(200, { work, warnings: work.pairs.length ? await warnings(work, d) : [] });
     }
     if (path === "/earn-review/api/approved.jsonl") {
-      const lines = (await d.kept.approved()).map((x) => JSON.stringify(x)).join("\n");
+      const lines = (await d.kept.approved()).filter((x) => !aside(x.question, d.held)).map((x) => JSON.stringify(x)).join("\n");
       return new Response(lines ? `${lines}\n` : "", { headers: { ...PAGE, "content-type": "application/jsonl; charset=utf-8", "content-disposition": 'attachment; filename="langrad-earn-approved.jsonl"' } });
     }
     return json(404, { why: "Not found" });

@@ -172,6 +172,22 @@ Three points in these drafts are decisions, not facts: the age of 18, that
 the permission stays when the task ends, and that there is no other way to be
 paid than vAPI.
 
+## After payment: teaching and measuring
+
+The rules are in [earn-test.md](earn-test.md), fixed before any result. In short:
+
+1. Download `approved.jsonl` from the review page. Examples that ask one of
+   our 90 test questions are already left out.
+2. Let the untrained model answer `fixtures/earn/held-out.jsonl` and the 100
+   general questions, before any teaching.
+3. Teach three runs with the settings written in the rules, and let each
+   answer the same questions.
+4. Score with `tools/earn-test.py UNTRAINED.jsonl TRAINED-1.jsonl …` and, for
+   the general questions, `tools/other-skills.py`.
+5. Publish the result, also if it is not better.
+
+Steps 2 to 5 have not been run.
+
 ## Not built yet
 
 A way for a person to take back a sent work themselves; messages about new

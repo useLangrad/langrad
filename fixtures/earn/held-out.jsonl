@@ -1,0 +1,90 @@
+{"kind": "crypto-basics", "question": "How many bitcoins can ever exist, in millions? Reply with only the answer.", "accept": ["21"]}
+{"kind": "crypto-basics", "question": "What is the smallest unit of a bitcoin called? Reply with only the answer.", "accept": ["satoshi", "satoshis", "sat", "sats"]}
+{"kind": "crypto-basics", "question": "About every how many minutes does the Bitcoin network add a new block? Reply with only the answer.", "accept": ["10", "ten"]}
+{"kind": "crypto-basics", "question": "What is the native coin of the Ethereum network called? Reply with only the answer.", "accept": ["ether", "ETH"]}
+{"kind": "crypto-basics", "question": "What is the fee for a transaction on Ethereum called, in one word? Reply with only the answer.", "accept": ["gas"]}
+{"kind": "crypto-basics", "question": "What is a cryptocurrency called whose price is meant to stay equal to one US dollar? Reply with only the answer.", "accept": ["stablecoin", "stablecoins", "stable coin"]}
+{"kind": "crypto-basics", "question": "Which key must never be shared: the public key or the private key? Reply with only the answer.", "accept": ["private"]}
+{"kind": "crypto-basics", "question": "Which of the two can you safely give to someone who wants to pay you: your address or your private key? Reply with only the answer.", "accept": ["address"]}
+{"kind": "crypto-basics", "question": "Can the sender reverse a Bitcoin transaction after it is confirmed? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "crypto-basics", "question": "Under which name did the creator of Bitcoin publish it? Reply with only the answer.", "accept": ["Satoshi Nakamoto", "Nakamoto"]}
+{"kind": "crypto-basics", "question": "In which year did the Bitcoin network start? Reply with only the answer.", "accept": ["2009"]}
+{"kind": "crypto-basics", "question": "Which method does Bitcoin use to agree on new blocks: proof of work or proof of stake? Reply with only the answer.", "accept": ["proof of work", "proof-of-work", "PoW"]}
+{"kind": "crypto-basics", "question": "Which method does Ethereum use today to agree on new blocks: proof of work or proof of stake? Reply with only the answer.", "accept": ["proof of stake", "proof-of-stake", "PoS"]}
+{"kind": "crypto-basics", "question": "In which year did Ethereum change to proof of stake? Reply with only the answer.", "accept": ["2022"]}
+{"kind": "crypto-basics", "question": "What is the event called in which the reward for a new Bitcoin block is cut in half? Reply with only the answer.", "accept": ["halving", "halvening"]}
+{"kind": "crypto-basics", "question": "About every how many years is the reward for a new Bitcoin block cut in half? Reply with only the answer.", "accept": ["4", "four"]}
+{"kind": "crypto-basics", "question": "What do the letters NFT stand for? Reply with only the answer.", "accept": ["non-fungible token", "non fungible token", "non-fungible tokens"]}
+{"kind": "crypto-basics", "question": "A program that is stored on a blockchain and runs by itself is called a smart what? Reply with only the answer.", "accept": ["contract", "contracts"]}
+{"kind": "crypto-basics", "question": "USDC is meant to be worth one unit of which currency? Reply with only the answer.", "accept": ["dollar", "dollars", "USD"]}
+{"kind": "crypto-basics", "question": "Does a transfer on a blockchain need a bank to approve it? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "crypto-basics", "question": "Is a network built on top of Ethereum to make transfers cheaper called a layer 1 or a layer 2? Reply with only the answer.", "accept": ["layer 2", "layer two", "L2"]}
+{"kind": "crypto-basics", "question": "What are the machines called that add new blocks in proof of work? Reply with only the answer.", "accept": ["miners", "miner"]}
+{"kind": "crypto-basics", "question": "What are those called who add new blocks in proof of stake? Reply with only the answer.", "accept": ["validators", "validator"]}
+{"kind": "crypto-basics", "question": "What is the tool called that moves tokens from one blockchain to another? Reply with only the answer.", "accept": ["bridge", "bridges"]}
+{"kind": "crypto-basics", "question": "Which standard do ordinary tokens on Ethereum follow: ERC-20 or ERC-721? Reply with only the answer.", "accept": ["ERC-20", "ERC20"]}
+{"kind": "crypto-basics", "question": "With which two characters does an Ethereum address start? Reply with only the answer.", "accept": ["0x"]}
+{"kind": "crypto-basics", "question": "Is a wallet that keeps its keys offline called a cold wallet or a hot wallet? Reply with only the answer.", "accept": ["cold"]}
+{"kind": "crypto-basics", "question": "What do the letters DeFi stand for? Reply with only the answer.", "accept": ["decentralized finance", "decentralised finance"]}
+{"kind": "crypto-basics", "question": "Which company issues USDC? Reply with only the answer.", "accept": ["Circle"]}
+{"kind": "crypto-basics", "question": "What do the letters DEX stand for? Reply with only the answer.", "accept": ["decentralized exchange", "decentralised exchange"]}
+{"kind": "wallet-safety", "question": "How many words does the shortest usual recovery phrase of a wallet have? Reply with only the answer.", "accept": ["12", "twelve"]}
+{"kind": "wallet-safety", "question": "A website asks you to type in your recovery phrase to fix a problem. Should you do it? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Will real support staff of a wallet ever need your recovery phrase? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "What is the scam called in which a fake website imitates a real one to steal what you type? Reply with only the answer.", "accept": ["phishing"]}
+{"kind": "wallet-safety", "question": "Which is the safer place for a recovery phrase: on paper kept offline, or in a screenshot? Reply with only the answer.", "accept": ["paper"]}
+{"kind": "wallet-safety", "question": "A small device that keeps keys offline and signs transfers is called a hardware what? Reply with only the answer.", "accept": ["wallet", "wallets"]}
+{"kind": "wallet-safety", "question": "You sent coins to a wrong address by mistake. Can the network give them back? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "A scam in which the makers of a token take the money of the buyers and disappear is called a rug what? Reply with only the answer.", "accept": ["pull", "pulls"]}
+{"kind": "wallet-safety", "question": "What is the permission called that lets a contract spend your tokens? Reply with only the answer.", "accept": ["approval", "allowance", "approvals"]}
+{"kind": "wallet-safety", "question": "What do you do to a token permission to take it back from a contract? Reply with only the answer.", "accept": ["revoke"]}
+{"kind": "wallet-safety", "question": "A message promises to send back double of any coins you send. Is it real or a scam? Reply with only the answer.", "accept": ["scam"]}
+{"kind": "wallet-safety", "question": "Can a company reset a lost private key the way it resets a password? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Which is safer for large savings: a hot wallet or a cold wallet? Reply with only the answer.", "accept": ["cold"]}
+{"kind": "wallet-safety", "question": "Before you send a large amount to a new address, what kind of small transfer is wise to send first? Reply with only the answer.", "accept": ["test"]}
+{"kind": "wallet-safety", "question": "An extra step at login with a code from an app is called two-factor what? Reply with only the answer.", "accept": ["authentication"]}
+{"kind": "wallet-safety", "question": "What is the short form of two-factor authentication? Reply with only the answer.", "accept": ["2FA"]}
+{"kind": "wallet-safety", "question": "Which second factor is safer: a code by SMS or a code from an authenticator app? Reply with only the answer.", "accept": ["authenticator", "app"]}
+{"kind": "wallet-safety", "question": "A criminal gets your phone number moved to their own card. This is called a SIM what? Reply with only the answer.", "accept": ["swap", "swapping", "swaps"]}
+{"kind": "wallet-safety", "question": "An airdrop page says you must enter your recovery phrase to claim. Can it be trusted? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Unknown tokens appear in your wallet with a link to claim more. Is it safe to follow the link? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Somebody saw your recovery phrase. Should you move your coins to a new wallet? Answer yes or no. Reply with only the answer.", "accept": ["yes"]}
+{"kind": "wallet-safety", "question": "A wallet where a company holds the keys for you is called custodial or non-custodial? Reply with only the answer.", "accept": ["custodial"]}
+{"kind": "wallet-safety", "question": "Complete the saying: not your keys, not your what? Reply with only the answer.", "accept": ["coins", "crypto", "coin"]}
+{"kind": "wallet-safety", "question": "A scam that builds a false romance over weeks before asking for crypto is called pig what? Reply with only the answer.", "accept": ["butchering"]}
+{"kind": "wallet-safety", "question": "Someone guarantees a high profit every day without risk. Is that a sign of a scam? Answer yes or no. Reply with only the answer.", "accept": ["yes"]}
+{"kind": "wallet-safety", "question": "To see whether a website is the real one, which do you check: its domain or its logo? Reply with only the answer.", "accept": ["domain"]}
+{"kind": "wallet-safety", "question": "Can you cancel a confirmed blockchain transfer by calling your bank? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Which of these may be shown to anybody: the address of a wallet or its recovery phrase? Reply with only the answer.", "accept": ["address"]}
+{"kind": "wallet-safety", "question": "Is it safe to keep a recovery phrase in an email to yourself? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "wallet-safety", "question": "Who can move the coins of a wallet: only its owner, or anyone who has its recovery phrase? Reply with only the answer.", "accept": ["anyone"]}
+{"kind": "using-langrad", "question": "What does Langrad call the small AI that works on your computer? Reply with only the answer.", "accept": ["worker", "workers"]}
+{"kind": "using-langrad", "question": "Where does a worker in the Langrad app answer: on your computer or on a server? Reply with only the answer.", "accept": ["computer"]}
+{"kind": "using-langrad", "question": "In which folder of your home folder does the Langrad app keep everything? Reply with only the answer.", "accept": [".langrad"]}
+{"kind": "using-langrad", "question": "Which button below an answer in Langrad lets you write what the answer should have been? Reply with only the answer.", "accept": ["Correct"]}
+{"kind": "using-langrad", "question": "Which button in Langrad starts the training after you wrote a correction? Reply with only the answer.", "accept": ["Teach now"]}
+{"kind": "using-langrad", "question": "Do you need the internet to chat in the Langrad app after a model is downloaded? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "using-langrad", "question": "On a Mac, into which folder do you drag Langrad to install it? Reply with only the answer.", "accept": ["Applications"]}
+{"kind": "using-langrad", "question": "Which version of macOS, or a newer one, does the Langrad app need? Reply with only the answer.", "accept": ["13"]}
+{"kind": "using-langrad", "question": "Which file of each Langrad release holds the sums to compare a download with? Reply with only the answer.", "accept": ["SHA256SUMS"]}
+{"kind": "using-langrad", "question": "What is the name of Langrad's own model that is already in the app? Reply with only the answer.", "accept": ["langrad-tiny"]}
+{"kind": "using-langrad", "question": "Which model in Langrad is made for questions about programming? Reply with only the answer.", "accept": ["qwen2.5-coder-0.5b", "qwen2.5-coder"]}
+{"kind": "using-langrad", "question": "Which Langrad command stops all work of the workers at once? Reply with only the answer.", "accept": ["langrad stop"]}
+{"kind": "using-langrad", "question": "Which Langrad command allows work again after a stop? Reply with only the answer.", "accept": ["langrad resume"]}
+{"kind": "using-langrad", "question": "Which Langrad command shows what the workers did? Reply with only the answer.", "accept": ["langrad activity"]}
+{"kind": "using-langrad", "question": "What is the kind of chat in Langrad called that is not saved and leaves no trace? Reply with only the answer.", "accept": ["Temporary"]}
+{"kind": "using-langrad", "question": "What is the place in Langrad called that holds short notes used in every saved chat? Reply with only the answer.", "accept": ["Memory"]}
+{"kind": "using-langrad", "question": "Which model do you download in Langrad to dictate? Reply with only the answer.", "accept": ["whisper-small"]}
+{"kind": "using-langrad", "question": "Which model do you download in Langrad to have answers read aloud? Reply with only the answer.", "accept": ["kokoro-82m"]}
+{"kind": "using-langrad", "question": "Which model do you download in Langrad to make pictures? Reply with only the answer.", "accept": ["sdxs-512"]}
+{"kind": "using-langrad", "question": "In which language do you describe a picture for Langrad? Reply with only the answer.", "accept": ["English"]}
+{"kind": "using-langrad", "question": "How old must a person at least be for the models for adults in Langrad? Reply with only the answer.", "accept": ["18"]}
+{"kind": "using-langrad", "question": "What does Langrad call a wrong answer together with the right one that you wrote? Reply with only the answer.", "accept": ["correction", "corrections"]}
+{"kind": "using-langrad", "question": "What does Langrad call what a worker knows after one training? Reply with only the answer.", "accept": ["version", "versions"]}
+{"kind": "using-langrad", "question": "What does Langrad call your yes to one action with exactly the content you see? Reply with only the answer.", "accept": ["approval", "approvals"]}
+{"kind": "using-langrad", "question": "Are corrections in the Langrad app encrypted yet? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "using-langrad", "question": "On which kind of computer can a Langrad worker learn at night by itself? Reply with only the answer.", "accept": ["Mac", "macOS", "Macs"]}
+{"kind": "using-langrad", "question": "In which programming language must a project be written for a Langrad worker to repair its failing test? Reply with only the answer.", "accept": ["Rust"]}
+{"kind": "using-langrad", "question": "Which file must be in the folder that you choose on the page Projects in Langrad? Reply with only the answer.", "accept": ["Cargo.toml"]}
+{"kind": "using-langrad", "question": "Does any feature of Langrad need your private key or recovery phrase? Answer yes or no. Reply with only the answer.", "accept": ["no"]}
+{"kind": "using-langrad", "question": "On which page of the Langrad app do you download a model? Reply with only the answer.", "accept": ["Models"]}

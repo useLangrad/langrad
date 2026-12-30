@@ -3,7 +3,8 @@ import test from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { PERMISSION, RULES, check, known, near, noted, usdc } from "../../../site/earn/check.js";
 import { access } from "../src/access.js";
-import { digest, earn, stand } from "../src/earn.js";
+import { readFileSync } from "node:fs";
+import { aside, digest, earn, stand } from "../src/earn.js";
 import { CORRECT, KEEP, Works } from "../src/kept.js";
 import { TASKS } from "../src/settings.js";
 import { read, source } from "../src/vapi.js";
@@ -18,6 +19,10 @@ const pool = (more = {}, inside = {}) => ({
   pool: { budget: "2000000", grossPaid: "0", available: "2000000", claimsLeft: "2", feeBp: 0, claimantNet: "1000000", state: "Open", funded: true, ...inside }, ...more,
 });
 
+/// The questions set aside to measure what teaching did, as the server holds them.
+const EXAM = readFileSync(new URL("../../../fixtures/earn/held-out.jsonl", import.meta.url), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+const HELD = EXAM.map((x) => x.question.replace(" Reply with only the answer.", ""));
+
 /// A whole small world: `w.vapi` is what vAPI answers, or nothing when it is away.
 const world = (task = {}) => {
   const w = { now: NOW, vapi: pool(), human: true, reviewer: "reader@example.com", asked: 0 };
@@ -27,7 +32,7 @@ const world = (task = {}) => {
   const live = source(async () => { w.asked++; if (!w.vapi) throw new Error("away"); return new Response(typeof w.vapi === "string" ? w.vapi : JSON.stringify(w.vapi)); });
   const d = () => ({
     tasks: w.tasks, kept: w.kept, live, human: async () => w.human, reviewer: async () => w.reviewer, known: known([{ question: "What is my dog called?", answer: "Your dog is called Bruno, and he is seven years old." }]),
-    site: "site-key", days: 3, margin: 4, hourly: 3, pages: { html: "<!doctype html>review", css: "", js: "" }, now: w.now,
+    held: HELD, site: "site-key", days: 3, margin: 4, hourly: 3, pages: { html: "<!doctype html>review", css: "", js: "" }, now: w.now,
   });
   w.ask = async (path, body, { method = body ? "POST" : "GET", origin = "https://langrad.com", ip = "203.0.113.7", raw } = {}) => {
     const r = await earn(new Request(`https://langrad.com${path}`, { method, headers: { ...(origin ? { origin } : {}), "cf-connecting-ip": ip }, body: raw ?? (body ? JSON.stringify(body) : undefined) }), d());
@@ -410,4 +415,27 @@ test("a storage of an earlier version gets the later columns, and keeps its work
     assert.equal(kept.work(1).due, null);
   }
   assert.deepEqual(new Works(rows(db)).correct(1, "Please look at row 3 again.", NOW), { due: NOW + CORRECT });
+});
+
+test("thirty questions for each task are set aside, and none of them is ever taught", async () => {
+  assert.equal(EXAM.length, 90);
+  for (const t of TASKS) assert.equal(EXAM.filter((x) => x.kind === t.id).length, 30, t.id);
+  assert.equal(new Set(HELD.map((q) => q.toLowerCase())).size, 90);
+  for (const x of EXAM) {
+    assert.ok(x.question.endsWith(" Reply with only the answer.") && Array.isArray(x.accept) && x.accept.length && x.accept.every((a) => typeof a === "string" && a.trim() === a && a), x.question);
+    // No question gives its own answer away, except where it offers a choice.
+    if (!/ or |yes or no/.test(x.question)) assert.ok(!x.accept.some((a) => new RegExp(`(?<!\\w)${a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`, "i").test(x.question.replace(" Reply with only the answer.", ""))), x.question);
+  }
+  // The examples of the tests are not among them, so the tests above stay honest.
+  assert.ok(!PAIRS.some((p) => aside(p.question, HELD)));
+  assert.ok(aside("how many bitcoins can ever exist in millions", HELD) && aside("What is the smallest unit of a bitcoin called exactly?", HELD) && !aside("What is a blockchain?", HELD) && !aside("anything", undefined));
+  // A work that asks one of them is not the person's fault: it can be approved and paid,
+  // the reader is told, and that one example stays out of the file for teaching.
+  const w = world();
+  await w.send({ pairs: PAIRS.map((p, i) => (i === 6 ? { question: HELD[0], answer: "Twenty-one million bitcoins can exist, and the last ones will be mined around the year 2140." } : p)) });
+  assert.ok((await w.ask("/earn-review/api/work?id=1")).said.warnings.some((x) => /^Row 7 asks a question of our test set/.test(x)));
+  await w.ask("/earn-review/api/codes", { task: "crypto-basics", codes: "INV-AAAA" });
+  assert.equal((await w.ask("/earn-review/api/approve", { id: 1 })).status, 200);
+  const lines = (await w.ask("/earn-review/api/approved.jsonl")).said.trim().split("\n").map((l) => JSON.parse(l));
+  assert.deepEqual([lines.length, lines.some((l) => /bitcoins can ever exist/.test(l.question))], [19, false]);
 });
