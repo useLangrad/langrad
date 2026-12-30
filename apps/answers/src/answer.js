@@ -1,6 +1,7 @@
 import { RULES, concerns, facts } from "../../../site/try/market.js";
 import { BARRED, barred } from "../../../site/try/limit.js";
 import { MOST, cost, worst } from "./limits.js";
+import { order } from "./order.js";
 
 const MODEL = "@cf/qwen/qwen3.8-27b";
 const LONGEST = 2000; // characters in one question
@@ -83,6 +84,7 @@ export const answer = async (request, ai, budget, prices) => {
     const now = await prices?.now();
     return now ? Response.json(now, { headers: { "cache-control": "public, max-age=60" } }) : say(503, "No prices right now.");
   }
+  if (pathname === "/api/own-model/check") return order(request);
   if (pathname !== "/api/ask") return say(404, "Not found");
   if (request.method !== "POST") return say(405, "Only POST");
   if (request.headers.get("origin") !== origin) return say(403, "Only for this website");
