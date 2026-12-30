@@ -1,3 +1,4 @@
+import { chat } from "./chat.js";
 import { lessons } from "./lessons.js";
 import { where } from "./where.js";
 
@@ -27,11 +28,13 @@ function show() {
   }
   if (sheet === "settings") settings();
   tabs.shown(room);
+  talk.shown(room);
 }
 const version = document.querySelector("meta[name=version]").content;
-/// Tells the helper that the new "page" or "engine" runs, so that the old copy can go.
+/// Tells the helper that the new "page", "teach" or "chat" runs, so that the old copy can go.
 const works = (what) => navigator.serviceWorker?.controller?.postMessage({ works: what, version });
 const tabs = lessons({ go, now, phone, installed, works });
+const talk = chat({ go, now, works });
 $("to-teach").onclick = () => go({ room: "teach" });
 addEventListener("popstate", () => { leaving = false; show(); });
 for (const b of all("[data-room]")) b.onclick = () => { if (now().room !== b.dataset.room) go({ room: b.dataset.room }); };
@@ -121,7 +124,7 @@ async function keep() {
   if (kept.installing) look(kept.installing);
   kept.addEventListener("updatefound", () => look(kept.installing));
   $("restart").onclick = () => {
-    if (tabs.busy()) { $("news-more").textContent = "Your AI is busy. Press Restart when it has finished."; return; }
+    if (tabs.busy() || talk.busy()) { $("news-more").textContent = "Your AI is busy. Press Restart when it has finished."; return; }
     pressed = true;
     if (kept.waiting) kept.waiting.postMessage("restart"); else location.reload();
   };

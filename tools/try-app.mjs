@@ -1,5 +1,7 @@
 // Uses the phone app in Chrome, at the size of a phone, with the site served
-// from this folder. It needs only Chrome and Node.
+// from this folder. It needs only Chrome and Node. Answers of the server are
+// pretended. With MODELS=FOLDER, which holds smollm2-135m-8bit as made by
+// tools/web-model.py, the model on the phone is tried too.
 //   node tools/try-app.mjs [folder for pictures] [part of the names of the tests]
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -11,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const pictures = process.argv[2];
 const only = process.argv[3] ?? "";
+const [part, parts] = (process.env.PART ?? "0/1").split("/").map(Number); // PART=0/3, 1/3 and 2/3 side by side are all of them
 const site = fileURLToPath(new URL("../site/", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".json": "application/json", ".wasm": "application/wasm" };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,6 +21,23 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the site. `mode` lets it act like Cloudflare's question, or a newer version.
 let mode = "";
 const log = []; // every path that was asked for
+const questions = []; // what /api/ask got
+const ANSWER = ["Here is **a list**:\n- one\n- two\n", "<img src=x onerror=alert(1)>\n```rust\nfn main() { println!(\"a line of code that is much wider than a phone can ever show\"); }\n```\n", "The end."];
+async function answer(ask, reply) {
+  let body = "";
+  for await (const some of ask) body += some;
+  questions.push(JSON.parse(body));
+  const text = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" };
+  if (mode === "used up") return reply.writeHead(429, text).end("You have used your free answers for today. Holders of GRAD get more: langrad.com/token. The app has no such limit.");
+  if (mode === "question") return reply.writeHead(403, { "content-type": "text/html" }).end("<b>Just a moment</b>");
+  reply.writeHead(200, { ...text, "x-market": "1" });
+  for (const piece of ANSWER) {
+    reply.write(piece);
+    await wait(mode === "slow" ? 700 : 40);
+    if (mode === "cut") return ask.socket.destroy();
+  }
+  reply.end();
+}
 // The worker of /teach/ as it was live before the app used it too.
 const before = readFileSync(join(site, "teach/worker.js")).toString()
   .replace(/^\/\/ Where the files are.*\nconst HOME = .*\n/m, "").replace('fetch(new URL("model/files.json", HOME))', 'fetch("model/files.json")')
@@ -27,19 +47,21 @@ const server = createServer((ask, reply) => {
   const path = decodeURIComponent(new URL(ask.url, "http://x").pathname);
   log.push(path);
   if (path === "/app/index.html") return reply.writeHead(307, { location: "/app/" }).end();
+  if (path === "/api/ask") return void answer(ask, reply);
   if (mode === "no card" && path.startsWith("/teach/card/")) return reply.writeHead(404).end();
   if (mode === "question" && path.endsWith("/")) return reply.writeHead(403, { "content-type": "text/html", "cf-mitigated": "challenge" }).end("Just a moment");
   if (mode === "login" && path.endsWith("/")) return reply.writeHead(200, { "content-type": "text/html" }).end("Sign in to this Wi-Fi");
   try {
-    let bytes = readFileSync(join(site, normalize(path.endsWith("/") ? `${path}index.html` : path)));
+    let bytes = readFileSync(path.startsWith("/models/") && process.env.MODELS ? join(process.env.MODELS, normalize(path.slice(7))) : join(site, normalize(path.endsWith("/") ? `${path}index.html` : path)));
     if (["question", "login", "newer", "engine"].includes(mode) && /\/app\/(sw\.js|)$/.test(path)) bytes = bytes.toString().replaceAll(version, "00000002");
+    if (mode === "no gpu" && path === "/try/device.js") bytes = bytes.toString().replace("if (!navigator.gpu)", "if (true)");
     if (mode === "old teach" && path === "/teach/worker.js") bytes = before;
     if (mode === "engine" && path === "/app/sw.js") bytes = bytes.replaceAll(engine, "e0000002");
     reply.writeHead(200, { "content-type": TYPES[extname(path)] ?? (path.endsWith("/") ? TYPES[".html"] : "application/octet-stream"), "cache-control": "public, max-age=0, must-revalidate, no-transform", "x-content-type-options": "nosniff" }).end(bytes);
   } catch { reply.writeHead(404).end(); }
 });
 const version = /const VERSION = "(\w+)"/.exec(readFileSync(join(site, "app/sw.js")))[1];
-const engine = /const ENGINE = {"id":"(\w+)"/.exec(readFileSync(join(site, "app/sw.js")))[1];
+const engine = /const ENGINES = {"teach":{"id":"(\w+)"/.exec(readFileSync(join(site, "app/sw.js")))[1];
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const home = `http://127.0.0.1:${server.address().port}`;
 
@@ -74,8 +96,8 @@ const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebK
 const ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36";
 
 /// A page of its own, with storage of its own.
-async function page({ agent, size = [390, 844], icon = false, still = false, first = "" }) {
-  const { browserContextId } = await call("Target.createBrowserContext");
+async function page({ agent, size = [390, 844], icon = false, still = false, first = "", beside }) {
+  const { browserContextId } = beside ?? await call("Target.createBrowserContext"); // a second window of the same browser
   const { targetId } = await call("Target.createTarget", { url: "about:blank", browserContextId });
   const { sessionId } = await call("Target.attachToTarget", { targetId, flatten: true });
   const to = (method, params) => call(method, params, sessionId);
@@ -105,7 +127,7 @@ async function page({ agent, size = [390, 844], icon = false, still = false, fir
   const wrong = () => events.filter((e) => e.sessionId === sessionId && (e.method === "Runtime.exceptionThrown" || (e.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(e.params.type)) || (e.method === "Log.entryAdded" && e.params.entry.level === "error")))
     .map((e) => e.params.entry?.text ?? e.params.exceptionDetails?.text ?? e.params.args?.map((a) => a.value).join(" "));
   const hosts = () => [...new Set(events.filter((e) => e.sessionId === sessionId && e.method === "Network.requestWillBeSent").map((e) => new URL(e.params.request.url).origin))];
-  return { to, run, until, go, kept, picture, offline, wrong, hosts };
+  return { browserContextId, to, run, until, go, kept, picture, offline, wrong, hosts };
 }
 
 const seen = (id) => `(() => { const e = document.querySelector(${JSON.stringify(id)}); return !!e && e.getClientRects().length > 0; })()`;
@@ -138,10 +160,16 @@ async function learn(p) {
   is(/^Learned in [\d.]+ seconds, on the (graphics card|processor) of this phone/.test(await p.run(words("#facts"))), await p.run(words("#facts")));
 }
 
+async function say(p, question, ms = 8000) {
+  const had = await p.run("document.querySelectorAll('.tools').length");
+  await p.run(`${write("#text", question)}; document.querySelector('#text').dispatchEvent(new Event('input')); ${tap("#send")}`);
+  await p.until(`document.querySelectorAll('.tools').length === ${had + 1} && document.querySelector('#send').ariaLabel === 'Send'`, `an answer to: ${question}`, ms);
+}
+
 async function fits(p) {
-  const bad = await p.run(`[...document.querySelectorAll('body, body *')].filter((e) => e.getClientRects().length && !e.closest('svg') && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5 || e.tagName !== 'INPUT' && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => e.tagName + '.' + e.className + '#' + e.id)`);
+  const bad = await p.run(`[...document.querySelectorAll('body, body *')].filter((e) => e.getClientRects().length && !e.closest('svg, pre *') && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5 || e.tagName !== 'INPUT' && !e.closest('pre') && getComputedStyle(e).textOverflow !== 'ellipsis' && !e.classList.contains('sr') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => e.tagName + '.' + e.className + '#' + e.id)`);
   is(!bad.length, `too wide: ${bad}`);
-  const small = await p.run(`[...document.querySelectorAll('button, a')].filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 44 || r.width < 44).map(([t, r]) => t + ' ' + r.width + 'x' + r.height)`);
+  const small = await p.run(`[...document.querySelectorAll('button, a:not(.source a)')].filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 44 || r.width < 44).map(([t, r]) => t + ' ' + r.width + 'x' + r.height)`);
   is(!small.length, `too small: ${small}`);
 }
 
@@ -278,20 +306,20 @@ const TESTS = {
     await p.go();
     await p.kept();
     await p.run(tap("[data-room=mine]"));
-    await p.run("window.old = true");
+    await p.run("window.unrestarted = true");
     mode = "newer";
     await p.run("navigator.serviceWorker.getRegistration().then((r) => r.update()).then(() => 1)");
     await p.until(seen("#restart"));
     await p.go(); // opened again without Restart: the old one still runs, and the new files stay
-    await p.run(`${tap("[data-room=mine]")}; window.old = true`);
+    await p.run(`${tap("[data-room=mine]")}; window.unrestarted = true`);
     await p.until(seen("#restart"));
     await wait(300);
     is(await p.run(`caches.keys().then((n) => n.includes('langrad-app-${version}') && n.includes('langrad-app-00000002'))`), "one of the two versions is gone");
-    is(await p.run("window.old && document.querySelector('meta[name=version]').content") === version, "it changed on its own");
+    is(await p.run("window.unrestarted && document.querySelector('meta[name=version]').content") === version, "it changed on its own");
     is(await p.run("navigator.serviceWorker.getRegistration().then((r) => !!r.waiting)"), "it did not wait");
     await p.picture("new-version");
     await p.run(tap("#restart"));
-    await p.until("!window.old && document.querySelector('meta[name=version]').content === '00000002'", "the new version");
+    await p.until("!window.unrestarted && document.querySelector('meta[name=version]').content === '00000002'", "the new version");
     await p.until(`${seen("#mine")} && !${seen("#restart")}`, "the same tab");
     await p.until(`caches.keys().then((n) => n.includes('langrad-app-00000002') && !n.includes('langrad-app-${version}'))`, "the old files to go");
   },
@@ -506,10 +534,147 @@ const TESTS = {
     await p.until(seen("#work"), "the model without a download", 20000);
     is(!log.some((l) => l.includes("safetensors")), "the model was loaded again");
   },
+  "Chat: an answer from the server, kept encrypted in a list of its own": async () => {
+    const p = await page({ agent: IPHONE, icon: true });
+    await p.go();
+    await p.run("localStorage.setItem('langrad-pass', '{\"wallet\":\"0x1\"}'); localStorage.setItem('langrad-chats-sealed', '[\"other\"]')");
+    is(await p.run("document.querySelectorAll('.hello button').length") === 3 && await p.run(words("#who-place")) === "On our server. Needs internet.", "the first screen");
+    await p.picture("chat-empty");
+    questions.length = 0;
+    await say(p, "Hello there");
+    is(JSON.stringify(questions) === JSON.stringify([{ question: "Hello there", turns: [] }]), `sent: ${JSON.stringify(questions)}`);
+    is(await p.run("document.querySelectorAll('.words li').length === 2 && !!document.querySelector('.words pre') && !document.querySelector('.words img') && document.querySelector('.words').textContent.includes('<img')"), "the answer is not drawn as text");
+    is(await p.run(seen(".source a")), "the source of the prices is not named");
+    await p.picture("chat-answer");
+    await say(p, "And more?");
+    is(questions[1].turns.length === 1 && questions[1].turns[0][0] === "Hello there", "the turn before was not sent");
+    await p.until("localStorage.getItem('langrad-app-chats')");
+    is(!(await p.run("JSON.stringify(localStorage)")).includes("Hello"), "a chat is readable");
+    is(await p.run("localStorage.getItem('langrad-chats-sealed')") === '["other"]', "the chats of /try/ were touched");
+    await p.go();
+    is(!(await p.run(seen(".me"))), "not a new chat");
+    await p.run(tap("#old"));
+    await p.until("document.querySelectorAll('#chat-list .line').length === 1");
+    await p.picture("chat-list");
+    await p.run(tap("#chat-list .pick"));
+    await p.until("!document.querySelector('dialog[open]') && document.querySelectorAll('.me').length === 2", "the old chat");
+    await p.run(tap("#old"));
+    await p.until(seen("#chat-list .quiet"));
+    await p.run(tap("#chat-list .quiet"));
+    is(await p.run("document.querySelectorAll('#chat-list .line').length") === 1, "deleted without asking");
+    await p.run(tap("#chat-list .quiet"));
+    await p.until("localStorage.getItem('langrad-app-chats') === '[]' && !document.querySelector('.me')", "deleting");
+    is(!p.wrong().length, p.wrong().join());
+  },
+  "Chat: what goes wrong is said, and the question is not lost": async () => {
+    const p = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    await p.go();
+    const last = "[...document.querySelectorAll('#talk .wrong')].at(-1)?.textContent";
+    const fails = async (how, question, text, kept = true) => {
+      mode = how;
+      await p.run(`${write("#text", question)}; document.querySelector('#text').dispatchEvent(new Event('input')); ${tap("#send")}`);
+      await p.until(`document.querySelector('#send').ariaLabel === 'Send' && !!${last}`, "a word about it");
+      is(await p.run(last) === text, `${how}: ${await p.run(last)}`);
+      if (kept) is(await p.run("document.querySelector('#text').value") === question, `${how}: the question is gone`);
+      mode = "";
+    };
+    await fails("used up", "One", "You have used your free answers for today. Your own AI in Teach still works.");
+    await p.picture("chat-used-up");
+    await fails("question", "Two", "The server did not answer. Try again in a minute.");
+    await fails("cut", "Three", "The connection was lost before the answer was complete.", false);
+    const before = questions.length;
+    await fails("", `my key ${"a1".repeat(32)}`, "This looks like a private key. It was not sent anywhere. Never paste a private key into a website or an app.");
+    await fails("", "নমস্কার", "This language is not supported.");
+    is(questions.length === before, "a key left the phone");
+    // Stop keeps what is there.
+    await p.go();
+    mode = "slow";
+    await p.run(`${write("#text", "Slow")}; document.querySelector('#text').dispatchEvent(new Event('input')); ${tap("#send")}`);
+    await p.until("document.querySelector('.words')?.textContent.includes('one')");
+    await p.picture("chat-writing");
+    await p.run(tap("#send"));
+    await p.until("document.querySelector('#send').ariaLabel === 'Send'");
+    is(await p.run("document.querySelector('.words').textContent.includes('one') && !document.querySelector('.words').textContent.includes('The end')"), "stopping");
+  },
+  "Chat without internet says so, and Teach is one tap away": async () => {
+    const p = await page({ agent: IPHONE, icon: true });
+    await p.go();
+    await p.kept();
+    mode = "away";
+    server.closeAllConnections();
+    await p.offline(true);
+    await p.go();
+    await p.until(seen("#away"));
+    is(await p.run(words("#away p")) === "Langrad Pro needs internet. Your own AI in Teach still works.", "the words");
+    await p.picture("chat-offline");
+    await p.run(tap("#own"));
+    await p.until(seen("#teach"));
+    mode = "";
+    await p.offline(false);
+    await p.run(tap("[data-room=chat]"));
+    await p.until(`!${seen("#away")}`, "online again");
+    await say(p, "Back?");
+  },
+  "Chat: two windows do not lose each other's chats": async () => {
+    const p = await page({ agent: ANDROID, icon: true });
+    await p.go();
+    const q = await page({ agent: ANDROID, icon: true, beside: p });
+    await q.go();
+    await say(p, "From the first");
+    await say(q, "From the second");
+    await say(p, "The first again");
+    await wait(300);
+    await p.go();
+    await p.run(tap("#old"));
+    await p.until("document.querySelectorAll('#chat-list .line').length === 2", "both chats");
+  },
+  "Chat on a small screen, and without another model": async () => {
+    const p = await page({ agent: IPHONE, size: [320, 568], icon: true });
+    mode = "no gpu";
+    await p.go();
+    await fits(p);
+    await say(p, "Hello there");
+    await fits(p);
+    await p.picture("chat-answer");
+    await p.run(tap("#who"));
+    await p.until(`${seen("#models[open]")} && ${words("#model-list")}.includes('can run no other')`, "what this phone can run", 15000);
+    await fits(p);
+    is(await p.run("document.querySelectorAll('#model-list .pick').length") === 1, "a model that cannot run is offered");
+  },
+  ...(process.env.MODELS && { "Chat with a model on the phone: a tap, a download, an answer without internet": async () => {
+    const p = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    await p.go();
+    await p.kept();
+    await p.run(tap("#who"));
+    await p.until("document.querySelectorAll('#model-list .pick').length === 2", "the models of this phone", 20000);
+    const offered = await p.run(words("#model-list"));
+    is(offered.includes("SmolLM2 135M") && offered.includes("145 MB") && !/Uncensored|Roleplay|Dominatrix|1\.7B/.test(offered), offered);
+    await p.picture("chat-models");
+    log.length = questions.length = 0;
+    await p.run(tap("#model-list .pick:nth-of-type(2)"));
+    await p.until(`${seen(".loader button")} && ${words(".loader")}.includes('One download')`, "the offer");
+    is(!log.some((l) => l.endsWith(".bin")), "loaded without a tap");
+    await p.picture("chat-download");
+    await p.run(tap(".loader button"));
+    await p.until("document.querySelector('.hello') && document.querySelector('#who-place').textContent === 'On this phone'", "the model", 60000);
+    await say(p, "What is the capital of France?", 60000);
+    const said = await p.run("document.querySelector('.words').textContent");
+    is(/Paris/.test(said), said);
+    await p.picture("chat-on-phone");
+    is(!questions.length, "the question went to the server");
+    mode = "away";
+    server.closeAllConnections();
+    await p.offline(true);
+    await p.go();
+    await p.until("document.querySelector('.hello')", "the model without internet", 60000);
+    await say(p, "What is the capital of Italy?", 60000);
+    is(!(await p.run(seen("#away"))), "it says that it needs internet");
+    is(p.hosts().every((h) => h === home || h === "null" || h === "https://langrad-models.accuard.workers.dev"), `asked elsewhere: ${p.hosts()}`);
+  } }),
 };
 
 let failed = 0;
-const chosen = Object.entries(TESTS).filter(([name]) => name.includes(only));
+const chosen = Object.entries(TESTS).filter(([name]) => name.includes(only)).filter((_, i) => i % parts === part);
 for (const [name, test] of chosen) {
   mode = "";
   try { await test(); console.log(`ok    ${name}`); } catch (e) { failed++; console.log(`FAIL  ${name}: ${e.message}`); }

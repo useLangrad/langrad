@@ -95,7 +95,7 @@ export function lessons({ go, now, phone, installed, works }) {
       taught = old;
       where = card ? `on the graphics card of this phone${name ? ` (${name})` : ""}` : "on the processor of this phone";
       list();
-      works("engine");
+      works("teach");
     }
   }
   let opening;

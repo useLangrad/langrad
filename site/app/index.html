@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; manifest-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="version" content="2041fba1">
+<meta name="version" content="40961520">
 <title>Langrad on your phone</title>
 <meta name="description" content="Chat with an AI and teach your own, on your phone. Nothing from a store.">
 <meta name="theme-color" content="#000000">
@@ -25,6 +25,11 @@
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-4 4 4M8 10H5.500v10.500h13V10H16"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5.500M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></symbol>
+  <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 </svg>
 
@@ -58,7 +63,18 @@
 <div id="app" hidden>
   <header><h1 id="title"></h1><button type="button" class="round" id="set" aria-label="Settings"><svg aria-hidden="true"><use href="#i-set"/></svg></button></header>
   <main id="rooms">
-    <section id="chat" data-name="Chat" aria-labelledby="title" hidden><p class="empty">Chat is not built yet.</p></section>
+    <section id="chat" data-name="Chat" aria-labelledby="title" hidden>
+      <div class="bar">
+        <button type="button" id="who" aria-haspopup="dialog"><b id="who-name"></b><small id="who-place"></small><svg aria-hidden="true"><use href="#i-down"/></svg></button>
+        <button type="button" class="round" id="old" aria-label="Your chats"><svg aria-hidden="true"><use href="#i-list"/></svg></button>
+        <button type="button" class="round" id="new" aria-label="New chat"><svg aria-hidden="true"><use href="#i-new"/></svg></button>
+      </div>
+      <div id="talk" tabindex="-1"></div>
+      <div id="away" role="status" hidden><p>Langrad Pro needs internet. Your own AI in Teach still works.</p><button type="button" class="pill ghost" id="own">Open Teach</button></div>
+      <form id="write"><textarea id="text" rows="1" maxlength="2000" dir="auto" enterkeyhint="send" placeholder="Ask anything" aria-label="Your message"></textarea><button id="send" aria-label="Send"><svg aria-hidden="true"><use href="#i-send"/></svg></button></form>
+      <p id="foot"></p>
+      <p id="said" class="sr" role="status"></p>
+    </section>
     <section id="teach" data-name="Teach" aria-labelledby="title" hidden>
       <p id="wrong" role="alert" hidden></p>
       <div id="begin" class="start">
@@ -134,6 +150,19 @@
   <h2 id="t-sure" tabindex="-1" autofocus>Forget everything?</h2>
   <p class="soft">Your AI loses all you taught it. This cannot be undone.</p>
   <div class="row"><button type="button" class="pill ghost" data-close>Keep it</button><button type="button" class="pill" id="yes" data-close>Forget</button></div>
+</dialog>
+
+<dialog id="models" aria-labelledby="t-models">
+  <h2 id="t-models" tabindex="-1" autofocus>Who answers</h2>
+  <div id="model-list"></div>
+  <button type="button" class="pill" data-close>Close</button>
+</dialog>
+
+<dialog id="chats" aria-labelledby="t-chats">
+  <h2 id="t-chats" tabindex="-1" autofocus>Your chats</h2>
+  <div id="chat-list"></div>
+  <p class="soft" id="chat-note"></p>
+  <div class="row"><button type="button" class="pill" id="new-too" data-close>New chat</button><button type="button" class="pill ghost" data-close>Close</button></div>
 </dialog>
 
 <dialog id="settings" aria-labelledby="t-settings">
