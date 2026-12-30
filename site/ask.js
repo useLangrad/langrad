@@ -36,6 +36,7 @@ form.onsubmit = async (e) => {
   const question = text.value.trim();
   if (!question || checking) return;
   if (addressIn(question)?.secret) return refuse(KEY);
+  if (navigator.onLine === false) return tell("You are offline, so the question was not sent. It is still in the field: send it again when the internet is back.");
   checking = true;
   try {
     if (await phraseIn(question)) return refuse(PHRASE);
