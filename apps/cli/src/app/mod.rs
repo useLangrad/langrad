@@ -2,6 +2,7 @@
 //! computer, and only pages that know the key made at each start.
 
 mod coins;
+mod connectors;
 mod crew;
 pub mod devices;
 mod languages;
@@ -129,6 +130,9 @@ struct Send {
     again: bool,
     /// Earlier exchanges of a temporary chat, which only the page knows
     turns: Vec<Said>,
+    /// The connector tool the person chose for this message, and its input
+    #[serde(default)]
+    tool: Option<connect::Wanted>,
 }
 
 #[derive(Deserialize)]
@@ -429,6 +433,12 @@ impl App {
             (Method::Get, "/app.js") => Ok(page("text/javascript", include_str!("app.js"))),
             // The same file as in the website of the market
             (Method::Get, "/glass.js") => Ok(page("text/javascript", include_str!("glass.js"))),
+            (Method::Get, "/connectors.js") => {
+                Ok(page("text/javascript", include_str!("connectors.js")))
+            }
+            (Method::Get, "/connectors.css") => {
+                Ok(page("text/css", include_str!("connectors.css")))
+            }
             (Method::Get, "/recorder.js") => {
                 Ok(page("text/javascript", include_str!("recorder.js")))
             }
@@ -827,6 +837,9 @@ impl App {
             n if n.starts_with("market-") => market::command(&self.home, n, &v)?,
             n if n.starts_with("token-") => coins::command(&self.home, n, &v)?,
             n if n.starts_with("registry-") => records::command(&self.home, n, &v)?,
+            n if n == "connectors" || n.starts_with("connector-") => {
+                connectors::command(&self.home, n, &v)?
+            }
             "stop" => {
                 self.stop.store(true, Ordering::Relaxed);
                 json!({})
@@ -1108,6 +1121,11 @@ impl App {
 
     fn answer(&self, loaded: &mut Loaded, send: &Send, lines: &mut Lines) -> Result<Value> {
         ensure!(!send.question.trim().is_empty(), "write a message first");
+        // A connector tool that is off, or cannot use what it was given, is
+        // said before anything else is done.
+        if let Some(tool) = &send.tool {
+            connectors::ready(&self.home, tool)?;
+        }
         let (mut worker, model, adapter) = self.who(&send.who)?;
         let mut turns: Vec<Turn> = Vec::new();
         if let (Some(id), false) = (send.chat, send.temporary) {
@@ -1155,6 +1173,19 @@ impl App {
             notes,
             asked.chain([send.question.as_str()]),
         )?;
+        // The person chose a connector tool for this message. It runs once,
+        // here, and what comes back goes into the question as marked data.
+        // Neither that nor the answer of the model is read to run anything.
+        let used = match &send.tool {
+            Some(tool) => {
+                let (home, question) = (&self.home, &send.question);
+                Some(connectors::look_up(
+                    home, tool, &model, &about, question, lines,
+                )?)
+            }
+            None => None,
+        };
+        let with_data = used.as_ref().map(|u| connect::prompt(u, &send.question));
         let chat = self.load(loaded, model.clone(), adapter, lines)?;
         let sampling = SamplerConfig {
             temperature: 0.7,
@@ -1167,7 +1198,7 @@ impl App {
         let q = Question {
             about: &about,
             turns: &turns,
-            question: &send.question,
+            question: with_data.as_deref().unwrap_or(&send.question),
             max_tokens: MOST_TOKENS,
             sampling,
         };

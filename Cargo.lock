@@ -921,6 +921,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "connect"
+version = "0.11.1"
+dependencies = [
+ "anyhow",
+ "chain",
+ "learn",
+ "policy",
+ "serde",
+ "serde_json",
+ "tokens",
+ "workspace",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.9.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3119,6 +3133,7 @@ dependencies = [
  "chain",
  "clap",
  "code",
+ "connect",
  "engine",
  "eval",
  "gateway",

@@ -1,0 +1,17 @@
+/* The page Connectors and the row of tools above the message field. It uses
+   the colours and sizes of app.css. */
+#tool-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 10px 8px; font-size: .90625rem; }
+#tool-row select { flex: 0 1 17rem; min-width: 0; }
+#tool-row input { flex: 1 1 12rem; min-width: 0; }
+#tool-row p { flex-basis: 100%; margin: 0; color: var(--soft); font-size: .78125rem; }
+#tool-row p:empty { display: none; }
+/* The button under the words: its question before turning on is long. */
+.connector .checks li { grid-template-columns: 1fr; gap: 4px; padding-bottom: 12px; }
+.connector .checks strong { font-weight: 550; }
+.connector .checks .told { margin: 2px 0 6px; }
+.connector .acts b { font-weight: 550; min-width: 2.25rem; }
+.connector .folder { border-top: 1px solid var(--line); padding-top: 10px; }
+.connector .folder .job { margin: 12px 0 0; }
+.used { margin: 0 0 14px; }
+.used summary { cursor: pointer; margin-top: 12px; color: var(--soft); font: 0.75rem var(--mono); }
+.reply .used pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 16rem; overflow: auto; margin: 8px 0 0; font: 0.75rem/1.55 var(--mono); }

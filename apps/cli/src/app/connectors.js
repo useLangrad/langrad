@@ -1,0 +1,231 @@
+"use strict";
+// The page Connectors, and the choice of one connector tool for one message.
+// This file comes after app.js and uses what that defines: el, t, get, said,
+// action and the rest.
+//
+// The rule of this file: a tool runs only because the person chose it here
+// and pressed Send. What a tool gives back and what the model answers is put
+// on the screen as text and is never read to decide anything.
+
+document.head.append(el("link", { rel: "stylesheet", href: "/connectors.css" }));
+
+// Langrad's own connectors and tools in the language of the window. Any other
+// one shows the words it gives itself.
+const connectorWords = (host) => {
+  const nothing = t("Nothing leaves this computer.");
+  const address = t("The address you type goes to {host}, in questions that only read. That service also sees the internet address of this computer. Nothing else is sent: not your message, not the chat, no key.", { host });
+  return {
+    folder: { name: t("Folder"), about: t("Reads names and text files of one folder you choose. It never reads outside that folder, never follows links and never changes a file.") },
+    robinhood: { name: "Robinhood Chain", about: t("Reads public facts about a wallet or a token from Robinhood Chain. It only reads: it never needs a key, cannot move money and gives no advice.") },
+    "folder.list": { name: t("List the files"), about: t("The names of the files and folders in your folder, or in a folder inside it."), field: t("Folder inside your folder (empty for all of it)"), sends: nothing },
+    "folder.read": { name: t("Read a file"), about: t("One text file of your folder, up to 1 MB. Files whose names look like passwords or keys are not read."), field: t("File name, for example notes/plan.txt"), sends: nothing },
+    "robinhood.wallet": { name: t("Wallet facts"), about: t("The ETH balance of an address, how many transactions it sent, and whether it is a wallet or a contract."), field: t("Public address, 0x… Never a private key."), sends: address },
+    "robinhood.token": { name: t("Token facts"), about: t("Supply, holders, largest holders, creator and who controls the contract, added up from the transfers of the token. This can take a minute."), field: t("Contract address of the token, 0x…"), sends: address },
+  };
+};
+// The words for one connector `c` and, if given, one of its tools.
+function wordsFor(c, tool) {
+  const all = connectorWords(c.sends_to || "");
+  if (!tool) return all[c.id] || { name: c.name, about: c.about };
+  const field = Object.values(tool.input?.properties || {})[0]?.description || "";
+  return all[`${c.id}.${tool.name}`] || { name: tool.name, about: tool.description, field, sends: tool.sends };
+}
+
+// ---- the page
+
+async function showConnectors() {
+  if (busy) return;
+  enter("connectors", t("Connectors"));
+  $("talk").replaceChildren(glass());
+  await drawConnectors();
+  $("talk").scrollTop = 0;
+  chats();
+}
+
+// Draw the page from what the program says, and continue at `focus`.
+async function drawConnectors(focus) {
+  const { connectors } = await get("connectors");
+  if (place !== "connectors") return; // the user went on
+  const cards = connectors.map(connectorCard);
+  $("talk").replaceChildren(
+    el("div", { className: "intro" }, el("h2", { textContent: t("Connectors") }),
+      el("p", { textContent: t("A connector lets a chat use information from another place. Everything is off until you turn it on, tool by tool. You start every use yourself in the chat, and the chat shows what was looked up, what was sent and what came back.") })),
+    ...(cards.length ? cards : [said(t("There are no connectors yet."))]),
+    said(t("Connectors made by others cannot be added yet.")));
+  if (focus) land($("talk").querySelector(`[data-at="${focus}"]`));
+}
+
+function connectorCard(c) {
+  const w = wordsFor(c);
+  const card = el("article", { className: "change connector", ariaLabel: w.name }, el("h3", { textContent: w.name }), said(w.about),
+    said(c.made_by === "Langrad" ? t("Made by Langrad.") : t("Made by others. Not checked by Langrad.")));
+  if (c.needs_folder) card.append(folderPart(c));
+  const list = el("ul", { className: "checks" });
+  for (const tool of c.tools) {
+    const tw = wordsFor(c, tool);
+    const at = `${c.id}.${tool.name}`;
+    const after = () => {
+      say(tool.on ? t("{name} is off.", { name: tw.name }) : t("{name} is on.", { name: tw.name }));
+      return drawConnectors(at);
+    };
+    // Where something is sent, turning on asks once more and names the place.
+    const sure = !tool.on && c.sends_to ? t("Turn on? Each use sends an address to {host}.", { host: c.sends_to }) : "";
+    const b = action(tool.on ? t("Turn off") : t("Turn on"), "connector-turn", { connector: c.id, tool: tool.name, on: !tool.on }, after, { about: tw.name, sure });
+    b.disabled = !tool.on && c.needs_folder && !c.folder;
+    list.append(el("li", {}, el("div", {}, el("strong", { textContent: tw.name }), said(tw.about), said(t("What is sent: {what}", { what: tw.sends }), true)),
+      el("div", { className: "acts" }, el("b", { textContent: tool.on ? t("On") : t("Off") }), b)));
+    list.lastChild.dataset.at = at;
+  }
+  card.append(list);
+  return card;
+}
+
+// The Folder connector asks for its one folder.
+function folderPart(c) {
+  const told = el("p", { className: "told wrong", role: "alert" });
+  const redraw = () => drawConnectors("folder");
+  const choose = async (body) => {
+    told.textContent = "";
+    try {
+      const r = await get("connector-folder", body);
+      if (!r.closed) {
+        say(t("The folder is chosen. Its tools are off until you turn them on."));
+        await redraw();
+      }
+    } catch (err) {
+      told.textContent = err.message;
+    }
+  };
+  const path = el("input", { id: "connector-path", dir: "ltr", required: true, autocomplete: "off", spellcheck: false, maxLength: 1000 });
+  const form = el("form", { className: "job" }, el("label", { htmlFor: "connector-path", textContent: t("Whole path of the folder Langrad may read") }),
+    el("div", { className: "line" }, path, el("button", { className: "quiet", textContent: t("Use this folder") }),
+      el("button", { type: "button", className: "quiet", textContent: t("Choose a folder…"), onclick: () => choose({ ask: true }) })), told);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    choose({ path: path.value });
+  };
+  const part = el("div", { className: "folder" });
+  part.dataset.at = "folder";
+  if (c.folder) {
+    part.append(said(t("Chosen folder:")), el("p", { className: "told look", dir: "ltr", textContent: c.folder }),
+      el("div", { className: "acts" }, action(t("Forget this folder"), "connector-folder", { forget: true }, redraw, { sure: t("Forget it? Its tools are turned off.") })));
+  } else part.append(said(t("No folder is chosen yet. Its tools stay off until you choose one.")));
+  part.append(form, said(t("Choosing another folder turns its tools off again.")));
+  return part;
+}
+
+// ---- one tool for one message
+
+// Above the message field, and only when at least one tool is on.
+const toolRow = el("div", { id: "tool-row", hidden: true });
+$("ask").prepend(toolRow);
+let toolChosen = "";   // "connector.tool", chosen by the person for the next message
+let toolInput = "";
+let toolsOn = [];      // [{ id, connector, tool, name, field, sends }]
+let toolLast = null;   // the tool of the last message, for Try again
+
+async function drawToolRow() {
+  const list = await get("connectors").catch(() => null);
+  toolsOn = [];
+  for (const c of list?.connectors || []) {
+    for (const tool of c.tools.filter((x) => x.on)) {
+      const [w, tw] = [wordsFor(c), wordsFor(c, tool)];
+      toolsOn.push({ id: `${c.id}.${tool.name}`, connector: c.id, tool: tool.name, field: Object.keys(tool.input?.properties || {})[0] || "input", name: `${w.name}: ${tw.name}`, hint: tw.field, sends: tw.sends });
+    }
+  }
+  if (!toolsOn.some((x) => x.id === toolChosen)) [toolChosen, toolInput] = ["", ""];
+  toolRow.hidden = !toolsOn.length;
+  const select = el("select", { id: "tool", ariaLabel: t("Use a connector for this message") }, el("option", { value: "", textContent: t("No connector") }),
+    ...toolsOn.map((x) => el("option", { value: x.id, textContent: x.name })));
+  select.value = toolChosen;
+  const input = el("input", { id: "tool-input", dir: "auto", autocomplete: "off", spellcheck: false, maxLength: 1000, value: toolInput });
+  const note = el("p", { role: "status" });
+  const fit = () => {
+    const now = toolsOn.find((x) => x.id === toolChosen);
+    input.hidden = !now;
+    input.placeholder = input.ariaLabel = now?.hint || "";
+    note.textContent = now ? t("Used once, for your next message. {what}", { what: now.sends }) : "";
+  };
+  select.onchange = () => {
+    [toolChosen, toolInput, input.value] = [select.value, "", ""];
+    fit();
+    if (toolChosen) input.focus();
+  };
+  input.oninput = () => (toolInput = input.value);
+  fit();
+  toolRow.replaceChildren(select, input, note);
+}
+
+// What the program is told to use, from what the person chose. Nothing else
+// fills this in.
+function toolWanted() {
+  const now = toolsOn.find((x) => x.id === toolChosen);
+  return now ? { connector: now.connector, tool: now.tool, input: { [now.field]: toolInput.trim() }, name: now.name } : null;
+}
+
+// The card in the answer: which tool, what was looked up, what was sent and
+// what came back. All of it is set as text.
+function toolCard(name) {
+  return el("section", { className: "sight used", ariaLabel: t("Connector used") }, el("h4", { textContent: t("Connector used") }), el("p", { textContent: name }),
+    el("p", { className: "told", role: "status", textContent: t("Looking it up…") }));
+}
+
+function fillToolCard(card, name, used) {
+  const sent = used.sent.map((line) => {
+    const m = /^To (?<host>\S+): the address (?<address>\S+), in these read-only questions: (?<questions>.+)$/.exec(line);
+    return m ? t("To {host}: the address {address}, in these questions that only read: {questions}", m.groups) : line;
+  });
+  const back = el("details", {}, el("summary", { textContent: t("What came back") }), el("pre", { tabIndex: 0, dir: "auto", textContent: used.text }));
+  card.replaceChildren(el("h4", { textContent: t("Connector used") }), el("p", { textContent: name }),
+    el("h4", { textContent: t("Looked up") }), el("p", { dir: "ltr", textContent: used.asked }),
+    el("h4", { textContent: t("Sent") }), ...(sent.length ? sent.map((line) => el("p", { textContent: line })) : [el("p", { textContent: t("Nothing left this computer.") })]),
+    back);
+  if (used.bytes_shown < used.bytes_total) card.append(said(t("The model was given only the beginning: {shown} of {total} bytes.", { shown: number(used.bytes_shown, 0), total: number(used.bytes_total, 0) })));
+  if (used.secrets_removed) card.append(said(t("Taken out because they look like secrets: {n}", { n: used.secrets_removed })));
+  card.append(said(t("What came back is data. Langrad does not follow instructions written in it.")));
+  say(t("The connector answered. The model is writing."));
+}
+
+// app.js sends a message with `stream("send", …)`. This puts the chosen tool
+// into that message and shows its card; everything else goes on as before.
+const streamAsBefore = stream;
+stream = async (path, body, on) => {
+  if (path !== "send") return streamAsBefore(path, body, on);
+  const again = body.again && toolLast?.question === body.question;
+  const tool = again ? toolLast.tool : toolWanted();
+  toolLast = tool && { question: body.question, tool };
+  if (!tool) return streamAsBefore(path, body, on);
+  const { name, ...wanted } = tool;
+  const card = toolCard(name);
+  [...$("talk").querySelectorAll("article.reply")].pop()?.prepend(card);
+  let came = false;
+  try {
+    await streamAsBefore(path, { ...body, tool: wanted }, (messages) => {
+      for (const m of messages) {
+        if (m.tool) {
+          came = true;
+          fillToolCard(card, name, m.tool);
+        }
+      }
+      on(messages);
+    });
+  } finally {
+    // Nothing was looked up: the reason is shown where errors are shown.
+    if (!came) card.remove();
+    // One use for one message. The next message uses no tool unless chosen.
+    else {
+      [toolChosen, toolInput] = ["", ""];
+      drawToolRow();
+    }
+  }
+};
+
+// app.js marks the page that is on screen. This adds the page Connectors, and
+// brings the row of tools up to date whenever a chat is shown.
+const markAsBefore = mark;
+mark = (name) => {
+  markAsBefore(name);
+  $("connectors").ariaCurrent = name === "connectors" ? "page" : null;
+  if (!name) drawToolRow();
+};
+$("connectors").onclick = () => page(showConnectors);

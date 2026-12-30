@@ -1075,3 +1075,56 @@ Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
 {level}: vanaf {n} tokens
 Een voorbeeldbestand downloaden
+Niets verlaat deze computer.
+Het adres dat je typt gaat naar {host}, in vragen die alleen lezen. Die dienst ziet ook het internetadres van deze computer. Verder wordt niets verzonden: niet je bericht, niet de chat, geen sleutel.
+Leest namen en tekstbestanden van één map die jij kiest. Hij leest nooit buiten die map, volgt nooit koppelingen en wijzigt nooit een bestand.
+Leest openbare feiten over een wallet of een token van Robinhood Chain. Hij leest alleen: hij heeft nooit een sleutel nodig, kan geen geld verplaatsen en geeft geen advies.
+Bestanden tonen
+De namen van de bestanden en mappen in je map, of in een map daarbinnen.
+Map binnen je map (leeg voor de hele map)
+Een bestand lezen
+Eén tekstbestand uit je map, tot 1 MB. Bestanden waarvan de naam op wachtwoorden of sleutels lijkt, worden niet gelezen.
+Bestandsnaam, bijvoorbeeld notes/plan.txt
+Feiten over de wallet
+Het ETH-saldo van een adres, hoeveel transacties het heeft verzonden en of het een wallet of een contract is.
+Openbaar adres, 0x… Nooit een privésleutel.
+Feiten over het token
+Voorraad, houders, grootste houders, maker en wie het contract beheert, opgeteld uit de overdrachten van het token. Dit kan een minuut duren.
+Contractadres van het token, 0x…
+Connectoren
+Met een connector kan een chat informatie van een andere plek gebruiken. Alles staat uit totdat je het aanzet, hulpmiddel voor hulpmiddel. Elk gebruik start je zelf in de chat, en de chat toont wat er is opgezocht, wat er is verzonden en wat er terugkwam.
+Er zijn nog geen connectoren.
+Connectoren van anderen kunnen nog niet worden toegevoegd.
+Gemaakt door Langrad.
+Gemaakt door anderen. Niet gecontroleerd door Langrad.
+{name} staat uit.
+{name} staat aan.
+Aanzetten? Elk gebruik stuurt een adres naar {host}.
+Uitzetten
+Aanzetten
+Wat wordt verzonden: {what}
+Aan
+Uit
+De map is gekozen. De hulpmiddelen ervan staan uit totdat je ze aanzet.
+Volledig pad van de map die Langrad mag lezen
+Deze map gebruiken
+Een map kiezen…
+Gekozen map:
+Deze map vergeten
+Vergeten? De hulpmiddelen ervan worden uitgezet.
+Er is nog geen map gekozen. De hulpmiddelen ervan blijven uit totdat je er een kiest.
+Als je een andere map kiest, gaan de hulpmiddelen ervan weer uit.
+Een connector gebruiken voor dit bericht
+Geen connector
+Eén keer gebruikt, voor je volgende bericht. {what}
+Gebruikte connector
+Bezig met opzoeken…
+Naar {host}: het adres {address}, in deze vragen die alleen lezen: {questions}
+Wat er terugkwam
+Opgezocht
+Verzonden
+Niets heeft deze computer verlaten.
+Het model kreeg alleen het begin: {shown} van {total} bytes.
+Weggehaald omdat het op geheimen lijkt: {n}
+Wat er terugkwam zijn gegevens. Langrad volgt geen instructies die erin staan.
+De connector heeft geantwoord. Het model schrijft.

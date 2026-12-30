@@ -1075,3 +1075,56 @@ Resgate as unidades de hoje no site.
 {level}: a partir de {n} tokens, {units} unidades de serviço por dia
 {level}: a partir de {n} tokens
 Baixar um arquivo de exemplo
+Nada sai deste computador.
+O endereço que escreve vai para {host}, em perguntas que apenas leem. Esse serviço também vê o endereço de internet deste computador. Nada mais é enviado: nem a sua mensagem, nem a conversa, nem qualquer chave.
+Lê nomes e ficheiros de texto de uma pasta que escolhe. Nunca lê fora dessa pasta, nunca segue ligações e nunca altera um ficheiro.
+Lê factos públicos sobre uma carteira ou um token da Robinhood Chain. Apenas lê: nunca precisa de uma chave, não pode mover dinheiro e não dá conselhos.
+Listar os ficheiros
+Os nomes dos ficheiros e pastas da sua pasta, ou de uma pasta dentro dela.
+Pasta dentro da sua pasta (vazio para toda)
+Ler um ficheiro
+Um ficheiro de texto da sua pasta, até 1 MB. Os ficheiros cujos nomes parecem palavras-passe ou chaves não são lidos.
+Nome do ficheiro, por exemplo notes/plan.txt
+Factos da carteira
+O saldo em ETH de um endereço, quantas transações enviou e se é uma carteira ou um contrato.
+Endereço público, 0x… Nunca uma chave privada.
+Factos do token
+Oferta, detentores, maiores detentores, criador e quem controla o contrato, somados a partir das transferências do token. Pode demorar um minuto.
+Endereço do contrato do token, 0x…
+Conectores
+Um conector permite que uma conversa use informação de outro lugar. Tudo está desligado até o ligar, ferramenta a ferramenta. É você que inicia cada utilização na conversa, e a conversa mostra o que foi consultado, o que foi enviado e o que voltou.
+Ainda não há conectores.
+Ainda não é possível adicionar conectores feitos por outros.
+Feito pela Langrad.
+Feito por outros. Não verificado pela Langrad.
+{name} está desligado.
+{name} está ligado.
+Ligar? Cada utilização envia um endereço para {host}.
+Desligar
+Ligar
+O que é enviado: {what}
+Ligado
+Desligado
+A pasta está escolhida. As ferramentas dela ficam desligadas até as ligar.
+Caminho completo da pasta que a Langrad pode ler
+Usar esta pasta
+Escolher uma pasta…
+Pasta escolhida:
+Esquecer esta pasta
+Esquecer? As ferramentas dela são desligadas.
+Ainda não há pasta escolhida. As ferramentas dela ficam desligadas até escolher uma.
+Escolher outra pasta desliga de novo as ferramentas dela.
+Usar um conector para esta mensagem
+Nenhum conector
+Usado uma vez, para a sua próxima mensagem. {what}
+Conector usado
+A consultar…
+Para {host}: o endereço {address}, nestas perguntas que apenas leem: {questions}
+O que voltou
+Consultado
+Enviado
+Nada saiu deste computador.
+O modelo recebeu apenas o início: {shown} de {total} bytes.
+Retirado por parecerem segredos: {n}
+O que voltou são dados. A Langrad não segue instruções escritas neles.
+O conector respondeu. O modelo está a escrever.

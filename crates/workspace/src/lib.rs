@@ -18,9 +18,12 @@ mod search;
 mod tests;
 
 pub use archive::{Comparison, Restored, Saved};
-pub use content::{FILE_LIMIT, Kind};
+pub use content::{
+    FILE_LIMIT, Kind, check_path, folder_in_folder, looks_secret, read_in_folder_limited,
+};
 pub use items::{
-    Content, Folder, Item, Memory, OwnNote, Task, TaskChange, TaskState, decode, read_file,
+    Content, Folder, Item, Memory, OwnNote, Task, TaskChange, TaskState, allowed_folder, decode,
+    read_file,
 };
 pub use search::{Found, Hit, Query};
 

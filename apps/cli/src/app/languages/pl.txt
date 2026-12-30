@@ -1075,3 +1075,56 @@ Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
 {level}: od {n} tokenów
 Pobierz przykładowy plik
+Nic nie opuszcza tego komputera.
+Adres, który wpisujesz, trafia do {host}, w pytaniach, które tylko czytają. Ta usługa widzi też adres internetowy tego komputera. Nic więcej nie jest wysyłane: ani Twoja wiadomość, ani czat, ani żaden klucz.
+Czyta nazwy i pliki tekstowe z jednego folderu, który wybierzesz. Nigdy nie czyta poza tym folderem, nigdy nie podąża za dowiązaniami i nigdy nie zmienia pliku.
+Czyta publiczne fakty o portfelu lub tokenie z Robinhood Chain. Tylko czyta: nigdy nie potrzebuje klucza, nie może przenosić pieniędzy i nie udziela porad.
+Lista plików
+Nazwy plików i folderów w Twoim folderze albo w folderze w jego wnętrzu.
+Folder wewnątrz Twojego folderu (puste oznacza cały folder)
+Przeczytaj plik
+Jeden plik tekstowy z Twojego folderu, do 1 MB. Pliki, których nazwy wyglądają na hasła lub klucze, nie są czytane.
+Nazwa pliku, na przykład notes/plan.txt
+Fakty o portfelu
+Saldo ETH adresu, liczba wysłanych przez niego transakcji oraz to, czy jest portfelem, czy kontraktem.
+Adres publiczny, 0x… Nigdy klucz prywatny.
+Fakty o tokenie
+Podaż, posiadacze, najwięksi posiadacze, twórca i to, kto kontroluje kontrakt, zliczone z transferów tokena. Może to potrwać minutę.
+Adres kontraktu tokena, 0x…
+Konektory
+Konektor pozwala czatowi korzystać z informacji z innego miejsca. Wszystko jest wyłączone, dopóki tego nie włączysz, narzędzie po narzędziu. Każde użycie zaczynasz samodzielnie w czacie, a czat pokazuje, co sprawdzono, co wysłano i co wróciło.
+Nie ma jeszcze żadnych konektorów.
+Konektorów stworzonych przez innych nie można jeszcze dodawać.
+Stworzone przez Langrad.
+Stworzone przez innych. Niesprawdzone przez Langrad.
+{name} jest wyłączone.
+{name} jest włączone.
+Włączyć? Każde użycie wysyła adres do {host}.
+Wyłącz
+Włącz
+Co jest wysyłane: {what}
+Włączone
+Wyłączone
+Folder jest wybrany. Jego narzędzia są wyłączone, dopóki ich nie włączysz.
+Pełna ścieżka folderu, który Langrad może czytać
+Użyj tego folderu
+Wybierz folder…
+Wybrany folder:
+Zapomnij ten folder
+Zapomnieć? Jego narzędzia zostaną wyłączone.
+Nie wybrano jeszcze folderu. Jego narzędzia pozostają wyłączone, dopóki go nie wybierzesz.
+Wybranie innego folderu ponownie wyłącza jego narzędzia.
+Użyj konektora dla tej wiadomości
+Bez konektora
+Użyte raz, dla Twojej następnej wiadomości. {what}
+Użyty konektor
+Sprawdzanie…
+Do {host}: adres {address}, w tych pytaniach, które tylko czytają: {questions}
+Co wróciło
+Sprawdzono
+Wysłano
+Nic nie opuściło tego komputera.
+Model dostał tylko początek: {shown} z {total} bajtów.
+Usunięto, bo wygląda na sekrety: {n}
+To, co wróciło, to dane. Langrad nie wykonuje zapisanych w nich poleceń.
+Konektor odpowiedział. Model pisze.

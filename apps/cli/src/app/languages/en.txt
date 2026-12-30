@@ -1075,3 +1075,56 @@ Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
 {level}: from {n} tokens
 Download an example file
+Nothing leaves this computer.
+The address you type goes to {host}, in questions that only read. That service also sees the internet address of this computer. Nothing else is sent: not your message, not the chat, no key.
+Reads names and text files of one folder you choose. It never reads outside that folder, never follows links and never changes a file.
+Reads public facts about a wallet or a token from Robinhood Chain. It only reads: it never needs a key, cannot move money and gives no advice.
+List the files
+The names of the files and folders in your folder, or in a folder inside it.
+Folder inside your folder (empty for all of it)
+Read a file
+One text file of your folder, up to 1 MB. Files whose names look like passwords or keys are not read.
+File name, for example notes/plan.txt
+Wallet facts
+The ETH balance of an address, how many transactions it sent, and whether it is a wallet or a contract.
+Public address, 0x… Never a private key.
+Token facts
+Supply, holders, largest holders, creator and who controls the contract, added up from the transfers of the token. This can take a minute.
+Contract address of the token, 0x…
+Connectors
+A connector lets a chat use information from another place. Everything is off until you turn it on, tool by tool. You start every use yourself in the chat, and the chat shows what was looked up, what was sent and what came back.
+There are no connectors yet.
+Connectors made by others cannot be added yet.
+Made by Langrad.
+Made by others. Not checked by Langrad.
+{name} is off.
+{name} is on.
+Turn on? Each use sends an address to {host}.
+Turn off
+Turn on
+What is sent: {what}
+On
+Off
+The folder is chosen. Its tools are off until you turn them on.
+Whole path of the folder Langrad may read
+Use this folder
+Choose a folder…
+Chosen folder:
+Forget this folder
+Forget it? Its tools are turned off.
+No folder is chosen yet. Its tools stay off until you choose one.
+Choosing another folder turns its tools off again.
+Use a connector for this message
+No connector
+Used once, for your next message. {what}
+Connector used
+Looking it up…
+To {host}: the address {address}, in these questions that only read: {questions}
+What came back
+Looked up
+Sent
+Nothing left this computer.
+The model was given only the beginning: {shown} of {total} bytes.
+Taken out because they look like secrets: {n}
+What came back is data. Langrad does not follow instructions written in it.
+The connector answered. The model is writing.

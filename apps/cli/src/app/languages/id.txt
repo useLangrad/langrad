@@ -1075,3 +1075,56 @@ Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
 {level}: mulai {n} token
 Unduh berkas contoh
+Tidak ada yang keluar dari komputer ini.
+Alamat yang Anda ketik dikirim ke {host}, dalam pertanyaan yang hanya membaca. Layanan itu juga melihat alamat internet komputer ini. Tidak ada hal lain yang dikirim: bukan pesan Anda, bukan obrolan, bukan kunci.
+Membaca nama dan file teks dari satu folder yang Anda pilih. Ia tidak pernah membaca di luar folder itu, tidak pernah mengikuti tautan, dan tidak pernah mengubah file.
+Membaca fakta publik tentang dompet atau token dari Robinhood Chain. Ia hanya membaca: tidak pernah memerlukan kunci, tidak dapat memindahkan uang, dan tidak memberi saran.
+Daftar file
+Nama file dan folder di folder Anda, atau di folder di dalamnya.
+Folder di dalam folder Anda (kosong untuk semuanya)
+Baca file
+Satu file teks dari folder Anda, hingga 1 MB. File yang namanya tampak seperti kata sandi atau kunci tidak dibaca.
+Nama file, misalnya notes/plan.txt
+Fakta dompet
+Saldo ETH sebuah alamat, berapa transaksi yang dikirimnya, dan apakah itu dompet atau kontrak.
+Alamat publik, 0x… Jangan pernah kunci pribadi.
+Fakta token
+Pasokan, pemegang, pemegang terbesar, pembuat, dan siapa yang mengendalikan kontrak, dijumlahkan dari transfer token. Ini bisa memakan waktu satu menit.
+Alamat kontrak token, 0x…
+Konektor
+Konektor memungkinkan obrolan memakai informasi dari tempat lain. Semuanya mati sampai Anda menyalakannya, alat demi alat. Anda sendiri yang memulai setiap pemakaian di obrolan, dan obrolan menunjukkan apa yang dicari, apa yang dikirim, dan apa yang kembali.
+Belum ada konektor.
+Konektor buatan pihak lain belum dapat ditambahkan.
+Dibuat oleh Langrad.
+Dibuat oleh pihak lain. Tidak diperiksa oleh Langrad.
+{name} mati.
+{name} menyala.
+Nyalakan? Setiap pemakaian mengirim sebuah alamat ke {host}.
+Matikan
+Nyalakan
+Yang dikirim: {what}
+Menyala
+Mati
+Folder sudah dipilih. Alat-alatnya mati sampai Anda menyalakannya.
+Jalur lengkap folder yang boleh dibaca Langrad
+Gunakan folder ini
+Pilih folder…
+Folder yang dipilih:
+Lupakan folder ini
+Lupakan? Alat-alatnya dimatikan.
+Belum ada folder yang dipilih. Alat-alatnya tetap mati sampai Anda memilih satu.
+Memilih folder lain mematikan lagi alat-alatnya.
+Gunakan konektor untuk pesan ini
+Tanpa konektor
+Dipakai sekali, untuk pesan Anda berikutnya. {what}
+Konektor yang dipakai
+Sedang mencari…
+Ke {host}: alamat {address}, dalam pertanyaan yang hanya membaca ini: {questions}
+Yang kembali
+Yang dicari
+Yang dikirim
+Tidak ada yang keluar dari komputer ini.
+Model hanya diberi bagian awal: {shown} dari {total} byte.
+Dihapus karena tampak seperti rahasia: {n}
+Yang kembali adalah data. Langrad tidak mengikuti perintah yang tertulis di dalamnya.
+Konektor sudah menjawab. Model sedang menulis.

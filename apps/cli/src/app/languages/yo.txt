@@ -1075,3 +1075,56 @@ Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
 {level}: láti tókìn {n}
 Gba fáìlì àpẹẹrẹ sílẹ̀
+Kò sí ohun tó ń jáde kúrò lórí kọ̀ǹpútà yìí.
+Àdírẹ́sì tí o tẹ̀ ń lọ sí {host}, nínú àwọn ìbéèrè tó ń kà nìkan. Iṣẹ́ yẹn tún ń rí àdírẹ́sì íńtánẹ́ẹ̀tì kọ̀ǹpútà yìí. A kò fi ohun mìíràn ránṣẹ́: kì í ṣe ìfiránṣẹ́ rẹ, kì í ṣe ìjíròrò náà, kì í ṣe kọ́kọ́rọ́ kankan.
+Ó ń ka àwọn orúkọ àti fáìlì ọ̀rọ̀ inú àpò kan tí o yàn. Kò ní ka ohunkóhun lẹ́yìn àpò yẹn láé, kò ní tẹ̀lé ìjápọ̀ láé, kò sì ní yí fáìlì kankan padà láé.
+Ó ń ka àwọn òtítọ́ tí gbogbo ènìyàn lè rí nípa àpamọ́wọ́ tàbí tókìnì láti Robinhood Chain. Kíkà nìkan ló ń ṣe: kò nílò kọ́kọ́rọ́ láé, kò lè gbé owó, kò sì ń gbani nímọ̀ràn.
+To àwọn fáìlì
+Àwọn orúkọ fáìlì àti àpò tó wà nínú àpò rẹ, tàbí nínú àpò kan tó wà nínú rẹ̀.
+Àpò nínú àpò rẹ (fi sílẹ̀ lófo fún gbogbo rẹ̀)
+Ka fáìlì kan
+Fáìlì ọ̀rọ̀ kan láti inú àpò rẹ, títí dé 1 MB. A kì í ka àwọn fáìlì tí orúkọ wọn jọ ọ̀rọ̀ aṣínà tàbí kọ́kọ́rọ́.
+Orúkọ fáìlì, fún àpẹẹrẹ notes/plan.txt
+Òtítọ́ nípa àpamọ́wọ́
+Iye ETH tó wà nínú àdírẹ́sì kan, iye ìdúnàádúrà tó ti fi ránṣẹ́, àti bóyá àpamọ́wọ́ ni tàbí àdéhùn.
+Àdírẹ́sì gbangba, 0x… Má ṣe tẹ kọ́kọ́rọ́ àṣírí láé.
+Òtítọ́ nípa tókìnì
+Iye tókìnì, àwọn tó ní in, àwọn tó ní in jù, ẹni tó ṣẹ̀dá rẹ̀ àti ẹni tó ń darí àdéhùn náà, tí a ṣírò láti inú àwọn ìfiránṣẹ́ tókìnì náà. Èyí lè gba ìṣẹ́jú kan.
+Àdírẹ́sì àdéhùn tókìnì náà, 0x…
+Àwọn asopọ̀
+Asopọ̀ ń jẹ́ kí ìjíròrò lo ìsọfúnni láti ibòmíràn. Ohun gbogbo wà ní pípa títí tí o fi tan án, irinṣẹ́ kọ̀ọ̀kan. Ìwọ fúnra rẹ lo ń bẹ̀rẹ̀ ìlò kọ̀ọ̀kan nínú ìjíròrò, ìjíròrò náà sì ń fi ohun tí a wá, ohun tí a fi ránṣẹ́ àti ohun tó padà hàn.
+Kò tíì sí asopọ̀ kankan.
+A kò tíì lè fi àwọn asopọ̀ tí àwọn ẹlòmíràn ṣe kún un.
+Langrad ló ṣe é.
+Àwọn ẹlòmíràn ló ṣe é. Langrad kò ṣàyẹ̀wò rẹ̀.
+{name} wà ní pípa.
+{name} wà ní títàn.
+Ṣé kí a tan án? Ìlò kọ̀ọ̀kan ń fi àdírẹ́sì kan ránṣẹ́ sí {host}.
+Pa á
+Tan án
+Ohun tí a ń fi ránṣẹ́: {what}
+Títàn
+Pípa
+A ti yan àpò náà. Àwọn irinṣẹ́ rẹ̀ wà ní pípa títí tí o fi tan wọ́n.
+Ọ̀nà kíkún àpò tí Langrad lè kà
+Lo àpò yìí
+Yan àpò kan…
+Àpò tí a yàn:
+Gbàgbé àpò yìí
+Ṣé kí a gbàgbé rẹ̀? A ó pa àwọn irinṣẹ́ rẹ̀.
+A kò tíì yan àpò kankan. Àwọn irinṣẹ́ rẹ̀ yóò wà ní pípa títí tí o fi yan ọ̀kan.
+Yíyan àpò mìíràn yóò tún pa àwọn irinṣẹ́ rẹ̀.
+Lo asopọ̀ kan fún ìfiránṣẹ́ yìí
+Kò sí asopọ̀
+A ó lò ó lẹ́ẹ̀kan, fún ìfiránṣẹ́ rẹ tó kàn. {what}
+Asopọ̀ tí a lò
+Ó ń wá a…
+Sí {host}: àdírẹ́sì {address}, nínú àwọn ìbéèrè wọ̀nyí tó ń kà nìkan: {questions}
+Ohun tó padà
+Ohun tí a wá
+Ohun tí a fi ránṣẹ́
+Kò sí ohun tó jáde kúrò lórí kọ̀ǹpútà yìí.
+Ìbẹ̀rẹ̀ nìkan ni a fún àwòṣe náà: báìtì {shown} nínú {total}.
+A yọ wọ́n kúrò nítorí wọ́n jọ àṣírí: {n}
+Dátà ni ohun tó padà. Langrad kì í tẹ̀lé àwọn ìtọ́ni tí a kọ sínú rẹ̀.
+Asopọ̀ náà ti dáhùn. Àwòṣe náà ń kọ̀wé.

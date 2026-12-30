@@ -230,7 +230,7 @@ pub(crate) fn scrub(kind: Kind, bytes: Vec<u8>) -> Result<(Vec<u8>, usize)> {
 }
 
 /// Files that usually hold passwords or keys.
-pub(crate) fn looks_secret(path: &str) -> bool {
+pub fn looks_secret(path: &str) -> bool {
     let starts = [".env", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa"];
     let ends = [
         ".env",
@@ -255,7 +255,7 @@ pub(crate) fn looks_secret(path: &str) -> bool {
 }
 
 /// A name that stays inside its folder on every system.
-pub(crate) fn check_path(path: &str) -> Result<()> {
+pub fn check_path(path: &str) -> Result<()> {
     let good = |part: &str| {
         !part.is_empty()
             && part != "."
@@ -315,29 +315,62 @@ pub(crate) fn read_limited(path: &Path, most: u64) -> Result<Option<Vec<u8>>> {
     Ok(Some(bytes))
 }
 
-/// Read a file of an allowed folder. No part of the way there may be a link.
-pub(crate) fn read_in_folder(folder: &Path, inner: &str) -> Result<Option<Vec<u8>>> {
-    check_path(inner)?;
+/// Go from an allowed folder through folders inside it. No part of the way
+/// may be a link. `None` if a part does not exist.
+fn walk(folder: &Path, parts: &[&str], inner: &str) -> Result<Option<PathBuf>> {
     let mut path = folder.to_path_buf();
     match folder.canonicalize() {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         r => ensure!(r? == folder, "the folder was replaced by a link"),
     }
-    let parts: Vec<&str> = inner.split('/').collect();
-    for part in &parts[..parts.len() - 1] {
+    for part in parts {
         path.push(part);
         match fs::symlink_metadata(&path) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             r => ensure!(r?.is_dir(), "{inner} leads through a link"),
         }
     }
+    Ok(Some(path))
+}
+
+/// Read a file of an allowed folder. No part of the way there may be a link.
+pub(crate) fn read_in_folder(folder: &Path, inner: &str) -> Result<Option<Vec<u8>>> {
+    read_in_folder_limited(folder, inner, FILE_LIMIT)
+}
+
+/// The same, with the caller's own limit for the size of the file.
+pub fn read_in_folder_limited(folder: &Path, inner: &str, most: u64) -> Result<Option<Vec<u8>>> {
+    check_path(inner)?;
+    let parts: Vec<&str> = inner.split('/').collect();
+    let Some(mut path) = walk(folder, &parts[..parts.len() - 1], inner)? else {
+        return Ok(None);
+    };
     path.push(parts[parts.len() - 1]);
-    let bytes = read_limited(&path, FILE_LIMIT)?;
+    let bytes = read_limited(&path, most)?;
     ensure!(
         bytes.is_none() || path.canonicalize()?.starts_with(folder),
         "{inner} is outside the folder"
     );
     Ok(bytes)
+}
+
+/// A folder inside an allowed folder, or that folder itself for an empty
+/// name. No part of the way there may be a link.
+pub fn folder_in_folder(folder: &Path, inner: &str) -> Result<Option<PathBuf>> {
+    let parts: Vec<&str> = if inner.is_empty() {
+        Vec::new()
+    } else {
+        check_path(inner)?;
+        inner.split('/').collect()
+    };
+    let Some(path) = walk(folder, &parts, inner)? else {
+        return Ok(None);
+    };
+    ensure!(
+        path.canonicalize()?.starts_with(folder),
+        "{inner} is outside the folder"
+    );
+    Ok(Some(path))
 }
 
 /// One row of `items`.

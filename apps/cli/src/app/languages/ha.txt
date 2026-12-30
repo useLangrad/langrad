@@ -1075,3 +1075,56 @@ Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
 {level}: daga token {n}
 Sauke fayil na misali
+Babu abin da ke fita daga wannan kwamfutar.
+Adireshin da ka rubuta yana zuwa {host}, a cikin tambayoyi masu karatu kawai. Wannan sabis ɗin kuma yana ganin adireshin intanet na wannan kwamfutar. Ba a aika wani abu dabam: ba saƙonka ba, ba hirar ba, ba wani maɓalli ba.
+Yana karanta sunaye da fayilolin rubutu na babban fayil ɗaya da ka zaɓa. Ba ya taɓa karatu a wajen wannan babban fayil, ba ya taɓa bin hanyoyin haɗi, kuma ba ya taɓa canza fayil.
+Yana karanta bayanan da kowa ke iya gani game da jaka ko token daga Robinhood Chain. Karatu kawai yake yi: ba ya taɓa buƙatar maɓalli, ba zai iya motsa kuɗi ba, kuma ba ya ba da shawara.
+Jera fayilolin
+Sunayen fayiloli da manyan fayiloli da ke cikin babban fayil ɗinka, ko a cikin wani babban fayil da ke cikinsa.
+Babban fayil a cikin babban fayil ɗinka (bar shi babu komai don duka)
+Karanta fayil
+Fayil ɗaya na rubutu daga babban fayil ɗinka, har zuwa MB 1. Ba a karanta fayilolin da sunayensu suka yi kama da kalmomin sirri ko maɓallai.
+Sunan fayil, misali notes/plan.txt
+Bayanan jaka
+Adadin ETH na adireshi, ma'amaloli nawa ya aika, da ko jaka ce ko kwangila.
+Adireshin jama'a, 0x… Kada ka taɓa rubuta maɓallin sirri.
+Bayanan token
+Yawan token, masu riƙe da shi, manyan masu riƙe da shi, wanda ya ƙirƙira shi da wanda ke sarrafa kwangilar, an tara su daga canja-canjen token ɗin. Wannan na iya ɗaukar minti ɗaya.
+Adireshin kwangilar token, 0x…
+Masu haɗawa
+Mai haɗawa yana ba hira damar amfani da bayanai daga wani wuri. Komai a kashe yake har sai ka kunna shi, kayan aiki ɗaya bayan ɗaya. Kai da kanka kake fara kowane amfani a cikin hirar, kuma hirar tana nuna abin da aka nema, abin da aka aika da abin da ya dawo.
+Babu masu haɗawa tukuna.
+Ba a iya ƙara masu haɗawa da wasu suka yi ba tukuna.
+Langrad ne ya yi shi.
+Wasu ne suka yi shi. Langrad bai bincika shi ba.
+{name} a kashe yake.
+{name} a kunne yake.
+A kunna? Kowane amfani yana aika adireshi zuwa {host}.
+Kashe
+Kunna
+Abin da ake aikawa: {what}
+A kunne
+A kashe
+An zaɓi babban fayil ɗin. Kayan aikinsa a kashe suke har sai ka kunna su.
+Cikakkiyar hanyar babban fayil da Langrad zai iya karantawa
+Yi amfani da wannan babban fayil
+Zaɓi babban fayil…
+Babban fayil da aka zaɓa:
+Manta da wannan babban fayil
+A manta da shi? Za a kashe kayan aikinsa.
+Ba a zaɓi babban fayil ba tukuna. Kayan aikinsa za su kasance a kashe har sai ka zaɓi ɗaya.
+Zaɓar wani babban fayil yana sake kashe kayan aikinsa.
+Yi amfani da mai haɗawa don wannan saƙon
+Babu mai haɗawa
+Ana amfani da shi sau ɗaya, don saƙonka na gaba. {what}
+Mai haɗawa da aka yi amfani da shi
+Ana nema…
+Zuwa {host}: adireshin {address}, a cikin waɗannan tambayoyi masu karatu kawai: {questions}
+Abin da ya dawo
+Abin da aka nema
+Abin da aka aika
+Babu abin da ya fita daga wannan kwamfutar.
+An ba samfurin farkon kawai: baiti {shown} daga cikin {total}.
+An cire saboda sun yi kama da sirri: {n}
+Abin da ya dawo bayanai ne. Langrad ba ya bin umarnin da aka rubuta a cikinsu.
+Mai haɗawa ya amsa. Samfurin yana rubutu.

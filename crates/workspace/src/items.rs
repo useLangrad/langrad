@@ -340,7 +340,7 @@ pub fn read_file(path: &Path) -> Result<Vec<u8>> {
 }
 
 /// The real path of a folder that may be allowed.
-fn allowed_folder(home: &Path, path: &Path) -> Result<PathBuf> {
+pub fn allowed_folder(home: &Path, path: &Path) -> Result<PathBuf> {
     ensure!(path.is_absolute(), "give the whole path of the folder");
     let folder = path
         .canonicalize()

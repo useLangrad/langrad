@@ -1075,3 +1075,56 @@ Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
 {level}: kuanzia tokeni {n}
 Pakua faili la mfano
+Hakuna kinachotoka kwenye kompyuta hii.
+Anwani unayoandika inatumwa kwa {host}, katika maswali yanayosoma tu. Huduma hiyo pia inaona anwani ya intaneti ya kompyuta hii. Hakuna kingine kinachotumwa: si ujumbe wako, si gumzo, si ufunguo wowote.
+Inasoma majina na faili za maandishi za folda moja unayoichagua. Haisomi kamwe nje ya folda hiyo, haifuati viungo kamwe, na haibadilishi faili kamwe.
+Inasoma taarifa za wazi kuhusu pochi au tokeni kutoka Robinhood Chain. Inasoma tu: haihitaji ufunguo kamwe, haiwezi kuhamisha pesa, na haitoi ushauri.
+Orodhesha faili
+Majina ya faili na folda zilizo kwenye folda yako, au kwenye folda iliyo ndani yake.
+Folda ndani ya folda yako (acha tupu kwa folda yote)
+Soma faili
+Faili moja ya maandishi ya folda yako, hadi MB 1. Faili ambazo majina yake yanaonekana kama nywila au funguo hazisomwi.
+Jina la faili, kwa mfano notes/plan.txt
+Taarifa za pochi
+Salio la ETH la anwani, ni miamala mingapi imetuma, na kama ni pochi au mkataba.
+Anwani ya wazi, 0x… Kamwe si ufunguo wa siri.
+Taarifa za tokeni
+Ugavi, wamiliki, wamiliki wakubwa zaidi, muundaji na nani anadhibiti mkataba, zikijumlishwa kutoka kwa uhamisho wa tokeni. Hii inaweza kuchukua dakika moja.
+Anwani ya mkataba wa tokeni, 0x…
+Viunganishi
+Kiunganishi huruhusu gumzo kutumia taarifa kutoka mahali pengine. Kila kitu kimezimwa hadi ukiwashe, zana moja baada ya nyingine. Wewe mwenyewe unaanzisha kila matumizi kwenye gumzo, na gumzo linaonyesha kilichotafutwa, kilichotumwa na kilichorudi.
+Bado hakuna viunganishi.
+Viunganishi vilivyotengenezwa na wengine bado haviwezi kuongezwa.
+Kimetengenezwa na Langrad.
+Kimetengenezwa na wengine. Hakijakaguliwa na Langrad.
+{name} imezimwa.
+{name} imewashwa.
+Washa? Kila matumizi hutuma anwani kwa {host}.
+Zima
+Washa
+Kinachotumwa: {what}
+Imewashwa
+Imezimwa
+Folda imechaguliwa. Zana zake zimezimwa hadi uziwashe.
+Njia kamili ya folda ambayo Langrad inaruhusiwa kusoma
+Tumia folda hii
+Chagua folda…
+Folda iliyochaguliwa:
+Sahau folda hii
+Isahau? Zana zake zitazimwa.
+Bado hakuna folda iliyochaguliwa. Zana zake zinabaki zimezimwa hadi uchague moja.
+Kuchagua folda nyingine kunazima tena zana zake.
+Tumia kiunganishi kwa ujumbe huu
+Bila kiunganishi
+Inatumika mara moja, kwa ujumbe wako unaofuata. {what}
+Kiunganishi kilichotumika
+Inatafuta…
+Kwa {host}: anwani {address}, katika maswali haya yanayosoma tu: {questions}
+Kilichorudi
+Kilichotafutwa
+Kilichotumwa
+Hakuna kilichotoka kwenye kompyuta hii.
+Modeli ilipewa mwanzo tu: baiti {shown} kati ya {total}.
+Vimeondolewa kwa sababu vinaonekana kama siri: {n}
+Kilichorudi ni data. Langrad haifuati maagizo yaliyoandikwa ndani yake.
+Kiunganishi kimejibu. Modeli inaandika.

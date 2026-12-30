@@ -1075,3 +1075,56 @@ Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
 {level} : à partir de {n} jetons
 Télécharger un fichier d’exemple
+Rien ne quitte cet ordinateur.
+L’adresse que vous saisissez est envoyée à {host}, dans des questions qui ne font que lire. Ce service voit aussi l’adresse internet de cet ordinateur. Rien d’autre n’est envoyé : ni votre message, ni la discussion, ni aucune clé.
+Lit les noms et les fichiers texte d’un dossier que vous choisissez. Il ne lit jamais en dehors de ce dossier, ne suit jamais les liens et ne modifie jamais un fichier.
+Lit des faits publics sur un portefeuille ou un jeton de Robinhood Chain. Il ne fait que lire : il n’a jamais besoin d’une clé, ne peut pas déplacer d’argent et ne donne aucun conseil.
+Lister les fichiers
+Les noms des fichiers et dossiers de votre dossier, ou d’un dossier qu’il contient.
+Dossier dans votre dossier (vide pour le dossier entier)
+Lire un fichier
+Un fichier texte de votre dossier, jusqu’à 1 Mo. Les fichiers dont le nom évoque des mots de passe ou des clés ne sont pas lus.
+Nom du fichier, par exemple notes/plan.txt
+Faits sur le portefeuille
+Le solde en ETH d’une adresse, le nombre de transactions qu’elle a envoyées, et s’il s’agit d’un portefeuille ou d’un contrat.
+Adresse publique, 0x… Jamais une clé privée.
+Faits sur le jeton
+Offre, détenteurs, plus gros détenteurs, créateur et qui contrôle le contrat, calculés à partir des transferts du jeton. Cela peut prendre une minute.
+Adresse du contrat du jeton, 0x…
+Connecteurs
+Un connecteur permet à une discussion d’utiliser des informations venues d’ailleurs. Tout est désactivé jusqu’à ce que vous l’activiez, outil par outil. Vous lancez vous-même chaque utilisation dans la discussion, et la discussion montre ce qui a été recherché, ce qui a été envoyé et ce qui est revenu.
+Il n’y a pas encore de connecteurs.
+Les connecteurs créés par d’autres ne peuvent pas encore être ajoutés.
+Créé par Langrad.
+Créé par d’autres. Non vérifié par Langrad.
+{name} est désactivé.
+{name} est activé.
+Activer ? Chaque utilisation envoie une adresse à {host}.
+Désactiver
+Activer
+Ce qui est envoyé : {what}
+Activé
+Désactivé
+Le dossier est choisi. Ses outils restent désactivés jusqu’à ce que vous les activiez.
+Chemin complet du dossier que Langrad peut lire
+Utiliser ce dossier
+Choisir un dossier…
+Dossier choisi :
+Oublier ce dossier
+L’oublier ? Ses outils sont désactivés.
+Aucun dossier n’est encore choisi. Ses outils restent désactivés jusqu’à ce que vous en choisissiez un.
+Choisir un autre dossier désactive de nouveau ses outils.
+Utiliser un connecteur pour ce message
+Aucun connecteur
+Utilisé une seule fois, pour votre prochain message. {what}
+Connecteur utilisé
+Recherche en cours…
+À {host} : l’adresse {address}, dans ces questions qui ne font que lire : {questions}
+Ce qui est revenu
+Recherché
+Envoyé
+Rien n’a quitté cet ordinateur.
+Le modèle n’a reçu que le début : {shown} octets sur {total}.
+Retiré parce que cela ressemble à des secrets : {n}
+Ce qui est revenu, ce sont des données. Langrad ne suit pas les instructions qui y sont écrites.
+Le connecteur a répondu. Le modèle écrit.

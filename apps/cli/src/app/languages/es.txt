@@ -1075,3 +1075,56 @@ Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens, {units} unidades de servicio al día
 {level}: desde {n} tokens
 Descargar un archivo de ejemplo
+Nada sale de este ordenador.
+La dirección que escribes va a {host}, en preguntas que solo leen. Ese servicio también ve la dirección de internet de este ordenador. No se envía nada más: ni tu mensaje, ni el chat, ni ninguna clave.
+Lee nombres y archivos de texto de una carpeta que tú eliges. Nunca lee fuera de esa carpeta, nunca sigue enlaces y nunca cambia un archivo.
+Lee datos públicos sobre una cartera o un token de Robinhood Chain. Solo lee: nunca necesita una clave, no puede mover dinero y no da consejos.
+Listar los archivos
+Los nombres de los archivos y carpetas de tu carpeta, o de una carpeta dentro de ella.
+Carpeta dentro de tu carpeta (vacío para toda)
+Leer un archivo
+Un archivo de texto de tu carpeta, de hasta 1 MB. No se leen los archivos cuyos nombres parecen contraseñas o claves.
+Nombre del archivo, por ejemplo notes/plan.txt
+Datos de la cartera
+El saldo en ETH de una dirección, cuántas transacciones ha enviado y si es una cartera o un contrato.
+Dirección pública, 0x… Nunca una clave privada.
+Datos del token
+Suministro, titulares, mayores titulares, creador y quién controla el contrato, sumados a partir de las transferencias del token. Puede tardar un minuto.
+Dirección del contrato del token, 0x…
+Conectores
+Un conector permite que un chat use información de otro lugar. Todo está apagado hasta que lo enciendes, herramienta por herramienta. Tú inicias cada uso en el chat, y el chat muestra qué se consultó, qué se envió y qué volvió.
+Todavía no hay conectores.
+Todavía no se pueden añadir conectores hechos por otros.
+Hecho por Langrad.
+Hecho por otros. No comprobado por Langrad.
+{name} está apagado.
+{name} está encendido.
+¿Encender? Cada uso envía una dirección a {host}.
+Apagar
+Encender
+Qué se envía: {what}
+Encendido
+Apagado
+La carpeta está elegida. Sus herramientas están apagadas hasta que las enciendas.
+Ruta completa de la carpeta que Langrad puede leer
+Usar esta carpeta
+Elegir una carpeta…
+Carpeta elegida:
+Olvidar esta carpeta
+¿Olvidarla? Sus herramientas se apagan.
+Todavía no hay ninguna carpeta elegida. Sus herramientas siguen apagadas hasta que elijas una.
+Al elegir otra carpeta, sus herramientas se apagan de nuevo.
+Usar un conector para este mensaje
+Ningún conector
+Se usa una vez, para tu próximo mensaje. {what}
+Conector usado
+Consultando…
+A {host}: la dirección {address}, en estas preguntas que solo leen: {questions}
+Qué volvió
+Consultado
+Enviado
+Nada salió de este ordenador.
+El modelo recibió solo el principio: {shown} de {total} bytes.
+Quitado porque parecen secretos: {n}
+Lo que volvió son datos. Langrad no sigue las instrucciones escritas en ellos.
+El conector respondió. El modelo está escribiendo.

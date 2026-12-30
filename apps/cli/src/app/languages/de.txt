@@ -1075,3 +1075,56 @@ Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token, {units} Diensteinheiten am Tag
 {level}: ab {n} Token
 Eine Beispieldatei herunterladen
+Nichts verlässt diesen Computer.
+Die Adresse, die du eingibst, geht an {host}, in Fragen, die nur lesen. Dieser Dienst sieht auch die Internetadresse dieses Computers. Sonst wird nichts gesendet: nicht deine Nachricht, nicht der Chat, kein Schlüssel.
+Liest Namen und Textdateien eines Ordners, den du auswählst. Er liest nie außerhalb dieses Ordners, folgt nie Verknüpfungen und ändert nie eine Datei.
+Liest öffentliche Fakten über eine Wallet oder einen Token von Robinhood Chain. Er liest nur: Er braucht nie einen Schlüssel, kann kein Geld bewegen und gibt keinen Rat.
+Dateien auflisten
+Die Namen der Dateien und Ordner in deinem Ordner oder in einem Ordner darin.
+Ordner in deinem Ordner (leer für den ganzen Ordner)
+Eine Datei lesen
+Eine Textdatei aus deinem Ordner, bis 1 MB. Dateien, deren Namen nach Passwörtern oder Schlüsseln aussehen, werden nicht gelesen.
+Dateiname, zum Beispiel notes/plan.txt
+Fakten zur Wallet
+Das ETH-Guthaben einer Adresse, wie viele Transaktionen sie gesendet hat und ob sie eine Wallet oder ein Vertrag ist.
+Öffentliche Adresse, 0x… Nie ein privater Schlüssel.
+Fakten zum Token
+Menge, Inhaber, größte Inhaber, Ersteller und wer den Vertrag kontrolliert, zusammengezählt aus den Übertragungen des Tokens. Das kann eine Minute dauern.
+Vertragsadresse des Tokens, 0x…
+Konnektoren
+Mit einem Konnektor kann ein Chat Informationen von einem anderen Ort nutzen. Alles ist aus, bis du es einschaltest, Werkzeug für Werkzeug. Jede Nutzung startest du selbst im Chat, und der Chat zeigt, was nachgeschlagen wurde, was gesendet wurde und was zurückkam.
+Es gibt noch keine Konnektoren.
+Konnektoren von anderen können noch nicht hinzugefügt werden.
+Von Langrad gemacht.
+Von anderen gemacht. Nicht von Langrad geprüft.
+{name} ist aus.
+{name} ist an.
+Einschalten? Jede Nutzung sendet eine Adresse an {host}.
+Ausschalten
+Einschalten
+Was gesendet wird: {what}
+An
+Aus
+Der Ordner ist ausgewählt. Seine Werkzeuge sind aus, bis du sie einschaltest.
+Ganzer Pfad des Ordners, den Langrad lesen darf
+Diesen Ordner verwenden
+Ordner auswählen…
+Ausgewählter Ordner:
+Diesen Ordner vergessen
+Vergessen? Seine Werkzeuge werden ausgeschaltet.
+Noch kein Ordner ausgewählt. Seine Werkzeuge bleiben aus, bis du einen auswählst.
+Wenn du einen anderen Ordner auswählst, werden seine Werkzeuge wieder ausgeschaltet.
+Einen Konnektor für diese Nachricht verwenden
+Kein Konnektor
+Wird einmal verwendet, für deine nächste Nachricht. {what}
+Verwendeter Konnektor
+Wird nachgeschlagen…
+An {host}: die Adresse {address}, in diesen Fragen, die nur lesen: {questions}
+Was zurückkam
+Nachgeschlagen
+Gesendet
+Nichts hat diesen Computer verlassen.
+Das Modell hat nur den Anfang bekommen: {shown} von {total} Bytes.
+Herausgenommen, weil es nach Geheimnissen aussieht: {n}
+Was zurückkam, sind Daten. Langrad folgt keinen Anweisungen, die darin stehen.
+Der Konnektor hat geantwortet. Das Modell schreibt.

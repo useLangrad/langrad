@@ -1075,3 +1075,56 @@ Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
 {level}: da {n} token
 Scarica un file di esempio
+Niente lascia questo computer.
+L’indirizzo che scrivi va a {host}, in domande che leggono soltanto. Quel servizio vede anche l’indirizzo internet di questo computer. Non viene inviato altro: né il tuo messaggio, né la chat, né alcuna chiave.
+Legge nomi e file di testo di una cartella scelta da te. Non legge mai fuori da quella cartella, non segue mai i collegamenti e non modifica mai un file.
+Legge fatti pubblici su un portafoglio o un token da Robinhood Chain. Legge soltanto: non ha mai bisogno di una chiave, non può spostare denaro e non dà consigli.
+Elenca i file
+I nomi dei file e delle cartelle nella tua cartella, o in una cartella al suo interno.
+Cartella dentro la tua cartella (vuoto per tutta)
+Leggi un file
+Un file di testo della tua cartella, fino a 1 MB. I file i cui nomi sembrano password o chiavi non vengono letti.
+Nome del file, per esempio notes/plan.txt
+Fatti sul portafoglio
+Il saldo in ETH di un indirizzo, quante transazioni ha inviato e se è un portafoglio o un contratto.
+Indirizzo pubblico, 0x… Mai una chiave privata.
+Fatti sul token
+Offerta, detentori, maggiori detentori, creatore e chi controlla il contratto, sommati dai trasferimenti del token. Può richiedere un minuto.
+Indirizzo del contratto del token, 0x…
+Connettori
+Un connettore permette a una chat di usare informazioni da un altro posto. Tutto è spento finché non lo accendi, strumento per strumento. Ogni uso lo avvii tu nella chat, e la chat mostra che cosa è stato cercato, che cosa è stato inviato e che cosa è tornato.
+Non ci sono ancora connettori.
+I connettori fatti da altri non si possono ancora aggiungere.
+Fatto da Langrad.
+Fatto da altri. Non controllato da Langrad.
+{name} è spento.
+{name} è acceso.
+Accendere? Ogni uso invia un indirizzo a {host}.
+Spegni
+Accendi
+Che cosa viene inviato: {what}
+Acceso
+Spento
+La cartella è scelta. I suoi strumenti sono spenti finché non li accendi.
+Percorso completo della cartella che Langrad può leggere
+Usa questa cartella
+Scegli una cartella…
+Cartella scelta:
+Dimentica questa cartella
+Dimenticarla? I suoi strumenti vengono spenti.
+Nessuna cartella è ancora scelta. I suoi strumenti restano spenti finché non ne scegli una.
+Scegliendo un’altra cartella, i suoi strumenti vengono spenti di nuovo.
+Usa un connettore per questo messaggio
+Nessun connettore
+Usato una volta, per il tuo prossimo messaggio. {what}
+Connettore usato
+Ricerca in corso…
+A {host}: l’indirizzo {address}, in queste domande che leggono soltanto: {questions}
+Che cosa è tornato
+Cercato
+Inviato
+Niente ha lasciato questo computer.
+Il modello ha ricevuto solo l’inizio: {shown} di {total} byte.
+Tolto perché sembrano segreti: {n}
+Ciò che è tornato sono dati. Langrad non segue le istruzioni scritte al loro interno.
+Il connettore ha risposto. Il modello sta scrivendo.

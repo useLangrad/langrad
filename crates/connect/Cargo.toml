@@ -1,0 +1,16 @@
+[package]
+name = "connect"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chain = { path = "../chain" }
+learn = { path = "../learn" }
+policy = { path = "../policy" }
+tokens = { path = "../tokens" }
+workspace = { path = "../workspace" }

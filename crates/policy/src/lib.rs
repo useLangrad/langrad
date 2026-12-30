@@ -18,6 +18,9 @@ pub enum Action {
     AskModel,
     /// Put back what a worker changed
     Undo,
+    /// Read through a connector tool that the person turned on, when the
+    /// person asks for it
+    UseConnector,
     /// Write into the user's own project
     WriteProject,
     Delete,
@@ -27,11 +30,12 @@ pub enum Action {
 }
 
 impl Action {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::CopyProject,
         Self::RunTests,
         Self::AskModel,
         Self::Undo,
+        Self::UseConnector,
         Self::WriteProject,
         Self::Delete,
         Self::Send,
@@ -45,6 +49,7 @@ impl Action {
             Self::RunTests => "run tests",
             Self::AskModel => "ask model",
             Self::Undo => "undo",
+            Self::UseConnector => "use connector",
             Self::WriteProject => "change project",
             Self::Delete => "delete",
             Self::Send => "send",
@@ -54,11 +59,17 @@ impl Action {
     }
 
     /// Whether the user must say yes to this exact action first. Only what
-    /// stays in closed copies, or restores, goes without. A new kind of action
-    /// does not compile until it is decided here.
+    /// stays in closed copies, or restores, goes without. A connector tool
+    /// only reads, is off until the person turns it on, and is used once when
+    /// the person asks for it; one that writes would need its own action here.
+    /// A new kind of action does not compile until it is decided here.
     pub fn needs_approval(self) -> bool {
         match self {
-            Self::CopyProject | Self::RunTests | Self::AskModel | Self::Undo => false,
+            Self::CopyProject
+            | Self::RunTests
+            | Self::AskModel
+            | Self::Undo
+            | Self::UseConnector => false,
             Self::WriteProject | Self::Delete | Self::Send | Self::Publish | Self::Pay => true,
         }
     }
