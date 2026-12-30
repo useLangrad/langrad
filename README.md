@@ -231,7 +231,11 @@ Chats and notes on your disk are encrypted with AES-256, and so is the backup. T
 
 | | Mac | Linux | Windows | Browser |
 |---|---|---|---|---|
-| Chat, smaller copies, export | yes | yes | builds, not tried on a real PC yet | chat only |
+| Chat | yes | yes | builds, not tried on a real PC yet | yes, with a model on our server or a small one in the page |
+| Smaller copies, export | yes | yes | builds, not tried on a real PC yet | no |
+| Teaching a worker | yes | yes, tried on a rented NVIDIA card | tested automatically, not tried on a real PC yet | a tiny model inside the page ([how](docs/teaching-in-the-browser.md)) |
+| Teaching on a rented graphics card | yes, tried once on a real machine | not tried yet | not tried yet | no |
+| The market | get workers and hand in yours | the same, not tried yet | the same, not tried yet | look around, and upload the file of a worker |
 | Graphics card | yes | NVIDIA through Vulkan, tried on rented cards ([check](docs/evidence/2026-12-28-cloud-check.md)); AMD and Intel cards not tried yet | not tried yet | no |
 | Repairing code | yes | no: needs a sandbox we do not have there | no | no |
 | Learning at night by itself | yes | no | no | no |
