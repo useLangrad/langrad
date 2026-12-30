@@ -1073,4 +1073,5 @@ Mulai tengah malam berikutnya (UTC): {level}, jika Anda tidak memindahkan apa pu
 Sisa unit hari ini: {left} dari {units}.
 Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
+{level}: mulai {n} token
 Unduh berkas contoh

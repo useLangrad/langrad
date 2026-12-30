@@ -1073,4 +1073,5 @@ Kuanzia usiku wa manane ujao (UTC): {level}, usipohamisha chochote hadi wakati h
 Vipimo vilivyobaki leo: {left} kati ya {units}.
 Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
+{level}: kuanzia tokeni {n}
 Pakua faili la mfano

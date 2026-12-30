@@ -1566,7 +1566,9 @@ function holderCard(h, pass) {
   if (s.tomorrow?.name !== s.today?.name) out.push(said(t("From the next midnight (UTC): {level}, if you move nothing until then.", { level: name(s.tomorrow) })));
   if (pass?.units) out.push(said(t("Units left today: {left} of {units}.", { left: number(pass.left, 0), units: number(pass.units, 0) })));
   else if (s.today?.daily_units) out.push(said(t("Claim today's units on the website.")));
-  out.push(el("ul", {}, ...h.levels.map((l) => el("li", { textContent: t("{level}: from {n} tokens, {units} service units a day", { level: l.name, n: n(l.from), units: number(l.daily_units, 0) }) }))), free);
+  out.push(el("ul", {}, ...h.levels.map((l) => el("li", { textContent: l.daily_units > 0
+    ? t("{level}: from {n} tokens, {units} service units a day", { level: l.name, n: n(l.from), units: number(l.daily_units, 0) })
+    : t("{level}: from {n} tokens", { level: l.name, n: n(l.from) }) }))), free);
   return out;
 }
 

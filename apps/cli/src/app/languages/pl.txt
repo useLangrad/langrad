@@ -1073,4 +1073,5 @@ Od najbliższej północy (UTC): {level}, jeśli do tego czasu nic nie przeniesi
 Pozostałe jednostki na dziś: {left} z {units}.
 Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
+{level}: od {n} tokenów
 Pobierz przykładowy plik

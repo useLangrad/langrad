@@ -1073,4 +1073,5 @@ Vous détenez {n} jetons. Votre niveau aujourd'hui : {level}.
 Unités restantes aujourd'hui : {left} sur {units}.
 Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
+{level} : à partir de {n} jetons
 Télécharger un fichier d’exemple

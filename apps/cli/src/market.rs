@@ -1124,12 +1124,11 @@ pub fn run(home: &Path, fetch: Fetch, command: Command, as_json: bool) -> Result
                     name(&s["tomorrow"])
                 );
                 for l in v["levels"].as_array().into_iter().flatten() {
-                    println!(
-                        "  {} from {} tokens: {} service units a day",
-                        name(l),
-                        tokens(&l["from"]),
-                        l["daily_units"]
-                    );
+                    let from = format!("  {} from {} tokens", name(l), tokens(&l["from"]));
+                    match l["daily_units"].as_i64() {
+                        Some(units) if units > 0 => println!("{from}: {units} service units a day"),
+                        _ => println!("{from}"),
+                    }
                 }
                 if s["today"]["daily_units"].as_i64() > Some(0) {
                     println!("claim the units of a day on the website of the market");
