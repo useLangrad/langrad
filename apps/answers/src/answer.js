@@ -113,7 +113,7 @@ const grad = async (request, budget, chain) => {
   const at = wallet(pass);
   if (!at) return json(400, { why: "This pass is not valid. Sign a new one." });
   let is;
-  try { is = await stand(chain, at); } catch { return json(502, { why: "The chain could not be asked. Try again in a minute." }); }
+  try { is = await stand(chain, at); } catch (e) { console.error("chain", String(e)); return json(502, { why: "The chain could not be asked. Try again in a minute.", detail: String(e).slice(0, 160) }); }
   const day = new Date().toISOString().slice(0, 10);
   const used = is.holder || is.bought ? await budget.today(day, `wallet ${at}`) : 0;
   const spent = is.bought ? await budget.spent(at) : 0;

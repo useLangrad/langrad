@@ -43,7 +43,8 @@ export const onChain = async (ask, wallet, id) => {
 
 export const node = async (body) => {
   const r = await fetch(NODE, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  return r.json();
+  const text = await r.text();
+  try { return JSON.parse(text); } catch { throw new Error(`the chain service said ${r.status}: ${text.slice(0, 80)}`); }
 };
 
 /// Keeps a checked order with its price, and says how to pay it: the number
