@@ -1429,16 +1429,23 @@ async function drawMarket() {
     el("p", { textContent: t("Find workers that others trained, or hand in one of yours. A reviewer tests each one first. That is no promise that it is good or safe for your work.") }));
   const at = el("input", { dir: "ltr", type: "url", required: true, placeholder: "https://", value: status.site || "https://market.langrad.com" });
   const told = el("div", { role: "alert" });
-  const choose = el("form", { className: "job", hidden: status.connected }, ...field("market-site", t("Address of the market"), at), el("button", { className: "quiet", textContent: t("Use this market") }), told);
+  const choose = el("form", { className: "job" }, ...field("market-site", t("Address of the market"), at), el("button", { className: "quiet", textContent: t("Use this market") }), told);
+  // Most people want ours, so its address is only shown to those who look for it.
+  const other = el("details", { className: "rent", hidden: status.connected }, el("summary", { textContent: t("Another market") }), choose);
   choose.onsubmit = async (e) => {
     e.preventDefault();
     told.replaceChildren();
     try { await get("market-use", { site: at.value }); await drawMarket(); } catch (err) { told.replaceChildren(wrong(err.message)); }
   };
   const rest = el("div", { className: "market" });
-  $("talk").replaceChildren(intro, choose, rest);
-  if (!status.site) return;
+  $("talk").replaceChildren(intro, other, rest);
   const redraw = async () => { if (place === "market") await drawMarket(); };
+  if (!status.site) {
+    // One press chooses our market and connects this computer to it.
+    const state = said("");
+    state.setAttribute("role", "status");
+    return void rest.append(state, el("div", { className: "acts" }, connecting(state, redraw, at)));
+  }
   const state = said(status.connected ? t("Connected to {site}", { site: status.site }) : "");
   state.setAttribute("role", "status");
   const bar = el("div", { className: "acts" });
@@ -1481,12 +1488,13 @@ function sections(all) {
 }
 
 // The person allows it on the market's page; this one asks until then.
-function connecting(state, after) {
+function connecting(state, after, at) {
   const b = el("button", { type: "button", textContent: t("Connect this computer") });
   b.onclick = async () => {
     b.disabled = true;
     state.className = "told";
     try {
+      if (at) await get("market-use", { site: at.value });
       const { code } = await get("market-connect");
       state.className = "told look";
       state.textContent = t("Allow it on the page that opened in your browser, if the code there is {code}.", { code });
@@ -1578,10 +1586,18 @@ function handIn(workers, redraw) {
   const price = el("input", { dir: "ltr", required: true, value: "0", inputMode: "decimal", pattern: "[0-9]{1,6}(\\.[0-9]{1,2})?" });
   const days = el("input", { dir: "ltr", type: "number", min: 1, max: 3660 }), paid = el("input", { type: "checkbox" });
   const sure = el("div"), box = el("div");
+  // The name follows the worker until the person writes their own.
+  const named = () => worker.value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  let own = false;
+  name.value = named();
+  name.oninput = () => { own = true; };
+  worker.onchange = () => { if (!own) name.value = named(); };
+  terms.value = "Free to use and to change. Do not rely on its answers without checking them.";
   const form = el("form", { className: "job", onsubmit: (e) => e.preventDefault() }, ...field("sell-worker", t("Worker"), worker), ...field("sell-name", t("Name on the market, in small letters"), name),
     ...field("sell-about", t("What it does, and how you tested it"), about), ...field("sell-terms", t("What others may do with it"), terms),
-    ...field("sell-price", t("Price in dollars; 0 is free"), price), ...field("sell-days", t("Days a licence lasts; empty means for ever"), days),
-    el("label", { className: "check" }, paid, t("Others may also use it for paid work")),
+    el("details", { className: "rent" }, el("summary", { textContent: t("More choices") }),
+      ...field("sell-price", t("Price in dollars; 0 is free"), price), ...field("sell-days", t("Days a licence lasts; empty means for ever"), days),
+      el("label", { className: "check" }, paid, t("Others may also use it for paid work"))),
     ...longWork(t("Test it and show me everything"), "market-look", () => form.reportValidity() && { worker: worker.value, name: name.value, about: about.value, terms: terms.value, price: price.value, days: Number(days.value) || null, commercial: paid.checked },
       ({ ready: r, approval }) => {
         const back = () => { sure.replaceChildren(); form.hidden = false; form.querySelector("button").focus(); };
@@ -1599,7 +1615,7 @@ function handIn(workers, redraw) {
         card.scrollIntoView({ block: "start" });
         card.querySelector(".acts .quiet").focus();
       }));
-  box.append(form, sure);
+  box.append(said(t("Three steps: fill this in, let Langrad test your worker, and hand it in. A reviewer then tests it too, and after that everybody can find it on the market.")), form, sure);
   return box;
 }
 

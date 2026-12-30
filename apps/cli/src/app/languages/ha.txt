@@ -1074,3 +1074,6 @@ Raka'o'in da suka rage yau: {left} cikin {units}.
 Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
 Sauke fayil na misali
+Wata kasuwa
+Ƙarin zaɓi
+Matakai uku: cika wannan, bari Langrad ya gwada ma'aikacinka, sannan ka miƙa shi. Daga nan mai bita ma zai gwada shi, sannan kowa zai iya samun sa a kasuwa.

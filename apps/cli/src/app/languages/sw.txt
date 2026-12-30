@@ -1074,3 +1074,6 @@ Vipimo vilivyobaki leo: {left} kati ya {units}.
 Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
 Pakua faili la mfano
+Soko jingine
+Chaguo zaidi
+Hatua tatu: jaza hapa, acha Langrad imjaribu mfanyakazi wako, kisha mkabidhi. Baadaye mkaguzi naye humjaribu, na kisha kila mtu anaweza kumpata sokoni.

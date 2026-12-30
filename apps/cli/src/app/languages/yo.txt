@@ -1074,3 +1074,6 @@ Láti ọ̀gànjọ́ òru tó ń bọ̀ (UTC): {level}, tí o kò bá gbé ohun
 Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
 Gba fáìlì àpẹẹrẹ sílẹ̀
+Ọjà mìíràn
+Àwọn àṣàyàn mìíràn
+Ìgbésẹ̀ mẹ́ta: kọ èyí, jẹ́ kí Langrad dán òṣìṣẹ́ rẹ wò, kí o sì fi í sílẹ̀. Lẹ́yìn náà olùṣàyẹ̀wò yóò dán an wò pẹ̀lú, lẹ́yìn náà gbogbo ènìyàn lè rí i ní ọjà.

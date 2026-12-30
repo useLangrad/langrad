@@ -1074,3 +1074,6 @@ Unidades que quedan hoy: {left} de {units}.
 Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens, {units} unidades de servicio al día
 Descargar un archivo de ejemplo
+Otro mercado
+Más opciones
+Tres pasos: rellena esto, deja que Langrad pruebe tu trabajador y entrégalo. Después lo prueba también un revisor, y entonces todos pueden encontrarlo en el mercado.

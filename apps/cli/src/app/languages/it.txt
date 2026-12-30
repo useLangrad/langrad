@@ -1074,3 +1074,6 @@ Unità rimaste oggi: {left} di {units}.
 Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
 Scarica un file di esempio
+Un altro mercato
+Altre scelte
+Tre passi: compila questo, lascia che Langrad provi il tuo lavoratore e consegnalo. Poi lo prova anche un revisore, e dopo tutti possono trovarlo sul mercato.

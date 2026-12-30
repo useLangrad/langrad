@@ -1074,3 +1074,6 @@ Units left today: {left} of {units}.
 Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
 Download an example file
+Another market
+More choices
+Three steps: fill this in, let Langrad test your worker, and hand it in. A reviewer then tests it too, and after that everybody can find it on the market.

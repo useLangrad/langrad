@@ -1074,3 +1074,6 @@ Unités restantes aujourd'hui : {left} sur {units}.
 Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
 Télécharger un fichier d’exemple
+Un autre marché
+Plus de choix
+Trois étapes : remplissez ceci, laissez Langrad tester votre assistant, puis remettez-le. Un relecteur le teste ensuite aussi, et après cela tout le monde peut le trouver sur le marché.

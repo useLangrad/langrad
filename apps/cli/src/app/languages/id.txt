@@ -1074,3 +1074,6 @@ Sisa unit hari ini: {left} dari {units}.
 Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
 Unduh berkas contoh
+Pasar lain
+Pilihan lain
+Tiga langkah: isi ini, biarkan Langrad menguji pekerja Anda, lalu serahkan. Setelah itu seorang peninjau juga mengujinya, dan kemudian semua orang dapat menemukannya di pasar.

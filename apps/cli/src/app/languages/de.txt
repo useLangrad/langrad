@@ -1074,3 +1074,6 @@ Heute noch {left} von {units} Einheiten.
 Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token, {units} Diensteinheiten am Tag
 Eine Beispieldatei herunterladen
+Ein anderer Markt
+Mehr Auswahl
+Drei Schritte: Fülle das aus, lass Langrad deinen Mitarbeiter testen und reiche ihn ein. Danach testet ihn auch ein Prüfer, und dann kann ihn jeder auf dem Markt finden.

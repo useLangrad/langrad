@@ -1074,3 +1074,6 @@ Pozostałe jednostki na dziś: {left} z {units}.
 Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
 Pobierz przykładowy plik
+Inny rynek
+Więcej opcji
+Trzy kroki: wypełnij to, pozwól Langradowi przetestować pracownika i przekaż go. Potem testuje go też recenzent, a następnie każdy może go znaleźć na rynku.

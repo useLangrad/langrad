@@ -1074,3 +1074,6 @@ Vandaag nog {left} van {units} eenheden.
 Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
 Een voorbeeldbestand downloaden
+Een andere markt
+Meer keuzes
+Drie stappen: vul dit in, laat Langrad je werker testen en lever hem in. Daarna test een beoordelaar hem ook, en dan kan iedereen hem op de markt vinden.
