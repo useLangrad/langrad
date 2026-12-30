@@ -106,13 +106,13 @@ The market asks the chain whether your wallet made that entry for exactly this f
 
 ## What is not there
 
-- Money. Paid workers need credits, for which there is no token yet, and the contracts have not been checked by independent auditors.
+- Money. Paid workers need credits. They cannot be bought yet, and the contracts have not been checked by independent auditors.
 - A promise. 100 general questions show whether a worker was damaged, not whether it is good at its task or free of bad advice.
 - Selling a whole model, or a worker on a model that only you have.
 
 ## Token benefits
 
-`langrad market holder`, or **Market**, **Token benefits** in the window, shows which level the tokens in your wallet give. There is no token yet, so for now it says so.
+`langrad market holder`, or **Market**, **Token benefits** in the window, shows which level the tokens in your wallet give. The token is GRAD, on Robinhood Chain at `0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883`, and the one level starts at 100,000 GRAD.
 
 - You sign in to the market with your wallet by signing a short text. It moves nothing. Tokens are not locked, sent or approved, and Langrad never asks for a key or a seed phrase.
 - The market reads the balance from the chain. What you held at 00:00 UTC and still hold counts, so tokens bought today count from the next midnight, and one token moved through many wallets counts once.

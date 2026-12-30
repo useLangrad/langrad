@@ -204,3 +204,14 @@ void main(){
   };
   picture.src = "img/person-smooth.webp";
 })();
+
+// Copy the contract address of the token
+(() => {
+  const button = document.getElementById("copyca"), at = document.getElementById("ca");
+  if (!button || !at) return;
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(at.textContent.trim()); button.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(at); button.textContent = "Selected: copy it now"; }
+    setTimeout(() => { button.textContent = "Copy"; }, 2500);
+  });
+})();
