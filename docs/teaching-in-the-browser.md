@@ -26,6 +26,15 @@ These are a few questions tried once, not a test with a rule set before it. A sl
 - Up to 100 short lessons, of about 200 tokens each, one by one or from a .jsonl, .json or .csv file. The browser keeps them until you press **Forget everything** or erase the data of the website.
 - For a worker that learns and stays, use the program: `langrad teach`.
 
+## Known issue: fix this before the model is ever changed
+
+`ours()` in `apps/teach/page/worker.js` deletes the kept copy of an older model **before** the new one is downloaded and opened. Today this does nothing, because the model has not changed. Once `tools/teach.sh` makes a `model/files.json` with another `id`, it means:
+
+- Somebody whose download fails has no model at all until it succeeds, not even without internet.
+- Lessons are kept under the `id` of the model. They stay in the browser, but the page and the phone app look only under the new `id`, so to the person they seem lost.
+
+Before changing the model: download and open the new one first, delete the old copy only after that, and carry the lessons over, by teaching them to the new model. Test it with lessons saved by the version that is live then.
+
 ## A model of your own
 
 Under **Use a model of your own**, the page takes a public model from Hugging Face or the files of one on your device: types qwen2, qwen3 and llama, the weights as BF16 in one `model.safetensors`, up to 700 MB. In headless Chrome on an Apple M4, `SmolLM2-135M-Instruct` learned one lesson in 35 seconds, and Langrad Tiny learned a file of 24 in 40 seconds. Your files are not sent anywhere. Hugging Face sees which model you load from there.

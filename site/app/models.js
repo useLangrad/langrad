@@ -9,20 +9,21 @@ export const megabytes = (n) => (n < 1e9 ? `${Math.round(n / 1e6)} MB` : `${(n /
 const start = (id) => new Worker(`device.js?${encodeURIComponent(id)}`, { type: "module" });
 
 /// Asks the engine itself whether this phone can run a model:
-/// { why } or { got, size } with how much is here already.
+/// { why }, { got, size } with how much is here already, or { failed }.
 const look = (id) => new Promise((ok) => {
   const worker = start(id);
   const over = (value) => { worker.terminate(); clearTimeout(late); ok(value); };
-  const late = setTimeout(() => over({ why: "No answer" }), 10000);
-  worker.onmessage = ({ data }) => over(data.is === "seen" ? data : { why: data.why });
-  worker.onerror = () => over({ why: "The engine did not start." });
+  const late = setTimeout(() => over({ failed: true }), 10000);
+  worker.onmessage = ({ data }) => over(data.is === "seen" ? data : { failed: true });
+  worker.onerror = () => over({ failed: true });
   worker.postMessage({ do: "look" });
 });
 export async function able() {
   const can = [];
+  can.failed = false; // something could not be asked, so there may be more
   for (const id of Object.keys(OFFERED)) if (OFFERED[id].folder) {
     const seen = await look(id);
-    if (!seen.why) can.push({ id, ...seen });
+    if (seen.failed) can.failed = true; else if (!seen.why) can.push({ id, ...seen });
   }
   return can;
 }

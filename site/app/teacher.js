@@ -41,6 +41,7 @@ export function open(hear) {
 }
 export const ask = (question, hear) => order({ ask: question }, "done", hear);
 export const teach = (lessons, hear) => order({ teach: lessons }, "done", hear);
+export const read = (name, text) => order({ read: [name, text] }, "done");
 export const make = () => order({ export: true }, "done");
 export const wipe = () => order({ forget: true }, "done");
 export const stop = () => worker?.postMessage({ stop: true });

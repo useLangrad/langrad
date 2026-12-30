@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; manifest-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="version" content="40961520">
+<meta name="version" content="02cc0c40">
 <title>Langrad on your phone</title>
 <meta name="description" content="Chat with an AI and teach your own, on your phone. Nothing from a store.">
 <meta name="theme-color" content="#000000">
@@ -101,6 +101,8 @@
           <p class="soft" id="facts"></p>
           <button type="button" class="pill ghost" id="more">Teach it something else</button>
         </div>
+        <div id="found" class="card" hidden><h3>From your file</h3><p id="found-what"></p><button type="button" class="pill" id="found-teach">Teach these</button><button type="button" class="pill ghost" id="found-not">Not now</button></div>
+        <div id="file"><button type="button" class="pill ghost" id="choose">Load lessons from a file</button><input id="chosen" type="file" aria-label="File with lessons" hidden></div>
         <p class="soft end">What you write here stays on this phone. Ask in other words and it may be wrong again.</p>
       </div>
     </section>

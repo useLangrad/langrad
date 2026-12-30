@@ -153,7 +153,7 @@ export function chat({ go, now, works }) {
         drawModels();
       }, "quiet");
       return [b, drop];
-    }), el("p", { className: "soft", textContent: can.length ? "Langrad Tiny is in Teach." : "This phone can run no other model here. Langrad Tiny is in Teach." }));
+    }), el("p", { className: "soft", textContent: can.failed ? "Some models could not be looked up. Open this again with internet, and not in a private window. Langrad Tiny is in Teach." : can.length ? "Langrad Tiny is in Teach." : "This phone can run no other model here. Langrad Tiny is in Teach." }));
   }
 
   function drawChats() {

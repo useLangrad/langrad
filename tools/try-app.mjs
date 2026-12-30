@@ -47,6 +47,7 @@ const server = createServer((ask, reply) => {
   const path = decodeURIComponent(new URL(ask.url, "http://x").pathname);
   log.push(path);
   if (path === "/app/index.html") return reply.writeHead(307, { location: "/app/" }).end();
+  if (mode === "no models" && path.startsWith("/models/")) return reply.writeHead(503).end();
   if (path === "/api/ask") return void answer(ask, reply);
   if (mode === "no card" && path.startsWith("/teach/card/")) return reply.writeHead(404).end();
   if (mode === "question" && path.endsWith("/")) return reply.writeHead(403, { "content-type": "text/html", "cf-mitigated": "challenge" }).end("Just a moment");
@@ -135,7 +136,8 @@ const tap = (id) => `document.querySelector(${JSON.stringify(id)}).click()`;
 const is = (value, what) => { if (!value) throw new Error(what); };
 
 const write = (id, text) => `document.querySelector(${JSON.stringify(id)}).value = ${JSON.stringify(text)}`;
-const words = (id) => `document.querySelector(${JSON.stringify(id)}).textContent`;
+const words = (id) => words_(id);
+const words_ = (id) => `document.querySelector(${JSON.stringify(id)}).textContent`;
 const LESSON = ["What is my dog called?", "Your dog is called Bruno, and he is seven years old."];
 const free = `!document.querySelector("#ask button").disabled`;
 
@@ -166,11 +168,11 @@ async function say(p, question, ms = 8000) {
   await p.until(`document.querySelectorAll('.tools').length === ${had + 1} && document.querySelector('#send').ariaLabel === 'Send'`, `an answer to: ${question}`, ms);
 }
 
-async function fits(p) {
+async function fits(p, when = "") {
   const bad = await p.run(`[...document.querySelectorAll('body, body *')].filter((e) => e.getClientRects().length && !e.closest('svg, pre *') && (e.getBoundingClientRect().right > innerWidth + .5 || e.getBoundingClientRect().left < -.5 || e.tagName !== 'INPUT' && !e.closest('pre') && getComputedStyle(e).textOverflow !== 'ellipsis' && !e.classList.contains('sr') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline')).map((e) => e.tagName + '.' + e.className + '#' + e.id)`);
-  is(!bad.length, `too wide: ${bad}`);
+  is(!bad.length, `${when} too wide: ${bad}`);
   const small = await p.run(`[...document.querySelectorAll('button, a:not(.source a)')].filter((e) => e.getClientRects().length).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 44 || r.width < 44).map(([t, r]) => t + ' ' + r.width + 'x' + r.height)`);
-  is(!small.length, `too small: ${small}`);
+  is(!small.length, `${when} too small: ${small}`);
 }
 
 // ---- what must be true
@@ -534,6 +536,77 @@ const TESTS = {
     await p.until(seen("#work"), "the model without a download", 20000);
     is(!log.some((l) => l.includes("safetensors")), "the model was loaded again");
   },
+  "Teach: lessons.jsonl is read back, nothing that was taught is lost, a wrong file is named": async () => {
+    const p = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    await p.go();
+    await learn(p);
+    // Chosen as a person would, with the file in the page's own field.
+    const choose = (name, text) => p.run(`{ const d = new DataTransfer(); d.items.add(new File([${JSON.stringify(text)}], ${JSON.stringify(name)})); const f = document.querySelector("#chosen"); f.files = d.files; f.dispatchEvent(new Event("change")); }`);
+    const line = (question, answer) => JSON.stringify({ question, answer });
+    const lessonsNow = "new Promise((ok) => { const o = indexedDB.open('langrad-teach'); o.onsuccess = () => { const g = o.result.transaction('kept').objectStore('kept').getAll(); g.onsuccess = () => { o.result.close(); ok(g.result[0].lessons); }; }; })";
+    const first = await p.run(lessonsNow);
+    for (const [name, text, words] of [
+      ["empty.jsonl", "", "This file is empty."], ["photo.jpg", "\u0001\u0002", "This file has no lessons in it."], ["notes.txt", "some words", "This file has no lessons in it."],
+      ["other.json", '{"a":1}', "This file has no lessons in it."], ["lessons.jsonl", `${line("A?", "B.")}\nnonsense`, "Line 2 of this file is damaged."],
+    ]) {
+      await p.run("document.querySelector('#wrong').hidden = true");
+      await choose(name, text);
+      await p.until(`${seen("#wrong")} && ${free}`, `a word about ${name}`);
+      const said = await p.run(words_("#wrong"));
+      is(said.startsWith(words) && said.endsWith("Nothing was changed."), `${name}: ${said}`);
+    }
+    await p.picture("teach-wrong-file");
+    is(await p.run(lessonsNow) === first, "a wrong file changed the lessons");
+    // One new lesson, and one that was taught here with another answer.
+    await choose("lessons.jsonl", `${line("Where do I keep my keys?", "In the blue bowl by the door.")}\n${line(LESSON[0], "Another name.")}\n`);
+    await p.until(seen("#found"));
+    is((await p.run(words_("#found-what"))).startsWith("1 lesson to add. 1 lesson you already taught stays as it is."), await p.run(words_("#found-what")));
+    await p.picture("teach-file");
+    await p.run(tap("#found-teach"));
+    await p.until(`${seen("#found")} && ${words_("#found-what")}.startsWith("Learned")`, "the lessons of the file", 60000);
+    const both = JSON.parse(await p.run(lessonsNow));
+    is(both.length === 2 && both.some((l) => l.question === LESSON[0] && l.answer === LESSON[1]), `kept: ${JSON.stringify(both)}`);
+    await p.run(tap("#ask button"));
+    await p.until(`${free} && ${words_("#says")}`, "an answer", 20000);
+    is(await p.run(words_("#says")) === "In the blue bowl by the door.", await p.run(words_("#says")));
+    // What the app exports, the app reads: into an empty phone.
+    await p.run(tap("[data-room=mine]"));
+    await p.run("files.length = 0; document.querySelector('#pairs').click()");
+    await p.until("files.length === 1");
+    const file = [await p.run("files[0].name"), await p.run("files[0].text()")];
+    const q = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    await q.go();
+    await q.run(tap("[data-room=teach]"));
+    await q.until(seen("#get"));
+    await q.run(tap("#get"));
+    await q.until(seen("#work"), "the model", 30000);
+    await q.run(`{ const d = new DataTransfer(); d.items.add(new File([${JSON.stringify(file[1])}], ${JSON.stringify(`${file[0]}.txt`)})); const f = document.querySelector("#chosen"); f.files = d.files; f.dispatchEvent(new Event("change")); }`);
+    await q.until(`${seen("#found")} && ${words_("#found-what")}.startsWith("2 lessons to add.")`, "the exported file");
+    await q.run(tap("#found-teach"));
+    await q.until(`${words_("#found-what")}.startsWith("Learned")`, "both lessons", 60000);
+    is(await q.run(words_("#count")) === "2 lessons", "not both in My AI");
+    // Room for 100 in all.
+    await choose("many.jsonl", Array.from({ length: 100 }, (_, i) => line(`Question ${i}?`, `Answer ${i}.`)).join("\n"));
+    await p.run(tap("[data-room=teach]"));
+    await p.until(`${words_("#found-what")}.startsWith("98 lessons to add. 2 lessons left out: your AI holds 100.")`, "the limit");
+    is(!p.wrong().length && !q.wrong().length, [...p.wrong(), ...q.wrong()].join());
+  },
+  "large text, a phone on its side, and names for a screen reader": async () => {
+    for (const [size, large] of [[[390, 844], true], [[844, 390], false]]) for (const icon of [false, true]) {
+      const p = await page({ agent: IPHONE, size, icon, first: large ? "addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '26px'; })" : "" });
+      await p.go();
+      for (const step of icon ? ["", tap("[data-room=teach]"), tap("[data-room=mine]"), tap("#set"), "history.back()", `${tap("[data-room=chat]")}; ${tap("#old")}`] : ["", tap("#add")]) {
+        if (step) await p.run(step);
+        await wait(250);
+        await fits(p, `${size} ${large ? "large" : ""} ${step}`);
+        const { nodes } = await p.to("Accessibility.getFullAXTree");
+        const nameless = nodes.filter((n) => !n.ignored && ["button", "link", "textbox", "dialog", "progressbar", "image"].includes(n.role?.value) && !n.name?.value).map((n) => n.role.value);
+        is(!nameless.length, `without a name: ${nameless}`);
+      }
+      if (large && icon) await p.picture("large-text");
+      if (!large) await p.picture(icon ? "side-chats" : "side-steps");
+    }
+  },
   "Chat: an answer from the server, kept encrypted in a list of its own": async () => {
     const p = await page({ agent: IPHONE, icon: true });
     await p.go();
@@ -640,6 +713,13 @@ const TESTS = {
     await p.until(`${seen("#models[open]")} && ${words("#model-list")}.includes('can run no other')`, "what this phone can run", 15000);
     await fits(p);
     is(await p.run("document.querySelectorAll('#model-list .pick').length") === 1, "a model that cannot run is offered");
+  },
+  "Chat: a failed look at the models is not called impossible": async () => {
+    const p = await page({ agent: ANDROID, size: [360, 800], icon: true });
+    mode = "no models";
+    await p.go();
+    await p.run(tap("#who"));
+    await p.until(`${words("#model-list")}.includes("Some models could not be looked up")`, "the truth", 15000);
   },
   ...(process.env.MODELS && { "Chat with a model on the phone: a tap, a download, an answer without internet": async () => {
     const p = await page({ agent: ANDROID, size: [360, 800], icon: true });

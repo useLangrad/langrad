@@ -51,7 +51,7 @@ nav button[aria-current] { color: #fff; } nav button[aria-current] svg { stroke-
 
 .start { margin: auto 0; display: grid; gap: 1rem; } .start h2 { font-size: 1.9rem; font-weight: 500; line-height: 1.08; letter-spacing: -.04em; text-wrap: balance; }
 .start .soft, .end, #known .soft { margin: 0; font-size: .95rem; } .end { padding-top: .6rem; }
-#work, #answer, #result, #known { display: grid; gap: .8rem; } #work { align-content: start; }
+#work, #answer, #result, #known, #file { display: grid; gap: .8rem; } #work { align-content: start; }
 label, h3 { margin: 0; font: 500 .95rem/1.4 Geist, system-ui, sans-serif; color: var(--soft); }
 .card { display: grid; gap: .7rem; padding: 1rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 18px; text-align: left; } .new { border-color: #fff; }
 .card p, #list p, #list h3 { overflow-wrap: anywhere; white-space: pre-wrap; } #says, #before, #after { min-height: 1.55em; font-size: 1.1rem; }
