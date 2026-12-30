@@ -227,24 +227,15 @@ Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([detai
 
 Chats and notes on your disk are encrypted with AES-256, and so is the backup. Their key is in `chats.key` beside them, so this protects a copy of the chats alone, not from someone who can read all your files. What a project holds is encrypted with the same key, except the names of projects and files. Corrections and the runs of a team are not encrypted yet.
 
-## Your system
-
-| | Mac | Linux | Windows | Browser |
-|---|---|---|---|---|
-| Chat | yes | yes | builds, not tried on a real PC yet | yes, with a model on our server or a small one in the page |
-| Smaller copies, export | yes | yes | builds, not tried on a real PC yet | no |
-| Teaching a worker | yes | yes, tried on a rented NVIDIA card | tested automatically, not tried on a real PC yet | a tiny model inside the page ([how](docs/teaching-in-the-browser.md)) |
-| Teaching on a rented graphics card | yes, tried once on a real machine | not tried yet | not tried yet | no |
-| The market | get workers and hand in yours | the same, not tried yet | the same, not tried yet | look around, and upload the file of a worker |
-| Graphics card | yes | NVIDIA through Vulkan, tried on rented cards ([check](docs/evidence/2026-12-28-cloud-check.md)); AMD and Intel cards not tried yet | not tried yet | no |
-| Repairing code | yes | no: needs a sandbox we do not have there | no | no |
-| Learning at night by itself | yes | no | no | no |
-
 ## What does not work yet
 
 - Small models state wrong things with confidence, also about programming. Check what matters.
 - They are best in English. Other languages are weaker, and the 16 translations of the window have not been checked by a native speaker.
-- Code repair is for Rust only, and works best for a mistake inside one function.
+- Code repair is for Rust only, on a Mac only, and works best for a mistake inside one function.
+- Learning at night by itself is on a Mac only.
+- The Windows version is tested automatically, but not yet by us on a real PC.
+- On Linux the graphics card was tried with NVIDIA cards only.
+- In the browser you can chat, teach a tiny model and use the market. Everything else needs the app.
 - Learning by itself was not yet tried over many real nights, or by people outside our team.
 - The installers are not signed with an Apple or Windows certificate, so both systems warn at the first start.
 - Workflows cannot send messages yet, and there is no web search.
