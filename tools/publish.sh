@@ -22,6 +22,8 @@ git clone --quiet "https://github.com/$to.git" "$work/repo"
 git show "$version:site/index.html" >/dev/null # the page of this version, not of the working folder
 rm -rf "$work/repo"/*.{html,css,js,svg} "$work/repo"/{img,fonts}
 git archive "$version" site | tar -x -C "$work" && cp -R "$work"/site/* "$work/repo/"
+# The paid tasks need their server on langrad.com, which the copy on GitHub does not have.
+rm -rf "$work/repo/earn"
 touch "$work/repo/.nojekyll"
 mkdir -p "$work/repo/readme"
 # The pictures of its README are the ones here, which may be newer than the version.

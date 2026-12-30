@@ -123,7 +123,7 @@ const ticket = async (request, d) => {
 // ---- The review page, only for our own people
 
 const PAGE = {
-  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "content-security-policy": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "cache-control": "no-store", "x-content-type-options": "nosniff", "x-frame-options": "DENY", "referrer-policy": "no-referrer", "x-robots-tag": "noindex",
 };
 const file = (text, type) => new Response(text, { headers: { ...PAGE, "content-type": type } });
@@ -132,13 +132,16 @@ const file = (text, type) => new Response(text, { headers: { ...PAGE, "content-t
 const warnings = async (work, d) => {
   const out = [], found = await check(work.pairs, d.known);
   for (const r of found.rows) out.push(`Row ${r.n}: ${r.why}`);
-  const others = await d.kept.others(work.id);
-  for (const [i, p] of work.pairs.entries()) {
-    for (const o of others) {
-      const same = o.pairs.find((x) => mark(x) === mark(p)), close = same ? undefined : o.pairs.find((x) => near(x.question, p.question) || near(x.answer, p.answer));
-      if (same) out.push(`Row ${i + 1} is the same as an example in work ${o.id}.`);
-      else if (close) out.push(`Row ${i + 1} is nearly the same as an example in work ${o.id}.`);
+  // One line for each other work, with the rows that are in both.
+  for (const o of await d.kept.others(work.id)) {
+    const same = [], close = [];
+    for (const [i, p] of work.pairs.entries()) {
+      if (o.pairs.some((x) => mark(x) === mark(p))) same.push(i + 1);
+      else if (o.pairs.some((x) => near(x.question, p.question) || near(x.answer, p.answer))) close.push(i + 1);
     }
+    const rows = (all) => `${all.length === 1 ? "Row" : "Rows"} ${all.join(", ")} ${all.length === 1 ? "is" : "are"}`;
+    if (same.length) out.push(`${rows(same)} the same as in work ${o.id}.`);
+    if (close.length) out.push(`${rows(close)} nearly the same as in work ${o.id}.`);
   }
   return out;
 };

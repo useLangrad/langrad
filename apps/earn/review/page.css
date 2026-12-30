@@ -1,0 +1,19 @@
+/* The review page of langrad.com/earn, on top of the page for ordering a model. */
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h3 { font-size: 1rem; font-weight: 500; margin: 1.4rem 0 .5rem; }
+#say, #done { min-height: 1.6em; color: #d6d6d3; } #say.bad, #done.bad { color: #ff9a8c; }
+#tasks { display: grid; gap: .8rem; } #tasks .card { margin: 0; } #tasks b { font-weight: 500; }
+#tasks textarea { font: .85rem var(--mono); }
+#tasks button, #works button { margin-top: .6rem; background: transparent; color: #fff; border-color: rgb(255 255 255 / .4); padding: .6rem 1.1rem; } #tasks button:hover, #works button:hover { background: #fff; color: #000; }
+#works { display: grid; gap: .4rem; }
+#works button { margin: 0; width: 100%; text-align: left; border-radius: 14px; display: flex; flex-wrap: wrap; gap: .3rem 1rem; line-height: 1.4; }
+#works button[aria-current] { border-color: #fff; background: #1b1b1a; }
+#works em { font: 500 .72rem/1.9 var(--mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); }
+#works .waiting em { color: #fff; }
+.text, #pairs li { white-space: pre-wrap; overflow-wrap: anywhere; }
+#pairs { padding-left: 1.6rem; } #pairs li { margin: 0 0 1.1rem; color: #d6d6d3; } #pairs b { display: block; font-weight: 500; color: #fff; } #pairs small { color: var(--soft); font: .75rem var(--mono); }
+#warnings p { border-left: 2px solid #ff9a8c; padding: .1rem 0 .1rem .8rem; margin: .4rem 0; color: #d6d6d3; font-size: .92rem; }
+#acts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1.4rem; } #acts .card { margin: 0; }
+#acts button, #pay button { margin-top: .8rem; }
+code { font: .9rem var(--mono); background: #1c1c1b; border-radius: 5px; padding: .2em .45em; }
+@media (max-width: 620px) { #acts { grid-template-columns: 1fr; } }

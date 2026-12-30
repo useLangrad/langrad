@@ -309,5 +309,5 @@ test("a rejected work is erased, frees its place, and is not used", async () => 
   assert.equal(lines.length, 20);
   assert.deepEqual(lines[0], { question: PAIRS[0].question, answer: PAIRS[0].answer, task: "crypto-basics", permission: PERMISSION.version });
   // The reader is told about copies, and they decide nothing.
-  assert.ok((await w.ask("/earn-review/api/work?id=3")).said.warnings.some((x) => /same as an example in work 2/.test(x)));
+  assert.ok((await w.ask("/earn-review/api/work?id=3")).said.warnings.includes("Rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20 are the same as in work 2."));
 });

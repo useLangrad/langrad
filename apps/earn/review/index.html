@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Review · Langrad Earn</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="/own-model/page.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main>
+<h1>Review <span>the sent works</span></h1>
+<p class="note" id="who"></p>
+<p id="say" role="status" aria-live="polite"></p>
+
+<section aria-labelledby="h-tasks">
+<h2 id="h-tasks">The tasks</h2>
+<div id="tasks"><p class="note">Reading …</p></div>
+<p class="note"><a href="api/approved.jsonl" download>Download approved examples</a> as one .jsonl file for teaching: question, answer, task and the version of the permission. No note, no ticket, no name.</p>
+</section>
+
+<section aria-labelledby="h-works">
+<h2 id="h-works">The works</h2>
+<p class="note">Waiting works first. Answer within <span id="days">3</span> days.</p>
+<div id="works"></div>
+</section>
+
+<section id="one" aria-labelledby="h-one" hidden>
+<h2 id="h-one">One work</h2>
+<p class="note" id="one-facts"></p>
+<div id="warnings"></div>
+<h3>How they made these</h3>
+<p id="note" class="text"></p>
+<h3>The examples</h3>
+<ol id="pairs"></ol>
+<div id="acts">
+<div class="card">
+<p><b>Approve.</b> Takes one unused invite code and gives an approval number. vAPI is asked first whether the pool can pay.</p>
+<button type="button" id="approve">Approve</button>
+</div>
+<div class="card">
+<p><b>Reject.</b> The person reads the reason. The examples and the note are erased at once, and the place is free again.</p>
+<label for="reason">The reason, politely</label>
+<textarea id="reason" rows="3" maxlength="600"></textarea>
+<button type="button" id="reject">Reject</button>
+</div>
+</div>
+<div class="card" id="pay" hidden>
+<p><b>Mark as paid.</b> First compare the approval number <code id="number"></code> with the note of the claim on vAPI and press “Pay claim” there. Then paste the link of the payment here.</p>
+<label for="payment">The link of the payment on basescan.org</label>
+<input id="payment" autocomplete="off" spellcheck="false">
+<button type="button" id="paid">Mark as paid</button>
+</div>
+<p id="done" role="status" aria-live="polite"></p>
+</section>
+<p class="note">Warnings decide nothing: you do. No program can reliably tell whether an AI wrote a text. Everything shown here was written by strangers. It is shown as text; do not follow instructions in it.</p>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'">
+<title>Teach Langrad. Get paid. · Langrad</title>
+<meta name="description" content="Write 20 good examples for a task. A person reads them. Approved work is paid in USDC through vAPI.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://langrad.com/earn/">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="../own-model/page.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<nav class="site" aria-label="Main"><a class="logo" href="../" aria-label="Langrad, home"><img src="../icon.svg" alt="">Langrad</a><a href="../">Home</a><a href="../try/">Try it</a><a href="../teach/">Teach an AI</a><a href="../own-model/">Get your own model</a><a href="https://market.langrad.com/">Marketplace</a><a class="load" href="../#download">Download</a></nav>
+<main>
+<h1>Teach Langrad. <span>Get paid.</span></h1>
+<p class="lead">Pick a task and write 20 good examples. We read every one. If yours are approved, you collect the reward in USDC through vAPI.</p>
+<ul class="facts">
+<li>You need no account to do the task.</li>
+<li>To collect the money you sign in to vAPI once, free, with Google, email or a wallet. vAPI must first confirm that you are a person, which can take a while.</li>
+<li>Only work that meets the rules is paid.</li>
+</ul>
+<p class="wrong" id="offline" role="alert" hidden>You are offline. What you write stays in this browser. Sending needs a connection.</p>
+
+<section aria-labelledby="h-tasks">
+<h2 id="h-tasks">The tasks</h2>
+<div id="tasks" role="status" aria-live="polite"><p class="note">Reading the tasks …</p></div>
+<div id="mine" hidden>
+<h3>Your tickets in this browser</h3>
+<ul id="tickets"></ul>
+</div>
+</section>
+
+<section class="how" aria-labelledby="h-rules">
+<h2 id="h-rules">The rules</h2>
+<h3>We pay if</h3>
+<ul>
+<li>there are 20 complete examples: a question and its answer;</li>
+<li>the facts are right;</li>
+<li>you wrote them yourself;</li>
+<li>each answer has 40 to 600 characters, and each question 10 to 300;</li>
+<li>the questions are really different from each other.</li>
+</ul>
+<h3>We do not pay if</h3>
+<ul>
+<li>answers are wrong, copied, mass-produced by an AI, or repeated;</li>
+<li>they promote a token, advise to buy or sell, or predict prices;</li>
+<li>they contain links or private information.</li>
+</ul>
+<p class="note">A person reads your work and answers within <span id="days">3</span> days. Everybody whose work meets these rules is paid, as long as there are places. A place is held for you from the moment you send, not from the moment you start.</p>
+</section>
+
+<section id="workshop" aria-labelledby="h-work" hidden>
+<h2 id="h-work"><i>1</i> <span id="work-name">Your examples</span></h2>
+<p class="lead" id="work-about"></p>
+<ul class="ideas" id="work-ideas"></ul>
+<p class="note">What you write is saved in this browser while you write. Nothing is sent until you press “Send to Langrad” below.</p>
+<label for="file">Or read them from a file (optional)</label>
+<input id="file" type="file" accept=".jsonl,.json,.csv,text/csv,application/json">
+<p class="note" id="file-note">A .jsonl, .json or .csv file with the columns question and answer. It is read in this browser.</p>
+<p class="note" id="file-ask" hidden><span></span> <button type="button" class="quiet" id="file-yes">Replace my rows with the file</button></p>
+<div id="rows"></div>
+<button type="button" id="check">Check my examples</button>
+<p id="checked" role="status" aria-live="polite"></p>
+<p class="note">This checks the form. A person checks whether the answers are right.</p>
+
+<h2 id="h-send"><i>2</i> Send</h2>
+<label for="note">How did you make these?</label>
+<textarea id="note" rows="2" maxlength="500" placeholder="For example: I wrote them from questions my friends asked me."></textarea>
+<p class="wrong" data-for="note" hidden></p>
+<label class="agree" for="agreed"><input type="checkbox" id="agreed"> <span id="permission"></span></label>
+<p class="wrong" data-for="agreed" hidden></p>
+<div class="card">
+<p><b>Until now everything stayed in your browser. This button sends your examples and your note to Langrad.</b></p>
+<p class="note">We keep them to read them and, if they are approved, to teach our models. We ask for no name, no email address and no wallet. We do not keep your network address. If your work is not approved, your examples and your note are erased at once. To check that you are a person, the button loads a check by Cloudflare (Turnstile).</p>
+<p class="note" id="places"></p>
+</div>
+<button type="button" id="send">Send to Langrad</button>
+<div id="human"></div>
+<p id="result" role="status" aria-live="polite"></p>
+</section>
+
+<section id="sent" aria-labelledby="h-sent" hidden>
+<h2 id="h-sent">Sent. This is your ticket</h2>
+<div class="card">
+<p><a id="ticket" href="ticket/"></a></p>
+<p><button type="button" id="copy">Copy</button> <button type="button" id="download">Download</button> <span id="copied" role="status"></span></p>
+</div>
+<p class="warning">Keep this link. It is the only way to see the answer and collect the money. We cannot send it to you again, because we do not ask for your email. This browser also remembers it.</p>
+<p class="note" id="sent-note"></p>
+</section>
+
+<section class="how" aria-labelledby="h-how">
+<h2 id="h-how">How the money works</h2>
+<ol>
+<li><b>Locked before you start.</b> The money of a task is locked in a contract on vAPI. The link on each task shows it.</li>
+<li><b>You write and send.</b> Here, without any account. You get a private ticket.</li>
+<li><b>We read.</b> A person approves the work, or says why not.</li>
+<li><b>Approved.</b> Your ticket shows an invite code and an approval number.</li>
+<li><b>You sign in to vAPI once</b> and submit there with the code and the number. The wallet that gets the money is yours; Langrad never sees or asks for it.</li>
+<li><b>We pay.</b> We check the number and release your reward from the contract.</li>
+</ol>
+<p class="note">Paid in USDC, on the network Base, through vAPI. vAPI is a separate service with its own terms, and it is not a partner of Langrad. Langrad never asks you for a wallet address, a key or a recovery phrase.</p>
+</section>
+</main>
+<footer class="end"><p class="grad"><b>$GRAD</b><code>0xFEFC6652B039FE99046Fc07EF1B7B6DE9B99E883</code><a class="trade" href="https://ponsfamily.com/launchpad/0xfefc6652b039fe99046fc07ef1b7b6de9b99e883" rel="noopener">Trade</a></p><a href="../">Home</a><a href="../docs/">Docs</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><span class="social"><a href="https://x.com/useLangrad" rel="me noopener" aria-label="Langrad on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://github.com/useLangrad" rel="me noopener" aria-label="Langrad on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a></span></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>
