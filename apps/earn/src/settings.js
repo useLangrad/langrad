@@ -16,7 +16,7 @@ export const TASKS = [
     // The trial pool of 31 December 2026: 2 places of 1 USDC, invite codes.
     pool: "c57d3e58-15db-4ca0-aca9-12be2980bdd8",
     places: 2,
-    open: false,
+    open: true,
   },
   {
     id: "wallet-safety",
