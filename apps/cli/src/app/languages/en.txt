@@ -1073,3 +1073,4 @@ From the next midnight (UTC): {level}, if you move nothing until then.
 Units left today: {left} of {units}.
 Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
+Download an example file

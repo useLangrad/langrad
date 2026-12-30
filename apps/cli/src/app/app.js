@@ -1008,6 +1008,9 @@ function modelCard(m, after) {
   return card;
 }
 
+// What such a file looks like, for somebody who has none yet (fixtures/examples.csv)
+const EXAMPLE_FILE = "question,answer\nSort this ticket: my subscription price has not arrived in my account. I need it today.,BILLING / P1\nSort this ticket: my card payment has not arrived in my account.,BILLING / P3\nSort this ticket: sync on my laptop crashes when I open it. I need it today.,TECH / P1\nSort this ticket: the login page stopped working after the update.,TECH / P3\nSort this ticket: I want to change the address for the replacement part. I need it today.,SHIPPING / P1\nSort this ticket: the app crashes when I open it.,TECH / P3\nSort this ticket: the app is very slow. I need it today.,TECH / P1\nSort this ticket: the second box is three days late.,SHIPPING / P3\nSort this ticket: the export button stopped working after the update. This is urgent!,TECH / P1\nSort this ticket: where is order 5512. I need it today.,SHIPPING / P1\nSort this ticket: sync on my laptop stopped working after the update. I need it today.,TECH / P1\nSort this ticket: the last bill has not arrived in my account. This is urgent!,BILLING / P1\nSort this ticket: sync on my laptop is very slow.,TECH / P3\nSort this ticket: my delivery is three days late. I need it today.,SHIPPING / P1\n\"Sort this ticket: I was charged twice, please look at the refund. This is urgent!\",BILLING / P1\nSort this ticket: order 5512 arrived damaged. I need it today.,SHIPPING / P1\nSort this ticket: the login page is very slow. This is urgent!,TECH / P1\nSort this ticket: I get error 500 with the login page.,TECH / P3\nSort this ticket: why did my card payment go up this month.,BILLING / P3\nSort this ticket: why did the last bill go up this month.,BILLING / P3\nSort this ticket: I want to change the address for my delivery. This is urgent!,SHIPPING / P1\nSort this ticket: where is the replacement part. I need it today.,SHIPPING / P1\n\"Sort this ticket: I was charged twice, please look at the last bill. I need it today.\",BILLING / P1\n\"Sort this ticket: I was charged twice, please look at my invoice.\",BILLING / P3\n";
+
 // A file of one's own questions and answers, for this worker alone.
 function examplesCard(w, files, after) {
   const file = el("input", { type: "file", accept: ".jsonl,.json,.csv,.tsv", ariaLabel: `${t("Teach it with a file of your own")}: ${w.name}` });
@@ -1039,7 +1042,7 @@ function examplesCard(w, files, after) {
     said(t("A .jsonl, .json or .csv file with question and answer. By choosing it you allow this worker to learn from it. From 20 examples on, one in ten is kept back for testing.")),
     ...files.map((f) => el("div", { className: "line version" }, el("span", { dir: "auto", textContent: f.file }), el("small", { textContent: t("{n} examples", { n: f.examples }) }),
       action(t("Erase"), "examples-forget", { worker: w.name, file: f.file }, after, { sure: t("Erase for good?"), about: f.file }))),
-    file, told);
+    file, el("button", { type: "button", className: "quiet", textContent: t("Download an example file"), onclick: () => save("examples.csv", EXAMPLE_FILE) }), told);
 }
 
 // Teaching on a graphics card rented from Runpod, with the person's own key.

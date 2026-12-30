@@ -303,7 +303,12 @@ langrad models add ~/Downloads/model.gguf       # a GGUF file, as LM Studio uses
 <h3>Teach it from a file</h3>
 <p>Besides correcting answers one by one, you can give a file of questions with their right answers.</p>
 <pre><code>langrad teach dev --from tickets.csv</code></pre>
-<ul><li>The file is <code>.jsonl</code>, <code>.json</code>, <code>.csv</code> or <code>.tsv</code>, with up to 5,000 examples.</li><li>All of it happens on your computer and works without internet.</li><li>After teaching, compare the versions and keep the better one, as in <a href="#teach">Teach your worker</a>.</li></ul>
+<p>You make this file yourself, from what your worker should know: old support tickets with their answers, the questions customers ask most, your prices and house rules. In Excel or Google Sheets, write <code>question</code> and <code>answer</code> in the first row, one example in each row below, and save it as CSV.</p>
+<pre><code>question,answer
+When do you open?,"We open at 9, and at 10 on Mondays."
+Can I return a bike I have ridden?,"Yes, within 45 days."</code></pre>
+<p>Want to try first? <a href="../examples.csv" download>Download an example file</a> with 24 support tickets to sort.</p>
+<ul><li>The file is <code>.jsonl</code>, <code>.json</code>, <code>.csv</code> or <code>.tsv</code>, with up to 5,000 examples.</li><li>From 20 examples on, one in ten is kept back to test what the worker learned.</li><li>All of it happens on your computer and works without internet.</li><li>After teaching, compare the versions and keep the better one, as in <a href="#teach">Teach your worker</a>.</li></ul>
 </section>
 
 <section id="rent"><p class="label">Your own AI</p>

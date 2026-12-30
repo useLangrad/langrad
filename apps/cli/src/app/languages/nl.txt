@@ -1073,3 +1073,4 @@ Vanaf de volgende middernacht (UTC): {level}, als je tot dan niets verplaatst.
 Vandaag nog {left} van {units} eenheden.
 Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
+Een voorbeeldbestand downloaden

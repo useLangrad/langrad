@@ -1073,3 +1073,4 @@ Ab der nächsten Mitternacht (UTC): {level}, wenn du bis dahin nichts bewegst.
 Heute noch {left} von {units} Einheiten.
 Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token, {units} Diensteinheiten am Tag
+Eine Beispieldatei herunterladen

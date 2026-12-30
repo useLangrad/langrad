@@ -1073,3 +1073,4 @@ Daga tsakar dare na gaba (UTC): {level}, idan ba ka motsa komai ba har lokacin.
 Raka'o'in da suka rage yau: {left} cikin {units}.
 Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
+Sauke fayil na misali

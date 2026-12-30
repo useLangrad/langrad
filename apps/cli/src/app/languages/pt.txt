@@ -1073,3 +1073,4 @@ A partir da próxima meia-noite (UTC): {level}, se não mover nada até lá.
 Unidades restantes hoje: {left} de {units}.
 Resgate as unidades de hoje no site.
 {level}: a partir de {n} tokens, {units} unidades de serviço por dia
+Baixar um arquivo de exemplo

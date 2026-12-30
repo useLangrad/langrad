@@ -1073,3 +1073,4 @@ Dalla prossima mezzanotte (UTC): {level}, se fino ad allora non sposti nulla.
 Unità rimaste oggi: {left} di {units}.
 Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
+Scarica un file di esempio

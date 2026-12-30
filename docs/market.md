@@ -36,6 +36,8 @@ langrad examples list
 langrad examples forget dev tickets.csv
 ```
 
+You make the file yourself, for example in a spreadsheet saved as CSV, with `question` and `answer` in the first row. An example to try is at [langrad.com/examples.csv](https://langrad.com/examples.csv), and the window offers the same one under **Download an example file**.
+
 The file is `.jsonl`, `.json`, `.csv` or `.tsv`, up to 5,000 examples and 20 MB. Each example has a question and its right answer. These names are understood: `question` and `answer`, `prompt` and `completion`, `instruction`, `input` and `output`, or a list of `messages`. Of a longer conversation only the first exchange is used, and system messages are ignored. Examples of more than 1,024 tokens are left out, and Langrad says how many.
 
 Only the worker you name learns from the file. Corrections you make in a chat still count for all your workers.

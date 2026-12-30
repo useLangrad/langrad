@@ -1073,3 +1073,4 @@ Láti ọ̀gànjọ́ òru tó ń bọ̀ (UTC): {level}, tí o kò bá gbé ohun
 Ẹyọ tó kù lónìí: {left} nínú {units}.
 Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
+Gba fáìlì àpẹẹrẹ sílẹ̀
