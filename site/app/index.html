@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; manifest-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="version" content="41d81c22">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; manifest-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="version" content="2041fba1">
 <title>Langrad on your phone</title>
 <meta name="description" content="Chat with an AI and teach your own, on your phone. Nothing from a store.">
 <meta name="theme-color" content="#000000">
@@ -28,7 +28,7 @@
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
 </svg>
 
-<div id="news" role="status"><p hidden>New version. <button type="button" id="restart">Restart</button></p></div>
+<div id="news" role="status"><p hidden><span id="news-more">New version.</span> <button type="button" id="restart">Restart</button></p></div>
 
 <main id="door" hidden>
   <div class="in">
@@ -40,6 +40,7 @@
       <button type="button" class="quiet" data-here>Use it here</button>
     </div>
     <p id="added" role="status"></p>
+    <div id="moves" class="card" hidden><p>You already taught your AI on this page. The app on your home screen starts empty: iPhone does not move your lessons. Download them first if you want to keep a copy.</p><button type="button" class="pill ghost" id="first">Download the lessons</button><p id="first-told" class="soft" role="status"></p></div>
     <div data-for="inside" hidden>
       <p id="open-in"></p>
       <button type="button" class="pill" data-copy>Copy link</button>
@@ -58,8 +59,48 @@
   <header><h1 id="title"></h1><button type="button" class="round" id="set" aria-label="Settings"><svg aria-hidden="true"><use href="#i-set"/></svg></button></header>
   <main id="rooms">
     <section id="chat" data-name="Chat" aria-labelledby="title" hidden><p class="empty">Chat is not built yet.</p></section>
-    <section id="teach" data-name="Teach" aria-labelledby="title" hidden><p class="empty">Teaching is not built yet.</p></section>
-    <section id="mine" data-name="My AI" aria-labelledby="title" hidden><p class="empty">Your AI will be here once you can teach it.</p></section>
+    <section id="teach" data-name="Teach" aria-labelledby="title" hidden>
+      <p id="wrong" role="alert" hidden></p>
+      <div id="begin" class="start">
+        <h2>Teach an AI something only you know.</h2>
+        <p class="soft">Ask it, write the right answer, and it learns in front of you. What you write here stays on this phone.</p>
+        <div id="apart" class="card" hidden><p>Add Langrad to your home screen first. iPhone keeps what you teach here apart from the app.</p><button type="button" class="pill ghost" id="add-first">Show me how</button></div>
+        <button type="button" class="pill" id="get">Download the model</button>
+        <p class="soft" id="size">A download of about 11 MB, once. It is Langrad Tiny, our own very small model. It knows little and is often wrong. That is why you teach it.</p>
+      </div>
+      <div id="load" class="start" role="status" hidden>
+        <h2 id="loading"></h2><progress id="loaded" max="1" aria-label="Download"></progress><p class="soft" id="percent"></p>
+      </div>
+      <div id="work" hidden>
+        <form id="ask"><label for="question">Ask something it cannot know</label>
+          <div class="ask"><input id="question" maxlength="200" autocomplete="off" enterkeyhint="go" placeholder="What is my dog called?"><button class="pill">Ask</button></div></form>
+        <div id="answer" hidden>
+          <div class="card"><h3>It says</h3><p id="says" aria-live="polite"></p></div>
+          <form id="teach-it" class="card"><label for="right">It should say</label><textarea id="right" rows="3" maxlength="400" placeholder="Your dog is called Bruno."></textarea><button class="pill">Teach it</button></form>
+        </div>
+        <div id="learn" class="card" hidden><h3 id="step" role="status"></h3><progress id="learned" max="1" aria-label="Learning"></progress><p class="soft">It also practises ordinary conversations, so that it forgets less.</p><button type="button" class="pill ghost" id="stop">Stop</button></div>
+        <div id="result" hidden>
+          <div class="card"><h3>Before</h3><p id="before"></p></div>
+          <div class="card new"><h3>After</h3><p id="after" aria-live="polite"></p></div>
+          <p class="soft" id="facts"></p>
+          <button type="button" class="pill ghost" id="more">Teach it something else</button>
+        </div>
+        <p class="soft end">What you write here stays on this phone. Ask in other words and it may be wrong again.</p>
+      </div>
+    </section>
+    <section id="mine" data-name="My AI" aria-labelledby="title" hidden>
+      <div class="empty" id="none"><p>Nothing yet. What you teach your AI will be here.</p><button type="button" class="pill" id="to-teach">Teach it</button></div>
+      <div id="known" hidden>
+        <h2 id="count"></h2><p class="soft" id="stays"></p>
+        <ol id="list"></ol>
+        <p id="told" role="status"></p>
+        <button type="button" class="pill" id="take" hidden>Save the file</button>
+        <button type="button" class="pill" id="model">Download your AI</button>
+        <button type="button" class="pill ghost" id="pairs">Download the lessons</button>
+        <button type="button" class="pill ghost" id="forget">Forget everything</button>
+        <p class="soft">Your AI is a GGUF file for Ollama, LM Studio or Langrad on a computer. The lessons are a file for the Langrad app on a computer, where a larger model can learn them.</p>
+      </div>
+    </section>
   </main>
   <nav aria-label="Main">
     <button type="button" data-room="chat"><svg aria-hidden="true"><use href="#i-chat"/></svg>Chat</button>
@@ -87,6 +128,12 @@
   </ol>
   <p class="soft">Not there? Open this page in Chrome.</p>
   <div class="row"><button type="button" class="pill" data-close>Got it</button><button type="button" class="pill ghost" data-copy>Copy link</button></div>
+</dialog>
+
+<dialog id="sure" aria-labelledby="t-sure">
+  <h2 id="t-sure" tabindex="-1" autofocus>Forget everything?</h2>
+  <p class="soft">Your AI loses all you taught it. This cannot be undone.</p>
+  <div class="row"><button type="button" class="pill ghost" data-close>Keep it</button><button type="button" class="pill" id="yes" data-close>Forget</button></div>
 </dialog>
 
 <dialog id="settings" aria-labelledby="t-settings">

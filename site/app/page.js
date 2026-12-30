@@ -1,3 +1,4 @@
+import { lessons } from "./lessons.js";
 import { where } from "./where.js";
 
 const $ = (id) => document.getElementById(id);
@@ -25,14 +26,27 @@ function show() {
     if (d.id !== sheet && d.open) d.close();
   }
   if (sheet === "settings") settings();
+  tabs.shown(room);
 }
-addEventListener("popstate", show);
+const version = document.querySelector("meta[name=version]").content;
+/// Tells the helper that the new "page" or "engine" runs, so that the old copy can go.
+const works = (what) => navigator.serviceWorker?.controller?.postMessage({ works: what, version });
+const tabs = lessons({ go, now, phone, installed, works });
+$("to-teach").onclick = () => go({ room: "teach" });
+addEventListener("popstate", () => { leaving = false; show(); });
 for (const b of all("[data-room]")) b.onclick = () => { if (now().room !== b.dataset.room) go({ room: b.dataset.room }); };
 for (const b of all("[data-here]")) b.onclick = () => go({ room: "chat" });
+// A sheet is closed by going back, so that the two never disagree.
+let leaving = false;
+function close() {
+  if (!now().sheet || leaving) return;
+  leaving = true;
+  history.back();
+}
 for (const d of all("dialog")) {
-  // Closed by its button, a tap beside it, or a key: the history follows.
-  d.onclose = () => { if (now().sheet === d.id) history.back(); };
-  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-close]")) d.close(); };
+  d.onclick = (e) => { if (e.target === d || e.target.closest("[data-close]")) close(); };
+  d.oncancel = (e) => { e.preventDefault(); close(); };
+  d.onclose = () => { if (now().sheet === d.id) close(); }; // the browser closed it on its own
 }
 
 // ---- on the phone
@@ -62,10 +76,24 @@ for (const b of all("[data-copy]")) b.onclick = async () => {
   setTimeout(() => { b.textContent = "Copy link"; }, 1500);
 };
 
+// ---- the keyboard
+
+// On an iPhone it covers the page instead of making it smaller.
+const seen = window.visualViewport;
+if (phone === "iphone" && seen) {
+  const fit = () => {
+    const covered = innerHeight - seen.height > 120 && seen.scale === 1;
+    document.body.style.height = covered ? `${seen.height}px` : "";
+    document.body.classList.toggle("typing", covered);
+    if (covered) { scrollTo(0, 0); document.activeElement?.scrollIntoView?.({ block: "nearest" }); }
+  };
+  seen.addEventListener("resize", fit);
+}
+
 // ---- settings
 
 async function settings() {
-  $("version").textContent = document.querySelector("meta[name=version]").content;
+  $("version").textContent = version;
   const { usage } = await navigator.storage?.estimate?.().catch(() => ({})) ?? {};
   $("used").textContent = usage === undefined ? "This browser does not say" : usage < 1e5 ? "Less than 0.1 MB" : `${(usage / 1e6).toFixed(1)} MB`;
 }
@@ -93,6 +121,7 @@ async function keep() {
   if (kept.installing) look(kept.installing);
   kept.addEventListener("updatefound", () => look(kept.installing));
   $("restart").onclick = () => {
+    if (tabs.busy()) { $("news-more").textContent = "Your AI is busy. Press Restart when it has finished."; return; }
     pressed = true;
     if (kept.waiting) kept.waiting.postMessage("restart"); else location.reload();
   };
@@ -102,3 +131,4 @@ async function keep() {
 if (navigator.serviceWorker) keep().catch((e) => console.warn("The app will not open without internet:", e.message));
 
 show();
+works("page");
