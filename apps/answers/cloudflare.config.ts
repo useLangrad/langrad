@@ -13,6 +13,7 @@ export default defineConfig({
     // not get past the bot check of langrad.com. Everything else is refused there.
     workersDev: true,
     previewUrls: false,
+    observability: { enabled: true },
     triggers: [
       triggers.fetch({ pattern: "langrad.com/api/*", zone: "langrad.com" }),
       triggers.fetch({ pattern: "www.langrad.com/api/*", zone: "langrad.com" }),

@@ -316,3 +316,14 @@ test("a paid order answers online within its number, and says what answers", asy
   w.paid = { amount: 1n, state: 1, token: 0 };
   assert.equal((await go())[0], 402);
 });
+
+test("when Runpod refuses the key, the owner reads why and the order tries again", async () => {
+  const w = world(), { id } = await w.order(), good = w.runpod.offers;
+  w.paid.state = 1;
+  w.runpod.offers = async () => { throw new Error("Runpod answers 401: no such key"); };
+  await w.tick(MIN); await w.tick(MIN); await w.tick(MIN);
+  assert.deepEqual([w.kept.work(id).step, w.kept.work(id).why], ["waiting", "Runpod answers 401: no such key"]);
+  w.runpod.offers = good;
+  await w.tick(2 * MIN + 1);
+  assert.equal(w.kept.work(id).step, "starting");
+});

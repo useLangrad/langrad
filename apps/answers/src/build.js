@@ -47,6 +47,7 @@ const write = async (order, work, all) => {
   const wrote = await Promise.allSettled(missing.map((n) => larger(all, today(now), BATCH, ask(order, n), 2600)));
   wrote.forEach((w, i) => { if (w.status === "fulfilled") batches[missing[i]] = read(w.value); });
   const failed = wrote.find((w) => w.status === "rejected");
+  console.log("order", order.id.slice(0, 10), "wrote", wrote.length, "batches, usable examples:", wrote.map((w) => (w.status === "fulfilled" ? read(w.value).length : "failed")).join(" "), failed ? String(failed.reason?.message).slice(0, 200) : "");
   if (failed) return kept.change(order.id, { batches, why: String(failed.reason?.message).slice(0, 200), lease: now + 10 * minute });
   if (Object.keys(batches).length < BATCHES) return kept.change(order.id, { batches, why: null, lease: 0 });
   const seen = new Set(), examples = Object.values(batches).flat().filter((x) => !seen.has(x.question) && seen.add(x.question));
@@ -92,6 +93,7 @@ export const tick = async (all) => {
     if (paid && enough(order, paid)) await kept.start(order.id, now);
   }
   const open = await kept.open();
+  for (const { order, work } of open) console.log("order", order.id.slice(0, 10), work.step, "tries", work.tries ?? 0, "batches", Object.keys(work.batches ?? {}).length, "waits", Math.max(0, Math.round(((work.lease ?? 0) - now) / 1000)), "s", work.why ?? "");
   let busy = open.some(({ work }) => work.machine);
   for (const { order, work } of open) {
     try {
@@ -105,7 +107,11 @@ export const tick = async (all) => {
       if (!enough(order, paid)) { await kept.change(order.id, paid.state === "refunded" ? { step: "failed", why: "paid back", lease: 0 } : { lease: 0 }); continue; }
       busy = true;
       await rent(order, all);
-    } catch (e) { console.error("order", order.id, String(e).slice(0, 300)); }
+    } catch (e) {
+      // The reason is kept for the owner's page, and the next try comes soon.
+      console.error("order", order.id.slice(0, 10), String(e).slice(0, 300));
+      await Promise.resolve(kept.change(order.id, { why: String(e.message ?? e).slice(0, 200), lease: now + 2 * minute })).catch(() => {});
+    }
   }
 };
 
