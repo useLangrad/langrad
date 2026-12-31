@@ -296,3 +296,168 @@ fn gpu_gradients_match_cpu_on_the_real_model() {
         assert!(worst < 1e-2);
     }
 }
+
+/// The add-on and the lesson that `tools/reference-gradients.py` builds too.
+fn gradient_case(
+    r: &Reference,
+    m: &Model,
+) -> (engine::adapter::Adapter, [engine::train::Example; 1]) {
+    use engine::adapter::{Adapter, Shape};
+    let shape = Shape {
+        rank: 8,
+        alpha: 16.0,
+    };
+    let mut a = Adapter::new(&m.config, shape, 5).unwrap();
+    // Nonzero B, so that every trained matrix receives a gradient.
+    for l in a.layers.iter_mut().flatten() {
+        let n = l.a.len();
+        for (i, b) in l.b.iter_mut().enumerate() {
+            *b = 0.02 * l.a[i % n];
+        }
+    }
+    let run = &r.runs[2];
+    let tokens: Vec<u32> = run.ids.iter().chain(&run.greedy).copied().collect();
+    let batch = [engine::train::Example {
+        tokens,
+        answer_from: run.ids.len(),
+    }];
+    (a, batch)
+}
+
+/// Every matrix of the gradient, in the order of the file of the tool
+fn matrices(grads: &engine::adapter::Adapter) -> Vec<&Vec<f32>> {
+    grads
+        .layers
+        .iter()
+        .flatten()
+        .flat_map(|l| [&l.a, &l.b])
+        .collect()
+}
+
+#[derive(Deserialize)]
+struct Gradients {
+    loss: f64,
+    drift: f64,
+    size: Vec<f64>,
+    wave: Vec<f64>,
+}
+
+/// How far a gradient is from the one PyTorch worked out with 64-bit numbers
+/// (`tools/reference-gradients.py`), in the two numbers kept of each matrix,
+/// relative to the size of the matrix. The largest over all matrices.
+fn off_pytorch(s: &engine::train::Slope, want: &Gradients) -> f64 {
+    let all = matrices(&s.grads);
+    assert_eq!(all.len(), want.size.len());
+    let mut worst = 0f64;
+    for ((got, size), wave) in all.iter().zip(&want.size).zip(&want.wave) {
+        let square = |v: f64| v * v;
+        let mine = got.iter().map(|v| square(*v as f64)).sum::<f64>().sqrt();
+        let waves = (0..got.len()).map(|i| (0.37 * i as f64).cos());
+        let length = waves.clone().map(square).sum::<f64>().sqrt();
+        let along: f64 = got.iter().zip(waves).map(|(g, w)| *g as f64 * w).sum();
+        assert!(*size > 0.0);
+        worst = worst.max((mine - size).abs() / size);
+        worst = worst.max((along - wave).abs() / (size * length));
+    }
+    worst
+}
+
+/// The gradient of every trained matrix of the real model is the one PyTorch
+/// finds. Compared in full, number by number, the CPU was 1.4e-4 off at most
+/// and the graphics card 3.1e-5, where PyTorch with 32-bit numbers is 7.5e-5
+/// off itself: docs/evidence/2026-12-31-engine-against-pytorch.md
+#[test]
+#[ignore = "needs the installed qwen3-0.6b model"]
+fn gradients_match_pytorch() {
+    let (r, dir) = setup();
+    let want: Gradients =
+        serde_json::from_str(include_str!("../../../fixtures/qwen3-0.6b-gradients.json")).unwrap();
+    let m = Model::load(&dir).unwrap();
+    let (a, batch) = gradient_case(&r, &m);
+    let check = |name: &str, s: &engine::train::Slope| {
+        let worst = off_pytorch(s, &want);
+        println!(
+            "{name}: loss {}, largest relative difference {worst:.2e}",
+            s.loss
+        );
+        assert!(
+            (s.loss as f64 - want.loss).abs() < 1e-4,
+            "{name}: {}",
+            s.loss
+        );
+        assert!(
+            (s.drift as f64 - want.drift).abs() < 1e-6,
+            "{name}: {}",
+            s.drift
+        );
+        assert!(worst < 1e-3, "{name}: {worst}");
+    };
+    let mut cpu = engine::train::gradients(&m, &a, &batch, &batch).unwrap();
+    check("CPU", &cpu);
+    match engine::gpu::train::GpuGradients::new(&m, &a, 128) {
+        Ok(gpu) => check(
+            &gpu.adapter_name,
+            &gpu.gradients(&m, &a, &batch, &batch).unwrap(),
+        ),
+        Err(e) => println!("SKIPPED on a graphics card: {e}"),
+    }
+    // A gradient that is one hundredth too large in one matrix does not pass,
+    // and neither does one that leaves out staying near the untrained model.
+    cpu.grads.layers[3][2].a.iter_mut().for_each(|v| *v *= 1.01);
+    assert!(off_pytorch(&cpu, &want) > 5e-3);
+    let without = engine::train::gradients(&m, &a, &batch, &[]).unwrap();
+    let off = off_pytorch(&without, &want);
+    println!("without the second part it would be {off:.2e} off");
+    assert!(off > 1e-2);
+}
+
+/// Writes the gradients of the CPU and, with a graphics card, of the card,
+/// for `tools/reference-gradients.py` to compare with PyTorch number by
+/// number: `LANGRAD_GRADIENTS_OUT=folder cargo test -p engine --test
+/// reference write_gradients -- --ignored --nocapture`
+#[test]
+#[ignore = "needs the installed qwen3-0.6b model"]
+fn write_gradients_for_the_reference_tool() {
+    let Some(out) = std::env::var_os("LANGRAD_GRADIENTS_OUT").map(PathBuf::from) else {
+        println!("SKIPPED: LANGRAD_GRADIENTS_OUT is not set");
+        return;
+    };
+    let (r, dir) = setup();
+    let m = Model::load(&dir).unwrap();
+    let (a, batch) = gradient_case(&r, &m);
+    let write = |name: &str, s: &engine::train::Slope| {
+        let raw: Vec<u8> = matrices(&s.grads)
+            .into_iter()
+            .flatten()
+            .flat_map(|v| v.to_le_bytes())
+            .collect();
+        std::fs::write(out.join(name), raw).unwrap();
+        println!("{name}: loss {} drift {}", s.loss, s.drift);
+    };
+    // LANGRAD_GRADIENTS_ON=cpu or gpu does only that one, to measure its memory.
+    let only = std::env::var("LANGRAD_GRADIENTS_ON").unwrap_or_default();
+    if only != "gpu" {
+        let start = std::time::Instant::now();
+        let cpu = engine::train::gradients(&m, &a, &batch, &batch).unwrap();
+        println!("CPU: {:?} for one gradient", start.elapsed());
+        write("cpu.f32", &cpu);
+    }
+    if only == "cpu" {
+        return;
+    }
+    match engine::gpu::train::GpuGradients::new(&m, &a, 128) {
+        Ok(gpu) => {
+            // The first call also builds the programs of the card.
+            gpu.gradients(&m, &a, &batch, &batch).unwrap();
+            let start = std::time::Instant::now();
+            let got = gpu.gradients(&m, &a, &batch, &batch).unwrap();
+            println!(
+                "{}: {:?} for one gradient",
+                gpu.adapter_name,
+                start.elapsed()
+            );
+            write("gpu.f32", &got);
+        }
+        Err(e) => println!("no graphics card: {e}"),
+    }
+}

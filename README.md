@@ -217,6 +217,12 @@ What this means: training makes a worker better at the kind of task it was train
 
 Memory on an Apple M4: 2.3 GB for the 0.6B model and 4.5 GB for the 1.7B ([details](docs/evidence/2026-12-28-memory.md)).
 
+**The engine works out the same numbers as PyTorch.** On the 0.6B model it chooses the same 72 next words, and the gradients it learns from differ from the true ones about as much as PyTorch's own do: by 1.4e-4 at most on the CPU and 3.1e-5 on the graphics card, where PyTorch with 32-bit numbers is 7.5e-5 off. It needs half the memory of PyTorch for this and is three times slower on the CPU ([report](docs/evidence/2026-12-31-engine-against-pytorch.md)). Check it on your own computer, without Python:
+
+```sh
+langrad proof
+```
+
 ## Privacy and safety
 
 - **Your data stays with you.** Chats, corrections and workers are in `~/.langrad`, readable only by your user. There is no account and no tracking.

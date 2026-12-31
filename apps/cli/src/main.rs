@@ -24,6 +24,7 @@ mod office;
 mod ollama;
 mod own;
 mod projects;
+mod proof;
 mod registry;
 mod remote;
 mod schedule;
@@ -63,6 +64,9 @@ struct Cli {
 enum Cmd {
     /// Show whether this computer is ready
     Doctor,
+    /// Check the engine on this computer against values PyTorch worked out:
+    /// the same next words, the same scores and the same gradients
+    Proof,
     /// Say that you are 18 or older, for the models made for adults
     Adult,
     /// Manage local models
@@ -463,6 +467,7 @@ fn run(cli: Cli) -> Result<()> {
     }
     match cli.command {
         Cmd::Doctor => doctor(&store, cli.json),
+        Cmd::Proof => proof::run(&store, cli.json),
         Cmd::Adult => {
             adult::confirm(&home)?;
             println!("The models for adults can be used now.");
@@ -865,6 +870,7 @@ mod tests {
             "n night dev --suite s --idle-minutes 0 --on-battery --passes 1"
         ));
         assert!(ok("n ask hi --worker dev --max-tokens 5"));
+        assert!(ok("n proof") && ok("n proof --json"));
         assert!(!ok("n ask hi --worker dev --model m"));
     }
 }
