@@ -98,6 +98,7 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
                 |s| &mut s.look,
                 move || {
                     let r = look(&node(&home)?, &address, None)?;
+                    tokens::judge::saw(&home, &r)?;
                     let checks = Rules::load(&home)?.check(&r);
                     Ok(json!({"report": r, "checks": checks}))
                 },

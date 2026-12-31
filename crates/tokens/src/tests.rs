@@ -394,3 +394,265 @@ fn a_real_token_adds_up() {
         }
     }
 }
+
+// The judge: limits learned from the user's own calls
+
+use crate::judge::{self, Call};
+
+fn measured(largest: f64, holders: usize) -> Measured {
+    Measured {
+        largest,
+        ten: 20.0,
+        group: 0.0,
+        early: 0.0,
+        holders,
+        creator: Some(1.0),
+        launches: Some(0),
+        danger: false,
+    }
+}
+
+fn call(n: usize, keep: bool, m: Measured) -> Call {
+    Call {
+        token: format!("0x{n:040x}"),
+        symbol: format!("T{n}"),
+        block: 1,
+        keep,
+        measured: m,
+    }
+}
+
+/// A user who keeps up to 12% for the largest holder and wants 40 holders
+fn twelve_calls() -> Vec<Call> {
+    let seen = [
+        (3.0, 300),
+        (7.0, 150),
+        (9.5, 120),
+        (11.0, 45),
+        (6.0, 60),
+        (8.0, 200),
+        (13.0, 300),
+        (15.0, 150),
+        (20.0, 500),
+        (4.0, 30),
+        (6.0, 20),
+        (14.0, 35),
+    ];
+    seen.iter()
+        .enumerate()
+        .map(|(n, &(largest, holders))| {
+            call(
+                n,
+                largest <= 12.0 && holders >= 40,
+                measured(largest, holders),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn limits_are_learned_from_calls_and_tried_on_unseen_ones() {
+    let calls = twelve_calls();
+    let l = judge::learn(&Rules::default(), &calls).unwrap();
+    assert_eq!((l.calls, l.kept, l.passed, l.set_aside), (12, 6, 6, 0));
+    assert_eq!(l.old_right, 7, "the starting limits pass on 5 kept tokens");
+    assert!(l.better && l.new_right > l.old_right, "{l:?}");
+    assert_eq!(l.fits, 12);
+    assert!(l.differs.is_empty());
+    let changed: Vec<_> = l.changes.iter().map(|c| c.rule).collect();
+    assert_eq!(changed, ["largest", "holders"], "other limits stay");
+    assert!(
+        (11.0..13.0).contains(&l.after.largest),
+        "{}",
+        l.after.largest
+    );
+    assert!((31..=45).contains(&l.after.holders), "{}", l.after.holders);
+    assert_eq!(l.after.ten, Rules::default().ten);
+}
+
+#[test]
+fn too_few_calls_or_limits_that_already_fit_change_nothing() {
+    let calls = twelve_calls();
+    let e = judge::learn(&Rules::default(), &calls[..7]).unwrap_err();
+    assert!(e.to_string().contains("It takes 8 calls"), "{e}");
+    let only_kept: Vec<_> = calls.iter().filter(|c| c.keep).cloned().collect();
+    assert!(judge::learn(&Rules::default(), &only_kept).is_err());
+
+    let mut mine = Rules::default();
+    mine.set("largest=12").unwrap();
+    mine.set("holders=40").unwrap();
+    let l = judge::learn(&mine, &calls).unwrap();
+    assert_eq!(l.old_right, 12);
+    assert!(!l.better && l.changes.is_empty(), "{l:?}");
+    let home = std::env::temp_dir().join(format!("langrad-judge-no-{}", std::process::id()));
+    std::fs::create_dir_all(&home).unwrap();
+    assert!(judge::keep(&home, &l).is_err());
+    assert!(!home.join("token-rules.json").exists());
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn a_pass_that_a_danger_explains_moves_no_limit() {
+    let mut calls = twelve_calls();
+    for n in 0..4 {
+        let mut m = measured(2.0, 400);
+        m.danger = true;
+        calls.push(call(100 + n, false, m));
+    }
+    let l = judge::learn(&Rules::default(), &calls).unwrap();
+    assert_eq!((l.calls, l.set_aside), (12, 4));
+    assert_eq!(l.fits, 12);
+}
+
+#[test]
+fn a_kept_token_that_breaks_two_limits_is_reached() {
+    let mut calls = vec![];
+    for n in 0..5 {
+        calls.push(call(n, true, measured(9.0 + n as f64 / 10.0, 50 + n)));
+        calls.push(call(10 + n, false, measured(16.0, 20 + n)));
+    }
+    let l = judge::learn(&Rules::default(), &calls).unwrap();
+    assert_eq!((l.old_right, l.fits), (5, 10), "{l:?}");
+    assert!(l.better);
+}
+
+#[test]
+fn calls_are_kept_replaced_forgotten_and_a_lesson_can_be_undone() {
+    let home = std::env::temp_dir().join(format!("langrad-judge-{}", std::process::id()));
+    std::fs::create_dir_all(&home).unwrap();
+    assert!(judge::calls(&home).unwrap().is_empty());
+    for c in twelve_calls() {
+        judge::record(&home, &c).unwrap();
+    }
+    let mut again = twelve_calls()[0].clone();
+    again.keep = false;
+    judge::record(&home, &again).unwrap();
+    let all = judge::calls(&home).unwrap();
+    assert_eq!(all.len(), 12);
+    assert_eq!(all.last(), Some(&again), "the later call counts");
+    assert!(judge::forget(&home, &again.token.to_uppercase().replace("0X", "0x")).unwrap());
+    assert!(!judge::forget(&home, &again.token).unwrap());
+    assert_eq!(judge::calls(&home).unwrap().len(), 11);
+
+    assert!(judge::undo(&home).is_err());
+    let mut mine = Rules::default();
+    mine.set("ten=30").unwrap();
+    mine.save(&home).unwrap();
+    let l = judge::learn(&mine, &twelve_calls()).unwrap();
+    judge::keep(&home, &l).unwrap();
+    assert_eq!(Rules::load(&home).unwrap(), l.after);
+    assert_eq!(judge::undo(&home).unwrap(), mine);
+    assert_eq!(Rules::load(&home).unwrap(), mine);
+    assert!(judge::undo(&home).is_err(), "only one step back");
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn the_token_seen_last_needs_no_second_reading() {
+    let home = std::env::temp_dir().join(format!("langrad-seen-{}", std::process::id()));
+    std::fs::create_dir_all(&home).unwrap();
+    assert!(judge::last_seen(&home, None).is_none());
+    let r = look(&token(), COIN, None).unwrap();
+    judge::saw(&home, &r).unwrap();
+    let seen = judge::last_seen(&home, None).unwrap();
+    assert_eq!(seen.measured, Measured::of(&r));
+    assert!(judge::last_seen(&home, Some(&COIN.to_uppercase().replace("0X", "0x"))).is_some());
+    assert!(judge::last_seen(&home, Some(&who(77))).is_none());
+    assert_eq!(
+        judge::says_pass(&Rules::default(), &seen.measured),
+        !Rules::default().broken(&seen.measured).is_empty()
+    );
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+/// Numbers that look random and are the same on every run
+struct Dice(u64);
+
+impl Dice {
+    fn next(&mut self) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        (self.0 >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    fn token(&mut self) -> Measured {
+        // Most numbers are small and a few are large, as with real tokens
+        let mut low = |most: f64| self.next() * self.next() * most;
+        let largest = 1.0 + low(19.0);
+        Measured {
+            largest,
+            ten: largest + low(40.0),
+            group: low(20.0),
+            early: low(40.0),
+            creator: Some(low(8.0)),
+            launches: Some(low(6.0) as usize),
+            holders: 20 + (self.next() * 580.0) as usize,
+            danger: false,
+        }
+    }
+}
+
+/// The trial of docs/evidence/2026-12-31-token-judge.md. Pretended users with
+/// limits of their own make calls on pretended tokens; the limits learned from
+/// the calls are then compared with theirs on 400 tokens nobody called.
+/// `cargo test -p tokens pretended_users -- --nocapture` prints the table.
+#[test]
+fn pretended_users_are_matched_better_after_their_calls() {
+    let users = 20;
+    let start = Rules::default();
+    println!("careless  calls  kept  starting limits  learned limits  offered to  worse off");
+    for careless in [0.0, 0.1] {
+        for many in [12, 24, 48] {
+            let (mut before, mut after, mut offered, mut kept, mut worse) = (0, 0, 0, 0, 0);
+            for user in 0..users {
+                let mut dice = Dice(1000 + user);
+                let theirs = Rules {
+                    largest: 6.0 + dice.next() * 8.0,
+                    ten: 25.0 + dice.next() * 20.0,
+                    early: 15.0 + dice.next() * 20.0,
+                    holders: 30 + (dice.next() * 100.0) as usize,
+                    ..Rules::default()
+                };
+                let calls: Vec<Call> = (0..many)
+                    .map(|n| {
+                        let m = dice.token();
+                        let slip = dice.next() < careless;
+                        call(n, judge::says_pass(&theirs, &m) == slip, m)
+                    })
+                    .collect();
+                let new: Vec<Measured> = (0..400).map(|_| dice.token()).collect();
+                let agree = |r: &Rules| {
+                    new.iter()
+                        .filter(|m| judge::says_pass(r, m) == judge::says_pass(&theirs, m))
+                        .count()
+                };
+                before += agree(&start);
+                kept += new.iter().filter(|m| !judge::says_pass(&theirs, m)).count();
+                // What the user would have after the lesson: the learned
+                // limits if they were offered, else the starting ones.
+                let used = match judge::learn(&start, &calls) {
+                    Ok(l) if l.better => {
+                        offered += 1;
+                        l.after
+                    }
+                    _ => start.clone(),
+                };
+                after += agree(&used);
+                worse += usize::from(agree(&used) < agree(&start));
+            }
+            let percent = |n: usize| n as f64 / (users as f64 * 4.0);
+            println!(
+                "{:>7.0}%  {many:>5}  {:>3.0}%  {:>14.1}%  {:>13.1}%  {offered:>6} of {users}  {worse:>9}",
+                careless * 100.0,
+                percent(kept),
+                percent(before),
+                percent(after)
+            );
+            if many >= 24 {
+                assert!(after > before, "{careless} {many}: {after} <= {before}");
+            }
+        }
+    }
+}

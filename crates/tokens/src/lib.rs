@@ -2,10 +2,11 @@
 //! what does not fit the rules of the user. Everything is added up here from
 //! the transfers in the chain. It gives no advice and never says "safe".
 
+pub mod judge;
 pub mod launch;
 mod rules;
 
-pub use rules::{Check, Rules};
+pub use rules::{Check, Measured, NAMES, Rules};
 
 use anyhow::{Context, Result, bail, ensure};
 use chain::{

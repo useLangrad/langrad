@@ -19,6 +19,7 @@ use std::{
 };
 use tokens::{
     Report, Rules,
+    judge::{self, Call, Lesson},
     launch::{self, Decided, Desk, KEYS, Launched, Plan, Pons},
     look, new_launches,
 };
@@ -43,6 +44,27 @@ pub enum Token {
     },
     /// Show your rules, or change them: largest=8 holders=50
     Rules { changes: Vec<String> },
+    /// Say that you would keep a token. Without an address: the one you
+    /// looked into last. Your calls stay on this computer.
+    Keep { address: Option<String> },
+    /// Say that you would pass on a token
+    Pass { address: Option<String> },
+    /// Show your calls, or take one back
+    Calls {
+        /// Address of the token whose call you take back
+        #[arg(long)]
+        forget: Option<String>,
+    },
+    /// Learn limits from your calls, and try them on calls they did not
+    /// see. Nothing changes until you say --keep.
+    Learn {
+        /// Use the learned limits as your rules
+        #[arg(long)]
+        keep: bool,
+        /// Go back to the rules of before the last lesson you kept
+        #[arg(long, conflicts_with = "keep")]
+        undo: bool,
+    },
     /// Save the key of your Pons account, read from the keyboard or a pipe
     Key {
         /// Erase the saved key
@@ -161,9 +183,11 @@ fn send(home: &Path, desk: &dyn Desk, plan: &Plan, say: impl FnMut(&str)) -> Res
 
 pub fn run(home: &Path, store: &Store, command: Token, as_json: bool) -> Result<()> {
     let node = || Service::new(&Watch::open(home)?.service(Network::Main)?);
+    let keep = matches!(command, Token::Keep { .. });
     match command {
         Token::Check { address, block } => {
             let r = look(&node()?, &address, block)?;
+            judge::saw(home, &r)?;
             let checks = Rules::load(home)?.check(&r);
             if as_json {
                 println!("{}", json!({"report": r, "checks": checks}));
@@ -196,6 +220,72 @@ pub fn run(home: &Path, store: &Store, command: Token, as_json: bool) -> Result<
                 rules.save(home)?;
             }
             println!("{}", serde_json::to_string_pretty(&rules)?);
+        }
+        Token::Keep { address } | Token::Pass { address } => {
+            let mut call = match judge::last_seen(home, address.as_deref()) {
+                Some(seen) => seen,
+                None => {
+                    let address = address.context(
+                        "look into a token first with `langrad token check 0x…`, or give its address",
+                    )?;
+                    Call::of(&look(&node()?, &address, None)?, keep)
+                }
+            };
+            call.keep = keep;
+            judge::record(home, &call)?;
+            let all = judge::calls(home)?;
+            if as_json {
+                println!("{}", json!({"call": call, "calls": all.len()}));
+            } else {
+                let said = if keep { "keep" } else { "pass" };
+                println!("{said}: {}  {}", clean(&call.symbol), call.token);
+                println!(
+                    "{} calls so far. `langrad token learn` shows what they teach.",
+                    all.len()
+                );
+            }
+        }
+        Token::Calls { forget } => {
+            if let Some(token) = forget {
+                ensure!(judge::forget(home, &token)?, "there is no call on {token}");
+            }
+            let all = judge::calls(home)?;
+            if as_json {
+                println!("{}", serde_json::to_string(&all)?);
+            } else {
+                let rules = Rules::load(home)?;
+                for c in &all {
+                    let said = if c.keep { "keep" } else { "pass" };
+                    let now = match (rules.broken(&c.measured).is_empty(), c.keep) {
+                        (true, true) | (false, false) => "your rules agree",
+                        (true, false) if c.measured.danger => "no limit broken, but a danger",
+                        _ => "your rules differ",
+                    };
+                    println!("{said}  {}  {}  ({now})", c.token, clean(&c.symbol));
+                }
+                println!("{} calls", all.len());
+            }
+        }
+        Token::Learn { undo: true, .. } => {
+            let rules = judge::undo(home)?;
+            println!("{}", serde_json::to_string_pretty(&rules)?);
+            eprintln!("These are your rules again, as before the lesson.");
+        }
+        Token::Learn { keep, .. } => {
+            let lesson = judge::learn(&Rules::load(home)?, &judge::calls(home)?)?;
+            if keep {
+                judge::keep(home, &lesson)?;
+            }
+            if as_json {
+                println!("{}", json!({"lesson": lesson, "kept": keep}));
+            } else {
+                print!("{}", taught(&lesson));
+                if keep {
+                    println!("\nThese are your rules now. Go back: langrad token learn --undo");
+                } else if lesson.better {
+                    println!("\nUse them: langrad token learn --keep");
+                }
+            }
         }
         Token::Key { forget } => {
             if forget {
@@ -246,6 +336,58 @@ pub fn told(r: &Report, checks: &[tokens::Check]) -> String {
         0 => "\nIt breaks none of your rules. That does not make it safe.\n".to_string(),
         n => format!("\nIt breaks {n} of your rules.\n"),
     };
+    out
+}
+
+/// What the calls taught, in words
+pub fn taught(l: &Lesson) -> String {
+    let mut out = format!(
+        "From {} calls: {} kept, {} passed.\n",
+        l.calls, l.kept, l.passed
+    );
+    if l.set_aside > 0 {
+        out += &format!(
+            "Passes left out, because the token had a danger that no limit covers: {}\n",
+            l.set_aside
+        );
+    }
+    out += &format!(
+        "\nYour rules agree with {} of the {}.\n\
+         Limits learned from the other calls agree with {} of the {} they had not seen.\n",
+        l.old_right, l.calls, l.new_right, l.calls
+    );
+    if !l.better {
+        out += "\nThat is no better, so your rules stay as they are.\n";
+        return out;
+    }
+    out += "\n";
+    for c in &l.changes {
+        let (unit, way) = match c.rule {
+            "holders" => ("", "at least"),
+            "launches" => ("", "at most"),
+            _ => ("%", "at most"),
+        };
+        out += &format!(
+            "  {}: {}{unit} {way}  ->  {}{unit} {way}\n",
+            c.rule, c.from, c.to
+        );
+    }
+    out += &match l.differs.len() {
+        0 => format!(
+            "\nWith these, the rules agree with all {} calls.\n",
+            l.calls
+        ),
+        n => format!(
+            "\nWith these, the rules agree with {} of the {} calls. They still differ on {n}:\n{}",
+            l.fits,
+            l.calls,
+            l.differs
+                .iter()
+                .map(|t| format!("  {t}\n"))
+                .collect::<String>()
+        ),
+    };
+    out += "This learns what you pass on. It does not know how a token will do.\n";
     out
 }
 

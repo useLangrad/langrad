@@ -39,6 +39,79 @@ impl Default for Rules {
     }
 }
 
+/// The names of the limits, in the order `limit` and `found` count them
+pub const NAMES: [&str; 7] = [
+    "largest", "ten", "creator", "group", "early", "holders", "launches",
+];
+const HOLDERS: usize = 5;
+
+/// The numbers of one token that the limits are compared with
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+pub struct Measured {
+    pub largest: f64,
+    pub ten: f64,
+    pub group: f64,
+    pub early: f64,
+    pub holders: usize,
+    /// Only known for tokens launched directly through Pons
+    pub creator: Option<f64>,
+    pub launches: Option<usize>,
+    /// Something no limit covers: an owner, code that can change, tokens made
+    /// later, or a pool that can be emptied
+    pub danger: bool,
+}
+
+impl Measured {
+    pub fn of(r: &Report) -> Self {
+        let free: Vec<f64> = r
+            .top
+            .iter()
+            .filter(|h| ["wallet", "contract", "creator"].contains(&h.kind))
+            .map(|h| h.share)
+            .collect();
+        Self {
+            largest: free.first().copied().unwrap_or(0.0),
+            ten: free.iter().take(10).sum(),
+            group: r.groups.first().map_or(0.0, |g| g.1),
+            early: r.early,
+            holders: r.holders,
+            creator: r.creator.as_ref().map(|c| c.holds),
+            launches: r.creator.as_ref().map(|c| c.other_launches),
+            danger: r.owner.is_some()
+                || r.code_can_change
+                || r.made_later
+                || r.pool_locked == Some(false),
+        }
+    }
+
+    /// What was found for the limit with this number in `NAMES`
+    pub fn found(&self, rule: usize) -> Option<f64> {
+        match rule {
+            0 => Some(self.largest),
+            1 => Some(self.ten),
+            2 => self.creator,
+            3 => Some(self.group),
+            4 => Some(self.early),
+            5 => Some(self.holders as f64),
+            _ => self.launches.map(|n| n as f64),
+        }
+    }
+}
+
+/// Whether a limit is a whole number
+pub fn counted(rule: usize) -> bool {
+    rule >= HOLDERS
+}
+
+/// Holders must be at least the limit; everything else at most.
+pub fn breaks(rule: usize, found: f64, limit: f64) -> bool {
+    if rule == HOLDERS {
+        found < limit
+    } else {
+        found > limit
+    }
+}
+
 #[derive(Serialize, Clone, Debug, PartialEq)]
 pub struct Check {
     pub what: &'static str,
@@ -87,13 +160,40 @@ impl Rules {
         Ok(())
     }
 
+    pub fn limit(&self, rule: usize) -> f64 {
+        match rule {
+            0 => self.largest,
+            1 => self.ten,
+            2 => self.creator,
+            3 => self.group,
+            4 => self.early,
+            5 => self.holders as f64,
+            _ => self.launches as f64,
+        }
+    }
+
+    pub fn put(&mut self, rule: usize, limit: f64) {
+        match rule {
+            0 => self.largest = limit,
+            1 => self.ten = limit,
+            2 => self.creator = limit,
+            3 => self.group = limit,
+            4 => self.early = limit,
+            5 => self.holders = limit as usize,
+            _ => self.launches = limit as usize,
+        }
+    }
+
+    /// The limits these numbers break, by name
+    pub fn broken(&self, m: &Measured) -> Vec<&'static str> {
+        (0..NAMES.len())
+            .filter(|&i| m.found(i).is_some_and(|f| breaks(i, f, self.limit(i))))
+            .map(|i| NAMES[i])
+            .collect()
+    }
+
     pub fn check(&self, r: &Report) -> Vec<Check> {
-        let free: Vec<f64> = r
-            .top
-            .iter()
-            .filter(|h| ["wallet", "contract", "creator"].contains(&h.kind))
-            .map(|h| h.share)
-            .collect();
+        let m = Measured::of(r);
         let most = |what, found: f64, limit: f64| Check {
             what,
             found: format!("{found:.1}%"),
@@ -107,18 +207,10 @@ impl Rules {
             broken,
         };
         let mut out = vec![
-            most(
-                "largest holder",
-                free.first().copied().unwrap_or(0.0),
-                self.largest,
-            ),
-            most("ten largest holders", free.iter().take(10).sum(), self.ten),
-            most(
-                "largest group of linked wallets",
-                r.groups.first().map_or(0.0, |g| g.1),
-                self.group,
-            ),
-            most("still held by the first buyers", r.early, self.early),
+            most("largest holder", m.largest, self.largest),
+            most("ten largest holders", m.ten, self.ten),
+            most("largest group of linked wallets", m.group, self.group),
+            most("still held by the first buyers", m.early, self.early),
             Check {
                 what: "holders",
                 found: r.holders.to_string(),
