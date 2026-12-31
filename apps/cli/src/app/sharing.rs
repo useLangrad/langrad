@@ -2,7 +2,7 @@
 //! Strangers with the link get words from the model, and nothing else: no
 //! notes, chats, files or actions.
 
-use crate::sharing::{Wanted, key, prepare};
+use crate::sharing::{Wanted, key_and_desk, prepare};
 use anyhow::{Context, Result, bail, ensure};
 use engine::{Chat, Device, store::Store};
 use serde_json::{Value, json};
@@ -140,11 +140,13 @@ fn start(home: &Path, wanted: Wanted, code: &str) -> Result<()> {
     };
     let subject = wanted.subject()?;
     gate.act_approved(policy::Action::Publish, detail, &subject, code, || {
+        let (key, desk) = key_and_desk(home, &wanted.worker, wanted.new_link, wanted.away)?;
         let shared = Shared {
-            key: key(home, &wanted.worker, wanted.new_link)?,
+            key,
             card,
             relays: RELAYS.map(String::from).to_vec(),
             listed: wanted.public,
+            desk,
         };
         let stop = Arc::new(AtomicBool::new(false));
         let mut s = state();
@@ -198,6 +200,7 @@ fn told(n: News) {
     match n {
         News::Connected(n) => r.relays = n,
         News::Answered { .. } => r.answered += 1,
+        News::Left(_) => {}
         News::Refused { .. } => r.refused += 1,
         News::Failed(_) => r.failed += 1,
     }

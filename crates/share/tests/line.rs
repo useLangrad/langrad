@@ -104,6 +104,7 @@ impl Running {
             },
             relays: vec![url.to_string()],
             listed,
+            desk: None,
         };
         let link = link("page", &shared.key.public(), &shared.relays);
         let (s, n) = (stop.clone(), Arc::<Mutex<Vec<News>>>::clone(&news));
@@ -207,6 +208,7 @@ fn public_relays() {
         },
         relays: relays.clone(),
         listed: true,
+        desk: None,
     };
     let s = stop.clone();
     let host = thread::spawn(move || {
@@ -231,4 +233,147 @@ fn public_relays() {
     assert_eq!(text, "You said hello after 0");
     assert!(found);
     assert!(!after.iter().any(|(k, _)| *k == public));
+}
+
+/// The away desk as the server keeps it, without its limits
+#[derive(Default)]
+struct PretendDesk {
+    cards: Mutex<Vec<share::Event>>,
+    left: Mutex<Vec<share::Event>>,
+}
+
+impl host::Desk for PretendDesk {
+    fn put(&self, e: &share::Event) -> Result<()> {
+        e.check()?;
+        match e.kind {
+            share::away::AWAY_CARD => {
+                let mut cards = self.cards.lock().unwrap();
+                cards.retain(|c| c.pubkey != e.pubkey);
+                if e.content.is_empty() {
+                    let gone = Some(&e.pubkey);
+                    self.left.lock().unwrap().retain(|l| l.tag("p") != gone);
+                } else {
+                    cards.push(e.clone());
+                }
+            }
+            share::away::LEFT => self.left.lock().unwrap().push(e.clone()),
+            share::away::DONE => {
+                let ids: Vec<String> = serde_json::from_str(&e.content)?;
+                let mine = Some(&e.pubkey);
+                let mut left = self.left.lock().unwrap();
+                left.retain(|l| !(ids.contains(&l.id) && l.tag("p") == mine));
+            }
+            other => anyhow::bail!("the desk takes no {other}"),
+        }
+        Ok(())
+    }
+
+    fn waiting(&self, key: &str) -> Result<Vec<share::Event>> {
+        let all = self.left.lock().unwrap();
+        let mine = |e: &&share::Event| e.tag("p").is_some_and(|p| p == key);
+        Ok(all.iter().filter(mine).cloned().collect())
+    }
+}
+
+#[test]
+fn questions_left_while_the_computer_was_off_are_answered_when_it_is_back() {
+    use share::{
+        Reply,
+        away::{left, read_away_card, read_left},
+        net::random,
+    };
+    let (url, _) = relay();
+    let desk = Arc::new(PretendDesk::default());
+    let (worker, visitor, second) = (new_key().unwrap(), new_key().unwrap(), new_key().unwrap());
+    let public = worker.public();
+    let again = share::Key::from_hex(&worker.secret()).unwrap();
+    let ask = |id: &str, q: &str| Ask {
+        id: id.into(),
+        question: Some(q.into()),
+        turns: vec![],
+    };
+    let leave = |from: &share::Key, a: &Ask| {
+        let e = left(from, &public, a, now(), &random().unwrap()).unwrap();
+        host::Desk::put(desk.as_ref(), &e).unwrap();
+    };
+    // The computer is off: something that is no question waits, and three
+    // questions.
+    leave(&second, &ask("question4", "  "));
+    leave(&visitor, &ask("question1", "hello"));
+    leave(&visitor, &ask("question2", "fail"));
+    leave(&second, &ask("question3", "you too"));
+    assert_eq!(
+        host::Desk::waiting(desk.as_ref(), &public).unwrap().len(),
+        4
+    );
+
+    let shared = Shared {
+        key: worker,
+        card: Card {
+            name: "Echo".into(),
+            hello: "Say something".into(),
+            ..Card::default()
+        },
+        relays: vec![url],
+        listed: false,
+        desk: Some(desk.clone()),
+    };
+    let (stop, news) = (
+        Arc::new(AtomicBool::new(false)),
+        Arc::<Mutex<Vec<News>>>::default(),
+    );
+    let (s, n) = (stop.clone(), news.clone());
+    // Two answers in an hour: the third question has to wait at the desk.
+    let host = thread::spawn(move || {
+        host::run(&shared, Echo, Open::new(2), &s, |x| {
+            n.lock().unwrap().push(x)
+        })
+        .unwrap();
+    });
+    let answers = |to: &share::Key| -> Vec<Reply> {
+        let all = host::Desk::waiting(desk.as_ref(), &to.public()).unwrap();
+        let open = |e: &share::Event| read_left::<Reply>(to, e, now()).unwrap();
+        all.iter().map(open).collect()
+    };
+    let start = Instant::now();
+    while answers(&visitor).len() < 2 && start.elapsed() < Duration::from_secs(20) {
+        thread::sleep(Duration::from_millis(50));
+    }
+    thread::sleep(Duration::from_millis(300));
+    stop.store(true, Ordering::Relaxed);
+    host.join().unwrap();
+
+    let got = answers(&visitor);
+    assert_eq!(got.len(), 2, "{got:?}");
+    let first = got.iter().find(|r| r.id == "question1").unwrap();
+    assert_eq!(first.text, "You said hello after 0");
+    assert!(first.done && !first.note && first.part == 0);
+    let failed = got.iter().find(|r| r.id == "question2").unwrap();
+    assert!(failed.note && failed.text == "The worker could not answer this.");
+    // What was no question is gone. With two answers in an hour, the third
+    // question was answered if the failed one had given its place back by
+    // then, and else it still waits at the desk.
+    let still = host::Desk::waiting(desk.as_ref(), &public).unwrap();
+    assert_eq!(answers(&second).len() + still.len(), 1);
+    // The card says who it is, also while the computer is off.
+    let card = desk.cards.lock().unwrap()[0].clone();
+    assert_eq!(read_away_card(&card, &public).unwrap().name, "Echo");
+    let seen = news.lock().unwrap();
+    assert!(seen.contains(&News::Left(4)), "{seen:?}");
+    assert!(
+        !format!("{seen:?}").contains("hello"),
+        "no words of visitors"
+    );
+
+    drop(seen);
+
+    // Taken off the desk: nothing waits any more, and the card is gone.
+    leave(&second, &ask("question5", "more"));
+    host::leave_desk(desk.as_ref(), &again).unwrap();
+    assert!(
+        host::Desk::waiting(desk.as_ref(), &public)
+            .unwrap()
+            .is_empty()
+    );
+    assert!(desk.cards.lock().unwrap().is_empty());
 }

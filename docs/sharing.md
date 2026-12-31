@@ -26,7 +26,7 @@ Words from the model and what the worker learned, and nothing else: no notes, sa
 
 ## Who can read what
 
-Messages are sealed between the visitor and your computer and pass through public [Nostr](https://nostr.com) relays. Langrad has no server for this.
+Messages are sealed between the visitor and your computer and pass through public [Nostr](https://nostr.com) relays. Langrad has no server for this, unless you turn on questions while your computer is off (below).
 
 | | Sees |
 |---|---|
@@ -35,6 +35,23 @@ Messages are sealed between the visitor and your computer and pass through publi
 | Everybody, with `--public` | Name, first words, model, and that it is there |
 
 The secret behind the link is in `~/.langrad/workers/NAME/share.key`. To use other relays, add `--relay wss://…`.
+
+## While your computer is off
+
+Without anything more, a visitor who comes while your computer is off reads that the worker is not there. With `--away` (in the window: "Take questions also while this computer is off") the visitor can do two things instead.
+
+- **Leave the question.** It is sealed in the browser for your worker, as every message is, and waits at the away desk, a small server of Langrad at `langrad.com/api/away`. The next time you share the worker with `--away`, it answers what waits, one question after the other and within the same answers in an hour, and puts each answer at the desk, sealed for that visitor. The visitor opens the page again in the same browser and reads it. The worker itself wrote that answer; nothing stands in for it.
+- **Get a quick answer too**, if they choose it. That one comes at once from the general AI of the website (the one behind "Try it"). The page says in each such answer that it is not your worker and has not learned what your worker learned. That question is read by Langrad's server, and the page says so.
+
+| The away desk | |
+|---|---|
+| Sees | Both public keys, times and sizes, as a relay does, and the name, first words and model of the worker. Not the words of a question or an answer |
+| Keeps | A message for a day at most, and it is erased as soon as the receiver read it. The card of the worker for 30 days after you last shared it |
+| Takes | Only messages signed by their writer, to or from a worker that stands there. 40 messages wait for one receiver at most, 5 from one writer |
+
+Sharing once without `--away`, or with `--new-link`, takes the worker off the desk together with all that waits for it. A visitor's key for a left question stays in their browser until the answer was read, so the desk can tell that two questions came from the same browser. The desk can keep a question back or lose it, but it cannot read it, change it or answer in the name of your worker.
+
+To try it on your own computer: `tools/talk.sh /tmp/talk && node tools/try-away.mjs /tmp/talk`.
 
 ## The public list
 

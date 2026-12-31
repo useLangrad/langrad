@@ -2,13 +2,15 @@
 //! time, and sends the answer in pieces.
 
 use crate::{
-    Ask, Card, Key, Reply, listed, messages_for,
+    Ask, Card, Event, Key, Reply,
+    away::{away_card, done, left, read_left},
+    listed, messages_for,
     net::{Net, now, random},
     opened, sealed,
 };
 use anyhow::Result;
 use std::{
-    collections::VecDeque,
+    collections::{HashSet, VecDeque},
     ops::ControlFlow,
     sync::{
         Arc, Mutex,
@@ -65,20 +67,42 @@ impl Door for Open {
     }
 }
 
+/// The away desk, where visitors leave sealed questions while this computer
+/// is off (`crate::away`). It cannot read them.
+pub trait Desk: Send + Sync {
+    fn put(&self, e: &Event) -> Result<()>;
+    /// What waits for the owner of `key`
+    fn waiting(&self, key: &str) -> Result<Vec<Event>>;
+}
+
 pub struct Shared {
     pub key: Key,
     pub card: Card,
     pub relays: Vec<String>,
     /// Stand in the public list
     pub listed: bool,
+    /// Take questions that were left while this computer was off
+    pub desk: Option<Arc<dyn Desk>>,
+}
+
+/// Take a worker off the desk, with everything that waits for it there.
+pub fn leave_desk(desk: &dyn Desk, key: &Key) -> Result<()> {
+    desk.put(&away_card(key, None, now(), &random()?)?)
 }
 
 /// What happens, for the owner to see. It holds no words of visitors.
 #[derive(Debug, Clone, PartialEq)]
 pub enum News {
     Connected(usize),
-    Answered { visitor: String },
-    Refused { visitor: String, why: String },
+    Answered {
+        visitor: String,
+    },
+    /// Questions that were left while this computer was off, found now
+    Left(usize),
+    Refused {
+        visitor: String,
+        why: String,
+    },
     Failed(String),
 }
 
@@ -87,9 +111,32 @@ const WAITING: usize = 4;
 /// Pieces are collected this long, because relays limit the number of messages.
 const COLLECT: Duration = Duration::from_millis(400);
 
+/// The desk is asked this often for what was left.
+const LOOK: Duration = Duration::from_secs(300);
+/// The card at the desk is written again this often; the desk keeps it 30 days.
+const CARD_AGAIN: Duration = Duration::from_secs(6 * 3600);
+
 struct Job {
     visitor: String,
     ask: Ask,
+    /// The number of the event at the desk, for a question that was left
+    left: Option<String>,
+}
+
+/// Writes the card and returns what is new at the desk.
+fn look(
+    desk: &dyn Desk,
+    s: &Shared,
+    carded: &mut Option<Instant>,
+    seen: &mut HashSet<String>,
+) -> Result<Vec<Event>> {
+    if carded.is_none_or(|t| t.elapsed() > CARD_AGAIN) {
+        desk.put(&away_card(&s.key, Some(&s.card), now(), &random()?)?)?;
+        *carded = Some(Instant::now());
+    }
+    let mut new = desk.waiting(&s.key.public())?;
+    new.retain(|e| seen.insert(e.id.clone()));
+    Ok(new)
 }
 
 type Queue = Arc<Mutex<VecDeque<Job>>>;
@@ -112,7 +159,57 @@ pub fn run(
     };
     let mut renewed: Option<Instant> = None;
     let mut connected = 0;
+    let (mut looked, mut carded): (Option<Instant>, Option<Instant>) = (None, None);
+    let mut seen = HashSet::new();
+    let mut backlog: VecDeque<Event> = VecDeque::new();
+    let mut rest: Option<Instant> = None;
     while !stop.load(Ordering::Relaxed) {
+        if let Some(desk) = &s.desk {
+            if looked.is_none_or(|t| t.elapsed() > LOOK) {
+                looked = Some(Instant::now());
+                match look(desk.as_ref(), s, &mut carded, &mut seen) {
+                    Ok(new) if new.is_empty() => {}
+                    Ok(new) => {
+                        news(News::Left(new.len()));
+                        backlog.extend(new);
+                    }
+                    Err(e) => news(News::Failed(format!("the away desk: {e:#}"))),
+                }
+            }
+            // One at a time, and only when nobody who is here now waits.
+            let free = queue.lock().expect("no panic while held").is_empty();
+            if free
+                && rest.is_none_or(|t| t.elapsed() > Duration::from_secs(60))
+                && let Some(e) = backlog.pop_front()
+            {
+                let ask = read_left::<Ask>(&s.key, &e, now())
+                    .ok()
+                    .filter(|a| a.check().is_ok())
+                    .filter(|a| a.question.as_ref().is_some_and(|q| !q.trim().is_empty()));
+                match ask {
+                    // Not a question we can answer: it only takes room.
+                    None => {
+                        let _ = desk.put(&done(&s.key, &[e.id], now(), &random()?)?);
+                    }
+                    Some(ask) => match door.enter(&e.pubkey, &ask) {
+                        Ok(()) => {
+                            let job = Job {
+                                visitor: e.pubkey,
+                                ask,
+                                left: Some(e.id),
+                            };
+                            queue.lock().expect("no panic while held").push_back(job);
+                            writer.thread().unpark();
+                        }
+                        // Enough answers for this hour: it waits.
+                        Err(_) => {
+                            backlog.push_front(e);
+                            rest = Some(Instant::now());
+                        }
+                    },
+                }
+            }
+        }
         let c = net.connected();
         if c != connected {
             // A relay that is new needs the card, too.
@@ -129,6 +226,15 @@ pub fn run(
         while let Ok(out) = replies.try_recv() {
             match out {
                 Out::Part(visitor, reply) => send(&net, s, &visitor, &reply)?,
+                Out::Left(visitor, reply, question) => {
+                    let Some(desk) = &s.desk else { continue };
+                    let sent = left(&s.key, &visitor, &reply, now(), &random()?)
+                        .and_then(|answer| desk.put(&answer))
+                        .and_then(|()| desk.put(&done(&s.key, &[question], now(), &random()?)?));
+                    if let Err(e) = sent {
+                        news(News::Failed(format!("the away desk: {e:#}")));
+                    }
+                }
                 Out::Done(visitor) => news(News::Answered { visitor }),
                 Out::Failed(job, why) => {
                     door.give_back(&job.visitor, &job.ask);
@@ -182,7 +288,11 @@ pub fn run(
         };
         match entered {
             Ok(()) => {
-                let job = Job { visitor, ask };
+                let job = Job {
+                    visitor,
+                    ask,
+                    left: None,
+                };
                 queue.lock().expect("no panic while held").push_back(job);
                 writer.thread().unpark();
             }
@@ -204,6 +314,9 @@ pub fn run(
 
 enum Out {
     Part(String, Reply),
+    /// The whole answer to a question that was left, and the number of the
+    /// question at the desk
+    Left(String, Reply, String),
     Done(String),
     Failed(Job, String),
 }
@@ -222,17 +335,38 @@ fn write(mut answerer: impl Answerer, queue: &Queue, stop: &AtomicBool, out: &Se
         };
         let (id, visitor) = (job.ask.id.clone(), job.visitor.clone());
         let mut part = 0;
+        // Nobody waits for the pieces of an answer to a question that was
+        // left, so it is sent whole.
+        let at_desk = job.left.clone();
+        let mut whole = String::new();
         let mut say = |text: String, done: bool, note: bool| {
-            let reply = Reply {
-                id: id.clone(),
-                part,
-                text,
-                done,
-                note,
-                card: None,
+            let Some(question) = &at_desk else {
+                let reply = Reply {
+                    id: id.clone(),
+                    part,
+                    text,
+                    done,
+                    note,
+                    card: None,
+                };
+                part += 1;
+                let _ = out.send(Out::Part(visitor.clone(), reply));
+                return;
             };
-            part += 1;
-            let _ = out.send(Out::Part(visitor.clone(), reply));
+            if note {
+                whole.clear();
+            }
+            whole.push_str(&text);
+            if done {
+                let reply = Reply {
+                    id: id.clone(),
+                    text: std::mem::take(&mut whole),
+                    done,
+                    note,
+                    ..Reply::default()
+                };
+                let _ = out.send(Out::Left(visitor.clone(), reply, question.clone()));
+            }
         };
         let (mut waiting, mut last) = (String::new(), Instant::now());
         let result = answerer.answer(&job.ask, &mut |piece| {

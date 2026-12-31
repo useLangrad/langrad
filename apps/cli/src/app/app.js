@@ -1746,13 +1746,14 @@ async function showShare() {
   const hello = el("input", { dir: "auto", maxLength: 280, value: t("Hello! Ask me something.") });
   const about = el("textarea", { dir: "auto", maxLength: 2000 });
   const most = el("input", { dir: "ltr", type: "number", min: 1, max: 1000, value: 60, required: true });
-  const open = el("input", { type: "checkbox" }), fresh = el("input", { type: "checkbox" });
+  const open = el("input", { type: "checkbox" }), fresh = el("input", { type: "checkbox" }), later = el("input", { type: "checkbox" });
   const told = el("div", { role: "alert" });
   const form = el("form", { className: "job" }, ...field("share-worker", t("Worker to share"), worker), ...field("share-name", t("Name visitors see"), name),
     ...field("share-by", t("Your name, if you want to show it"), mine), ...field("share-hello", t("Its first words"), hello),
     ...field("share-about", t("Instructions for its answers. Visitors may get them out of it."), about),
     ...field("share-most", t("Answers in an hour, for all visitors together"), most),
     el("label", { className: "check" }, open, t("Also show it in the public list, for everybody")),
+    el("label", { className: "check" }, later, t("Take questions also while this computer is off. They wait sealed on a server of Langrad, for a day at most, and it answers when you share it again.")),
     el("label", { className: "check" }, fresh, t("Make a new link; the old one never works again")),
     el("button", { textContent: t("Continue") }), told);
   const sure = el("div");
@@ -1783,7 +1784,7 @@ async function showShare() {
     e.preventDefault();
     told.replaceChildren();
     try {
-      const r = await get("share-ask", { worker: worker.value, name: name.value, by: mine.value, hello: hello.value, about: about.value, most: Number(most.value), public: open.checked, new_link: fresh.checked });
+      const r = await get("share-ask", { worker: worker.value, name: name.value, by: mine.value, hello: hello.value, about: about.value, most: Number(most.value), public: open.checked, new_link: fresh.checked, away: later.checked });
       const back = (from) => {
         sure.replaceChildren();
         form.hidden = false;

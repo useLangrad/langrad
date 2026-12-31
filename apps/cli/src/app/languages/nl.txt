@@ -1091,3 +1091,4 @@ Deze grenzen gebruiken
 Dit zijn nu je regels.
 Terug naar de regels van daarvoor
 Dit zijn weer je regels, zoals voor de les.
+Ook vragen aannemen terwijl deze computer uit staat. Ze wachten verzegeld op een server van Langrad, hoogstens een dag, en hij antwoordt wanneer je hem weer deelt.

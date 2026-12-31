@@ -6,6 +6,7 @@
 //! made new for each visit; only for a worker with terms the page keeps it. The words themselves can be read only by the
 //! visitor and by the owner of the worker.
 
+pub mod away;
 mod event;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod host;
@@ -210,6 +211,17 @@ pub fn sealed(
     now: u64,
     random: &[u8; 56],
 ) -> Result<Event> {
+    sealed_as(MESSAGE, key, to, message, now, random)
+}
+
+pub(crate) fn sealed_as(
+    kind: u32,
+    key: &Key,
+    to: &str,
+    message: &impl Serialize,
+    now: u64,
+    random: &[u8; 56],
+) -> Result<Event> {
     let mut text = serde_json::to_string(message)?;
     ensure!(text.len() <= MOST_MESSAGE, "the message is too long");
     // Spaces hide the exact length from the relays.
@@ -218,19 +230,24 @@ pub fn sealed(
     let (nonce, extra) = random.split_at(24);
     let content = key.seal(to, text.as_bytes(), nonce.try_into()?)?;
     let tags = vec![vec!["p".to_string(), to.to_string()]];
-    key.sign(MESSAGE, tags, content, now, extra.try_into()?)
+    key.sign(kind, tags, content, now, extra.try_into()?)
 }
 
 /// Open a message sent to us, after checking who signed it.
 pub fn opened<T: for<'a> Deserialize<'a>>(key: &Key, e: &Event, now: u64) -> Result<T> {
-    ensure!(e.kind == MESSAGE, "not a message");
-    ensure!(
-        e.content.len() < MOST_MESSAGE * 2,
-        "the message is too long"
-    );
     ensure!(
         e.created_at.abs_diff(now) <= 300,
         "the clock of one side is wrong by more than five minutes"
+    );
+    opened_as(MESSAGE, key, e)
+}
+
+/// Without a look at the time
+pub(crate) fn opened_as<T: for<'a> Deserialize<'a>>(kind: u32, key: &Key, e: &Event) -> Result<T> {
+    ensure!(e.kind == kind, "not a message");
+    ensure!(
+        e.content.len() < MOST_MESSAGE * 2,
+        "the message is too long"
     );
     e.check()?;
     ensure!(e.tag("p") == Some(&key.public()), "not for us");

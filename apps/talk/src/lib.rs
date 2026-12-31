@@ -8,8 +8,9 @@ use anyhow::{Context, Result};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use share::{
-    Ask, Event, Key, PAGE, Reply, Turn, link, messages_for, opened, read_link, read_listed, sealed,
-    whole_list,
+    Ask, Event, Key, PAGE, Reply, Turn,
+    away::{done, left, read_away_card, read_left},
+    link, messages_for, opened, read_link, read_listed, sealed, whole_list,
 };
 use std::cell::RefCell;
 
@@ -32,6 +33,24 @@ enum Request {
     List { now: u64 },
     /// Check one entry of the list
     Entry { event: Event, now: u64 },
+    /// Check the card that the worker left at the away desk
+    Away { event: Event },
+    /// Seal a question to leave at the desk while the worker is away
+    Leave {
+        id: String,
+        question: String,
+        turns: Vec<Turn>,
+        now: u64,
+        random: String,
+    },
+    /// Open an answer that the worker left at the desk
+    Later { event: Event, now: u64 },
+    /// Tell the desk to erase answers that were read
+    Done {
+        ids: Vec<String>,
+        now: u64,
+        random: String,
+    },
 }
 
 struct Visit {
@@ -66,8 +85,9 @@ impl State {
                 let (to, relays) = read_link(&link)?;
                 let key = Key::from_bytes(&bytes(&random)?)?;
                 let me = key.public();
+                let worker = to.clone();
                 self.visit = Some(Visit { key, to });
-                json!({"me": me, "relays": relays})
+                json!({"me": me, "to": worker, "relays": relays})
             }
             Request::Ask {
                 id,
@@ -94,6 +114,35 @@ impl State {
                 let mut reply: Reply = opened(&v.key, &event, now)?;
                 reply.card = reply.card.map(|c| c.cleaned());
                 json!(reply)
+            }
+            Request::Away { event } => json!(read_away_card(&event, &self.visit()?.to)?),
+            Request::Leave {
+                id,
+                question,
+                turns,
+                now,
+                random,
+            } => {
+                let v = self.visit()?;
+                let ask = Ask {
+                    id,
+                    question: Some(question),
+                    turns,
+                };
+                ask.check()?;
+                json!({"event": left(&v.key, &v.to, &ask, now, &bytes(&random)?)?})
+            }
+            Request::Later { event, now } => {
+                let v = self.visit()?;
+                if event.pubkey != v.to {
+                    return Ok(Value::Null);
+                }
+                let mut reply: Reply = read_left(&v.key, &event, now)?;
+                reply.card = None;
+                json!(reply)
+            }
+            Request::Done { ids, now, random } => {
+                json!({"event": done(&self.visit()?.key, &ids, now, &bytes(&random)?)?})
             }
             Request::List { now } => json!({
                 "relays": share::RELAYS,
@@ -191,6 +240,81 @@ mod tests {
             json!({"do": "read", "event": false_one, "now": 1001}),
         );
         assert_eq!(read.unwrap(), Value::Null);
+    }
+
+    #[test]
+    fn a_question_left_from_the_page_and_its_answer() {
+        use share::{
+            Card,
+            away::{DONE, away_card},
+        };
+        let owner = Key::from_bytes(&[9; 32]).unwrap();
+        let mut s = State::default();
+        let link = format!("https://langrad.com/talk/#{}", owner.public());
+        let hello = ask(
+            &mut s,
+            json!({"do": "visit", "link": link, "random": "07".repeat(32)}),
+        )
+        .unwrap();
+        assert_eq!(hello["to"], owner.public());
+
+        // The card at the desk is believed only if the worker signed it.
+        let card = Card {
+            name: "Rust helper".into(),
+            ..Card::default()
+        };
+        let real = away_card(&owner, Some(&card), 1000, &[2; 32]).unwrap();
+        let read = ask(&mut s, json!({"do": "away", "event": real})).unwrap();
+        assert_eq!(read["name"], "Rust helper");
+        let other = Key::from_bytes(&[8; 32]).unwrap();
+        let forged = away_card(&other, Some(&card), 1000, &[2; 32]).unwrap();
+        assert!(ask(&mut s, json!({"do": "away", "event": forged})).is_err());
+
+        let sent = ask(
+            &mut s,
+            json!({"do": "leave", "id": "abcdefgh", "question": "Still there?", "turns": [],
+                   "now": 1000, "random": "01".repeat(56)}),
+        )
+        .unwrap();
+        let event: Event = serde_json::from_value(sent["event"].clone()).unwrap();
+        // Half a day later the worker is back.
+        let heard: Ask = read_left(&owner, &event, 44_000).unwrap();
+        assert_eq!(heard.question.as_deref(), Some("Still there?"));
+        let reply = Reply {
+            id: heard.id,
+            text: "Now I am".into(),
+            done: true,
+            ..Reply::default()
+        };
+        let back = left(&owner, &event.pubkey, &reply, 44_000, &[3; 56]).unwrap();
+        let read = ask(&mut s, json!({"do": "later", "event": back, "now": 50_000})).unwrap();
+        assert_eq!(
+            (read["id"].as_str(), read["text"].as_str()),
+            (Some("abcdefgh"), Some("Now I am"))
+        );
+        // Somebody else cannot answer in its place, and a day ends.
+        let false_one = left(&other, &event.pubkey, &reply, 44_000, &[3; 56]).unwrap();
+        let read = ask(
+            &mut s,
+            json!({"do": "later", "event": false_one, "now": 50_000}),
+        );
+        assert_eq!(read.unwrap(), Value::Null);
+        assert!(
+            ask(
+                &mut s,
+                json!({"do": "later", "event": back, "now": 44_000 + 90_000})
+            )
+            .is_err()
+        );
+
+        let erase = ask(
+            &mut s,
+            json!({"do": "done", "ids": [back.id], "now": 50_000, "random": "05".repeat(32)}),
+        )
+        .unwrap();
+        let erase: Event = serde_json::from_value(erase["event"].clone()).unwrap();
+        assert_eq!((erase.kind, &erase.pubkey), (DONE, &event.pubkey));
+        erase.check().unwrap();
     }
 
     #[test]

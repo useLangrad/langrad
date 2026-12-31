@@ -1091,3 +1091,4 @@ Gunakan batas ini
 Ini sekarang aturan Anda.
 Kembali ke aturan sebelumnya
 Ini kembali menjadi aturan Anda, seperti sebelum pelajaran.
+Terima pertanyaan juga saat komputer ini mati. Pertanyaan menunggu tersegel di server Langrad, paling lama sehari, dan ia menjawab saat Anda membagikannya lagi.

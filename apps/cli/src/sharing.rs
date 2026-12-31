@@ -12,8 +12,10 @@ use engine::{Device, store::Store};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use share::{
-    Card, Key, PAGE, RELAYS, check_relay,
-    host::{self, News, Open, Shared},
+    Card, Event, Key, PAGE, RELAYS,
+    away::DESK,
+    check_relay,
+    host::{self, Desk, News, Open, Shared},
     link,
     model::ModelAnswerer,
     net::new_key,
@@ -57,12 +59,111 @@ pub struct ShareArgs {
     /// Relays to use instead of the usual ones, such as wss://relay.example.org
     #[arg(long)]
     relay: Vec<String>,
+    /// Take questions also while this computer is off: visitors can leave
+    /// one, sealed, on a server of Langrad for a day at most, and the worker
+    /// answers when it is shared again. Without this, the worker is taken
+    /// off that server.
+    #[arg(long)]
+    away: bool,
     /// Do not ask before sharing
     #[arg(long)]
     yes: bool,
     /// auto, cpu or gpu
     #[arg(long, default_value = "auto")]
     device: Device,
+}
+
+/// The away desk over the internet (apps/answers). It gets only signed and
+/// sealed events.
+pub struct HttpDesk {
+    agent: ureq::Agent,
+    at: String,
+}
+
+impl HttpDesk {
+    /// LANGRAD_AWAY names another desk, for trying it on this computer.
+    pub fn open() -> Result<Self> {
+        let at = std::env::var("LANGRAD_AWAY").unwrap_or_else(|_| DESK.to_string());
+        ensure!(
+            at == DESK || at.starts_with("http://127.0.0.1:"),
+            "the away desk is {DESK}, or one on this computer"
+        );
+        let agent = ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(15)))
+            .http_status_as_error(false)
+            .max_redirects(0)
+            .user_agent("langrad")
+            .build()
+            .into();
+        Ok(Self { agent, at })
+    }
+
+    fn read(mut answer: ureq::http::Response<ureq::Body>) -> Result<serde_json::Value> {
+        let status = answer.status().as_u16();
+        let text = answer
+            .body_mut()
+            .with_config()
+            .limit(8 << 20)
+            .read_to_string()?;
+        let v: serde_json::Value = serde_json::from_str(&text)
+            .with_context(|| format!("the away desk gave no usable answer ({status})"))?;
+        ensure!(
+            status == 200,
+            "the away desk says: {}",
+            clean(v["why"].as_str().unwrap_or("no reason"))
+        );
+        Ok(v)
+    }
+}
+
+impl Desk for HttpDesk {
+    fn put(&self, e: &Event) -> Result<()> {
+        let sent = self
+            .agent
+            .post(format!("{}/put", self.at))
+            .header("Content-Type", "application/json")
+            .send(serde_json::to_string(e)?)
+            .map_err(|_| anyhow::anyhow!("the away desk cannot be reached"))?;
+        Self::read(sent).map(|_| ())
+    }
+
+    fn waiting(&self, key: &str) -> Result<Vec<Event>> {
+        let got = self
+            .agent
+            .get(format!("{}/box?key={key}", self.at))
+            .call()
+            .map_err(|_| anyhow::anyhow!("the away desk cannot be reached"))?;
+        Ok(serde_json::from_value(Self::read(got)?["left"].take())?)
+    }
+}
+
+/// Whether the worker stands at the away desk, as far as this computer knows
+fn at_desk(home: &Path, worker: &str) -> std::path::PathBuf {
+    home.join("workers").join(worker).join("away")
+}
+
+/// The key of a worker and, if it takes questions while this computer is
+/// off, the away desk. A link that ends, or a worker that no longer takes
+/// such questions, leaves the desk with all that waits for it there.
+pub fn key_and_desk(
+    home: &Path,
+    worker: &str,
+    new_link: bool,
+    away: bool,
+) -> Result<(Key, Option<Arc<dyn Desk>>)> {
+    let marker = at_desk(home, worker);
+    if marker.exists() && (new_link || !away) {
+        let old = key(home, worker, false)?;
+        host::leave_desk(&HttpDesk::open()?, &old)
+            .context("the worker could not be taken off the away desk; try again")?;
+        fs::remove_file(&marker)?;
+    }
+    let key = key(home, worker, new_link)?;
+    if !away {
+        return Ok((key, None));
+    }
+    fs::write(&marker, "")?;
+    Ok((key, Some(Arc::new(HttpDesk::open()?))))
 }
 
 /// Everything a person says yes to when sharing
@@ -78,6 +179,9 @@ pub struct Wanted {
     /// Answers in an hour, for all visitors together
     pub most: usize,
     pub new_link: bool,
+    /// Take questions while this computer is off
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub away: bool,
 }
 
 impl Wanted {
@@ -152,6 +256,7 @@ pub fn share(home: &Path, store: &Store, a: &ShareArgs, as_json: bool) -> Result
         public: a.public,
         most: a.most,
         new_link: a.new_link,
+        away: a.away,
     };
     let (card, learned) = prepare(home, &wanted)?;
     if !a.yes {
@@ -160,6 +265,13 @@ pub fn share(home: &Path, store: &Store, a: &ShareArgs, as_json: bool) -> Result
             eprintln!(
                 "It learned from your corrections and can repeat what is in them.\n\
                  Do not share it if they hold anything private."
+            );
+        }
+        if a.away {
+            eprintln!(
+                "While this computer is off, visitors can leave a question. It waits sealed on a\n\
+                 server of Langrad, which cannot read it, for a day at most. The name and first\n\
+                 words of the worker stay there for 30 days, for everybody with the link."
             );
         }
         ensure!(
@@ -183,11 +295,13 @@ pub fn share(home: &Path, store: &Store, a: &ShareArgs, as_json: bool) -> Result
         &subject,
         &code,
         || {
+            let (key, desk) = key_and_desk(home, &a.worker, a.new_link, a.away)?;
             Ok(Shared {
-                key: key(home, &a.worker, a.new_link)?,
+                key,
                 card,
                 relays,
                 listed: a.public,
+                desk,
             })
         },
     )?;
@@ -235,6 +349,8 @@ pub fn told(n: &News) -> String {
         News::Connected(0) => "no relay can be reached; trying again".into(),
         News::Connected(n) => format!("connected to {n} relays"),
         News::Answered { visitor } => format!("answered visitor {}", short(visitor)),
+        News::Left(1) => "1 question was left while this computer was off".into(),
+        News::Left(n) => format!("{n} questions were left while this computer was off"),
         News::Refused { visitor, why } => format!("visitor {}: {why}", short(visitor)),
         News::Failed(why) => format!("an answer failed: {why}"),
     }
