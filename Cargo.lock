@@ -298,7 +298,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -850,7 +850,7 @@ dependencies = [
  "sandbox",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "syn 2.0.119",
 ]
 
@@ -1680,7 +1680,7 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "unicode-normalization",
  "wgpu",
 ]
@@ -1726,7 +1726,7 @@ dependencies = [
  "sandbox",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -2015,7 +2015,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "tiny_http",
 ]
 
@@ -3135,7 +3135,7 @@ dependencies = [
  "sandbox",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "share",
  "sync",
  "teams",
@@ -3162,7 +3162,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -3968,7 +3968,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "unicode-normalization",
  "zip",
 ]
@@ -4259,7 +4259,7 @@ dependencies = [
  "learn",
  "rusqlite",
  "serde",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -4698,7 +4698,7 @@ dependencies = [
  "chain",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -4715,7 +4715,7 @@ dependencies = [
  "hyper-util",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "sync",
  "tokio",
  "tungstenite 0.29.0",
@@ -5287,7 +5287,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "tungstenite 0.28.0",
 ]
 
@@ -5529,7 +5529,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "snow",
 ]
 
@@ -5931,7 +5931,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -6081,7 +6081,7 @@ dependencies = [
  "chain",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "ureq",
 ]
 
@@ -6278,7 +6278,7 @@ dependencies = [
  "engine",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -6459,7 +6459,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "tar",
  "ureq",
 ]
@@ -6577,7 +6577,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "unicode-normalization",
  "zeroize",
 ]
@@ -7541,7 +7541,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
 ]
 
 [[package]]
@@ -7630,7 +7630,7 @@ dependencies = [
  "ring",
  "serde",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.3",
  "tar",
  "tiny_http",
  "toml",
