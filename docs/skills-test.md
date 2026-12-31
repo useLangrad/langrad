@@ -33,3 +33,7 @@ Every answer of every run, with what was wrong with it, as a `.jsonl` file in [d
 ## Limits
 
 We wrote the skills, the questions and the criteria ourselves. Most criteria check the shape that the skill asks for, such as the length or the subject line, so an answer without the skill often fails for its shape and not because it is wrong. What the test shows is whether a small model follows the skill and still gets the content right. It does not show that the answers are better for a person. Fixed words make counting exact, but a right answer in other words counts as failed, and a wrong answer that holds the right words counts as passed. The invoice check reads the answer line by line, so a sentence that names two things in one line can be counted wrongly. Each question is asked once, and answers also change by chance. Twenty questions are few: a difference of two or three answers means little.
+
+## Results
+
+The first run is in [docs/evidence/2026-12-31-skills.md](evidence/2026-12-31-skills.md). No question, criterion or skill was changed after it. Crypto words and Explain simply ship. Clear emails, Invoice check and Rust helper do not, and their texts are in [docs/evidence/skills-not-shipped](evidence/skills-not-shipped/).

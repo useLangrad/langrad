@@ -1,5 +1,6 @@
 //! The skills that come with Langrad. Each one is in the program only if the
-//! test in `docs/skills-test.md` showed that it helps.
+//! test in `docs/skills-test.md` showed that it helps. Five were tested and
+//! two helped; the other three are in `docs/evidence/skills-not-shipped`.
 
 use crate::{
     format::{Skill, fingerprint, parse},
@@ -7,11 +8,8 @@ use crate::{
 };
 
 const TEXTS: &[&str] = &[
-    include_str!("../ours/clear-emails/SKILL.md"),
     include_str!("../ours/crypto-words/SKILL.md"),
     include_str!("../ours/explain-simply/SKILL.md"),
-    include_str!("../ours/invoice-check/SKILL.md"),
-    include_str!("../ours/rust-helper/SKILL.md"),
 ];
 
 pub fn all() -> Vec<Stored> {

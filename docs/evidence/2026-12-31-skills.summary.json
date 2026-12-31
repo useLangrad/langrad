@@ -1,0 +1,70 @@
+{
+ "table": [
+  "| Skill | Model | Passed without, of 20 | Passed with, of 20 | Helps |",
+  "|---|---|---|---|---|",
+  "| crypto-words | qwen3-1.7b | 0 | 17 | yes |",
+  "| crypto-words | qwen3-0.6b | 2 | 17 | yes |",
+  "| clear-emails | qwen3-1.7b | 0 | 0 | no |",
+  "| clear-emails | qwen3-0.6b | 0 | 3 | no |",
+  "| explain-simply | qwen3-1.7b | 0 | 19 | yes |",
+  "| explain-simply | qwen3-0.6b | 0 | 17 | yes |",
+  "| invoice-check | qwen3-1.7b | 8 | 10 | no |",
+  "| invoice-check | qwen3-0.6b | 9 | 5 | no |",
+  "| rust-helper | qwen3-1.7b | 13 | 16 | no |",
+  "| rust-helper | qwen3-0.6b | 4 | 11 | no |"
+ ],
+ "counts": {
+  "crypto-words qwen3-1.7b": [
+   0,
+   17,
+   true
+  ],
+  "crypto-words qwen3-0.6b": [
+   2,
+   17,
+   true
+  ],
+  "clear-emails qwen3-1.7b": [
+   0,
+   0,
+   false
+  ],
+  "clear-emails qwen3-0.6b": [
+   0,
+   3,
+   false
+  ],
+  "explain-simply qwen3-1.7b": [
+   0,
+   19,
+   true
+  ],
+  "explain-simply qwen3-0.6b": [
+   0,
+   17,
+   true
+  ],
+  "invoice-check qwen3-1.7b": [
+   8,
+   10,
+   false
+  ],
+  "invoice-check qwen3-0.6b": [
+   9,
+   5,
+   false
+  ],
+  "rust-helper qwen3-1.7b": [
+   13,
+   16,
+   false
+  ],
+  "rust-helper qwen3-0.6b": [
+   4,
+   11,
+   false
+  ]
+ },
+ "network_closed": true,
+ "closing_stops_a_connection": true
+}
