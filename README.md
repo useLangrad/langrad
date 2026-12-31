@@ -167,6 +167,8 @@ Smaller copies need less memory and answer a little less well.
 | `smollm2-135m` | Trying it out | 269 MB | 145 MB | 92 MB |
 | `langrad-tiny` | Langrad's own 5M model: simple facts, sums, short Rust fixes | built in, 10 MB | | |
 
+![Qwen3 1.7B as squares of 0.1 GB: 41 as you download it, 11 as a 4-bit copy](site/img/size.png)
+
 For speech and pictures there are `whisper-small`, `kokoro-82m` and `sdxs-512`: [guide](docs/speech-and-pictures.md).
 
 `langrad-tiny` was trained from nothing by Langrad and comes inside the program, so it installs without the network: `langrad models import --manifest fixtures/langrad-tiny.json`. It is very fast but knows only what it was taught, and is best in English.
