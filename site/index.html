@@ -135,6 +135,20 @@ try {
   </div>
 </section>
 
+<section id="proof">
+  <div class="head">
+    <div><p class="label">Checked against PyTorch</p><h2>Our own engine. The same numbers.</h2></div>
+    <p>Langrad's engine is written from nothing in Rust. So we compared it with PyTorch, the program most models are made with, on the 0.6B model and an Apple M4.</p>
+  </div>
+  <div class="card proof rise">
+    <p class="fact"><b>72 of 72</b><span>next words are the same as PyTorch's</span></p>
+    <p class="fact"><b>0.014%</b><span>is the most that any of the 392 matrices it learns from differs from the exact value. PyTorch itself: 0.008%</span></p>
+    <p class="fact"><b>1.7 GB</b><span>of memory to learn one lesson on the processor. PyTorch: 3.2 GB</span></p>
+    <p class="fact"><b>3 times</b><span>slower than PyTorch on the processor: 8.9 seconds for one step, not 2.8</span></p>
+    <p class="check">Check it on your own computer, without Python: <code>langrad proof</code> <a href="https://github.com/useLangrad/langrad/blob/main/docs/evidence/2026-12-31-engine-against-pytorch.md">How it was measured, and what it does not show</a></p>
+  </div>
+</section>
+
 <section id="work">
   <div class="head">
     <div><p class="label">What it can do</p><h2>One worker for the small jobs of your day.</h2></div>
