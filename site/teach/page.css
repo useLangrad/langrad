@@ -28,3 +28,6 @@ progress::-webkit-progress-bar { background: #333; } progress::-webkit-progress-
 #lessons { margin-bottom: 1rem; }
 details { border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1.1rem; display: grid; gap: .8rem; } summary { cursor: pointer; } details > * { margin: .5rem 0; }
 #known .row { flex-wrap: wrap; margin-bottom: .8rem; } #lessons { max-height: 16rem; overflow: auto; } code { font-family: "Geist Mono", ui-monospace, monospace; }
+#others { display: flex; flex-wrap: wrap; gap: 6px; } #others i { width: 30px; height: 30px; border-radius: 7px; background: #242423; transition: background .35s, transform .35s; } #others .kept { background: #fff; transform: scale(1.06); } #others .lost { background: none; border: 2px solid #ff9a8c; }
+#picture { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; } #take { flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { #others i { transition: none; } }

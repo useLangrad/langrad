@@ -20,6 +20,21 @@ In Chrome, while the computer was busy with other work, a first lesson took 11 s
 
 These are a few questions tried once, not a test with a rule set before it. A slower computer or a phone takes longer.
 
+## Did the lesson cost anything
+
+After a lesson the page asks eight questions that have nothing to do with it, and that are not among the conversations it practises. The taught model's answers are compared with those of the untaught one, word for word, and one square is filled for each that stayed the same. The untaught answers are asked once and kept while the page is open.
+
+For a lesson that was learned, the page then draws a picture, 1200 by 675: the time the lesson took on that device, the answer before and after, and the squares. It is drawn on the device and holds the question and both answers; **Share the picture** hands it to the device's own share sheet where the browser has one, **Save the picture** saves it.
+
+In headless Chrome on an Apple M4, 31 December 2026, with Langrad Tiny, two lessons in each run:
+
+| | The lesson | With the second answer, the eight questions and the picture |
+|---|---|---|
+| On the graphics card | 0.4 and 0.4 s | 2.3 and 1.4 s |
+| On one core | 1.7 and 0.9 s | 3.7 and 1.9 s |
+
+All eight answers stayed the same each time. This is one computer and two lessons; the page says "under 30 seconds on a recent computer" to leave room for slower ones, which were not measured. Eight questions are few: a lesson can still change answers nobody asked for.
+
 ## Limits
 
 - It learns the answer to the question as you asked it. In other words it may be wrong again.

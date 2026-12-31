@@ -16,7 +16,7 @@
 <header><p id="state" role="status">Not started</p></header>
 <main>
 <h1>Teach an AI <span>in this page.</span></h1>
-<p class="lead">Ask it something it cannot know. Write the right answer. It learns in front of you, and nothing you write leaves this device.</p>
+<p class="lead">Ask it something it cannot know. Write the right answer. It learns in front of you, in under 30 seconds on a recent computer, and nothing you write leaves this device.</p>
 
 <section id="begin">
 <button id="start">Load the model</button>
@@ -64,6 +64,15 @@
 <div class="card"><h2>Before</h2><p id="before"></p></div>
 <div class="card new"><h2>After</h2><p id="after" aria-live="polite"></p></div>
 <p class="note" id="facts"></p>
+</div>
+
+<div id="proof" class="card" hidden>
+<h2 id="kept" role="status">Asking eight other questions</h2>
+<p id="others"></p>
+<p class="note" id="lost"></p>
+<canvas id="picture" width="2400" height="1350" role="img" aria-label="A picture of your lesson: the time it took, the answer before and after, and how many other answers stayed the same" hidden></canvas>
+<div class="row" id="take" hidden><button type="button" id="share" hidden>Share the picture</button><button type="button" class="ghost" id="save">Save the picture</button></div>
+<p class="note" id="yours" hidden>The picture is made on this device. It shows your question and both answers, and nobody sees it unless you send it.</p>
 </div>
 
 <div id="known" hidden><h2>What you taught it</h2><ol id="lessons"></ol>
