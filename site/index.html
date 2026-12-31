@@ -135,6 +135,18 @@ try {
   </div>
 </section>
 
+<section id="proof">
+  <div class="head">
+    <div><p class="label">What we measured</p><h2>The same 60 bugs. Before and after.</h2></div>
+    <p>The rules were written down before the test. The result is published, also where it is bad.</p>
+  </div>
+  <div class="proof card rise">
+    <figure><svg viewBox="0 0 236 140" role="img" aria-label="30 of 60 squares filled"><defs><pattern id="sq-off" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="20" rx="4" fill="#242423"/></pattern><pattern id="sq-was" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="20" rx="4" fill="#8a8a87"/></pattern><pattern id="sq-now" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="20" rx="4" fill="#fff"/></pattern></defs><rect width="236" height="140" fill="url(#sq-off)"/><rect width="236" height="68" fill="url(#sq-was)"/></svg><figcaption><b><em data-count="30">30</em><small>of 60</small></b><span>fixed before training</span></figcaption></figure>
+    <figure><svg viewBox="0 0 236 140" role="img" aria-label="44 of 60 squares filled"><rect width="236" height="140" fill="url(#sq-off)"/><rect width="236" height="92" fill="url(#sq-now)"/><rect y="96" width="92" height="20" fill="url(#sq-now)"/></svg><figcaption><b><em data-count="44">44</em><small>of 60</small></b><span>fixed after training, average of three runs: 41, 45 and 46</span></figcaption></figure>
+    <p><span>Small Rust bugs that Qwen3 1.7B had never seen. Training also cost something: general questions went from 91 right of 100 to 84.</span><a href="https://github.com/useLangrad/langrad/blob/main/docs/evidence/2026-12-28-learning-test.md" rel="noopener">The report, and what it does not show</a></p>
+  </div>
+</section>
+
 <section id="work">
   <div class="head">
     <div><p class="label">What it can do</p><h2>One worker for the small jobs of your day.</h2></div>

@@ -205,6 +205,8 @@ We write down the rules before each test and publish the result, also when it is
 
 **Small Rust bugs fixed: from 50% to 73%.** Qwen3 1.7B, on 60 bugs it had never seen, average of three training runs.
 
+![Two grids of 60 squares: 30 filled before training, 44 after, the average of three runs. Below: general questions went from 91 to 84 of 100](site/img/proof.png)
+
 | Question | Before | After training, average | Three runs | Result |
 |---|---|---|---|---|
 | Small Rust bugs it had never seen, fixed of 60 | 30 | **44** | 41, 45 and 46 | **Better** ([report](docs/evidence/2026-12-28-learning-test.md)) |
