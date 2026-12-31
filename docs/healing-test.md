@@ -1,5 +1,7 @@
 # The healing test: rules fixed before any run
 
+**Result: passed.** See [the report](evidence/2026-12-31-healing.md).
+
 Written 31 December 2026, before `langrad models heal` was run once.
 
 **Question:** a 4-bit copy of a model is a quarter of its size and answers differently. If the copy learns the original's own answers to some questions, does it answer other questions more like the original?

@@ -1,0 +1,32 @@
+{
+  "bits": 4,
+  "bytes": {
+    "add_on": 69761848,
+    "copy": 1135063494,
+    "full": 4074985891
+  },
+  "check": {
+    "questions": 100,
+    "right_copy": 93,
+    "right_full": 91,
+    "right_healed": 90,
+    "same_copy": 44,
+    "same_healed": 76
+  },
+  "copy": "qwen3-1.7b-4bit",
+  "everyday": {
+    "questions": 48,
+    "same_copy": 10,
+    "same_healed": 10
+  },
+  "healing": {
+    "add_on": "adapter.safetensors",
+    "device": "Apple M4 (Metal)",
+    "left_out": 0,
+    "lessons": 234,
+    "seconds": 884.0,
+    "seed": 3,
+    "updates": 177
+  },
+  "model": "qwen3-1.7b"
+}

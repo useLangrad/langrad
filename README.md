@@ -175,10 +175,13 @@ The window also offers uncensored versions of the two Qwen3 models, and two chat
 
 ```sh
 langrad models shrink qwen3-1.7b --bits 8                     # makes qwen3-1.7b-8bit
+langrad models heal qwen3-1.7b --bits 4 --out healed          # a 4-bit copy that learns the original's answers
 langrad export --worker developer --bits 8 --out my-worker    # GGUF file and Modelfile
 cd my-worker && ollama create my-worker -f Modelfile          # use it in Ollama
 langrad grow --data pairs.jsonl --work my-run --vocab 1024    # train a tiny model from nothing
 ```
+
+**A smaller copy, and what it costs.** The 4-bit copy of Qwen3 1.7B has 1.1 GB against 4.1 GB. It is right as often, and gave 44 of 100 short answers word for word as the original. `langrad models heal` teaches the copy the original's own answers to other questions: afterwards it gave 72, 72 and 76 of the 100, in three runs of about a quarter of an hour on an Apple M4. A quarter still differ, and long everyday answers hardly moved ([report](docs/evidence/2026-12-31-healing.md)).
 
 ## How learning works
 

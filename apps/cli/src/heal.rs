@@ -80,7 +80,13 @@ fn answers(
 pub(crate) fn right(row: &Value, answer: &str) -> bool {
     let question = row["question"].as_str().unwrap_or_default();
     let exact = question.contains("capital letters") || question.contains(".upper()");
-    let fold = |s: &str| if exact { s.to_string() } else { s.to_lowercase() };
+    let fold = |s: &str| {
+        if exact {
+            s.to_string()
+        } else {
+            s.to_lowercase()
+        }
+    };
     let answer = fold(answer);
     let word = |c: char| c.is_alphanumeric() || c == '_';
     row["accept"].as_array().is_some_and(|all| {
@@ -95,12 +101,18 @@ pub(crate) fn right(row: &Value, answer: &str) -> bool {
 }
 
 fn same(a: &[(String, bool)], b: &[(String, bool)]) -> usize {
-    a.iter().zip(b).filter(|(a, b)| a.0.trim() == b.0.trim()).count()
+    a.iter()
+        .zip(b)
+        .filter(|(a, b)| a.0.trim() == b.0.trim())
+        .count()
 }
 
 fn bytes(store: &Store, name: &str) -> Result<u64> {
     let all = store.list()?;
-    let m = all.iter().find(|m| m.name == name).context("not installed")?;
+    let m = all
+        .iter()
+        .find(|m| m.name == name)
+        .context("not installed")?;
     Ok(m.files.iter().map(|f| f.size).sum())
 }
 
@@ -146,7 +158,13 @@ pub fn run(home: &Path, store: &Store, a: &HealArgs, as_json: bool) -> Result<()
     let small_everyday = answers(&small_dir, None, device, &everyday, COMPARED)?;
     keep(&a.out, "check-small", &check, &small_check)?;
     keep(&a.out, "everyday-small", &everyday, &small_everyday)?;
-    let rights = |said: &[(String, bool)]| check.iter().zip(said).filter(|(q, s)| right(q, &s.0)).count();
+    let rights = |said: &[(String, bool)]| {
+        check
+            .iter()
+            .zip(said)
+            .filter(|(q, s)| right(q, &s.0))
+            .count()
+    };
     let mut receipt = json!({
         "model": a.name, "copy": small, "bits": a.bits,
         "bytes": {"full": bytes(store, &a.name)?, "copy": bytes(store, &small)?},
@@ -160,8 +178,15 @@ pub fn run(home: &Path, store: &Store, a: &HealArgs, as_json: bool) -> Result<()
         let pairs: Vec<(String, String)> = lessons
             .iter()
             .zip(&taught)
-            .filter(|(_, (answer, ended))| *ended && !answer.trim().is_empty() && engine::script::offered(answer))
-            .map(|(q, (answer, _))| (q["question"].as_str().unwrap_or_default().to_string(), answer.clone()))
+            .filter(|(_, (answer, ended))| {
+                *ended && !answer.trim().is_empty() && engine::script::offered(answer)
+            })
+            .map(|(q, (answer, _))| {
+                (
+                    q["question"].as_str().unwrap_or_default().to_string(),
+                    answer.clone(),
+                )
+            })
             .collect();
         ensure!(!pairs.is_empty(), "the model gave no answer to learn from");
         let count = pairs.len();
@@ -169,7 +194,17 @@ pub fn run(home: &Path, store: &Store, a: &HealArgs, as_json: bool) -> Result<()
         // own: its own answers are what is being corrected.
         let mut recipe = a.recipe.clone();
         recipe.rehearse = 0;
-        let job = Job::new(store, &small, Lessons { pairs, corrections: Vec::new(), own: false, unseen: Vec::new() }, &recipe)?;
+        let job = Job::new(
+            store,
+            &small,
+            Lessons {
+                pairs,
+                corrections: Vec::new(),
+                own: false,
+                unseen: Vec::new(),
+            },
+            &recipe,
+        )?;
         let start = std::time::Instant::now();
         let progress = job.run(home, &a.out, |_| None)?;
         let adapter = progress.state.map_err(anyhow::Error::msg)?;
@@ -184,9 +219,13 @@ pub fn run(home: &Path, store: &Store, a: &HealArgs, as_json: bool) -> Result<()
         receipt["check"]["same_healed"] = json!(same(&full_check, &healed_check));
         receipt["everyday"]["same_healed"] = json!(same(&full_everyday, &healed_everyday));
         receipt["healing"] = json!({"lessons": count, "left_out": lessons.len() - count, "updates": progress.updates,
-            "seconds": seconds.round(), "device": progress.device, "seed": recipe.seed, "add_on": adapter});
+            "seconds": seconds.round(), "device": progress.device, "seed": recipe.seed,
+            "add_on": adapter.file_name().map(|n| n.to_string_lossy().into_owned())});
     }
-    std::fs::write(a.out.join("receipt.json"), serde_json::to_string_pretty(&receipt)?)?;
+    std::fs::write(
+        a.out.join("receipt.json"),
+        serde_json::to_string_pretty(&receipt)?,
+    )?;
     if as_json {
         println!("{receipt}");
         return Ok(());
@@ -194,12 +233,27 @@ pub fn run(home: &Path, store: &Store, a: &HealArgs, as_json: bool) -> Result<()
     let gb = |k: &str| receipt["bytes"][k].as_u64().unwrap_or(0) as f64 / 1e9;
     let n = |v: &Value| v.as_u64().unwrap_or(0);
     let c = &receipt["check"];
-    println!("{}: {:.1} GB. {small}: {:.1} GB.", a.name, gb("full"), gb("copy"));
-    println!("Of {} short questions, the copy answers {} word for word as the original; right answers: {} and {}.",
-        n(&c["questions"]), n(&c["same_copy"]), n(&c["right_copy"]), n(&c["right_full"]));
+    println!(
+        "{}: {:.1} GB. {small}: {:.1} GB.",
+        a.name,
+        gb("full"),
+        gb("copy")
+    );
+    println!(
+        "Of {} short questions, the copy answers {} word for word as the original; right answers: {} and {}.",
+        n(&c["questions"]),
+        n(&c["same_copy"]),
+        n(&c["right_copy"]),
+        n(&c["right_full"])
+    );
     if !a.only_count {
-        println!("After learning {} of the original's answers: {} word for word, {} right. The add-on has {:.0} MB.",
-            n(&receipt["healing"]["lessons"]), n(&c["same_healed"]), n(&c["right_healed"]), gb("add_on") * 1000.0);
+        println!(
+            "After learning {} of the original's answers: {} word for word, {} right. The add-on has {:.0} MB.",
+            n(&receipt["healing"]["lessons"]),
+            n(&c["same_healed"]),
+            n(&c["right_healed"]),
+            gb("add_on") * 1000.0
+        );
     }
     println!("The receipt and every answer are in {}.", a.out.display());
     Ok(())
@@ -213,7 +267,11 @@ mod tests {
     #[test]
     fn no_lesson_is_a_question_of_a_check() {
         let asked = |file| -> HashSet<String> {
-            questions(file).unwrap().iter().map(|q| q["question"].as_str().unwrap().to_string()).collect()
+            questions(file)
+                .unwrap()
+                .iter()
+                .map(|q| q["question"].as_str().unwrap().to_string())
+                .collect()
         };
         let lessons = asked(LESSONS);
         assert!(lessons.len() > 200);
@@ -230,6 +288,9 @@ mod tests {
         assert!(!right(&row, "420"));
         let exact = json!({"question": "Write the word \"river\" in capital letters.", "accept": ["RIVER"]});
         assert!(right(&exact, "RIVER") && !right(&exact, "river"));
-        assert!(right(&json!({"question": "capital of France?", "accept": ["Paris"]}), "It is paris."));
+        assert!(right(
+            &json!({"question": "capital of France?", "accept": ["Paris"]}),
+            "It is paris."
+        ));
     }
 }

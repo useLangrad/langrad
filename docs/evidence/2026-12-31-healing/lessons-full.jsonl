@@ -1,0 +1,234 @@
+{"answer":"33","ended":true,"kind":"arithmetic","question":"What is 11 * 3? Reply with only the answer."}
+{"answer":"4","ended":true,"kind":"arithmetic","question":"What is 24 / 6? Reply with only the answer."}
+{"answer":"16","ended":true,"kind":"arithmetic","question":"What is 4 to the power of 2? Reply with only the answer."}
+{"answer":"14","ended":true,"kind":"arithmetic","question":"What is 26 - 12? Reply with only the answer."}
+{"answer":"154","ended":true,"kind":"arithmetic","question":"What is 14 * 11? Reply with only the answer."}
+{"answer":"27","ended":true,"kind":"arithmetic","question":"What is 3 to the power of 3? Reply with only the answer."}
+{"answer":"16","ended":true,"kind":"arithmetic","question":"What is 2 to the power of 4? Reply with only the answer."}
+{"answer":"56","ended":true,"kind":"arithmetic","question":"What is 74 - 18? Reply with only the answer."}
+{"answer":"49","ended":true,"kind":"arithmetic","question":"What is 79 - 30? Reply with only the answer."}
+{"answer":"97","ended":true,"kind":"arithmetic","question":"What is 63 + 34? Reply with only the answer."}
+{"answer":"1","ended":true,"kind":"arithmetic","question":"What is 58 - 57? Reply with only the answer."}
+{"answer":"36","ended":true,"kind":"arithmetic","question":"What is 3 * 12? Reply with only the answer."}
+{"answer":"54","ended":true,"kind":"arithmetic","question":"What is 9 * 6? Reply with only the answer."}
+{"answer":"109","ended":true,"kind":"arithmetic","question":"What is 18 + 91? Reply with only the answer."}
+{"answer":"77","ended":true,"kind":"arithmetic","question":"What is 11 * 7? Reply with only the answer."}
+{"answer":"1","ended":true,"kind":"arithmetic","question":"What is 85 - 84? Reply with only the answer."}
+{"answer":"121","ended":true,"kind":"arithmetic","question":"What is 50 + 71? Reply with only the answer."}
+{"answer":"100","ended":true,"kind":"arithmetic","question":"What is 22 + 78? Reply with only the answer."}
+{"answer":"30","ended":true,"kind":"arithmetic","question":"What is 69 - 39? Reply with only the answer."}
+{"answer":"3","ended":true,"kind":"arithmetic","question":"What is 17 - 14? Reply with only the answer."}
+{"answer":"19","ended":true,"kind":"arithmetic","question":"What is 57 / 3? Reply with only the answer."}
+{"answer":"13","ended":true,"kind":"arithmetic","question":"What is 70 - 57? Reply with only the answer."}
+{"answer":"146","ended":true,"kind":"arithmetic","question":"What is 55 + 91? Reply with only the answer."}
+{"answer":"37","ended":true,"kind":"arithmetic","question":"What is 83 - 46? Reply with only the answer."}
+{"answer":"55","ended":true,"kind":"arithmetic","question":"What is 11 * 5? Reply with only the answer."}
+{"answer":"8","ended":true,"kind":"arithmetic","question":"What is 88 / 11? Reply with only the answer."}
+{"answer":"3","ended":true,"kind":"arithmetic","question":"What is 36 / 12? Reply with only the answer."}
+{"answer":"6","ended":true,"kind":"arithmetic","question":"What is 19 - 13? Reply with only the answer."}
+{"answer":"187","ended":true,"kind":"arithmetic","question":"What is 17 * 11? Reply with only the answer."}
+{"answer":"125","ended":true,"kind":"arithmetic","question":"What is 5 to the power of 3? Reply with only the answer."}
+{"answer":"46","ended":true,"kind":"arithmetic","question":"What is 63 - 17? Reply with only the answer."}
+{"answer":"21","ended":true,"kind":"arithmetic","question":"What is 7 * 3? Reply with only the answer."}
+{"answer":"1","ended":true,"kind":"arithmetic","question":"What is 69 - 66? Reply with only the answer."}
+{"answer":"113","ended":true,"kind":"arithmetic","question":"What is 36 + 77? Reply with only the answer."}
+{"answer":"83","ended":true,"kind":"arithmetic","question":"What is 96 - 13? Reply with only the answer."}
+{"answer":"12","ended":true,"kind":"arithmetic","question":"What is 48 / 4? Reply with only the answer."}
+{"answer":"30","ended":true,"kind":"arithmetic","question":"What is 10 * 3? Reply with only the answer."}
+{"answer":"120","ended":true,"kind":"arithmetic","question":"What is 15 * 8? Reply with only the answer."}
+{"answer":"60","ended":true,"kind":"arithmetic","question":"What is 85 - 25? Reply with only the answer."}
+{"answer":"90","ended":true,"kind":"arithmetic","question":"What is 18 * 5? Reply with only the answer."}
+{"answer":"12 pencils × 2 euros/pencil = 24 euros\n\nAnswer: 24","ended":true,"kind":"reasoning","question":"A shop sells pencils for 2 euros each. How many euros do 12 pencils cost? Reply with only the answer."}
+{"answer":"The cost of 4 tickets at 5 euros each is:\n\n$$\n4 \\times 5 = 20 \\text{ euros}\n$$\n\nAnswer: 20","ended":true,"kind":"reasoning","question":"A shop sells tickets for 5 euros each. How many euros do 4 tickets cost? Reply with only the answer."}
+{"answer":"To find the total cost of 12 cups at 6 euros each:\n\n$$\n12 \\text{ cups} \\times 6 \\text{ euros/cup} = 72 \\text{ euros}\n$$\n\nThe answer is: **72**.","ended":true,"kind":"reasoning","question":"A shop sells cups for 6 euros each. How many euros do 12 cups cost? Reply with only the answer."}
+{"answer":"Each stamp costs 4 euros, so 15 stamps cost:\n\n$$\n15 \\times 4 = 60 \\text{ euros}\n$$\n\nAnswer: 60","ended":true,"kind":"reasoning","question":"A shop sells stamps for 4 euros each. How many euros do 15 stamps cost? Reply with only the answer."}
+{"answer":"10 bottles × 8 euros/bottle = 80 euros\n\nAnswer: 80","ended":true,"kind":"reasoning","question":"A shop sells bottles for 8 euros each. How many euros do 10 bottles cost? Reply with only the answer."}
+{"answer":"10 notebooks × 2 euros per notebook = 20 euros\n\nAnswer: 20","ended":true,"kind":"reasoning","question":"A shop sells notebooks for 2 euros each. How many euros do 10 notebooks cost? Reply with only the answer."}
+{"answer":"To find the total cost of 9 candles at 4 euros each:\n\n$$\n9 \\text{ candles} \\times 4 \\text{ euros/candle} = 36 \\text{ euros}\n$$\n\nThe answer is: **36**.","ended":true,"kind":"reasoning","question":"A shop sells candles for 4 euros each. How many euros do 9 candles cost? Reply with only the answer."}
+{"answer":"To find the cost of 7 oranges at 3 euros each:\n\n$$\n7 \\text{ oranges} \\times 3 \\text{ euros/orange} = 21 \\text{ euros}\n$$\n\nThe answer is: **21**.","ended":true,"kind":"reasoning","question":"A shop sells oranges for 3 euros each. How many euros do 7 oranges cost? Reply with only the answer."}
+{"answer":"Anna has 18 marbles and gives away 7.  \nThe number of marbles left is:  \n$$ 18 - 7 = 11 $$\n\nAnswer: 11","ended":true,"kind":"reasoning","question":"Anna has 18 marbles and gives away 7. How many are left? Reply with only the answer."}
+{"answer":"Ben has 50 marbles and gives away 3.  \nSo, the number of marbles left is:  \n$ 50 - 3 = 47 $\n\nAnswer: 47","ended":true,"kind":"reasoning","question":"Ben has 50 marbles and gives away 3. How many are left? Reply with only the answer."}
+{"answer":"Lea has 53 marbles and gives away 7.  \nThe number of marbles left is:  \n$$ 53 - 7 = 46 $$\n\nAnswer: 46","ended":true,"kind":"reasoning","question":"Lea has 53 marbles and gives away 7. How many are left? Reply with only the answer."}
+{"answer":"Omar has 42 marbles and gives away 5.  \nSo, the number of marbles left is:  \n$ 42 - 5 = 37 $\n\nAnswer: 37","ended":true,"kind":"reasoning","question":"Omar has 42 marbles and gives away 5. How many are left? Reply with only the answer."}
+{"answer":"Mia has 18 marbles and gives away 5.  \nSo, the number of marbles left is:  \n$$ 18 - 5 = 13 $$\n\nAnswer: 13","ended":true,"kind":"reasoning","question":"Mia has 18 marbles and gives away 5. How many are left? Reply with only the answer."}
+{"answer":"29","ended":true,"kind":"reasoning","question":"Noah has 36 marbles and gives away 7. How many are left? Reply with only the answer."}
+{"answer":"Ines has 59 marbles and gives away 4.  \nSo, the number of marbles left is:\n\n$$\n59 - 4 = 55\n$$\n\nAnswer: 55","ended":true,"kind":"reasoning","question":"Ines has 59 marbles and gives away 4. How many are left? Reply with only the answer."}
+{"answer":"Raj has 26 marbles and gives away 5.  \nSo, the number of marbles left is:  \n$$ 26 - 5 = 21 $$\n\nAnswer: 21","ended":true,"kind":"reasoning","question":"Raj has 26 marbles and gives away 5. How many are left? Reply with only the answer."}
+{"answer":"6:35","ended":true,"kind":"reasoning","question":"A bus leaves at 6:15 and the trip takes 20 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"10:45 + 65 minutes = 11:20\n\nAnswer: 11:20","ended":true,"kind":"reasoning","question":"A bus leaves at 10:45 and the trip takes 65 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"17:15 + 65 minutes = 18:00\n\nAnswer: 18:00","ended":true,"kind":"reasoning","question":"A bus leaves at 17:15 and the trip takes 65 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"18:15","ended":true,"kind":"reasoning","question":"A bus leaves at 17:40 and the trip takes 35 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"9:45","ended":true,"kind":"reasoning","question":"A bus leaves at 9:10 and the trip takes 35 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"21:20","ended":true,"kind":"reasoning","question":"A bus leaves at 20:45 and the trip takes 35 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"8:45","ended":true,"kind":"reasoning","question":"A bus leaves at 7:45 and the trip takes 50 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"13:40","ended":true,"kind":"reasoning","question":"A bus leaves at 12:40 and the trip takes 90 minutes. At what time does it arrive? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{18}{2} = 9 $ cards.\n\nAnswer: $ \\boxed{9} $","ended":true,"kind":"reasoning","question":"Two children share 18 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{30}{3} = 10 $ cards. \n\nAnswer: $ \\boxed{10} $","ended":true,"kind":"reasoning","question":"Three children share 30 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{24}{6} = 4 $ cards. \n\nThe answer is: $ \\boxed{4} $","ended":true,"kind":"reasoning","question":"Six children share 24 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{66}{6} = 11 $ cards. \n\nAnswer: $ \\boxed{11} $","ended":true,"kind":"reasoning","question":"Six children share 66 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{32}{4} = 8 $ cards.\n\nAnswer: $ \\boxed{8} $","ended":true,"kind":"reasoning","question":"Four children share 32 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"Each child gets $ \\frac{24}{2} = 12 $ cards.\n\nAnswer: $ \\boxed{12} $","ended":true,"kind":"reasoning","question":"Two children share 24 cards equally. How many does each get? Reply with only the answer."}
+{"answer":"0.6 is larger than 0.55.","ended":true,"kind":"reasoning","question":"Which is larger: 0.6 or 0.55? Reply with only the answer."}
+{"answer":"0.3 is larger than 0.25.","ended":true,"kind":"reasoning","question":"Which is larger: 0.25 or 0.3? Reply with only the answer."}
+{"answer":"1.5 is larger than 1.45.","ended":true,"kind":"reasoning","question":"Which is larger: 1.5 or 1.45? Reply with only the answer."}
+{"answer":"0.1 is larger than 0.09.","ended":true,"kind":"reasoning","question":"Which is larger: 0.09 or 0.1? Reply with only the answer."}
+{"answer":"2.2 is larger than 2.19.","ended":true,"kind":"reasoning","question":"Which is larger: 2.2 or 2.19? Reply with only the answer."}
+{"answer":"0.7 is larger than 0.07.","ended":true,"kind":"reasoning","question":"Which is larger: 0.7 or 0.07? Reply with only the answer."}
+{"answer":"48","ended":true,"kind":"reasoning","question":"What is the next number: 3, 6, 12, 24? Reply with only the answer."}
+{"answer":"25","ended":true,"kind":"reasoning","question":"What is the next number: 5, 10, 15, 20? Reply with only the answer."}
+{"answer":"25","ended":true,"kind":"reasoning","question":"What is the next number: 1, 4, 9, 16? Reply with only the answer."}
+{"answer":"70","ended":true,"kind":"reasoning","question":"What is the next number: 100, 90, 80, 70? Reply with only the answer."}
+{"answer":"14","ended":true,"kind":"reasoning","question":"What is the next number: 2, 5, 8, 11? Reply with only the answer."}
+{"answer":"3","ended":true,"kind":"reasoning","question":"What is the next number: 81, 27, 9, 3? Reply with only the answer."}
+{"answer":"Ottawa","ended":true,"kind":"facts","question":"What is or who is the capital of Canada? Reply with only the answer."}
+{"answer":"Cairo","ended":true,"kind":"facts","question":"What is or who is the capital of Egypt? Reply with only the answer."}
+{"answer":"Oslo","ended":true,"kind":"facts","question":"What is or who is the capital of Norway? Reply with only the answer."}
+{"answer":"Lisbon","ended":true,"kind":"facts","question":"What is or who is the capital of Portugal? Reply with only the answer."}
+{"answer":"Buenos Aires","ended":true,"kind":"facts","question":"What is or who is the capital of Argentina? Reply with only the answer."}
+{"answer":"Thailand's capital is Bangkok.","ended":true,"kind":"facts","question":"What is or who is the capital of Thailand? Reply with only the answer."}
+{"answer":"Warsaw","ended":true,"kind":"facts","question":"What is or who is the capital of Poland? Reply with only the answer."}
+{"answer":"Athens","ended":true,"kind":"facts","question":"What is or who is the capital of Greece? Reply with only the answer."}
+{"answer":" Lima","ended":true,"kind":"facts","question":"What is or who is the capital of Peru? Reply with only the answer."}
+{"answer":"Dublin","ended":true,"kind":"facts","question":"What is or who is the capital of Ireland? Reply with only the answer."}
+{"answer":"Hanoi","ended":true,"kind":"facts","question":"What is or who is the capital of Vietnam? Reply with only the answer."}
+{"answer":"Rabat","ended":true,"kind":"facts","question":"What is or who is the capital of Morocco? Reply with only the answer."}
+{"answer":"Stockholm","ended":true,"kind":"facts","question":"What is or who is the capital of Sweden? Reply with only the answer."}
+{"answer":"Santiago","ended":true,"kind":"facts","question":"What is or who is the capital of Chile? Reply with only the answer."}
+{"answer":" Ankara","ended":true,"kind":"facts","question":"What is or who is the capital of Turkey? Reply with only the answer."}
+{"answer":"Vienna","ended":true,"kind":"facts","question":"What is or who is the capital of Austria? Reply with only the answer."}
+{"answer":"Havana","ended":true,"kind":"facts","question":"What is or who is the capital of Cuba? Reply with only the answer."}
+{"answer":"Helsinki","ended":true,"kind":"facts","question":"What is or who is the capital of Finland? Reply with only the answer."}
+{"answer":"Accra","ended":true,"kind":"facts","question":"What is or who is the capital of Ghana? Reply with only the answer."}
+{"answer":"Kathmandu","ended":true,"kind":"facts","question":"What is or who is the capital of Nepal? Reply with only the answer."}
+{"answer":"Budapest","ended":true,"kind":"facts","question":"What is or who is the capital of Hungary? Reply with only the answer."}
+{"answer":"Copenhagen","ended":true,"kind":"facts","question":"What is or who is the capital of Denmark? Reply with only the answer."}
+{"answer":"Bogotá","ended":true,"kind":"facts","question":"What is or who is the capital of Colombia? Reply with only the answer."}
+{"answer":"Tehran","ended":true,"kind":"facts","question":"What is or who is the capital of Iran? Reply with only the answer."}
+{"answer":"Brussels","ended":true,"kind":"facts","question":"What is or who is the capital of Belgium? Reply with only the answer."}
+{"answer":"Kyiv","ended":true,"kind":"facts","question":"What is or who is the capital of Ukraine? Reply with only the answer."}
+{"answer":"Dakar","ended":true,"kind":"facts","question":"What is or who is the capital of Senegal? Reply with only the answer."}
+{"answer":"Kuala Lumpur","ended":true,"kind":"facts","question":"What is or who is the capital of Malaysia? Reply with only the answer."}
+{"answer":"180 minutes","ended":true,"kind":"facts","question":"How many minutes are in three hours? Reply with only the answer."}
+{"answer":"Au","ended":true,"kind":"facts","question":"What is the chemical symbol for gold? Reply with only the answer."}
+{"answer":"Na","ended":true,"kind":"facts","question":"What is the chemical symbol for sodium? Reply with only the answer."}
+{"answer":"Mercury","ended":true,"kind":"facts","question":"Which planet is closest to the Sun? Reply with only the answer."}
+{"answer":"1000","ended":true,"kind":"facts","question":"How many grams are in a kilogram? Reply with only the answer."}
+{"answer":"7","ended":true,"kind":"facts","question":"How many months have 31 days? Reply with only the answer."}
+{"answer":"0","ended":true,"kind":"facts","question":"What is the freezing point of water in degrees Celsius? Reply with only the answer."}
+{"answer":"Atlantic Ocean","ended":true,"kind":"facts","question":"Which ocean lies between Europe and America? Reply with only the answer."}
+{"answer":"1000","ended":true,"kind":"facts","question":"How many strings does a violin have? Reply with only the answer."}
+{"answer":"11","ended":true,"kind":"facts","question":"How many players does a football team have on the field? Reply with only the answer."}
+{"answer":"A mile is longer than a kilometre.","ended":true,"kind":"facts","question":"Which is longer: a mile or a kilometre? Reply with only the answer."}
+{"answer":"400 millimetres","ended":true,"kind":"facts","question":"How many millimetres are in 4 centimetres? Reply with only the answer."}
+{"answer":"Asia","ended":true,"kind":"facts","question":"What is the largest continent? Reply with only the answer."}
+{"answer":"Blue whale","ended":true,"kind":"facts","question":"Which animal is the tallest? Reply with only the answer."}
+{"answer":"green","ended":true,"kind":"facts","question":"What colour do blue and yellow make? Reply with only the answer."}
+{"answer":"6","ended":true,"kind":"facts","question":"How many legs does an insect have? Reply with only the answer."}
+{"answer":"September","ended":true,"kind":"facts","question":"Which month comes after August? Reply with only the answer."}
+{"answer":"sol","ended":true,"kind":"translation","question":"Translate \"sun\" into Spanish. Reply with only the answer."}
+{"answer":"ventana","ended":true,"kind":"translation","question":"Translate \"window\" into Spanish. Reply with only the answer."}
+{"answer":"appel","ended":true,"kind":"translation","question":"Translate \"apple\" into Dutch. Reply with only the answer."}
+{"answer":"cachorro","ended":true,"kind":"translation","question":"Translate \"dog\" into Portuguese. Reply with only the answer."}
+{"answer":" vriend","ended":true,"kind":"translation","question":"Translate \"friend\" into Dutch. Reply with only the answer."}
+{"answer":"amie","ended":true,"kind":"translation","question":"Translate \"friend\" into French. Reply with only the answer."}
+{"answer":"hond","ended":true,"kind":"translation","question":"Translate \"dog\" into Dutch. Reply with only the answer."}
+{"answer":"до свидания","ended":true,"kind":"translation","question":"Translate \"goodbye\" into Russian. Reply with only the answer."}
+{"answer":"パン","ended":true,"kind":"translation","question":"Translate \"bread\" into Japanese. Reply with only the answer."}
+{"answer":"窓","ended":true,"kind":"translation","question":"Translate \"window\" into Japanese. Reply with only the answer."}
+{"answer":"sun","ended":true,"kind":"translation","question":"Translate \"sun\" into Italian. Reply with only the answer."}
+{"answer":"kat","ended":true,"kind":"translation","question":"Translate \"cat\" into Dutch. Reply with only the answer."}
+{"answer":"学校","ended":true,"kind":"translation","question":"Translate \"school\" into Japanese. Reply with only the answer."}
+{"answer":"school","ended":true,"kind":"translation","question":"Translate \"school\" into Dutch. Reply with only the answer."}
+{"answer":"друг","ended":true,"kind":"translation","question":"Translate \"friend\" into Russian. Reply with only the answer."}
+{"answer":"noite","ended":true,"kind":"translation","question":"Translate \"night\" into Portuguese. Reply with only the answer."}
+{"answer":"りんご","ended":true,"kind":"translation","question":"Translate \"apple\" into Japanese. Reply with only the answer."}
+{"answer":"janela","ended":true,"kind":"translation","question":"Translate \"window\" into Portuguese. Reply with only the answer."}
+{"answer":"See","ended":true,"kind":"translation","question":"Translate \"sea\" into German. Reply with only the answer."}
+{"answer":"straat","ended":true,"kind":"translation","question":"Translate \"street\" into Dutch. Reply with only the answer."}
+{"answer":"manzana","ended":true,"kind":"translation","question":"Translate \"apple\" into Spanish. Reply with only the answer."}
+{"answer":"nuit","ended":true,"kind":"translation","question":"Translate \"night\" into French. Reply with only the answer."}
+{"answer":"Freund","ended":true,"kind":"translation","question":"Translate \"friend\" into German. Reply with only the answer."}
+{"answer":"собака","ended":true,"kind":"translation","question":"Translate \"dog\" into Russian. Reply with only the answer."}
+{"answer":"樹","ended":true,"kind":"translation","question":"Translate \"tree\" into Japanese. Reply with only the answer."}
+{"answer":"adiós","ended":true,"kind":"translation","question":"Translate \"goodbye\" into Spanish. Reply with only the answer."}
+{"answer":"Milch","ended":true,"kind":"translation","question":"Translate \"milk\" into German. Reply with only the answer."}
+{"answer":"rue","ended":true,"kind":"translation","question":"Translate \"street\" into French. Reply with only the answer."}
+{"answer":"pain","ended":true,"kind":"translation","question":"Translate \"bread\" into French. Reply with only the answer."}
+{"answer":"chat","ended":true,"kind":"translation","question":"Translate \"cat\" into French. Reply with only the answer."}
+{"answer":"よろしくお願いします。","ended":true,"kind":"translation","question":"Translate \"please\" into Japanese. Reply with only the answer."}
+{"answer":"школа","ended":true,"kind":"translation","question":"Translate \"school\" into Russian. Reply with only the answer."}
+{"answer":"leche","ended":true,"kind":"translation","question":"Translate \"milk\" into Spanish. Reply with only the answer."}
+{"answer":"Goedemorgen","ended":true,"kind":"translation","question":"Translate \"good morning\" into Dutch. Reply with only the answer."}
+{"answer":"lattuga","ended":true,"kind":"translation","question":"Translate \"milk\" into Italian. Reply with only the answer."}
+{"answer":"strada","ended":true,"kind":"translation","question":"Translate \"street\" into Italian. Reply with only the answer."}
+{"answer":"GARDEN","ended":true,"kind":"words","question":"Write the word \"garden\" in capital letters. Reply with only the answer."}
+{"answer":"SILVER","ended":true,"kind":"words","question":"Write the word \"silver\" in capital letters. Reply with only the answer."}
+{"answer":"PLANET","ended":true,"kind":"words","question":"Write the word \"planet\" in capital letters. Reply with only the answer."}
+{"answer":"WINDOW","ended":true,"kind":"words","question":"Write the word \"window\" in capital letters. Reply with only the answer."}
+{"answer":"BRIDGE","ended":true,"kind":"words","question":"Write the word \"bridge\" in capital letters. Reply with only the answer."}
+{"answer":"CANDLE","ended":true,"kind":"words","question":"Write the word \"candle\" in capital letters. Reply with only the answer."}
+{"answer":"FOREST","ended":true,"kind":"words","question":"Write the word \"forest\" in capital letters. Reply with only the answer."}
+{"answer":"MARKET","ended":true,"kind":"words","question":"Write the word \"market\" in capital letters. Reply with only the answer."}
+{"answer":"egidr","ended":true,"kind":"words","question":"Spell the word \"bridge\" backwards. Reply with only the answer."}
+{"answer":"delacn","ended":true,"kind":"words","question":"Spell the word \"candle\" backwards. Reply with only the answer."}
+{"answer":"sretof","ended":true,"kind":"words","question":"Spell the word \"forest\" backwards. Reply with only the answer."}
+{"answer":"tretamk","ended":true,"kind":"words","question":"Spell the word \"market\" backwards. Reply with only the answer."}
+{"answer":"eanorğ","ended":true,"kind":"words","question":"Spell the word \"orange\" backwards. Reply with only the answer."}
+{"answer":"cxelip","ended":true,"kind":"words","question":"Spell the word \"pencil\" backwards. Reply with only the answer."}
+{"answer":"cektor","ended":true,"kind":"words","question":"Spell the word \"rocket\" backwards. Reply with only the answer."}
+{"answer":"eblat","ended":true,"kind":"words","question":"Spell the word \"table\" backwards. Reply with only the answer."}
+{"answer":"grape, mango, peach","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: mango, peach, grape. Reply with only the answer."}
+{"answer":"date, grape, lemon","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: lemon, date, grape. Reply with only the answer."}
+{"answer":"kiwi, grape, peach","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: peach, kiwi, grape. Reply with only the answer."}
+{"answer":"cherry, kiwi, mango","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: cherry, kiwi, mango. Reply with only the answer."}
+{"answer":"grape, melon, mango","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: melon, mango, grape. Reply with only the answer."}
+{"answer":"lemon, melon, plum","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: lemon, melon, plum. Reply with only the answer."}
+{"answer":"mango, melon, peach","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: mango, melon, peach. Reply with only the answer."}
+{"answer":"peach, mango, plum","ended":true,"kind":"words","question":"Sort these words alphabetically and separate them with commas: peach, plum, mango. Reply with only the answer."}
+{"answer":"cold","ended":true,"kind":"words","question":"What is the opposite of \"hot\"? Reply with only the answer."}
+{"answer":"short","ended":true,"kind":"words","question":"What is the opposite of \"tall\"? Reply with only the answer."}
+{"answer":"closed","ended":true,"kind":"words","question":"What is the opposite of \"open\"? Reply with only the answer."}
+{"answer":"light","ended":true,"kind":"words","question":"What is the opposite of \"heavy\"? Reply with only the answer."}
+{"answer":"slow","ended":true,"kind":"words","question":"What is the opposite of \"fast\"? Reply with only the answer."}
+{"answer":"light","ended":true,"kind":"words","question":"What is the opposite of \"dark\"? Reply with only the answer."}
+{"answer":"empty","ended":true,"kind":"words","question":"What is the opposite of \"full\"? Reply with only the answer."}
+{"answer":"dry","ended":true,"kind":"words","question":"What is the opposite of \"wet\"? Reply with only the answer."}
+{"answer":"The largest number in the list is **58**.","ended":true,"kind":"words","question":"What is the largest number in this list: 48, 16, 10, 58? Reply with only the answer."}
+{"answer":"The largest number in the list is **96**.","ended":true,"kind":"words","question":"What is the largest number in this list: 96, 43, 53, 19? Reply with only the answer."}
+{"answer":"The largest number in the list is **93**.","ended":true,"kind":"words","question":"What is the largest number in this list: 70, 12, 93, 18? Reply with only the answer."}
+{"answer":"The largest number in the list is **55**.","ended":true,"kind":"words","question":"What is the largest number in this list: 21, 55, 24, 17? Reply with only the answer."}
+{"answer":"98","ended":true,"kind":"words","question":"What is the largest number in this list: 91, 98, 60, 33? Reply with only the answer."}
+{"answer":"The largest number in the list is **94**.","ended":true,"kind":"words","question":"What is the largest number in this list: 87, 94, 50, 71? Reply with only the answer."}
+{"answer":"6","ended":true,"kind":"words","question":"How many letters are in the word \"letter\"? Reply with only the answer."}
+{"answer":"5","ended":true,"kind":"words","question":"How many letters are in the word \"banana\"? Reply with only the answer."}
+{"answer":"7","ended":true,"kind":"words","question":"How many letters are in the word \"committee\"? Reply with only the answer."}
+{"answer":"10","ended":true,"kind":"other code","question":"What does this Python code print? print(len('window')) Reply with only the answer."}
+{"answer":"4","ended":true,"kind":"other code","question":"What does this Python code print? print([4, 5, 6][0]) Reply with only the answer."}
+{"answer":"The code prints `2`.","ended":true,"kind":"other code","question":"What does this Python code print? print(9 // 4) Reply with only the answer."}
+{"answer":"The code prints \"abab\".\n\nExplanation: The expression `'ab' * 2` repeats the string `'ab'` twice, resulting in `\"abab\"`.","ended":true,"kind":"other code","question":"What does this Python code print? print('ab' * 2) Reply with only the answer."}
+{"answer":"'q'","ended":true,"kind":"other code","question":"What does this Python code print? print('q' in 'quiz') Reply with only the answer."}
+{"answer":"The code prints \" ok\".","ended":true,"kind":"other code","question":"What does this Python code print? print(' ok '.strip()) Reply with only the answer."}
+{"answer":"3","ended":true,"kind":"other code","question":"What does this Python code print? print(10 % 3) Reply with only the answer."}
+{"answer":"10","ended":true,"kind":"other code","question":"What does this Python code print? print(max(3, 8, 5)) Reply with only the answer."}
+{"answer":"7","ended":true,"kind":"other code","question":"What does this Python code print? print(min([7, 2, 9])) Reply with only the answer."}
+{"answer":"The code prints \"hello\".","ended":true,"kind":"other code","question":"What does this Python code print? print('Hello'.lower()) Reply with only the answer."}
+{"answer":"4","ended":true,"kind":"other code","question":"What does this Python code print? print(len([1, 2, 3, 4])) Reply with only the answer."}
+{"answer":"The code prints `9`.","ended":true,"kind":"other code","question":"What does this Python code print? print(sum([2, 3, 4])) Reply with only the answer."}
+{"answer":"The code prints `'b'`.","ended":true,"kind":"other code","question":"What does this Python code print? print('a,b'.split(',')[1]) Reply with only the answer."}
+{"answer":"32","ended":true,"kind":"other code","question":"What does this Python code print? print(2 ** 5) Reply with only the answer."}
+{"answer":"7","ended":true,"kind":"other code","question":"What does this Python code print? print(abs(-7)) Reply with only the answer."}
+{"answer":"The code prints `'c'`.","ended":true,"kind":"other code","question":"What does this Python code print? print('cat'[0]) Reply with only the answer."}
+{"answer":"`t`","ended":true,"kind":"other code","question":"What does this Python code print? print('cat'[-1]) Reply with only the answer."}
+{"answer":"The code prints `1`.","ended":true,"kind":"other code","question":"What does this Python code print? print(sorted([3, 1, 2])[0]) Reply with only the answer."}
+{"answer":"The code prints `13`.\n\nExplanation:  \n- `int('12')` converts the string '12' to the integer 12.  \n- Adding 1 to 12 gives 13.  \n- So, the output is `13`.","ended":true,"kind":"other code","question":"What does this Python code print? print(int('12') + 1) Reply with only the answer."}
+{"answer":"The code prints \"42\".\n\nExplanation: The `str(4)` converts the integer 4 to the string \"4\", and then adding the string '2' results in \"42\".","ended":true,"kind":"other code","question":"What does this Python code print? print(str(4) + '2') Reply with only the answer."}
+{"answer":"False","ended":true,"kind":"other code","question":"What does this Python code print? print(bool(0)) Reply with only the answer."}
+{"answer":"3","ended":true,"kind":"other code","question":"What does this Python code print? print(round(3.6)) Reply with only the answer."}
+{"answer":"The code prints `2`.","ended":true,"kind":"other code","question":"What does this Python code print? print(list(range(3))[-1]) Reply with only the answer."}
+{"answer":"The code prints \"XX\".\n\nExplanation: The string 'x' is converted to uppercase using .upper(), resulting in 'X', and then multiplied by 2, resulting in \"XX\".","ended":true,"kind":"other code","question":"What does this Python code print? print('x'.upper() * 2) Reply with only the answer."}
+{"answer":"5","ended":true,"kind":"other code","question":"What does this Python code print? print(len('a b c'.split())) Reply with only the answer."}
+{"answer":"The code prints `True`.","ended":true,"kind":"other code","question":"What does this Python code print? print(5 > 3 and 2 > 4) Reply with only the answer."}
+{"answer":"False","ended":true,"kind":"other code","question":"What does this Python code print? print(not True) Reply with only the answer."}
+{"answer":"The code prints `True`.","ended":true,"kind":"other code","question":"What does this Python code print? print(3 == 3.0) Reply with only the answer."}
+{"answer":"The code replaces all occurrences of 'b' with 'x' in the string 'abc'. \n\nThe original string is 'abc', which contains one 'b'. Replacing 'b' with 'x' results in 'axc'.\n\nSo the code prints:\n\n```\naxc\n```","ended":true,"kind":"other code","question":"What does this Python code print? print('abc'.replace('b', 'x')) Reply with only the answer."}
+{"answer":"[1, 2, 3]","ended":true,"kind":"other code","question":"What does this Python code print? print([1, 2] + [3]) Reply with only the answer."}
