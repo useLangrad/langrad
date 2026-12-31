@@ -14,6 +14,7 @@ mod exam;
 mod examples;
 mod gpu;
 mod halt;
+mod heal;
 mod listen;
 mod machine;
 mod market;
@@ -360,6 +361,9 @@ enum Models {
         #[arg(long, default_value_t = 8)]
         bits: u32,
     },
+    /// Count how a smaller copy answers differently from the original, then
+    /// teach it the original's own answers and count again
+    Heal(heal::HealArgs),
     /// Re-check an installed model against its digests
     Verify {
         name: String,
@@ -537,6 +541,7 @@ fn run(cli: Cli) -> Result<()> {
                 }
                 Ok(())
             }
+            Models::Heal(args) => heal::run(&home, &store, &args, cli.json),
             Models::Verify { name } => {
                 store.verify(&name)?;
                 if cli.json {

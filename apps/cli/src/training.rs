@@ -44,7 +44,7 @@ pub struct Recipe {
     /// Ordinary conversations beside each update, so that other answers stay
     /// as they are; 0 for none
     #[arg(long, default_value_t = 3)]
-    rehearse: usize,
+    pub(crate) rehearse: usize,
     #[arg(long, default_value_t = 4)]
     batch: usize,
     #[arg(long, default_value_t = 1e-4)]
@@ -52,7 +52,7 @@ pub struct Recipe {
     #[arg(long, default_value_t = 16)]
     rank: usize,
     #[arg(long, default_value_t = 1)]
-    seed: u64,
+    pub(crate) seed: u64,
     /// Updates between checkpoints
     #[arg(long, default_value_t = 25)]
     save_every: u64,
