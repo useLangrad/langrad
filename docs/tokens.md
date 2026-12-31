@@ -27,7 +27,7 @@ It also says whether the contract has an owner, whether its code can be changed 
 
 ## Let your own calls set the limits
 
-The starting limits are our guess, not yours. After you looked into a token, say what you would do with it:
+The starting limits are our guess, not yours. After you looked into a token, say what you would do with it. In the window, the buttons **I would keep it** and **I would pass** are below the token, and **Learn from your calls** is below your rules. The commands:
 
 ```
 langrad token keep                         # the token you looked into last
@@ -55,7 +55,7 @@ The second number is the test. Each call is judged by limits learned from all th
 
 It takes 8 calls, and 2 of each kind. A pass on a token that has an owner, changeable code, tokens made later or a pool that can be emptied is left out, because that already explains the pass and should move no limit. A later call on the same token replaces the earlier one. `--undo` goes back one lesson. Your calls are in `token-calls.jsonl` in your Langrad folder and are sent nowhere.
 
-**It learns what you pass on, not how a token will do.** If your calls are bad, it learns bad limits. We tried it with pretended users only, not with real people: [the trial](evidence/2026-12-31-token-judge.md). The window has no buttons for this yet.
+**It learns what you pass on, not how a token will do.** If your calls are bad, it learns bad limits. We tried it with pretended users only, not with real people: [the trial](evidence/2026-12-31-token-judge.md).
 
 **It gives no advice.** The starting limits are our guess and were not tested against how tokens did later. A token that breaks no rule can still lose all its value. One person can use many wallets that never touch each other, and then this does not see that they belong together.
 

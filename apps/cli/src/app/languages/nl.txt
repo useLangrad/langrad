@@ -1075,3 +1075,19 @@ Claim de eenheden van vandaag op de website.
 {level}: vanaf {n} tokens, {units} diensteenheden per dag
 {level}: vanaf {n} tokens
 Een voorbeeldbestand downloaden
+Ik zou het houden
+Ik zou het overslaan
+Bewaard als ‘houden’. Je keuzes tot nu toe: {n}
+Bewaard als ‘overslaan’. Je keuzes tot nu toe: {n}
+Leren van je keuzes
+Zeg bij de tokens die je onderzoekt of je ze zou houden of overslaan. Vanaf 8 keuzes, met 2 van elke soort, kan Langrad je grenzen daarop afstemmen en probeert het de nieuwe grenzen op keuzes die ze niet hebben gezien. Er verandert niets tot je akkoord gaat. Het leert wat jij overslaat, niet hoe het een token zal vergaan.
+Bekijk wat ze leren
+Nog niet genoeg keuzes: er zijn er 8 nodig, met 2 van elke soort. Je keuzes tot nu toe: {n}
+Je regels komen overeen met {n} van {all} keuzes.
+Grenzen die uit de andere keuzes zijn geleerd, komen overeen met {n} van {all} keuzes die ze niet hadden gezien.
+Overgeslagen tokens die niet meetellen, omdat ze een gevaar hadden dat geen grens dekt: {n}
+Dat is niet beter, dus je regels blijven zoals ze zijn.
+Deze grenzen gebruiken
+Dit zijn nu je regels.
+Terug naar de regels van daarvoor
+Dit zijn weer je regels, zoals voor de les.

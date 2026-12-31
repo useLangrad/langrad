@@ -1075,3 +1075,19 @@ Karɓi raka'o'in yau a shafin yanar gizo.
 {level}: daga token {n}, raka'o'in sabis {units} a rana
 {level}: daga token {n}
 Sauke fayil na misali
+Zan riƙe shi
+Zan bar shi
+An ajiye a matsayin "riƙewa". Hukunce-hukuncenka zuwa yanzu: {n}
+An ajiye a matsayin "bari". Hukunce-hukuncenka zuwa yanzu: {n}
+Koyo daga hukunce-hukuncenka
+Faɗi ko za ka riƙe ko ka bar token ɗin da kake bincika. Daga hukunci 8, tare da 2 na kowane iri, Langrad zai iya daidaita iyakokinka da su, kuma yana gwada sababbin iyakokin a kan hukunce-hukuncen da ba su gani ba. Babu abin da zai canza sai ka yarda. Yana koyon abin da kake bari ne, ba yadda token zai kasance ba.
+Duba abin da suke koyarwa
+Hukunce-hukuncen ba su isa ba tukuna: ana buƙatar 8, tare da 2 na kowane iri. Hukunce-hukuncenka zuwa yanzu: {n}
+Ƙa'idojinka sun dace da hukunci {n} cikin {all}.
+Iyakokin da aka koya daga sauran hukunce-hukuncen sun dace da hukunci {n} cikin {all} waɗanda ba su gani ba.
+Token da aka bari waɗanda ba a ƙirga ba, saboda suna da haɗarin da babu iyakar da ta shafa: {n}
+Wannan bai fi kyau ba, don haka ƙa'idojinka za su tsaya yadda suke.
+Yi amfani da waɗannan iyakokin
+Waɗannan su ne ƙa'idojinka yanzu.
+Koma ga ƙa'idojin baya
+Waɗannan su ne ƙa'idojinka kuma, kamar kafin darasin.

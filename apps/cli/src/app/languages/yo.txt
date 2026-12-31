@@ -1075,3 +1075,19 @@ Gba ẹyọ tòní lórí ìkànnì.
 {level}: láti tókìn {n}, ẹyọ iṣẹ́ {units} lójúmọ́
 {level}: láti tókìn {n}
 Gba fáìlì àpẹẹrẹ sílẹ̀
+Màá mú un
+Màá fi í sílẹ̀
+A ti fi pamọ́ gẹ́gẹ́ bí "mímú". Àwọn ìpinnu rẹ títí di ìsinsìnyí: {n}
+A ti fi pamọ́ gẹ́gẹ́ bí "fífi sílẹ̀". Àwọn ìpinnu rẹ títí di ìsinsìnyí: {n}
+Kọ́ ẹ̀kọ́ láti inú àwọn ìpinnu rẹ
+Sọ bóyá o máa mú tàbí fi àwọn tókìnì tí o ṣèwádìí sílẹ̀. Láti ìpinnu 8, pẹ̀lú 2 nínú irú kọ̀ọ̀kan, Langrad lè ṣàtúnṣe àwọn ààlà rẹ láti bá wọn mu, ó sì máa dán àwọn ààlà tuntun wò lórí àwọn ìpinnu tí wọn kò rí. Kò sí ohun tó máa yí padà títí o fi gbà. Ohun tí o máa ń fi sílẹ̀ ló ń kọ́, kì í ṣe bí tókìnì yóò ṣe rí.
+Wo ohun tí wọ́n kọ́ni
+Àwọn ìpinnu kò tíì tó: ó nílò 8, pẹ̀lú 2 nínú irú kọ̀ọ̀kan. Àwọn ìpinnu rẹ títí di ìsinsìnyí: {n}
+Àwọn òfin rẹ bá ìpinnu {n} nínú {all} mu.
+Àwọn ààlà tí a kọ́ láti inú àwọn ìpinnu yòókù bá ìpinnu {n} nínú {all} tí wọn kò rí mu.
+Àwọn tókìnì tí a fi sílẹ̀ tí a kò kà, nítorí wọ́n ní ewu tí ààlà kankan kò bo: {n}
+Ìyẹn kò dára jù, nítorí náà àwọn òfin rẹ yóò wà bí wọ́n ṣe wà.
+Lo àwọn ààlà yìí
+Ìwọ̀nyí ni àwọn òfin rẹ báyìí.
+Padà sí àwọn òfin ti tẹ́lẹ̀
+Ìwọ̀nyí tún ni àwọn òfin rẹ, bí ti ṣáájú ẹ̀kọ́ náà.

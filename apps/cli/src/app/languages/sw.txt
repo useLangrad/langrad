@@ -1075,3 +1075,19 @@ Chukua vipimo vya leo kwenye tovuti.
 {level}: kuanzia tokeni {n}, vipimo {units} vya huduma kwa siku
 {level}: kuanzia tokeni {n}
 Pakua faili la mfano
+Ningeibakiza
+Ningeiacha
+Imehifadhiwa kama "kubakiza". Maamuzi yako hadi sasa: {n}
+Imehifadhiwa kama "kuacha". Maamuzi yako hadi sasa: {n}
+Jifunze kutokana na maamuzi yako
+Sema kama ungebakiza au kuacha tokeni unazochunguza. Kuanzia maamuzi 8, yakiwemo 2 ya kila aina, Langrad inaweza kurekebisha vikomo vyako viendane nayo, na hujaribu vikomo vipya kwa maamuzi ambayo havijayaona. Hakuna kinachobadilika hadi ukubali. Inajifunza unachoacha, si jinsi tokeni itakavyofanya.
+Ona yanachofundisha
+Maamuzi bado hayatoshi: yanahitajika 8, yakiwemo 2 ya kila aina. Maamuzi yako hadi sasa: {n}
+Kanuni zako zinakubaliana na maamuzi {n} kati ya {all}.
+Vikomo vilivyojifunzwa kutokana na maamuzi mengine vinakubaliana na maamuzi {n} kati ya {all} ambayo havikuyaona.
+Tokeni zilizoachwa ambazo hazihesabiwi, kwa sababu zilikuwa na hatari isiyoshughulikiwa na kikomo chochote: {n}
+Hiyo si bora zaidi, kwa hiyo kanuni zako zinabaki zilivyo.
+Tumia vikomo hivi
+Hizi sasa ndizo kanuni zako.
+Rudi kwenye kanuni za awali
+Hizi ni kanuni zako tena, kama kabla ya somo.

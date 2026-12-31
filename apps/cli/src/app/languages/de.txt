@@ -1075,3 +1075,19 @@ Hol dir die heutigen Einheiten auf der Website.
 {level}: ab {n} Token, {units} Diensteinheiten am Tag
 {level}: ab {n} Token
 Eine Beispieldatei herunterladen
+Würde ich behalten
+Würde ich auslassen
+Als „behalten“ gespeichert. Deine Urteile bisher: {n}
+Als „auslassen“ gespeichert. Deine Urteile bisher: {n}
+Aus deinen Urteilen lernen
+Sag bei den Token, die du untersuchst, ob du sie behalten oder auslassen würdest. Ab 8 Urteilen, davon 2 von jeder Art, kann Langrad deine Grenzen daran anpassen und prüft die neuen Grenzen an Urteilen, die sie nicht gesehen haben. Nichts ändert sich, bevor du zustimmst. Es lernt, was du auslässt, nicht, wie sich ein Token entwickelt.
+Zeigen, was sie lehren
+Noch nicht genug Urteile: Es braucht 8, davon 2 von jeder Art. Deine Urteile bisher: {n}
+Deine Regeln stimmen mit {n} von {all} Urteilen überein.
+Grenzen, die aus den anderen Urteilen gelernt wurden, stimmen mit {n} von {all} Urteilen überein, die sie nicht gesehen hatten.
+Ausgelassene Token, die nicht mitzählen, weil sie eine Gefahr hatten, die keine Grenze abdeckt: {n}
+Das ist nicht besser, also bleiben deine Regeln, wie sie sind.
+Diese Grenzen verwenden
+Das sind jetzt deine Regeln.
+Zurück zu den Regeln von vorher
+Das sind wieder deine Regeln, wie vor der Lektion.

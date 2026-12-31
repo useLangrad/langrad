@@ -1075,3 +1075,19 @@ Claim today's units on the website.
 {level}: from {n} tokens, {units} service units a day
 {level}: from {n} tokens
 Download an example file
+I would keep it
+I would pass
+Saved as keep. Your calls so far: {n}
+Saved as pass. Your calls so far: {n}
+Learn from your calls
+Say keep or pass on the tokens you look into. From 8 calls on, with 2 of each kind, Langrad can move your limits to fit them, and tries the new limits on calls they did not see. Nothing changes until you agree. It learns what you pass on, not how a token will do.
+See what they teach
+Not enough calls yet: it takes 8, and 2 of each kind. Your calls so far: {n}
+Your rules agree with {n} of {all} calls.
+Limits learned from the other calls agree with {n} of {all} calls they had not seen.
+Passes left out, because the token had a danger that no limit covers: {n}
+That is no better, so your rules stay as they are.
+Use these limits
+These are your rules now.
+Go back to the rules of before
+These are your rules again, as before the lesson.

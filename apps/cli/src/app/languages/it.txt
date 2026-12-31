@@ -1075,3 +1075,19 @@ Richiedi le unità di oggi sul sito web.
 {level}: da {n} token, {units} unità di servizio al giorno
 {level}: da {n} token
 Scarica un file di esempio
+Lo terrei
+Lo lascerei perdere
+Salvato come «tenere». Le tue scelte finora: {n}
+Salvato come «lasciar perdere». Le tue scelte finora: {n}
+Impara dalle tue scelte
+Di’ se terresti o lasceresti perdere i token che esamini. Da 8 scelte in poi, con 2 per tipo, Langrad può adattare i tuoi limiti e prova i nuovi limiti su scelte che non hanno visto. Non cambia nulla finché non accetti. Impara che cosa lasci perdere tu, non come andrà un token.
+Vedi che cosa insegnano
+Non ci sono ancora abbastanza scelte: ne servono 8, con 2 per tipo. Le tue scelte finora: {n}
+Le tue regole concordano con {n} scelte su {all}.
+I limiti appresi dalle altre scelte concordano con {n} scelte su {all} che non avevano visto.
+Token scartati che non contano, perché avevano un pericolo che nessun limite copre: {n}
+Non è meglio, quindi le tue regole restano come sono.
+Usa questi limiti
+Ora queste sono le tue regole.
+Torna alle regole di prima
+Queste sono di nuovo le tue regole, come prima della lezione.

@@ -1075,3 +1075,19 @@ Reclama las unidades de hoy en el sitio web.
 {level}: desde {n} tokens, {units} unidades de servicio al día
 {level}: desde {n} tokens
 Descargar un archivo de ejemplo
+Me lo quedaría
+Lo dejaría pasar
+Guardado como «quedármelo». Tus decisiones hasta ahora: {n}
+Guardado como «dejarlo pasar». Tus decisiones hasta ahora: {n}
+Aprender de tus decisiones
+Di si te quedarías o dejarías pasar los tokens que examinas. A partir de 8 decisiones, con 2 de cada tipo, Langrad puede ajustar tus límites a ellas y prueba los nuevos límites con decisiones que no han visto. Nada cambia hasta que aceptes. Aprende lo que tú dejas pasar, no cómo le irá a un token.
+Ver qué enseñan
+Aún no hay suficientes decisiones: hacen falta 8, con 2 de cada tipo. Tus decisiones hasta ahora: {n}
+Tus reglas coinciden con {n} de {all} decisiones.
+Los límites aprendidos de las demás decisiones coinciden con {n} de {all} decisiones que no habían visto.
+Tokens descartados que no cuentan, porque tenían un peligro que ningún límite cubre: {n}
+Eso no es mejor, así que tus reglas se quedan como están.
+Usar estos límites
+Estas son ahora tus reglas.
+Volver a las reglas de antes
+Estas vuelven a ser tus reglas, como antes de la lección.

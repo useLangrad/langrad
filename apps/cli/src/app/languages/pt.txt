@@ -1075,3 +1075,19 @@ Resgate as unidades de hoje no site.
 {level}: a partir de {n} tokens, {units} unidades de serviço por dia
 {level}: a partir de {n} tokens
 Baixar um arquivo de exemplo
+Ficaria com ele
+Deixaria passar
+Guardado como «ficar». As suas decisões até agora: {n}
+Guardado como «deixar passar». As suas decisões até agora: {n}
+Aprender com as suas decisões
+Diga se ficaria ou deixaria passar os tokens que analisa. A partir de 8 decisões, com 2 de cada tipo, o Langrad pode ajustar os seus limites a elas e testa os novos limites em decisões que eles não viram. Nada muda até concordar. Aprende o que deixa passar, não como um token se vai comportar.
+Ver o que ensinam
+Ainda não há decisões suficientes: são precisas 8, com 2 de cada tipo. As suas decisões até agora: {n}
+As suas regras concordam com {n} de {all} decisões.
+Os limites aprendidos com as outras decisões concordam com {n} de {all} decisões que não tinham visto.
+Tokens rejeitados que não contam, porque tinham um perigo que nenhum limite cobre: {n}
+Isso não é melhor, por isso as suas regras ficam como estão.
+Usar estes limites
+Estas são agora as suas regras.
+Voltar às regras anteriores
+Estas voltam a ser as suas regras, como antes da lição.

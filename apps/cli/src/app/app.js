@@ -1854,6 +1854,17 @@ function reportCard({ report: r, checks: all }) {
     ...r.unknown.map((u) => said(t("Not known: {text}", { text: u }))));
 }
 
+function callRow(token) {
+  const told = el("p", { className: "told", role: "status" });
+  const say = (keep) => el("button", { type: "button", className: "quiet", textContent: keep ? t("I would keep it") : t("I would pass"), onclick: async () => {
+    try {
+      const { calls } = await get("token-call", { address: token, keep });
+      [told.className, told.textContent] = ["told", keep ? t("Saved as keep. Your calls so far: {n}", { n: calls }) : t("Saved as pass. Your calls so far: {n}", { n: calls })];
+    } catch (err) { [told.className, told.textContent] = ["told wrong", err.message]; }
+  } });
+  return el("div", {}, el("div", { className: "acts" }, say(true), say(false)), told);
+}
+
 async function showTokens() {
   if (busy) return;
   enter("tokens", t("Tokens"));
@@ -1871,7 +1882,7 @@ async function showTokens() {
     go.disabled = !!look && "going" in look;
     if (go.disabled) {
       if (!result.querySelector(".glass")) result.replaceChildren(glass(t("Reading every transfer of the token. This can take a few minutes.")));
-    } else result.replaceChildren(...(!look ? [] : [look.done ? reportCard(look.done) : wrong(plain(look.error))]));
+    } else result.replaceChildren(...(!look ? [] : look.done ? [reportCard(look.done), callRow(look.done.report.token)] : [wrong(plain(look.error))]));
     return go.disabled;
   }).catch((err) => { go.disabled = false; result.replaceChildren(wrong(err.message)); });
   const check = async (value) => {
@@ -1915,10 +1926,46 @@ async function showTokens() {
     } catch (err) { [kept.className, kept.textContent] = ["told wrong", err.message]; }
   };
 
+  // What the keep and pass calls teach: the same limits, moved, and tried on calls they did not see
+  const lesson = el("div", { className: "result" });
+  const back = el("button", { type: "button", className: "quiet", hidden: !first.undo, textContent: t("Go back to the rules of before") });
+  back.onclick = async () => {
+    try {
+      const old = await get("token-unlearn");
+      limits.forEach(([rule, input]) => { input.value = old[rule]; });
+      back.hidden = true;
+      lesson.replaceChildren(said(t("These are your rules again, as before the lesson.")));
+    } catch (err) { lesson.replaceChildren(wrong(err.message)); }
+  };
+  const teach = async (keep) => {
+    lesson.replaceChildren(glass());
+    try {
+      const a = await get("token-learn", { keep });
+      if ("few" in a) return lesson.replaceChildren(said(t("Not enough calls yet: it takes 8, and 2 of each kind. Your calls so far: {n}", { n: a.few })));
+      const l = a.lesson;
+      const parts = [said(t("Your rules agree with {n} of {all} calls.", { n: l.old_right, all: l.calls })),
+        said(t("Limits learned from the other calls agree with {n} of {all} calls they had not seen.", { n: l.new_right, all: l.calls }))];
+      if (l.set_aside) parts.push(said(t("Passes left out, because the token had a danger that no limit covers: {n}", { n: l.set_aside })));
+      if (!l.better) parts.push(said(t("That is no better, so your rules stay as they are."), true));
+      else {
+        parts.push(el("ul", { className: "checks" }, ...l.changes.map((c) => el("li", {}, el("span", { textContent: limits.find(([rule]) => rule === c.rule)[2] }), el("b", { dir: "ltr", textContent: `${c.from} → ${c.to}` })))));
+        if (a.kept) {
+          l.changes.forEach((c) => { limits.find(([rule]) => rule === c.rule)[1].value = c.to; });
+          back.hidden = false;
+          parts.push(said(t("These are your rules now."), true));
+        } else parts.push(el("div", { className: "acts" }, el("button", { type: "button", textContent: t("Use these limits"), onclick: () => teach(true) })));
+      }
+      lesson.replaceChildren(...parts);
+    } catch (err) { lesson.replaceChildren(wrong(err.message)); }
+  };
+  const learning = el("details", { className: "change more" }, el("summary", { textContent: t("Learn from your calls") }),
+    el("p", { textContent: t("Say keep or pass on the tokens you look into. From 8 calls on, with 2 of each kind, Langrad can move your limits to fit them, and tries the new limits on calls they did not see. Nothing changes until you agree. It learns what you pass on, not how a token will do.") }),
+    el("div", { className: "acts" }, el("button", { type: "button", className: "quiet", textContent: t("See what they teach"), onclick: () => teach(false) }), back), lesson);
+
   const coin = el("div");
   $("talk").replaceChildren(el("div", { className: "intro" }, el("h2", { textContent: t("Look into a token") }),
       el("p", { textContent: t("See who holds a token on Robinhood Chain and what breaks your own rules. This is no advice: a token that breaks no rule can still lose all its value.") })),
-    form, result, el("div", { className: "acts" }, show), fresh, el("details", { className: "change more" }, el("summary", { textContent: t("Your rules") }), rules),
+    form, result, el("div", { className: "acts" }, show), fresh, el("details", { className: "change more" }, el("summary", { textContent: t("Your rules") }), rules), learning,
     el("h2", { textContent: t("Launch a coin") }), said(t("It goes through Pons, which sends it and pays the fee. You need an account there and its key, never the key of a wallet.")), coin);
   $("talk").scrollTop = 0;
   chats();

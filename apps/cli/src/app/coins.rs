@@ -16,7 +16,7 @@ use std::{
     sync::{Mutex, MutexGuard},
 };
 use tokens::{
-    Rules,
+    Rules, judge,
     launch::{self, KEYS, Plan},
     look, new_launches,
 };
@@ -88,7 +88,8 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
             let s = state();
             Ok(
                 json!({"key": coins::has_key(home), "keys": KEYS, "rules": Rules::load(home)?,
-                     "look": view(&s.look), "launch": view(&s.launch)}),
+                     "look": view(&s.look), "launch": view(&s.launch),
+                     "calls": judge::calls(home)?.len(), "undo": judge::can_undo(home)}),
             )
         }
         "token-check" => {
@@ -98,7 +99,7 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
                 |s| &mut s.look,
                 move || {
                     let r = look(&node(&home)?, &address, None)?;
-                    tokens::judge::saw(&home, &r)?;
+                    judge::saw(&home, &r)?;
                     let checks = Rules::load(&home)?.check(&r);
                     Ok(json!({"report": r, "checks": checks}))
                 },
@@ -120,6 +121,26 @@ pub fn command(home: &Path, name: &str, v: &Value) -> Result<Value> {
             rules.save(home)?;
             Ok(json!(rules))
         }
+        "token-call" => {
+            // Only the token that was looked into last: its numbers are known.
+            let mut call = judge::last_seen(home, Some(&text("address")))
+                .context("look into this token first")?;
+            call.keep = v["keep"] == json!(true);
+            judge::record(home, &call)?;
+            Ok(json!({"calls": judge::calls(home)?.len()}))
+        }
+        "token-learn" => {
+            let all = judge::calls(home)?;
+            let Ok(lesson) = judge::learn(&Rules::load(home)?, &all) else {
+                return Ok(json!({"few": all.len()}));
+            };
+            let kept = v["keep"] == json!(true);
+            if kept {
+                judge::keep(home, &lesson)?;
+            }
+            Ok(json!({"lesson": lesson, "kept": kept}))
+        }
+        "token-unlearn" => Ok(json!(judge::undo(home)?)),
         "token-key" => {
             match text("key") {
                 k if k.is_empty() => coins::forget_key(home)?,

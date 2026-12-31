@@ -295,6 +295,11 @@ pub fn keep(home: &Path, lesson: &Lesson) -> Result<()> {
     lesson.after.save(home)
 }
 
+/// Whether a lesson was kept that `undo` can take back
+pub fn can_undo(home: &Path) -> bool {
+    before(home).exists()
+}
+
 /// Go back to the limits of before the last lesson that was kept.
 pub fn undo(home: &Path) -> Result<Rules> {
     let text = fs::read_to_string(before(home))

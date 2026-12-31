@@ -1075,3 +1075,19 @@ Odbierz dzisiejsze jednostki na stronie.
 {level}: od {n} tokenów, {units} jednostek usług dziennie
 {level}: od {n} tokenów
 Pobierz przykładowy plik
+Zatrzymać
+Pominąć
+Zapisano jako „zatrzymać”. Twoje decyzje do tej pory: {n}
+Zapisano jako „pominąć”. Twoje decyzje do tej pory: {n}
+Nauka z twoich decyzji
+Przy tokenach, które badasz, zaznacz, czy chcesz je zatrzymać, czy pominąć. Od 8 decyzji, w tym po 2 każdego rodzaju, Langrad może dopasować do nich twoje limity i sprawdza nowe limity na decyzjach, których nie widziały. Nic się nie zmieni, dopóki się nie zgodzisz. Uczy się, co pomijasz, a nie tego, jak token sobie poradzi.
+Zobacz, czego uczą
+Za mało decyzji: potrzeba 8, w tym po 2 każdego rodzaju. Twoje decyzje do tej pory: {n}
+Liczba decyzji zgodnych z twoimi regułami: {n} z {all}.
+Limity wyuczone z pozostałych decyzji zgadzają się z decyzjami, których nie widziały: {n} z {all}.
+Pominięte tokeny, które się nie liczą, bo miały zagrożenie, którego nie obejmuje żaden limit: {n}
+To nie jest lepszy wynik, więc twoje reguły zostają bez zmian.
+Użyj tych limitów
+To są teraz twoje reguły.
+Wróć do poprzednich reguł
+To znów są twoje reguły, jak przed lekcją.

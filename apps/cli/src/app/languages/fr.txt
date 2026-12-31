@@ -1075,3 +1075,19 @@ Réclamez les unités du jour sur le site web.
 {level} : à partir de {n} jetons, {units} unités de service par jour
 {level} : à partir de {n} jetons
 Télécharger un fichier d’exemple
+Je le garderais
+Je passerais mon tour
+Enregistré comme « garder ». Vos décisions jusqu’ici : {n}
+Enregistré comme « passer ». Vos décisions jusqu’ici : {n}
+Apprendre de vos décisions
+Dites si vous garderiez ou laisseriez passer les jetons que vous examinez. À partir de 8 décisions, dont 2 de chaque sorte, Langrad peut ajuster vos limites en conséquence et essaie les nouvelles limites sur des décisions qu’elles n’ont pas vues. Rien ne change sans votre accord. Il apprend ce que vous laissez passer, pas comment un jeton évoluera.
+Voir ce qu’elles enseignent
+Pas encore assez de décisions : il en faut 8, dont 2 de chaque sorte. Vos décisions jusqu’ici : {n}
+Vos règles concordent avec {n} décisions sur {all}.
+Les limites apprises à partir des autres décisions concordent avec {n} décisions sur {all} qu’elles n’avaient pas vues.
+Jetons écartés qui ne comptent pas, car ils présentaient un danger qu’aucune limite ne couvre : {n}
+Ce n’est pas mieux, donc vos règles restent telles quelles.
+Utiliser ces limites
+Ce sont maintenant vos règles.
+Revenir aux règles d’avant
+Ce sont de nouveau vos règles, comme avant la leçon.

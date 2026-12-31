@@ -1075,3 +1075,19 @@ Klaim unit hari ini di situs web.
 {level}: mulai {n} token, {units} unit layanan per hari
 {level}: mulai {n} token
 Unduh berkas contoh
+Saya akan menyimpannya
+Saya akan melewatkannya
+Tersimpan sebagai "simpan". Keputusan Anda sejauh ini: {n}
+Tersimpan sebagai "lewati". Keputusan Anda sejauh ini: {n}
+Belajar dari keputusan Anda
+Katakan apakah Anda akan menyimpan atau melewatkan token yang Anda selidiki. Mulai dari 8 keputusan, dengan 2 dari tiap jenis, Langrad dapat menyesuaikan batas Anda dan mencoba batas baru pada keputusan yang belum dilihatnya. Tidak ada yang berubah sampai Anda setuju. Langrad mempelajari apa yang Anda lewatkan, bukan bagaimana nasib sebuah token.
+Lihat apa yang diajarkannya
+Keputusan belum cukup: perlu 8, dengan 2 dari tiap jenis. Keputusan Anda sejauh ini: {n}
+Aturan Anda cocok dengan {n} dari {all} keputusan.
+Batas yang dipelajari dari keputusan lain cocok dengan {n} dari {all} keputusan yang belum dilihatnya.
+Token yang dilewatkan dan tidak dihitung, karena punya bahaya yang tidak dicakup batas mana pun: {n}
+Itu tidak lebih baik, jadi aturan Anda tetap seperti semula.
+Gunakan batas ini
+Ini sekarang aturan Anda.
+Kembali ke aturan sebelumnya
+Ini kembali menjadi aturan Anda, seperti sebelum pelajaran.
