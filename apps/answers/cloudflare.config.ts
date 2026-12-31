@@ -20,6 +20,6 @@ export default defineConfig({
       triggers.scheduled({ schedule: "* * * * *" }),
     ],
     env: { AI: bindings.ai() },
-    exports: { Budget: exports.durableObject({ storage: "sqlite" }), Orders: exports.durableObject({ storage: "sqlite" }), Files: exports.durableObject({ storage: "sqlite" }) },
+    exports: { Budget: exports.durableObject({ storage: "sqlite" }), Orders: exports.durableObject({ storage: "sqlite" }), Files: exports.durableObject({ storage: "sqlite" }), Away: exports.durableObject({ storage: "sqlite" }) },
   },
 });

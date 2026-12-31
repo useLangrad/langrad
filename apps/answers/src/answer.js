@@ -4,6 +4,7 @@ import { TIMES } from "../../../site/token/pass.js";
 import { MOST, VISITOR, WITH_GRAD, cost, worst } from "./limits.js";
 import { ask as askRented, file as rentedFile, heard, look, price, rent } from "./gpu.js";
 import { standing, wallet } from "./grad.js";
+import { away } from "./away.js";
 import { online } from "./online.js";
 import { file, mine, node, order, orders, place, state } from "./order.js";
 
@@ -122,10 +123,11 @@ const grad = async (request, budget, chain) => {
   return json(200, { wallet: at, held: is.held, holder: is.holder, limit: is.holder ? VISITOR * TIMES : VISITOR, used, extra: Math.max(0, is.bought - spent) });
 };
 
-export const answer = async (request, ai, budget, prices, kept, chain = node, files = undefined, machine = undefined, writer = undefined) => {
+export const answer = async (request, ai, budget, prices, kept, chain = node, files = undefined, machine = undefined, writer = undefined, desk = undefined) => {
   const { pathname, origin, hostname } = new URL(request.url);
   // The second address of this server is only for the machines that build.
   if (hostname.endsWith(".workers.dev")) return machine && pathname.startsWith("/api/builder/") ? machine(request) : say(404, "Not found");
+  if (pathname.startsWith("/api/away/")) return away(request, desk, await visitor(request, new Date().toISOString().slice(0, 10)));
   if (pathname === "/api/own-model/orders") return orders(request, kept, chain);
   if (pathname === "/api/market" && request.method === "GET") {
     const now = await prices?.now();

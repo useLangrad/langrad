@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { answer } from "./answer.js";
+import { Desk } from "./away.js";
 import program from "../../builder/job.py?raw";
 import session from "../../builder/session.py?raw";
 import { machine, tick } from "./build.js";
@@ -126,13 +127,28 @@ export class Files extends DurableObject {
   }
 }
 
+/// What shared workers and their visitors leave for each other while the
+/// computer of the worker is off: signed, sealed, and erased after a day.
+export class Away extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.desk = new Desk((text, ...values) => ctx.storage.sql.exec(text, ...values).toArray());
+  }
+  put(event, now, who) {
+    return this.desk.put(event, now, who);
+  }
+  box(key, now) {
+    return this.desk.box(key, now);
+  }
+}
+
 const writer = (env) => (env.GATEWAY ? gateway(env.GATEWAY) : null);
 const SERVER = "https://langrad-answers.accuard.workers.dev";
 
 export default {
   fetch: (request, env, ctx) => {
     const kept = ctx.exports.Orders.getByName("all"), budget = ctx.exports.Budget.getByName("all"), files = ctx.exports.Files;
-    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program, session }), writer(env));
+    return answer(request, env.AI, budget, prices, kept, node, files, (r) => machine(r, { kept, files, ai: env.AI, budget, writer: writer(env), program, session }), writer(env), ctx.exports.Away.getByName("all"));
   },
   /// Every minute: goes on with the paid orders. Without the key of Runpod
   /// the examples are written, and the order waits.
