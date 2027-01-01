@@ -213,7 +213,7 @@ try {
   <div class="api card rise">
     <div class="api-try">
       <div class="api-tabs" role="group" aria-label="What to make"><button type="button" data-kind="language" aria-pressed="true">Text</button><button type="button" data-kind="image" aria-pressed="false">Picture</button><button type="button" data-kind="video" aria-pressed="false">Video</button></div>
-      <div class="api-model"><span class="api-mark" id="api-mark" aria-hidden="true"></span><label class="sr" for="api-pick">Model</label><select id="api-pick"><option>openai/gpt-5</option></select></div>
+      <div class="api-model"><span class="api-mark" id="api-mark" aria-hidden="true"></span><label class="sr" for="api-maker">Maker</label><select id="api-maker"><option>OpenAI</option></select><label class="sr" for="api-pick">Model</label><select id="api-pick"><option>openai/gpt-5</option></select></div>
       <pre class="api-code"><code id="api-code">curl https://api.langrad.com/v1/chat/completions \
   -H "Authorization: Bearer $LANGRAD_KEY" \
   -d '{"model": "openai/gpt-5", "messages": [{"role": "user", "content": "Hello"}]}'</code></pre>

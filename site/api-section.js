@@ -31,18 +31,26 @@ if ($("api")) {
     const m = all.models.find((x) => x.id === $("api-pick").value); if (!m) return;
     mark(m.maker); $("api-code").textContent = CALL[kind](m.id); $("api-price").textContent = [all.makers[m.maker]?.name, m.price].filter(Boolean).join(" · ");
   };
-  const fill = () => {
-    const fit = all.models.filter((m) => m.kind === kind && m.callable !== false), groups = new Map();
-    for (const m of fit) groups.set(m.maker, [...(groups.get(m.maker) ?? []), m]);
-    $("api-pick").replaceChildren(...[...groups].map(([who, ms]) => { const g = make("optgroup", "", { label: all.makers[who]?.name ?? who }); g.append(...ms.map((m) => make("option", m.name, { value: m.id }))); return g; }));
+  const fits = () => all.models.filter((m) => m.kind === kind && m.callable !== false);
+  // First the maker, then only the models of that maker.
+  const models = () => {
+    const who = $("api-maker").value;
+    $("api-pick").replaceChildren(...fits().filter((m) => m.maker === who).map((m) => make("option", m.name, { value: m.id })));
     show();
+  };
+  const fill = () => {
+    const count = new Map(); for (const m of fits()) count.set(m.maker, (count.get(m.maker) ?? 0) + 1);
+    const makers = [...count.keys()].sort((a, b) => count.get(b) - count.get(a)), was = $("api-maker").value;
+    $("api-maker").replaceChildren(...makers.map((w) => make("option", `${all.makers[w]?.name ?? w} (${count.get(w)})`, { value: w })));
+    $("api-maker").value = makers.includes(was) ? was : makers.includes("openai") ? "openai" : makers[0];
+    models();
   };
   for (const b of document.querySelectorAll(".api-tabs button")) b.onclick = () => {
     kind = b.dataset.kind;
     for (const x of document.querySelectorAll(".api-tabs button")) x.setAttribute("aria-pressed", String(x === b));
     fill();
   };
-  $("api-pick").onchange = show;
+  $("api-pick").onchange = show; $("api-maker").onchange = models;
   $("api-copy").onclick = async () => { try { await navigator.clipboard.writeText($("api-code").textContent); $("api-copy").textContent = "Copied"; setTimeout(() => { $("api-copy").textContent = "Copy the call"; }, 1400); } catch {} };
 
   fetch("newyear/models.json").then((r) => r.json()).then((d) => {

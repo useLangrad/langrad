@@ -32,13 +32,20 @@ const showChosen = () => {
   $("#seconds-row").hidden = !secs;
   if (secs) $("#seconds").replaceChildren(...secs.map((s) => make("option", `${s} seconds`, { value: String(s) })));
 };
-const fill = () => {
-  const q = $("#q").value.trim().toLowerCase(), was = $("#model").value;
-  const fit = all.models.filter((m) => m.kind === kind && m.callable !== false && (!q || `${m.id} ${m.name} ${all.makers[m.maker]?.name ?? ""}`.toLowerCase().includes(q)));
-  const groups = new Map(); for (const m of fit) groups.set(m.maker, [...(groups.get(m.maker) ?? []), m]);
-  $("#model").replaceChildren(...[...groups].map(([who, ms]) => { const g = make("optgroup", "", { label: all.makers[who]?.name ?? who }); g.append(...ms.map((m) => make("option", m.name, { value: m.id }))); return g; }));
-  if (fit.some((m) => m.id === was)) $("#model").value = was;
+// First the maker, then only the models of that maker. A search narrows both.
+const fits = () => { const q = $("#q").value.trim().toLowerCase(); return all.models.filter((m) => m.kind === kind && m.callable !== false && (!q || `${m.id} ${m.name} ${all.makers[m.maker]?.name ?? ""}`.toLowerCase().includes(q))); };
+const models = () => {
+  const who = $("#maker").value, was = $("#model").value, mine = fits().filter((m) => m.maker === who);
+  $("#model").replaceChildren(...mine.map((m) => make("option", m.name, { value: m.id })));
+  if (mine.some((m) => m.id === was)) $("#model").value = was;
   showChosen();
+};
+const fill = () => {
+  const count = new Map(); for (const m of fits()) count.set(m.maker, (count.get(m.maker) ?? 0) + 1);
+  const makers = [...count.keys()].sort((a, b) => count.get(b) - count.get(a)), was = $("#maker").value;
+  $("#maker").replaceChildren(...makers.map((w) => make("option", `${all.makers[w]?.name ?? w} (${count.get(w)})`, { value: w })));
+  if (makers.length) $("#maker").value = makers.includes(was) ? was : makers.includes("openai") ? "openai" : makers[0];
+  models();
 };
 const setKind = (next) => {
   kind = next; talk = [];
@@ -117,7 +124,7 @@ $("#ask").onsubmit = async (e) => {
 };
 $("#text").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#ask").requestSubmit(); } };
 $("#clear").onclick = () => { talk = []; $("#out").replaceChildren(make("p", "Nothing yet. Write below and send.", { className: "small", id: "empty" })); };
-$("#q").oninput = fill; $("#model").onchange = showChosen; $("#key").onchange = usage;
+$("#q").oninput = fill; $("#model").onchange = showChosen; $("#maker").onchange = models; $("#key").onchange = usage;
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setKind(b.dataset.kind);
 
 $("#key").value = kept();
