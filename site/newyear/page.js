@@ -25,7 +25,7 @@ const readOffer = async () => {
   if (offer.dollars > 0) {
     $("#rule-dollars").replaceChildren(make("b", "How much: "), `each key may use up to $${many(offer.dollars)} of model calls in its 30 days, counted at the list prices of the gateway. Calls that fail cost nothing.`);
     // The value is named only as far as a key can really use it.
-    if (offer.dollars >= 300) { $("#f-value").textContent = `$${many(offer.dollars)}+`; $("#f-value-say").textContent = "of model calls, free for every wallet"; $("#value-note").textContent = `Worth more than $${many(offer.dollars)} of model calls at list prices, free.`; }
+    if (offer.dollars >= 300) { $("#f-value").textContent = `$${many(offer.dollars)}+`; $("#f-value-say").textContent = "of model calls, free for holders of GRAD"; $("#value-note").textContent = `Worth more than $${many(offer.dollars)} of model calls at list prices, free.`; }
     else $("#value-note").textContent = `Each key includes up to $${many(offer.dollars)} of model calls at list prices, free.`;
   }
   tick();
@@ -82,7 +82,7 @@ const create = async (w) => {
     const account = await connect(w.provider), day = dayOf(Date.now() + ahead);
     say("Sign the short text in your wallet. It moves nothing.");
     const signature = await w.provider.request({ method: "personal_sign", params: [hex(keyText(account, day)), account] });
-    say("Making your key …");
+    say("Checking the GRAD of this wallet and making your key …");
     const r = await ask("/keys", { body: { wallet: account, day, signature } });
     if (!r.ok) return say(why(r), true);
     keep(r.data.key);
@@ -94,7 +94,7 @@ const create = async (w) => {
 const show = async () => {
   const has = !$("#mine").hidden;
   $("#state").textContent = has ? "This browser holds a key of the offer. You can try it on the page of the models, or make a new one in its place."
-    : "Connect your wallet to make your key.";
+    : "Connect the wallet that holds your GRAD to make your key.";
   $("#do").replaceChildren(
     make("button", has ? "Make a new key" : "Connect wallet", { type: "button", className: has ? "quiet" : "", onclick: viaWindow }),
     ...(direct ? [...wallets.values()].map((w) => make("button", `Connect ${w.name}`, { type: "button", className: "quiet", onclick: () => create(w) })) : []),

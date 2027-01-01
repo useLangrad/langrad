@@ -26,7 +26,7 @@ export default defineConfig({
       GATEWAY: bindings.secret(),
       OFFER_START: bindings.text("2027-01-01T05:45:00Z"),      // when the 48 hours begin, as 2027-01-01T18:00:00Z. Empty: no new keys.
       OFFER_HOURS: bindings.text("48"),
-      HOLD_GRAD: bindings.text("0"),       // GRAD a wallet must hold to get a key; 0 means any wallet
+      HOLD_GRAD: bindings.text("50000"),       // GRAD a wallet must hold to get a key; 0 means any wallet
       KEY_DAYS: bindings.text("30"),
       KEY_DOLLARS: bindings.text("5"),     // what one key may spend in its month
       DAY_DOLLARS: bindings.text("100"),     // what all keys together may spend in one day
