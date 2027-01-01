@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- The digest is that of the small script below. Change both together. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Kffq3gPP0j2B8omRml0NtED0xhoyR3rs02boAgz+7Ik='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Kffq3gPP0j2B8omRml0NtED0xhoyR3rs02boAgz+7Ik='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Langrad: language models that learn, on your own computer</title>
 <meta name="description" content="AI workers you own. They run on your computer, learn from your corrections, and show whether they got better. For Mac, Windows and Linux.">
 <meta name="theme-color" content="#000000">
@@ -205,6 +205,36 @@ try {
   </div>
 </section>
 
+<section id="api">
+  <div class="head">
+    <div><p class="label">Langrad API · New Year offer</p><h2>One key. Every model.</h2></div>
+    <p>Text, pictures and video from the leading makers, behind one address. Free for a month for wallets that hold GRAD.</p>
+  </div>
+  <div class="api card rise">
+    <div class="api-try">
+      <div class="api-tabs" role="group" aria-label="What to make"><button type="button" data-kind="language" aria-pressed="true">Text</button><button type="button" data-kind="image" aria-pressed="false">Picture</button><button type="button" data-kind="video" aria-pressed="false">Video</button></div>
+      <div class="api-model"><span class="api-mark" id="api-mark" aria-hidden="true"></span><label class="sr" for="api-pick">Model</label><select id="api-pick"><option>openai/gpt-5</option></select></div>
+      <pre class="api-code"><code id="api-code">curl https://api.langrad.com/v1/chat/completions \
+  -H "Authorization: Bearer $LANGRAD_KEY" \
+  -d '{"model": "openai/gpt-5", "messages": [{"role": "user", "content": "Hello"}]}'</code></pre>
+      <p class="api-foot"><span id="api-price"></span><button type="button" class="pill small ghost" id="api-copy">Copy the call</button></p>
+    </div>
+    <div class="api-side">
+      <p class="label" id="api-clock-say">The offer</p>
+      <p class="api-clock" role="timer" aria-live="off"><b id="api-h">48</b><i>:</i><b id="api-m">00</b><i>:</i><b id="api-s">00</b></p>
+      <ul class="api-facts">
+        <li><b id="api-models">421</b><span>models</span></li>
+        <li><b id="api-makers">49</b><span>makers</span></li>
+        <li><b>30</b><span>days</span></li>
+      </ul>
+      <p class="buttons"><a class="pill big" href="newyear/#key">Get your key</a><a class="pill big line" href="newyear/play/">Try the models</a></p>
+      <p class="pc-note">For wallets that hold 100,000 GRAD or more. Nothing is paid and nothing is locked. Each key has a limit on what its calls may cost. <a href="newyear/#rules">The small print</a></p>
+    </div>
+  </div>
+  <div class="api-row" aria-label="Some of the makers"><ul id="api-logos"></ul></div>
+  <p class="owners">The names and marks of the makers belong to their owners. Langrad is not made or endorsed by them.</p>
+</section>
+
 <section id="models">
   <div class="head">
     <div><p class="label">Choose a model</p><h2>Start small. Change it any time.</h2></div>
@@ -287,9 +317,11 @@ try {
       <div><p class="label">Rules</p><a href="privacy/">Privacy</a><a href="terms/">Terms</a></div>
     </nav>
   </div>
+  <p class="rights">© 2027 Langrad. All rights reserved.</p>
   <p class="giant" aria-hidden="true">Langrad</p>
 </footer>
 <script src="trailer.js"></script>
+<script type="module" src="api-section.js"></script>
 <script src="site.js"></script>
 <script type="module" src="ask.js"></script>
 </body>
