@@ -24,15 +24,15 @@ export default defineConfig({
     ],
     env: {
       GATEWAY: bindings.secret(),
-      OFFER_START: bindings.text(""),      // when the 48 hours begin, as 2027-01-01T18:00:00Z. Empty: no new keys.
+      OFFER_START: bindings.text("2027-01-01T05:45:00Z"),      // when the 48 hours begin, as 2027-01-01T18:00:00Z. Empty: no new keys.
       OFFER_HOURS: bindings.text("48"),
       KEY_DAYS: bindings.text("30"),
-      KEY_DOLLARS: bindings.text("0"),     // what one key may spend in its month
-      DAY_DOLLARS: bindings.text("0"),     // what all keys together may spend in one day
-      ALL_DOLLARS: bindings.text("0"),     // what the whole offer may spend
+      KEY_DOLLARS: bindings.text("5"),     // what one key may spend in its month
+      DAY_DOLLARS: bindings.text("100"),     // what all keys together may spend in one day
+      ALL_DOLLARS: bindings.text("500"),     // what the whole offer may spend
       CALL_DOLLARS: bindings.text("2"),    // the most one call may cost
       MINUTE_CALLS: bindings.text("20"),   // calls of one key in a minute
-      MOST_KEYS: bindings.text("0"),       // how many wallets may get a key
+      MOST_KEYS: bindings.text("200"),       // how many wallets may get a key
     },
     exports: { Keys: exports.durableObject({ storage: "sqlite" }) },
   },
