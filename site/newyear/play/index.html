@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src https: blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src https: blob: data:; connect-src 'self' https:; base-uri 'none'; form-action 'none'">
 <title>Try the models · Langrad</title>
 <meta name="description" content="Try every model of the New Year offer with your key: chat with a text model, make a picture, make a video.">
 <meta name="theme-color" content="#000000">
@@ -20,7 +20,7 @@
 <main id="main" class="wide">
 <p class="label">Try the models</p>
 <h1>Chat, pictures, video.</h1>
-<p class="lead">Choose what to make, choose a model, and send. Every call here uses your key and counts toward it, the same as a call from your own program.</p>
+<p class="lead">Choose what to make, choose a model, and send. Every call here uses your key and counts toward it, the same as a call from your own program. Your chats, pictures and videos are kept in this browser, so they are here when you come back.</p>
 
 <div class="find">
   <div class="tabs" role="group" aria-label="What to make"><button type="button" data-kind="language" aria-pressed="true">Chat</button><button type="button" data-kind="image" aria-pressed="false">Picture</button><button type="button" data-kind="video" aria-pressed="false">Video</button></div>
@@ -49,7 +49,7 @@
     <form class="ask" id="ask">
       <label class="sr" for="text">What to send</label>
       <textarea id="text" rows="2" placeholder="Ask something"></textarea>
-      <div class="row"><button type="submit" id="send">Send</button><button type="button" id="clear" class="quiet">Clear</button></div>
+      <div class="row"><button type="submit" id="send">Send</button><button type="button" id="clear" class="quiet">Delete history</button></div>
     </form>
   </section>
 </div>

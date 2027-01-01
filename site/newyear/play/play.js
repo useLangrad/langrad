@@ -12,6 +12,47 @@ const line = (text, who) => { $("#empty")?.remove(); const p = make("p", text, {
 const waiting = () => { const p = line("", "it"); const w = make("span", "", { className: "wait" }); w.append(make("i"), make("i"), make("i")); p.append(w); return p; };
 const chosen = () => all.models.find((m) => m.id === $("#model").value);
 
+/// What was made is kept in this browser (IndexedDB), so that it is there on
+/// the next visit. It is never sent anywhere: another browser does not have it.
+const db = new Promise((ok) => {
+  try { const r = indexedDB.open("langrad-play", 1); r.onupgradeneeded = () => r.result.createObjectStore("made", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }
+  catch { ok(null); }
+});
+const save = async (item) => {
+  const d = await db; if (!d) return;
+  await new Promise((ok) => { const t = d.transaction("made", "readwrite"); t.objectStore("made").add({ at: Date.now(), ...item }); t.oncomplete = t.onerror = t.onabort = ok; });
+};
+const saved = async (k) => {
+  const d = await db; if (!d) return [];
+  return new Promise((ok) => { const q = d.transaction("made").objectStore("made").getAll(); q.onsuccess = () => ok(q.result.filter((x) => x.kind === k)); q.onerror = () => ok([]); });
+};
+const forget = async (k) => {
+  const d = await db; if (!d) return;
+  await new Promise((ok) => {
+    const t = d.transaction("made", "readwrite"), q = t.objectStore("made").openCursor();
+    q.onsuccess = () => { const c = q.result; if (!c) return; if (c.value.kind === k) c.delete(); c.continue(); };
+    t.oncomplete = t.onerror = t.onabort = ok;
+  });
+};
+const day = (at) => new Date(at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const EXT = { "image/jpeg": "jpg", "image/webp": "webp", "image/png": "png", "video/mp4": "mp4" };
+/// A picture or a video with its name and a link to save it as a file.
+const figure = (blob, name, prompt, at) => {
+  const src = URL.createObjectURL(blob), isVideo = blob.type.startsWith("video/"), fig = make("figure");
+  fig.append(isVideo ? make("video", "", { src, controls: true, playsInline: true }) : Object.assign(new Image(), { src, alt: prompt }), make("figcaption", `${name} · ${day(at)} · `));
+  fig.lastChild.append(make("a", isVideo ? "Save the video" : "Save the picture", { href: src, download: `langrad-${at}.${EXT[blob.type] ?? "bin"}` }));
+  return fig;
+};
+const bytes = (b64, type) => new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type });
+const EMPTY = () => make("p", "Nothing yet. Write below and send.", { className: "small", id: "empty" });
+/// Shows again what was made earlier with this kind of model.
+const again = async () => {
+  const k = kind, items = await saved(k);
+  if (k !== kind || busy) return;
+  $("#out").replaceChildren(...(items.length ? items.flatMap((x) => [make("p", x.prompt, { className: "msg me" }), x.blob ? figure(x.blob, x.name, x.prompt, x.at) : make("p", x.text, { className: "msg it", title: `${x.name} · ${day(x.at)}` })]) : [EMPTY()]));
+  $("#out").lastElementChild?.scrollIntoView({ block: "nearest" });
+};
+
 const usage = async () => {
   const dl = $("#usage");
   if (!key()) { dl.hidden = true; return; }
@@ -50,7 +91,7 @@ const fill = () => {
 const setKind = (next) => {
   kind = next; talk = [];
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-pressed", String(b.dataset.kind === kind));
-  $("#text").placeholder = HINT[kind]; $("#q").value = ""; fill();
+  $("#text").placeholder = HINT[kind]; $("#q").value = ""; fill(); $("#out").replaceChildren(EMPTY()); again();
 };
 
 /// Chat: the answer is written as it arrives.
@@ -71,6 +112,7 @@ const chat = async (text, m, signal) => {
   }
   if (!said) { p.textContent = "The model sent no text."; p.classList.add("bad"); talk.pop(); return; }
   talk.push({ role: "assistant", content: said });
+  save({ kind: "language", model: m.id, name: m.name, prompt: text, text: said });
 };
 
 const picture = async (text, m, signal) => {
@@ -78,11 +120,10 @@ const picture = async (text, m, signal) => {
   const r = await ask("/v1/images/generations", { key: key(), body: { model: m.id, prompt: text }, signal });
   const b64 = r.data?.data?.[0]?.b64_json;
   if (!r.ok || !b64) { p.textContent = r.ok ? "The model sent no picture." : why(r); p.classList.add("bad"); return; }
-  const kindOf = b64.startsWith("/9j/") ? "jpeg" : b64.startsWith("UklG") ? "webp" : "png";
-  const fig = make("figure"), src = `data:image/${kindOf};base64,${b64}`;
-  fig.append(Object.assign(new Image(), { src, alt: text }), make("figcaption", `${m.name}. `));
-  fig.lastChild.append(make("a", "Save the picture", { href: src, download: `langrad-${Date.now()}.${kindOf}` }));
+  const blob = bytes(b64, b64.startsWith("/9j/") ? "image/jpeg" : b64.startsWith("UklG") ? "image/webp" : "image/png"), at = Date.now();
+  const fig = figure(blob, m.name, text, at);
   p.replaceWith(fig); fig.scrollIntoView({ block: "nearest" });
+  save({ kind: "image", model: m.id, name: m.name, prompt: text, blob, at });
 };
 
 const video = async (text, m, signal) => {
@@ -99,12 +140,13 @@ const video = async (text, m, signal) => {
     if (!s?.ok) continue;
     if (s.data.status === "pending") continue;
     if (s.data.status !== "completed") { p.textContent = s.data.error ?? "The video was not made."; p.classList.add("bad"); return; }
-    // A video that comes inside the answer is kept in this browser; one that comes as an address is played from there.
-    const src = s.data.url ?? (s.data.b64 ? URL.createObjectURL(new Blob([Uint8Array.from(atob(s.data.b64), (c) => c.charCodeAt(0))], { type: s.data.media_type })) : "");
-    if (!src) { p.textContent = "The video is made, but it came without an address."; p.classList.add("bad"); return; }
-    const fig = make("figure"), v = make("video", "", { src, controls: true, playsInline: true });
-    fig.append(v, make("figcaption", `${m.name}. Save it now: it is not kept for you. `));
-    fig.lastChild.append(make("a", "Save the video", { href: src, download: `langrad-${Date.now()}.mp4`, target: "_blank", rel: "noopener" }));
+    // The video is fetched into this browser, so that it can be kept: its address stops working after some minutes.
+    const blob = s.data.b64 ? bytes(s.data.b64, s.data.media_type ?? "video/mp4") : s.data.url ? await fetch(s.data.url, { signal }).then((f) => (f.ok ? f.blob() : null)).catch(() => null) : null;
+    if (!blob && !s.data.url) { p.textContent = "The video is made, but it came without an address."; p.classList.add("bad"); return; }
+    const at = Date.now();
+    let fig;
+    if (blob) { fig = figure(blob.type ? blob : new Blob([blob], { type: "video/mp4" }), m.name, text, at); save({ kind: "video", model: m.id, name: m.name, prompt: text, blob: blob.type ? blob : new Blob([blob], { type: "video/mp4" }), at }); }
+    else { fig = make("figure"); fig.append(make("video", "", { src: s.data.url, controls: true, playsInline: true }), make("figcaption", `${m.name}. This one could not be kept here. Save it now: its address stops working after some minutes. `)); fig.lastChild.append(make("a", "Open the video", { href: s.data.url, target: "_blank", rel: "noopener" })); }
     p.replaceWith(fig); fig.scrollIntoView({ block: "nearest" });
     return;
   }
@@ -123,7 +165,12 @@ $("#ask").onsubmit = async (e) => {
   finally { busy = null; $("#send").textContent = "Send"; usage(); }
 };
 $("#text").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#ask").requestSubmit(); } };
-$("#clear").onclick = () => { talk = []; $("#out").replaceChildren(make("p", "Nothing yet. Write below and send.", { className: "small", id: "empty" })); };
+// Deleting what is kept asks once more: the second press within some seconds does it.
+let sure = 0;
+$("#clear").onclick = async () => {
+  if (Date.now() - sure > 5000) { sure = Date.now(); $("#clear").textContent = "Press again to delete"; setTimeout(() => { $("#clear").textContent = "Delete history"; }, 5000); return; }
+  sure = 0; talk = []; await forget(kind); $("#clear").textContent = "Delete history"; $("#out").replaceChildren(EMPTY());
+};
 $("#q").oninput = fill; $("#model").onchange = showChosen; $("#maker").onchange = models; $("#key").onchange = usage;
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => setKind(b.dataset.kind);
 
