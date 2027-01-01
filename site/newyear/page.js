@@ -1,7 +1,7 @@
 // The page of the New Year offer: the clock, the key for a wallet that holds
 // GRAD, and the list of models. No key of a wallet is ever seen here: the
 // wallet shows the text to sign and asks the person.
-import { KINDS, LEVEL, dayOf, keyText } from "./offer.js";
+import { KINDS, dayOf, keyText } from "./offer.js";
 import { $, ask, keep, kept, list, make, many, mark, why } from "./shared.js";
 import { connect, look, short, wallets } from "../own-model/wallet.js";
 
@@ -22,12 +22,11 @@ const readOffer = async () => {
   const r = await ask("/offer").catch(() => null);
   if (!r?.ok) return;
   offer = r.data; ahead = offer.now - Date.now();
-  for (const el of document.querySelectorAll("#f-level, .level")) el.textContent = many(offer.level);
   if (offer.dollars > 0) {
     $("#rule-dollars").replaceChildren(make("b", "How much: "), `each key may use up to $${many(offer.dollars)} of model calls in its 30 days, counted at the list prices of the gateway. Calls that fail cost nothing.`);
     // The value is named only as far as a key can really use it.
-    if (offer.dollars >= 300) { $("#f-value").textContent = `$${many(offer.dollars)}+`; $("#f-value-say").textContent = "of model calls, free for holders of GRAD"; $("#value-note").textContent = `Worth more than $${many(offer.dollars)} of model calls at list prices. Holders of GRAD get it free.`; }
-    else $("#value-note").textContent = `Each key includes up to $${many(offer.dollars)} of model calls at list prices. Holders of GRAD get it free.`;
+    if (offer.dollars >= 300) { $("#f-value").textContent = `$${many(offer.dollars)}+`; $("#f-value-say").textContent = "of model calls, free for every wallet"; $("#value-note").textContent = `Worth more than $${many(offer.dollars)} of model calls at list prices, free.`; }
+    else $("#value-note").textContent = `Each key includes up to $${many(offer.dollars)} of model calls at list prices, free.`;
   }
   tick();
 };
@@ -58,7 +57,7 @@ const create = async (w) => {
     const account = await connect(w.provider), day = dayOf(Date.now() + ahead);
     say("Sign the short text in your wallet. It moves nothing.");
     const signature = await w.provider.request({ method: "personal_sign", params: [hex(keyText(account, day)), account] });
-    say("Asking the chain how much GRAD this wallet holds …");
+    say("Making your key …");
     const r = await ask("/keys", { body: { wallet: account, day, signature } });
     if (!r.ok) return say(why(r), true);
     keep(r.data.key);
@@ -70,7 +69,7 @@ const create = async (w) => {
 const show = async () => {
   const has = !$("#mine").hidden;
   $("#state").textContent = has ? "This browser holds a key of the offer. You can try it on the page of the models, or make a new one in its place."
-    : wallets.size ? "Choose the wallet that holds your GRAD." : "No wallet was found in this browser. Install one, or open this page in the browser of your wallet app, and load the page again.";
+    : wallets.size ? "Choose your wallet." : "No wallet was found in this browser. Install one, or open this page in the browser of your wallet app, and load the page again.";
   $("#do").replaceChildren(
     ...[...wallets.values()].map((w) => make("button", has ? `New key with ${w.name}` : `Connect ${w.name}`, { type: "button", className: has ? "quiet" : "", onclick: () => create(w) })),
     ...(has ? [make("a", "Try the models", { className: "pill", href: "play/" }), make("button", "Forget the key here", { type: "button", className: "quiet", onclick: () => { keep(""); $("#made").hidden = true; $("#mine").hidden = true; say(""); show(); } })] : []),

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>New Year offer: one API key for every model · Langrad</title>
-<meta name="description" content="For 48 hours, every wallet that holds GRAD gets one API key for text, image and video models from the leading makers, free for a month.">
+<meta name="description" content="For 48 hours, every wallet gets one API key for text, image and video models from the leading makers, free for a month.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://langrad.com/newyear/">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -21,7 +21,7 @@
 <header class="hero">
   <p class="label">New Year offer · 48 hours only</p>
   <h1>One key.<br>Every model.</h1>
-  <p class="lead">Hold GRAD, connect your wallet, and get one API key for <b id="n-models">421</b> text, image and video models from <b id="n-makers">49</b> makers. Free for a month.</p>
+  <p class="lead">Connect your wallet and get one API key for <b id="n-models">421</b> text, image and video models from <b id="n-makers">49</b> makers. Free for a month.</p>
   <div class="clock" id="clock" role="timer" aria-live="off">
     <p class="label" id="clock-say">The offer</p>
     <p class="digits"><span><b id="c-h">48</b><small>hours</small></span><i>:</i><span><b id="c-m">00</b><small>minutes</small></span><i>:</i><span><b id="c-s">00</b><small>seconds</small></span></p>
@@ -32,8 +32,8 @@
 <ul class="facts" aria-label="The offer in short">
   <li><b id="f-models">421</b><span>models behind one key</span></li>
   <li><b>30 days</b><span>of API access</span></li>
-  <li><b id="f-value">Free</b><span id="f-value-say">for holders of GRAD</span></li>
-  <li><b id="f-level">100,000</b><span>GRAD to hold, not to pay</span></li>
+  <li><b id="f-value">Free</b><span id="f-value-say">for every wallet</span></li>
+  <li><b>No GRAD</b><span>needed, and nothing to pay</span></li>
 </ul>
 
 <section id="what" aria-labelledby="h-what">
@@ -51,7 +51,7 @@
   <p class="label">Your key</p>
   <h2 id="h-key">Connect your wallet. Get your key.</h2>
   <ol class="steps">
-    <li><b>Connect</b> the wallet that holds your GRAD on Robinhood Chain.</li>
+    <li><b>Connect</b> your wallet. Any wallet works; it needs no GRAD and no funds.</li>
     <li><b>Sign</b> a short text. It moves nothing and allows nothing on the chain: it only shows that the wallet is yours.</li>
     <li><b>Copy your key.</b> It works at once, for 30 days.</li>
   </ol>
@@ -65,7 +65,7 @@
     <dl id="mine" hidden></dl>
     <p id="say" role="status" aria-live="polite"></p>
   </div>
-  <p class="small">No GRAD yet? It trades on Robinhood Chain at Pons. <a href="../token/">About the token</a>. The wallet has to keep holding its GRAD: a key whose wallet moved them away stops until they are back.</p>
+  <p class="small">The wallet only proves the key is yours: one key for each wallet. Signing moves nothing and costs nothing.</p>
 </section>
 
 <section id="use" aria-labelledby="h-use">
@@ -117,7 +117,7 @@ curl https://api.langrad.com/v1/videos/ID -H "Authorization: Bearer $LANGRAD_KEY
   <p class="label">The small print</p>
   <h2 id="h-rules">What to know.</h2>
   <ul>
-    <li><b>Who:</b> every wallet that holds <span class="level">100,000</span> GRAD or more on Robinhood Chain. Holding is enough; nothing is paid and nothing is locked.</li>
+    <li><b>Who:</b> every wallet, one key each, while keys last. No GRAD is needed; nothing is paid and nothing is locked.</li>
     <li><b>When:</b> keys are made during the 48 hours of the offer. A key then works for 30 days from the moment it is made.</li>
     <li><b>One key for each wallet.</b> Making it again gives a new key in place of the old one; its time and what it used stay.</li>
     <li id="rule-dollars"><b>How much:</b> each key has a limit on what its calls may cost.</li>

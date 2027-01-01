@@ -9,7 +9,7 @@ export const SAME = "/api/open";
 
 /// The text a wallet signs to get its key. It moves nothing and allows nothing on the chain.
 export const keyText = (wallet, day) =>
-  `Langrad: create my API key.\nThis wallet holds my GRAD. Signing moves nothing.\nWallet: ${wallet.toLowerCase()}\nDay: ${day}`;
+  `Langrad: create my API key.\nSigning moves nothing.\nWallet: ${wallet.toLowerCase()}\nDay: ${day}`;
 
 /// Today as 2027-01-01, the day named in the signed text.
 export const dayOf = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);

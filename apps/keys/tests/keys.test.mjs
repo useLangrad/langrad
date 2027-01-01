@@ -9,7 +9,7 @@ import { Book } from "../src/book.js";
 import { imageCost, shortest, textPrice, textReal, textWorst, videoCost } from "../src/cost.js";
 
 const NOW = Date.UTC(2027, 0, 1, 12);
-const S = settings({ OFFER_START: "2027-01-01T00:00:00Z", OFFER_HOURS: "48", KEY_DAYS: "30", KEY_DOLLARS: "1", DAY_DOLLARS: "5", ALL_DOLLARS: "8", CALL_DOLLARS: "2", MINUTE_CALLS: "3", MOST_KEYS: "2" });
+const S = settings({ OFFER_START: "2027-01-01T00:00:00Z", OFFER_HOURS: "48", KEY_DAYS: "30", KEY_DOLLARS: "1", DAY_DOLLARS: "5", ALL_DOLLARS: "8", CALL_DOLLARS: "2", MINUTE_CALLS: "3", MOST_KEYS: "2", HOLD_GRAD: "100000" });
 const MODELS = [
   { id: "a/text", type: "language", name: "Text", owned_by: "a", pricing: { input: "0.000001", output: "0.000002" } },
   { id: "a/free", type: "language", name: "No price", owned_by: "a", pricing: {} },
@@ -150,4 +150,18 @@ test("the list names only what a key can call", async () => {
   assert.deepEqual(out.data.map((m) => m.id), ["a/text", "a/free", "b/image", "c/video"]);
   const offer = await (await w.ask("GET", "/offer")).json();
   assert.equal(offer.open, true); assert.equal(offer.level, LEVEL); assert.equal(offer.end - offer.start, 48 * 3_600_000);
+});
+
+test("with no holding level, a wallet with no GRAD gets a key and the chain is not asked", async () => {
+  const p = person(), day = dayOf(NOW), open = settings({ OFFER_START: "2027-01-01T00:00:00Z", KEY_DOLLARS: "1", DAY_DOLLARS: "5", ALL_DOLLARS: "8", MOST_KEYS: "2", HOLD_GRAD: "0" });
+  let asked = 0;
+  const d = { book: book(), key: "gateway", chain: async () => { asked++; throw new Error("not to be asked"); }, get: async () => Response.json({ data: MODELS }), now: NOW, s: open, later: () => {} };
+  const ask = (path, body, key, now = NOW) => api(new Request("https://api.langrad.com" + path, { method: body ? "POST" : "GET", headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) }, body: body ? JSON.stringify(body) : undefined }), { ...d, now });
+  const made = await ask("/keys", { wallet: p.wallet, day, signature: sign(p, keyText(p.wallet, day)) });
+  assert.equal(made.status, 200);
+  const { key } = await made.json();
+  assert.equal((await ask("/keys/me", null, key, NOW + 7 * 3_600_000)).status, 200);
+  assert.equal((await (await ask("/offer")).json()).level, 0);
+  assert.equal(asked, 0);
+  assert.equal((await ask("/keys", { wallet: p.wallet, day, signature: "0x" + "00".repeat(65) })).status, 401); // still only with a signature
 });

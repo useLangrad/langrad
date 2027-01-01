@@ -1,7 +1,7 @@
 // The API of the New Year offer. A wallet that holds GRAD signs a text and
 // gets one key. The key calls text, image and video models through the AI
 // Gateway of Vercel, until its time or its dollars are used up.
-import { KINDS, LEVEL, dayOf, keyText } from "../../../site/newyear/offer.js";
+import { KINDS, dayOf, keyText } from "../../../site/newyear/offer.js";
 import { signer, standing } from "../../answers/src/grad.js";
 import { imageCost, shortest, textPrice, textReal, textWorst, videoCost } from "./cost.js";
 
@@ -23,6 +23,7 @@ export const settings = (env) => {
     start, end: start + hours * 3_600_000, days: Number(env.KEY_DAYS ?? 30),
     key: Number(env.KEY_DOLLARS ?? 0), day: Number(env.DAY_DOLLARS ?? 0), all: Number(env.ALL_DOLLARS ?? 0),
     call: Number(env.CALL_DOLLARS ?? 2), minute: Number(env.MINUTE_CALLS ?? 20), most: Number(env.MOST_KEYS ?? 0),
+    hold: Number(env.HOLD_GRAD ?? 0), // GRAD a wallet must hold; 0 means any wallet
   };
 };
 
@@ -54,7 +55,7 @@ export const api = async (request, d) => {
   const { book, s, now } = d, open = now >= s.start && now < s.end;
 
   if (m === "GET" && path === "/offer") {
-    return json(200, { start: s.start || null, end: s.end || null, now, open, level: LEVEL, days: s.days, dollars: s.key, keys: await book.count(), most: s.most });
+    return json(200, { start: s.start || null, end: s.end || null, now, open, level: s.hold, days: s.days, dollars: s.key, keys: await book.count(), most: s.most });
   }
   if (m === "GET" && path === "/v1/models") {
     const models = await catalogue(d.get, now);
@@ -68,9 +69,11 @@ export const api = async (request, d) => {
     if (!wallet || !day || signer(keyText(wallet, day), body.signature) !== wallet) return no(401, "The wallet did not sign the text of today.");
     const has = await book.ofWallet(wallet);
     if (!has && !open) return no(403, now < s.start ? "The offer has not started yet." : "The offer is over. New keys are no longer made.");
-    const stand = await standing(d.chain, wallet).catch(() => null);
-    if (!stand) return no(503, "The chain did not answer. Try again in a moment.", "chain_error");
-    if (!stand.holder) return no(403, `This wallet holds ${stand.held.toLocaleString("en-US")} GRAD. The offer is for wallets that hold ${LEVEL.toLocaleString("en-US")} or more.`);
+    if (s.hold > 0) {
+      const stand = await standing(d.chain, wallet).catch(() => null);
+      if (!stand) return no(503, "The chain did not answer. Try again in a moment.", "chain_error");
+      if (stand.held < s.hold) return no(403, `This wallet holds ${stand.held.toLocaleString("en-US")} GRAD. The offer is for wallets that hold ${s.hold.toLocaleString("en-US")} or more.`);
+    }
     const secret = "lg_" + btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(30)))).replace(/\+/g, "-").replace(/\//g, "_");
     const made = await book.make(wallet, await sha(secret), secret.slice(-4), now, now + s.days * 86_400_000, s.most);
     if (made.full) return no(403, "All keys of the offer are taken.");
@@ -87,9 +90,9 @@ export const api = async (request, d) => {
   }
   if (mine.until <= now) return no(...WHY.ended);
   // The offer is for holders: a wallet that moved its GRAD away loses the key until it holds them again.
-  if (now - mine.held > HOLD_AGAIN) {
+  if (s.hold > 0 && now - mine.held > HOLD_AGAIN) {
     const stand = await standing(d.chain, mine.wallet).catch(() => null);
-    if (stand && !stand.holder) return no(403, `The wallet of this key no longer holds ${LEVEL.toLocaleString("en-US")} GRAD.`);
+    if (stand && stand.held < s.hold) return no(403, `The wallet of this key no longer holds ${s.hold.toLocaleString("en-US")} GRAD.`);
     if (stand) await book.seen(hash, now);
   }
 
