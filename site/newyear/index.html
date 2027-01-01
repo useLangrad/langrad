@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>New Year offer: one API key for every model · Langrad</title>
+<meta name="description" content="For 48 hours, every wallet that holds GRAD gets one API key for text, image and video models from the leading makers, free for a month.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://langrad.com/newyear/">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../nav.css">
+<link rel="stylesheet" href="../read.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav class="site" aria-label="Main"><a class="logo" href="../" aria-label="Langrad, home"><img src="../icon.svg" alt="">Langrad</a><a href="../">Home</a><a href="./" aria-current="page">New Year offer</a><a href="play/">Try the models</a><a href="../token/">Token</a><a class="load" href="#key">Get your key</a></nav>
+
+<main id="main" class="wide">
+<header class="hero">
+  <p class="label">New Year offer · 48 hours only</p>
+  <h1>One key.<br>Every model.</h1>
+  <p class="lead">Hold GRAD, connect your wallet, and get one API key for <b id="n-models">421</b> text, image and video models from <b id="n-makers">49</b> makers. Free for a month.</p>
+  <div class="clock" id="clock" role="timer" aria-live="off">
+    <p class="label" id="clock-say">The offer</p>
+    <p class="digits"><span><b id="c-h">48</b><small>hours</small></span><i>:</i><span><b id="c-m">00</b><small>minutes</small></span><i>:</i><span><b id="c-s">00</b><small>seconds</small></span></p>
+  </div>
+  <p class="buttons"><a class="pill" href="#key">Get your key</a><a class="pill line" href="#models">See the models</a><a class="pill line" href="play/">Try them</a></p>
+</header>
+
+<ul class="facts" aria-label="The offer in short">
+  <li><b id="f-models">421</b><span>models behind one key</span></li>
+  <li><b>30 days</b><span>of API access</span></li>
+  <li><b id="f-value">Free</b><span id="f-value-say">for holders of GRAD</span></li>
+  <li><b id="f-level">100,000</b><span>GRAD to hold, not to pay</span></li>
+</ul>
+
+<section id="what" aria-labelledby="h-what">
+  <p class="label">What you get</p>
+  <h2 id="h-what">Text, pictures and video, from one address.</h2>
+  <div class="three">
+    <article class="card"><h3>Text</h3><p><b id="k-language">330</b> language models: write, reason, read pictures and files, call tools. The same request format as the OpenAI API.</p></article>
+    <article class="card"><h3>Pictures</h3><p><b id="k-image">45</b> image models. Send a sentence, get a picture back.</p></article>
+    <article class="card"><h3>Video</h3><p><b id="k-video">46</b> video models. Send a sentence, ask for the result, download the clip.</p></article>
+  </div>
+  <p class="small" id="value-note"></p>
+</section>
+
+<section id="key" aria-labelledby="h-key">
+  <p class="label">Your key</p>
+  <h2 id="h-key">Connect your wallet. Get your key.</h2>
+  <ol class="steps">
+    <li><b>Connect</b> the wallet that holds your GRAD on Robinhood Chain.</li>
+    <li><b>Sign</b> a short text. It moves nothing and allows nothing on the chain: it only shows that the wallet is yours.</li>
+    <li><b>Copy your key.</b> It works at once, for 30 days.</li>
+  </ol>
+  <div class="card" id="box">
+    <p id="state">Looking for a wallet in this browser …</p>
+    <div id="do" class="row"></div>
+    <div id="made" hidden>
+      <p class="label">Your API key. It is shown once: copy it now.</p>
+      <p class="secret"><code id="secret"></code><button type="button" id="copy">Copy</button></p>
+    </div>
+    <dl id="mine" hidden></dl>
+    <p id="say" role="status" aria-live="polite"></p>
+  </div>
+  <p class="small">No GRAD yet? It trades on Robinhood Chain at Pons. <a href="../token/">About the token</a>. The wallet has to keep holding its GRAD: a key whose wallet moved them away stops until they are back.</p>
+</section>
+
+<section id="use" aria-labelledby="h-use">
+  <p class="label">How to use it</p>
+  <h2 id="h-use">Three calls.</h2>
+  <p>Programs call <code>https://api.langrad.com</code> and send the key as <code>Authorization: Bearer lg_…</code>. Tools made for the OpenAI API work for text and pictures: give them this address with <code>/v1</code> and your key.</p>
+  <h3>Text</h3>
+  <pre><code>curl https://api.langrad.com/v1/chat/completions \
+  -H "Authorization: Bearer $LANGRAD_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "<span data-first="language">openai/gpt-5</span>", "messages": [{"role": "user", "content": "Hello"}]}'</code></pre>
+  <h3>A picture</h3>
+  <pre><code>curl https://api.langrad.com/v1/images/generations \
+  -H "Authorization: Bearer $LANGRAD_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "<span data-first="image">bfl/flux-2-pro</span>", "prompt": "A red fox in the snow"}'
+# the picture is in data[0].b64_json</code></pre>
+  <h3>A video</h3>
+  <pre><code>curl https://api.langrad.com/v1/videos \
+  -H "Authorization: Bearer $LANGRAD_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "<span data-first="video">google/veo-3.1-lite-generate-001</span>", "prompt": "Waves at sunrise"}'
+# answers {"id": "…", "status": "pending"}. Then ask until it is "completed":
+curl https://api.langrad.com/v1/videos/ID -H "Authorization: Bearer $LANGRAD_KEY"</code></pre>
+  <div class="scroll"><table>
+    <thead><tr><th>Call</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /v1/models</code></td><td>Every model of the offer, with its kind and price. Needs no key.</td></tr>
+      <tr><td><code>POST /v1/chat/completions</code></td><td>Text. <code>"stream": true</code> sends the answer as it is written.</td></tr>
+      <tr><td><code>POST /v1/images/generations</code></td><td>One picture for each call.</td></tr>
+      <tr><td><code>POST /v1/videos</code>, <code>GET /v1/videos/{id}</code></td><td>Starts a video, then tells how far it is. <code>duration</code>, <code>aspect_ratio</code> and <code>resolution</code> are optional.</td></tr>
+      <tr><td><code>GET /keys/me</code></td><td>What your key has used and when it ends.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="models" aria-labelledby="h-models">
+  <p class="label">The models</p>
+  <h2 id="h-models">Choose any of them, for each call.</h2>
+  <div class="find">
+    <label class="sr" for="q">Search the models</label>
+    <input id="q" type="search" placeholder="Search a model or a maker" autocomplete="off">
+    <div class="tabs" role="group" aria-label="Kind of model"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="language" aria-pressed="false">Text</button><button type="button" data-kind="image" aria-pressed="false">Image</button><button type="button" data-kind="video" aria-pressed="false">Video</button></div>
+  </div>
+  <div class="makers" id="makers" role="group" aria-label="Maker"></div>
+  <p class="small" id="count" aria-live="polite"></p>
+  <ul class="grid" id="grid"></ul>
+  <p class="more"><button type="button" id="more" class="quiet" hidden>Show more</button></p>
+</section>
+
+<section id="rules" aria-labelledby="h-rules">
+  <p class="label">The small print</p>
+  <h2 id="h-rules">What to know.</h2>
+  <ul>
+    <li><b>Who:</b> every wallet that holds <span class="level">100,000</span> GRAD or more on Robinhood Chain. Holding is enough; nothing is paid and nothing is locked.</li>
+    <li><b>When:</b> keys are made during the 48 hours of the offer. A key then works for 30 days from the moment it is made.</li>
+    <li><b>One key for each wallet.</b> Making it again gives a new key in place of the old one; its time and what it used stay.</li>
+    <li id="rule-dollars"><b>How much:</b> each key has a limit on what its calls may cost.</li>
+    <li><b>Where your requests go:</b> through Langrad's server to the AI Gateway of Vercel, and from there to the maker of the model you chose. Each maker handles what you send under its own terms. Langrad keeps no text, picture or video of your calls, only how much each key used.</li>
+    <li><b>Not in the offer yet:</b> speech, transcription and embedding models.</li>
+    <li><b>Fair use:</b> a key that is shared, sold or used to harm others can be stopped.</li>
+  </ul>
+  <p class="small">The names and marks of the makers belong to their owners. Langrad is not made or endorsed by them. Prices shown are the list prices of the gateway on the day this page was made and can change.</p>
+</section>
+</main>
+
+<footer class="end"><a href="../">Home</a><a href="play/">Try the models</a><a href="../token/">Token</a><a href="../docs/">Docs</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></footer>
+<script type="module" src="page.js"></script>
+</body>
+</html>

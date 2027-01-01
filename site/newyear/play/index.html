@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src https: blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Try the models · Langrad</title>
+<meta name="description" content="Try every model of the New Year offer with your key: chat with a text model, make a picture, make a video.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://langrad.com/newyear/play/">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+<link rel="stylesheet" href="../../nav.css">
+<link rel="stylesheet" href="../../read.css">
+<link rel="stylesheet" href="../page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav class="site" aria-label="Main"><a class="logo" href="../../" aria-label="Langrad, home"><img src="../../icon.svg" alt="">Langrad</a><a href="../../">Home</a><a href="../">New Year offer</a><a href="./" aria-current="page">Try the models</a><a href="../../token/">Token</a><a class="load" href="../#key">Get your key</a></nav>
+
+<main id="main" class="wide">
+<p class="label">Try the models</p>
+<h1>Chat, pictures, video.</h1>
+<p class="lead">Choose what to make, choose a model, and send. Every call here uses your key and counts toward it, the same as a call from your own program.</p>
+
+<div class="find">
+  <div class="tabs" role="group" aria-label="What to make"><button type="button" data-kind="language" aria-pressed="true">Chat</button><button type="button" data-kind="image" aria-pressed="false">Picture</button><button type="button" data-kind="video" aria-pressed="false">Video</button></div>
+</div>
+
+<div class="play">
+  <aside>
+    <div class="card">
+      <p class="label">Model</p>
+      <div class="chosen" id="chosen"></div>
+      <label>Search<input id="q" type="search" placeholder="A model or a maker" autocomplete="off"></label>
+      <label>Choose<select id="model" size="1"></select></label>
+      <label id="seconds-row" hidden>Length<select id="seconds"></select></label>
+      <p class="small" id="about"></p>
+    </div>
+    <div class="card">
+      <p class="label">Your key</p>
+      <label>API key<input id="key" type="password" placeholder="lg_…" autocomplete="off" spellcheck="false"></label>
+      <dl class="usage" id="usage" hidden></dl>
+      <p class="small" id="key-say">No key yet? <a href="../#key">Get one with your wallet.</a></p>
+    </div>
+  </aside>
+  <section class="card stage" aria-label="What the model made">
+    <div class="out" id="out" aria-live="polite"><p class="small" id="empty">Nothing yet. Write below and send.</p></div>
+    <form class="ask" id="ask">
+      <label class="sr" for="text">What to send</label>
+      <textarea id="text" rows="2" placeholder="Ask something"></textarea>
+      <div class="row"><button type="submit" id="send">Send</button><button type="button" id="clear" class="quiet">Clear</button></div>
+    </form>
+  </section>
+</div>
+<p class="small">The names and marks of the makers belong to their owners. Langrad is not made or endorsed by them. Models can state wrong things. What you send goes through Langrad's server to the maker of the model you chose.</p>
+</main>
+
+<footer class="end"><a href="../../">Home</a><a href="../">New Year offer</a><a href="../../token/">Token</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a></footer>
+<script type="module" src="play.js"></script>
+</body>
+</html>
