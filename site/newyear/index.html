@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' 'sha256-QlwpTd7Ve6xx/zCJuRcdEKxpvG41xq7uvysQt5tkwaY='; font-src 'self'; img-src 'self' data:; connect-src 'self' https://auth.privy.io; frame-src https://auth.privy.io; base-uri 'none'; form-action 'none'">
 <title>New Year offer: one API key for every model · Langrad</title>
 <meta name="description" content="For 48 hours, every wallet gets one API key for text, image and video models from the leading makers, free for a month.">
 <meta name="theme-color" content="#000000">
@@ -56,7 +56,7 @@
     <li><b>Copy your key.</b> It works at once, for 30 days.</li>
   </ol>
   <div class="card" id="box">
-    <p id="state">Looking for a wallet in this browser …</p>
+    <p id="state">Connect your wallet to make your key.</p>
     <div id="do" class="row"></div>
     <div id="made" hidden>
       <p class="label">Your API key. It is shown once: copy it now.</p>

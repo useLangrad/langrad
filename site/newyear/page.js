@@ -51,6 +51,31 @@ const usage = async () => {
   dl.hidden = false;
   return true;
 };
+/// The window of Privy for choosing a wallet, the same as on the marketplace
+/// (wallet.js, built in the marketplace's folder `wallet`). It is loaded when
+/// it is needed the first time. It only connects: the key is still given for
+/// a signature.
+let loading, direct = false;
+const choose = async () => {
+  if (!window.chooseWallet) await (loading ??= new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "wallet.js"; s.onload = ok;
+    s.onerror = () => { loading = undefined; s.remove(); no(new Error("The wallet window could not be loaded.")); };
+    document.head.append(s);
+  }));
+  return window.chooseWallet();
+};
+const viaWindow = async () => {
+  say("Opening the wallet window …");
+  let now;
+  try { now = await choose(); }
+  catch (e) {
+    // Without the window, the wallets of this browser can still be asked directly.
+    if (e?.privy || /No wallet was connected/.test(e?.message ?? "")) return say("No wallet was connected.", true);
+    direct = true; show(); return say(`${e?.message ?? "The wallet window could not be loaded."} You can connect a wallet of this browser directly.`, true);
+  }
+  await create({ name: "your wallet", provider: now.provider });
+};
 const create = async (w) => {
   try {
     say(`Open ${w.name} and allow this page.`);
@@ -69,9 +94,10 @@ const create = async (w) => {
 const show = async () => {
   const has = !$("#mine").hidden;
   $("#state").textContent = has ? "This browser holds a key of the offer. You can try it on the page of the models, or make a new one in its place."
-    : wallets.size ? "Choose your wallet." : "No wallet was found in this browser. Install one, or open this page in the browser of your wallet app, and load the page again.";
+    : "Connect your wallet to make your key.";
   $("#do").replaceChildren(
-    ...[...wallets.values()].map((w) => make("button", has ? `New key with ${w.name}` : `Connect ${w.name}`, { type: "button", className: has ? "quiet" : "", onclick: () => create(w) })),
+    make("button", has ? "Make a new key" : "Connect wallet", { type: "button", className: has ? "quiet" : "", onclick: viaWindow }),
+    ...(direct ? [...wallets.values()].map((w) => make("button", `Connect ${w.name}`, { type: "button", className: "quiet", onclick: () => create(w) })) : []),
     ...(has ? [make("a", "Try the models", { className: "pill", href: "play/" }), make("button", "Forget the key here", { type: "button", className: "quiet", onclick: () => { keep(""); $("#made").hidden = true; $("#mine").hidden = true; say(""); show(); } })] : []),
   );
 };
